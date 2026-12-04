@@ -10,6 +10,7 @@
     { titulo: 'Recursos para o Moodle', href: 'moodle.html', nota: '9' },
     { titulo: 'O que é uma skill', href: 'skills.html' },
     { titulo: 'Notebook', href: 'notebook.html' },
+    { titulo: 'Materiais de aula de computação', href: 'https://otavio-parraga.github.io/course_materials/' },
     // { titulo: 'Links úteis', href: 'links.html' },
     // { titulo: 'Materiais em PDF', href: 'pdfs.html' },
   ];
