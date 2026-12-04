@@ -624,7 +624,7 @@ function resumoNumeros(sol, H, d) {
 function fraseFeedback(sol, n, H, d) {
   var hTxt = 'h = ' + fmt(sol.h, 1) + '°';
   if (sol.sul) {
-    return 'Nesta data o sol do meio-dia passa ao sul (δ < φ, ' + hTxt + '): a fachada norte não recebe sol direto ao meio-dia, com ou sem beiral.';
+    return 'Nesta data o sol do meio-dia passa ao sul (δ < φ, ' + hTxt + '). A fachada norte não recebe sol direto ao meio-dia, com ou sem beiral.';
   }
   if (sol.pino) {
     return 'O sol do meio-dia está a pino (h = 90°): os raios descem paralelos à fachada e a janela não recebe sol direto.';
@@ -632,21 +632,21 @@ function fraseFeedback(sol, n, H, d) {
   var pSol = 100 - pctSombra(d, H, sol);
   var dMin = beiralMinimo(H, sol);
   if (sol.quasePino) {
-    if (pSol === 0) return 'O sol do meio-dia está quase a pino (' + hTxt + '): os raios descem quase paralelos à fachada e o beiral sombreia 100% da janela.';
-    return 'O sol do meio-dia está quase a pino (' + hTxt + '): os raios descem quase paralelos à fachada, e um beiral de ' + fmtMetros(dMin) + ' já sombrearia toda a janela.';
+    if (pSol === 0) return 'Com o sol quase a pino (' + hTxt + '), os raios descem quase paralelos à fachada e o beiral sombreia 100% da janela.';
+    return 'Com o sol quase a pino (' + hTxt + '), os raios descem quase paralelos à fachada, e um beiral de ' + fmtMetros(dMin) + ' já sombrearia toda a janela.';
   }
   var pref = PREFIXO_ESTACAO[estacao(n)];
   var classe = classeAltura(sol);
   if (classe === 'alto') {
-    if (pSol === 0) return pref + ' o sol do meio-dia está alto (' + hTxt + '): o beiral sombreia 100% da janela e barra o calor do sol direto.';
-    return pref + ' o sol do meio-dia está alto (' + hTxt + '), mas ' + pSol + '% da janela ainda recebe sol direto: para sombrear toda a janela, o beiral precisa ter pelo menos ' + fmtMetros(dMin) + '.';
+    if (pSol === 0) return pref + ' o sol do meio-dia está alto (' + hTxt + '). O beiral sombreia 100% da janela e barra o calor do sol direto.';
+    return pref + ' o sol do meio-dia está alto (' + hTxt + '), mas ' + pSol + '% da janela ainda recebe sol direto. Para sombrear toda a janela, o beiral precisa ter pelo menos ' + fmtMetros(dMin) + '.';
   }
   if (classe === 'baixo') {
-    if (pSol === 0) return pref + ' o sol está baixo (' + hTxt + '), mas o beiral sombreia 100% da janela: o sol que ajudaria a aquecer o ambiente não entra.';
+    if (pSol === 0) return pref + ' o sol está baixo (' + hTxt + '), mas o beiral sombreia 100% da janela e não deixa entrar o sol que ajudaria a aquecer o ambiente.';
     return pref + ' o sol está baixo (' + hTxt + '): ' + pSol + '% da janela recebe sol direto, o que ajuda no aquecimento passivo.';
   }
   if (pSol === 0) return pref + ' o sol está a meia altura (' + hTxt + ') e o beiral sombreia 100% da janela ao meio-dia.';
-  return pref + ' o sol está a meia altura (' + hTxt + '): ' + pSol + '% da janela recebe sol direto ao meio-dia.';
+  return pref + ' o sol está a meia altura (' + hTxt + '), e ' + pSol + '% da janela recebe sol direto ao meio-dia.';
 }
 
 /* Aviso: beiral tão grande que a janela fica 100% sombreada também em 21/jun */

@@ -174,7 +174,7 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
 <main>
 
 <section id="estante" aria-labelledby="h-estante">
-  <h2 id="h-estante" data-curto="A estante de manuais">Na prática: a estante de manuais</h2>
+  <h2 id="h-estante" data-curto="A estante de manuais">A estante de manuais</h2>
   <p class="sub">Pense numa estante com vários manuais. A IA lê só as lombadas e abre um manual quando o pedido combina com ele. Escolha um pedido e avance passo a passo.</p>
 
   <div class="demo">
@@ -282,20 +282,20 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
       <h3>Um SKILL.md completo: web-artifacts-builder</h3>
       <p class="quem">Anthropic, licença aberta Apache 2.0</p>
       <p>É o manual que você explorou acima. Tem cerca de 450 palavras e ensina a IA a criar páginas web maiores e a juntar tudo num único arquivo HTML.</p>
-      <p class="olhar">Repare na descrição do topo: ela diz o que a skill faz e também quando não usar.</p>
+      <p class="olhar">Repare na descrição do topo, que também diz quando não usar a skill.</p>
       <p><a href="https://github.com/anthropics/skills/blob/main/skills/web-artifacts-builder/SKILL.md">Abrir o SKILL.md no GitHub</a></p>
     </li>
     <li class="exemplo">
       <h3>O repositório oficial de skills da Anthropic</h3>
       <p class="quem">Anthropic, no GitHub</p>
-      <p>Reúne 19 skills de exemplo: documentos (Word, PDF, PowerPoint e Excel), design e arte, desenvolvimento e comunicação. Muitas têm licença aberta. O próprio repositório avisa que são exemplos para demonstração e estudo, e que vale testar antes de usar em tarefas importantes.</p>
+      <p>Reúne 19 skills de exemplo: documentos (Word, PDF, PowerPoint e Excel), design e arte, desenvolvimento e comunicação. Muitas têm licença aberta. Segundo o repositório, são exemplos para demonstração e estudo, e vale testar cada um antes de usar em tarefas importantes.</p>
       <p class="olhar">Para começar, abra a pasta <code>skills/</code> e a pasta <code>template/</code>, que traz o modelo mínimo de uma skill.</p>
       <p><a href="https://github.com/anthropics/skills">Abrir o repositório anthropics/skills</a></p>
     </li>
     <li class="exemplo">
       <h3>AgenticSkills: diretório de skills de desenvolvimento web</h3>
       <p class="quem">Diretório independente, sem ligação com a Anthropic</p>
-      <p>É um catálogo com cerca de 200 skills de vários autores, em 16 categorias. A categoria de desenvolvimento web tem 11 skills, como boas práticas de React (Vercel), blocos para WordPress (Automattic) e cenas 3D com Three.js. Cada ficha mostra autor, licença, popularidade no GitHub e o comando de instalação.</p>
+      <p>O catálogo tem cerca de 200 skills de vários autores, em 16 categorias. A categoria de desenvolvimento web tem 11 skills, como boas práticas de React (Vercel), blocos para WordPress (Automattic) e cenas 3D com Three.js. Cada ficha mostra autor, licença, popularidade no GitHub e o comando de instalação.</p>
       <p class="olhar">O próprio site avisa que estar listado não quer dizer que a skill é segura para o seu computador.</p>
       <p><a href="https://agenticskills.io/category/web-development">Abrir a categoria de desenvolvimento web</a></p>
     </li>
@@ -347,23 +347,23 @@ var PEDIDOS = [
   },
   {
     id: 'slides', texto: 'Transforme este roteiro de aula em uma apresentação de slides.', skill: 'pptx',
-    porque: 'O pedido fala em apresentação de slides. A descrição de pptx também.',
-    manual: 'O manual explica como montar o arquivo .pptx, organizar o conteúdo de cada slide e revisar o resultado.',
-    anexos: 'Se precisar, a IA consulta os arquivos de apoio da pasta, como modelos e scripts.',
-    entrega: 'Um arquivo de apresentação para baixar, com um slide para cada parte do roteiro.',
+    porque: 'A descrição de pptx fala em apresentações do PowerPoint, que é o que o pedido quer.',
+    manual: 'O manual explica como montar o arquivo .pptx e organizar o conteúdo de cada slide. No fim, pede uma revisão do resultado.',
+    anexos: 'A pasta tem arquivos de apoio, como modelos e scripts, e a IA consulta os que precisar.',
+    entrega: 'Um .pptx para baixar e abrir no PowerPoint, com um slide para cada parte do roteiro.',
   },
   {
     id: 'formulario', texto: 'Preencha este formulário em PDF com os dados da turma.', skill: 'pdf',
-    porque: 'O pedido fala em formulário em PDF. A descrição de pdf cita o preenchimento de formulários.',
+    porque: 'Entre as tarefas da descrição de pdf está o preenchimento de formulários.',
     manual: 'O manual principal cobre as tarefas comuns com PDF. Para formulários, ele indica um arquivo à parte, com instruções só sobre isso.',
-    anexos: 'Só agora a IA abre o arquivo de instruções de formulários. Os outros anexos da pasta continuam fechados.',
+    anexos: 'Nesta etapa a IA abre o arquivo com as instruções de formulários e não lê os outros anexos.',
     entrega: 'O PDF com os campos preenchidos, pronto para baixar.',
   },
   {
     id: 'painel', texto: 'Crie um painel web com várias telas, menus e componentes interativos.', skill: 'web-artifacts-builder',
     porque: 'O pedido é de uma página grande, com várias partes. É o caso que a descrição de web-artifacts-builder cobre.',
     manual: 'O manual manda criar um projeto pronto com React, Tailwind e shadcn/ui, desenvolver a página, juntar tudo num único arquivo HTML e mostrar o resultado.',
-    anexos: 'A IA roda dois scripts da pasta: init-artifact.sh, que cria o projeto, e bundle-artifact.sh, que junta tudo num único bundle.html. Só o resultado dos scripts entra na conversa, não o código deles.',
+    anexos: 'A IA roda dois scripts da pasta: init-artifact.sh, que cria o projeto, e bundle-artifact.sh, que junta tudo num único bundle.html. Na conversa entra o que os scripts devolvem, e o código deles fica de fora.',
     entrega: 'Uma página com várias telas, num único arquivo HTML.',
   },
   {
@@ -390,7 +390,7 @@ var ARQUIVOS = [
 ];
 
 var TEXTO_ARQUIVO = {
-  pasta: ['A skill é a pasta inteira, não um arquivo só. O nome da pasta é o nome da skill.',
+  pasta: ['A skill é a pasta inteira, com tudo o que há dentro dela. O nome da pasta é o nome da skill.',
     'Para enviar ao Claude, a pasta vai compactada num arquivo .zip. Dentro dela, o único arquivo obrigatório é o SKILL.md.'],
   scripts: ['É uma pasta com programas auxiliares. Em vez de reescrever o mesmo código toda vez, a IA roda esses programas.',
     'Quando um script roda, só o resultado entra na conversa. O código em si não ocupa espaço na leitura da IA.'],
@@ -406,8 +406,8 @@ var FRONTMATTER = [
 ];
 
 var PARTES = {
-  name: 'O identificador da skill. Só letras minúsculas, números e hífens, até 64 caracteres. Não pode conter as palavras “anthropic” nem “claude”.',
-  description: 'É a linha mais importante, porque é só ela que a IA lê para decidir se abre o manual. Esta diz o que a skill faz e também quando não usar. Em português: “Conjunto de ferramentas para criar artefatos HTML elaborados, com vários componentes, no claude.ai, usando tecnologias modernas (React, Tailwind CSS, shadcn/ui). Use para artefatos complexos, que precisam de gerenciamento de estado, rotas ou componentes shadcn/ui; não para artefatos simples de um único arquivo HTML/JSX.”',
+  name: 'É o identificador da skill. Aceita letras minúsculas, números e hífens, com até 64 caracteres, e não pode conter as palavras “anthropic” nem “claude”.',
+  description: 'É a linha mais importante: para decidir se abre o manual, a IA lê só a descrição. Esta diz o que a skill faz e em que casos não usar. Em português: “Conjunto de ferramentas para criar artefatos HTML elaborados, com vários componentes, no claude.ai, usando tecnologias modernas (React, Tailwind CSS, shadcn/ui). Use para artefatos complexos, que precisam de gerenciamento de estado, rotas ou componentes shadcn/ui; não para artefatos simples de um único arquivo HTML/JSX.”',
   license: 'Campo opcional. Aqui ele aponta para o arquivo LICENSE.txt, que está na mesma pasta.',
   corpo: 'Depois do bloco entre as linhas ---, vem o manual propriamente dito, em texto comum (Markdown). A IA só lê esta parte quando decide usar a skill.',
 };
@@ -557,12 +557,12 @@ function zipDaSkill(slug, texto, data) {
     var n = $('narracao'), html = '';
     if (!p) html = '<p>Escolha um pedido para começar.</p>';
     else if (atual === 0) {
-      html = '<p class="titulo-passo">A IA lê as lombadas</p><p>Antes de qualquer pedido, a IA já tem à mão o nome e a descrição de cada skill instalada, e nada mais. É isto que ela vê:</p>' +
+      html = '<p class="titulo-passo">A IA lê as lombadas</p><p>Antes de qualquer pedido, a IA tem à mão apenas o nome e a descrição de cada skill instalada:</p>' +
         '<ul class="lombadas">' + SKILLS.map(function (s) { return '<li><code>' + esc(s.id) + '</code>: ' + esc(s.desc) + '</li>'; }).join('') + '</ul>';
     } else if (atual === 1) {
       html = '<p class="titulo-passo">' + (p.skill ? 'A IA escolhe o manual' : 'Nenhum manual combina') + '</p><p>' + esc(p.porque) + '</p>';
     } else if (atual === 2) {
-      html = '<p class="titulo-passo">A IA abre o SKILL.md de ' + esc(p.skill) + '</p><p>Só agora o manual inteiro entra na leitura. Resumo do que ele orienta:</p><p class="trecho">' + esc(p.manual) + '</p>';
+      html = '<p class="titulo-passo">A IA abre o SKILL.md de ' + esc(p.skill) + '</p><p>Agora a IA lê o manual inteiro. Em resumo, ele diz:</p><p class="trecho">' + esc(p.manual) + '</p>';
     } else if (atual === 3) {
       html = '<p class="titulo-passo">A IA consulta os anexos, se precisar</p><p>' + esc(p.anexos) + '</p>';
     } else if (atual === 4) {

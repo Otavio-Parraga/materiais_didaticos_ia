@@ -631,8 +631,8 @@ function textoSolucao() {
   const partes = [];
   VEICULOS.forEach(function (v) { if (r.q[v.id] > 0) partes.push(qtdTexto(v, r.q[v.id]) + " de " + v.curto); });
   return partes.join(" + ") + " custam " + fmtReais(r.custo) +
-    " e alcançam " + fmtPct(r.alcance) + " (GRP " + r.grp + "). O rádio tem o menor custo por ponto (" +
-    fmtReais(radio.custoPorPonto) + "): com o mesmo dinheiro ele compra muito mais GRP e, com isso, mais alcance.";
+    " e alcançam " + fmtPct(r.alcance) + " (GRP " + r.grp + "). Como o rádio tem o menor custo por ponto (" +
+    fmtReais(radio.custoPorPonto) + "), o mesmo dinheiro compra nele muito mais GRP e, com isso, mais alcance.";
 }
 
 function textoMelhor() {
@@ -667,8 +667,8 @@ function fraseMudanca(atual, anterior, passados) {
       return inicio + " e o alcance subiu " + pontosTexto(ganho) + faixa + ": com o alcance ainda baixo, quase todas as novas exposições chegam a gente nova.";
     }
     if (anterior.grp === 0) {
-      return "Primeiras exposições: os " + dG + " GRP viraram " + pontosTexto(dA) + " de alcance" +
-        (ef > 0.999 ? ", porque ninguém tinha sido atingido ainda." : "; mesmo entre as primeiras inserções já há alguma repetição.");
+      return "Nas primeiras exposições, os " + dG + " GRP viraram " + pontosTexto(dA) + " de alcance" +
+        (ef > 0.999 ? ", porque ninguém tinha sido atingido ainda." : "; mesmo no começo já há alguma repetição.");
     }
     if (ef < 0.7) return "Você somou " + dG + " GRP, mas o alcance subiu só " + pontosTexto(dA) + ": as novas inserções estão atingindo, em boa parte, quem já tinha sido atingido.";
     if (ef < 0.9) return "Você somou " + dG + " GRP e o alcance subiu " + pontosTexto(dA) + ": parte das novas exposições já cai em quem tinha sido atingido.";
@@ -682,9 +682,9 @@ function fraseMudanca(atual, anterior, passados) {
 function fraseRepeticao(r) {
   const unicas = arred100(r.pessoas);
   const repet = r.impressoes - unicas;
-  if (repet <= 0) return "Todas as " + fmtNum(r.impressoes) + " impressões chegaram a pessoas diferentes: frequência média " + fmtNum(r.frequencia, 2) + ".";
+  if (repet <= 0) return "Todas as " + fmtNum(r.impressoes) + " impressões chegaram a pessoas diferentes, e a frequência média fica em " + fmtNum(r.frequencia, 2) + ".";
   return "Das " + fmtNum(r.impressoes) + " impressões, cerca de " + fmtNum(unicas) + " chegaram a pessoas diferentes e " +
-    fmtNum(repet) + " foram repetições: em média, cada pessoa atingida foi exposta " + fmtNum(r.frequencia, 2) + " vezes.";
+    fmtNum(repet) + " foram repetições. Em média, cada pessoa atingida foi exposta " + fmtNum(r.frequencia, 2) + " vezes.";
 }
 
 function fraseMeios(r) {
@@ -693,18 +693,18 @@ function fraseMeios(r) {
     const v = usados[0], iv = indicadoresVeiculo(v);
     if (v.id === "tv") {
       const ra = indicadoresVeiculo(veiculoPorId("radio")), pa = indicadoresVeiculo(veiculoPorId("painel"));
-      return "Todo o investimento está na TV, o meio de CPM mais alto (" + fmtReais(iv.cpm) + "): cada ponto de GRP custa " +
+      return "Todo o investimento está na TV, o meio de CPM mais alto (" + fmtReais(iv.cpm) + "). Cada ponto de GRP custa " +
         fmtReais(iv.custoPorPonto) + " na TV, " + fmtReais(pa.custoPorPonto) + " no painel e " + fmtReais(ra.custoPorPonto) + " no rádio.";
     }
-    if (v.id === "radio") return "Só rádio: o menor CPM (" + fmtReais(iv.cpm) + ") e o menor custo por ponto (" + fmtReais(iv.custoPorPonto) +
-      "), mas cada inserção atinge apenas " + v.audiencia + "% do público, por isso são necessárias muitas inserções.";
-    return "Só painel: CPM de " + fmtReais(iv.cpm) + " e custo por ponto de " + fmtReais(iv.custoPorPonto) + "; cada semana atinge " +
-      v.audiencia + "% do público, e o painel está limitado a " + v.max + " semanas.";
+    if (v.id === "radio") return "O plano usa só rádio, o meio de menor CPM (" + fmtReais(iv.cpm) + ") e menor custo por ponto (" + fmtReais(iv.custoPorPonto) +
+      "). Como cada inserção atinge apenas " + v.audiencia + "% do público, é preciso comprar muitas.";
+    return "O plano usa só o painel, com CPM de " + fmtReais(iv.cpm) + " e custo por ponto de " + fmtReais(iv.custoPorPonto) + ". Cada semana atinge " +
+      v.audiencia + "% do público, e dá para comprar no máximo " + v.max + " semanas.";
   }
   const c = usados.map(function (v) { return { v: v, cpm: indicadoresVeiculo(v).cpm }; }).sort(function (a, b) { return a.cpm - b.cpm; });
   const menor = c[0], maior = c[c.length - 1];
-  return "CPM médio do plano: " + fmtReais(r.cpm, 2) + ", entre o " + menor.v.doArt + " (" + fmtReais(menor.cpm) + ") e o " + maior.v.doArt +
-    " (" + fmtReais(maior.cpm) + "): quanto mais dinheiro no meio de CPM menor, mais impressões cada real compra.";
+  return "O CPM médio do plano é " + fmtReais(r.cpm, 2) + ", entre o " + menor.v.doArt + " (" + fmtReais(menor.cpm) + ") e o " + maior.v.doArt +
+    " (" + fmtReais(maior.cpm) + "). Quanto mais dinheiro no meio de CPM menor, mais impressões cada real compra.";
 }
 
 /* atual: resultado de calcularPlano; anterior: {grp, alcance} antes da última mudança (ou null);
@@ -712,14 +712,14 @@ function fraseMeios(r) {
 function interpretar(atual, anterior, passados) {
   const frases = [];
   if (atual.grp === 0) {
-    frases.push("Plano vazio: aumente as inserções de algum veículo. Sugestão: some inserções de TV uma a uma e observe o GRP e o alcance.");
+    frases.push("O plano está vazio. Aumente as inserções de algum veículo; para começar, some inserções de TV uma a uma e observe o GRP e o alcance.");
     return frases;
   }
   if (anterior && anterior.grp !== atual.grp) frases.push(fraseMudanca(atual, anterior, passados || []));
   frases.push(fraseRepeticao(atual));
   frases.push(fraseMeios(atual));
   if (atual.custo > DESAFIO.orcamento) {
-    frases.push("O plano custa " + fmtReais(atual.custo) + ": " + fmtReais(atual.custo - DESAFIO.orcamento) +
+    frases.push("O plano custa " + fmtReais(atual.custo) + ", " + fmtReais(atual.custo - DESAFIO.orcamento) +
       " acima do limite do desafio (" + fmtReais(DESAFIO.orcamento) + ").");
   }
   return frases;

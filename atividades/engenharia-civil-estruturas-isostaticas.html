@@ -609,16 +609,16 @@ function contas(r) {
 /* Frase curta de interpretação, mostrada ao soltar a carga. */
 function interpretar(r) {
   if (r.modo === "distribuida") {
-    return "A carga é simétrica: cada apoio recebe metade de q·L (" + fmt(r.RA) + " kN). O cortante cai em linha reta e zera no meio do vão, onde o momento é máximo (" + fmt(r.Mmax) + " kN·m).";
+    return "Como a carga é simétrica, cada apoio recebe metade de q·L (" + fmt(r.RA) + " kN). O cortante cai em linha reta e zera no meio do vão, onde o momento é máximo (" + fmt(r.Mmax) + " kN·m).";
   }
   if (r.a <= EPS) {
-    return "A carga está sobre o apoio A: vai inteira para A (R_A = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
+    return "Com a carga sobre o apoio A, toda ela vai para A (R_A = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
   }
   if (r.L - r.a <= EPS) {
-    return "A carga está sobre o apoio B: vai inteira para B (R_B = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
+    return "Com a carga sobre o apoio B, toda ela vai para B (R_B = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
   }
   if (noMeio(r)) {
-    return "A carga está no meio do vão: cada apoio recebe metade (" + fmt(r.RA) + " kN) e o momento chega ao maior valor possível, P·L/4 = " + fmt(r.Mmax) + " kN·m.";
+    return "A carga está no meio do vão, então cada apoio recebe metade (" + fmt(r.RA) + " kN) e o momento chega ao maior valor possível, P·L/4 = " + fmt(r.Mmax) + " kN·m.";
   }
   if (r.a < r.L / 2) {
     return "A carga está mais perto de A, por isso A recebe a maior parte (" + fmt(r.RA) + " de " + fmt(r.P) + " kN). O pico do momento, " + fmt(r.Mmax) + " kN·m, fica sob a carga.";
@@ -668,7 +668,7 @@ function segmentosGuia(y0, y1, faixas) {
 function posTexto(xc, largura, W) { return limitar(xc, largura / 2 + 2, W - largura / 2 - 2); }
 
 var EXPLICACAO = [
-  "As reações saem do equilíbrio da viga inteira (ΣF_y = 0 e ΣM_A = 0): o apoio mais próximo da carga recebe a maior parte dela.",
+  "As reações saem do equilíbrio da viga inteira (ΣF_y = 0 e ΣM_A = 0). O apoio mais próximo da carga recebe a maior parte dela.",
   "Entre cargas concentradas o cortante é constante; sob a carga concentrada ele dá um salto igual ao valor da carga, P.",
   "Sob carga distribuída uniforme o cortante varia em linha reta, com inclinação −q (dV/dx = −q).",
   "O cortante é a inclinação do diagrama de momento: dM/dx = V. Cortante constante dá momento em reta; cortante em reta dá momento em parábola.",
@@ -681,7 +681,7 @@ var QUESTOES = [
     enunciado: "Com P = 20 kN, L = 5 m e a = 1 m, quanto vale R_B?",
     caso: { modo: "concentrada", P: 20, L: 5, a: 1 }, grandeza: "RB",
     resposta: 4, unidade: "kN",
-    dica: "B recebe a parte da carga proporcional à distância da carga até A: R_B = P·a/L.",
+    dica: "B recebe uma parte da carga proporcional à distância da carga até A, por isso R_B = P·a/L.",
     resolucao: "R_B = P·a/L = 20·1/5 = 4 kN."
   },
   {
@@ -689,7 +689,7 @@ var QUESTOES = [
     enunciado: "No mesmo caso (P = 20 kN, L = 5 m e a = 1 m), qual é o momento fletor máximo?",
     caso: { modo: "concentrada", P: 20, L: 5, a: 1 }, grandeza: "Mmax",
     resposta: 16, unidade: "kN·m",
-    dica: "O máximo fica sob a carga: M_máx = P·a·b/L, com b = L − a.",
+    dica: "O máximo fica sob a carga e vale M_máx = P·a·b/L, com b = L − a.",
     resolucao: "b = 5 − 1 = 4 m; M_máx = P·a·b/L = 20·1·4/5 = 16 kN·m."
   },
   {

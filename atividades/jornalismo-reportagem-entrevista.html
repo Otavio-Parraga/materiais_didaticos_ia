@@ -363,20 +363,20 @@ var PARAGRAFOS = {
   P1: {
     papel: 'Lide', papelMin: 'lide',
     texto: 'A Câmara de Vereadores de Arroio Claro (RS) aprovou nesta segunda-feira (9), por 11 votos a 4, passe livre no transporte coletivo para estudantes da rede pública, com o objetivo de reduzir a evasão escolar. A medida passa a valer em março.',
-    certo: 'É o lide: em um só parágrafo, responde quem, o quê, quando, onde, como e por quê. Quem lê apenas o começo já sabe o essencial.',
-    errado: 'Este é o lide: responde quem, o quê, quando, onde, como e por quê. O lugar dele é o 1º, na abertura da notícia; em qualquer outra posição, quem lê só o começo não descobre o que aconteceu.'
+    certo: 'Em um só parágrafo, o lide responde quem, o quê, quando, onde, como e por quê. Quem lê apenas o começo já sabe o essencial.',
+    errado: 'O lide responde quem, o quê, quando, onde, como e por quê, e por isso abre a notícia. Em qualquer outra posição, quem lê só o começo não descobre o que aconteceu.'
   },
   P2: {
     papel: 'Números da medida', papelMin: 'números da medida',
     texto: 'O benefício deve atender cerca de 8 mil alunos do ensino fundamental e médio. O custo estimado, de R$ 4 milhões por ano, sairá do orçamento da Secretaria de Educação.',
     certo: 'Logo depois do lide vem o detalhe mais importante: quantos alunos serão atendidos, quanto a medida custa e de onde sai o dinheiro.',
-    errado: 'Este parágrafo traz os números da medida (cerca de 8 mil alunos, R$ 4 milhões por ano). É o detalhe mais importante depois do lide, por isso o lugar dele é o 2º.'
+    errado: 'Os números da medida (cerca de 8 mil alunos, R$ 4 milhões por ano) são o detalhe mais importante depois do lide e vêm logo em seguida, em 2º.'
   },
   P3: {
     papel: 'Fala da autora', papelMin: 'fala da autora',
     texto: '“Muitos alunos faltam porque não têm dinheiro para a passagem”, afirmou a autora do projeto, vereadora Lúcia Prado.',
-    certo: 'A fala da autora do projeto dá voz a quem propôs a lei. Pode ficar em 3º, 4º ou 5º: a ordem entre fala, contraponto e serviço é decisão editorial.',
-    errado: 'A fala da autora complementa a notícia, mas não é o essencial nem o contexto. O lugar dela é o meio do texto, entre o 3º e o 5º parágrafo, em qualquer ordem com o contraponto e o serviço.'
+    certo: 'A fala da autora do projeto dá voz a quem propôs a lei. No meio da notícia, pode ficar em 3º, 4º ou 5º.',
+    errado: 'A fala da autora complementa a notícia, mas não é o essencial nem o contexto. Vai no meio do texto, entre o 3º e o 5º parágrafo, e pode trocar de lugar com o contraponto e o serviço.'
   },
   P4: {
     papel: 'Contraponto', papelMin: 'contraponto',
@@ -387,14 +387,14 @@ var PARAGRAFOS = {
   P5: {
     papel: 'Serviço', papelMin: 'serviço',
     texto: 'Para receber o cartão, o estudante deve apresentar atestado de matrícula em um posto da empresa de ônibus a partir de 15 de fevereiro.',
-    certo: 'É a informação de serviço: o que o estudante precisa fazer para receber o cartão e a partir de quando. Fica no meio (3º a 5º); por ser útil ao leitor, o editor pode subi-la para logo depois dos números.',
+    certo: 'A informação de serviço diz o que o estudante precisa fazer para receber o cartão e a partir de quando. Fica no meio (3º a 5º) e pode subir até logo depois dos números.',
     errado: 'A informação de serviço (atestado de matrícula, a partir de 15 de fevereiro) pertence ao meio da notícia, entre o 3º e o 5º parágrafo. Pode subir até o 3º, logo depois dos números, mas não passa à frente do lide nem dos números da medida.'
   },
   P6: {
     papel: 'Contexto', papelMin: 'contexto',
     texto: 'O tema é discutido na cidade desde 2019, quando um estudo apontou que 1 em cada 10 alunos abandonava o ensino médio.',
-    certo: 'É o contexto: a origem do debate, em 2019. Por ser informação de fundo, a menos urgente, fica no pé; se faltar espaço, é o primeiro parágrafo a ser cortado.',
-    errado: 'Este é o contexto (o debate desde 2019 e o estudo sobre abandono escolar). É informação de fundo, a menos urgente, e por isso o lugar dele é o pé da notícia: o 6º parágrafo.'
+    certo: 'O contexto conta a origem do debate, em 2019. Como é informação de fundo, a menos urgente, fica no pé; se faltar espaço, é o primeiro parágrafo a ser cortado.',
+    errado: 'Este parágrafo dá o contexto (o debate desde 2019 e o estudo sobre abandono escolar). É informação de fundo, a menos urgente, e fecha a notícia como 6º parágrafo.'
   }
 };
 
@@ -562,18 +562,18 @@ function comentarioCorte(ordem, restantes) {
   var base = 'Cortado o ' + (restantes + 1) + 'º parágrafo (' + cortado.papelMin + '). ' +
     (restantes === 1 ? 'Resta 1 parágrafo. ' : 'Restam ' + restantes + ' parágrafos. ');
   if (posLide === 0 && restantes === 1) {
-    return base + 'Sobrou só o lide, e a notícia ainda se sustenta: o leitor sabe quem, o quê, quando, onde, como e por quê.';
+    return base + 'Sobrou só o lide, e a notícia ainda se sustenta, porque o leitor continua sabendo quem, o quê, quando, onde, como e por quê.';
   }
   if (posLide === 0) {
-    return base + 'O lide continua no topo: a notícia segue compreensível, só com menos detalhes.';
+    return base + 'O lide continua no topo, e a notícia segue compreensível, só com menos detalhes.';
   }
   if (posLide > 0) {
-    return base + 'O lide ainda está no texto, mas não no topo: quem lê só o começo não descobre o que aconteceu.';
+    return base + 'O lide ainda está no texto, mas fora do topo, e quem lê só o começo não descobre o que aconteceu.';
   }
   if (cortadoId === 'P1') {
     return base + 'Você cortou o lide: a notícia perdeu quem, o quê, quando, onde, como e por quê. É isso que a pirâmide invertida evita ao pôr o essencial no começo.';
   }
-  return base + 'O lide já foi cortado: o que sobrou não conta o que aconteceu.';
+  return base + 'O lide já foi cortado, e o que sobrou não conta o que aconteceu.';
 }
 
 /* Geometria da pirâmide (viewBox 0 0 200 240; triângulo (0,0) (180,0) (90,240)). */

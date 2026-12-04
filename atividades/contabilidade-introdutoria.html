@@ -428,7 +428,7 @@ var ORDEM_GRUPOS = ['ativo', 'passivo', 'pl', 'receita', 'despesa'];
    contrastes: explicação específica quando o cartão cai numa caixa errada. */
 var CONTAS = [
   { id: 'caixa', nome: 'Caixa', grupo: 'ativo', valor: 5000,
-    motivo: 'Caixa é Ativo: é o dinheiro disponível na empresa, um bem.',
+    motivo: 'Caixa é o dinheiro disponível na empresa, um bem do Ativo.',
     contrastes: {
       passivo: 'Caixa é Ativo: é dinheiro que a empresa tem, não algo que ela deve.',
       pl: 'Caixa é Ativo: é o dinheiro em si. O PL mostra a origem própria dos recursos (sócios e lucros retidos), não o dinheiro.',
@@ -441,7 +441,7 @@ var CONTAS = [
       receita: 'Clientes é Ativo, porque é o direito de receber pelas vendas a prazo. A Receita de vendas é o valor vendido no período e vai para a DRE.'
     } },
   { id: 'estoque', nome: 'Estoque de mercadorias', grupo: 'ativo', valor: 12000,
-    motivo: 'Estoque de mercadorias é Ativo: são bens que a empresa tem para vender.',
+    motivo: 'As mercadorias em estoque são bens que a empresa tem para vender, por isso ficam no Ativo.',
     contrastes: {
       despesa: 'Estoque de mercadorias é Ativo: a mercadoria ainda está na empresa. Ela só passa para o resultado quando é vendida, como custo das mercadorias vendidas.'
     } },
@@ -483,7 +483,7 @@ var CONTAS = [
     } },
 
   { id: 'capital', nome: 'Capital social', grupo: 'pl', valor: 20000,
-    motivo: 'Capital social é Patrimônio Líquido: é o que os sócios investiram na empresa.',
+    motivo: 'Capital social é o que os sócios investiram na empresa. Fica no Patrimônio Líquido.',
     contrastes: {
       passivo: 'Capital social é Patrimônio Líquido: é recurso dos sócios, não uma dívida com terceiros.',
       ativo: 'Capital social é Patrimônio Líquido: mostra que o recurso veio dos sócios. O dinheiro que eles entregaram está no Caixa, no Ativo.',
@@ -498,7 +498,7 @@ var CONTAS = [
     } },
 
   { id: 'receita-vendas', nome: 'Receita de vendas', grupo: 'receita', valor: null,
-    motivo: 'Receita de vendas é conta de resultado, do grupo Receita: mostra as vendas do período e vai para a DRE.',
+    motivo: 'Receita de vendas mostra o que a empresa vendeu no período. É conta de resultado, do grupo Receita, e vai para a DRE.',
     contrastes: {
       ativo: 'Receita de vendas é conta de resultado, do grupo Receita: é o valor vendido no período e vai para a DRE. O direito de receber pelas vendas a prazo é Clientes, no Ativo.',
       passivo: 'Receita de vendas é conta de resultado, do grupo Receita: não é uma obrigação. Se o cliente pagasse antes da entrega, aí sim seria Adiantamento de clientes, no Passivo.',

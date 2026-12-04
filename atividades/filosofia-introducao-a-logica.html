@@ -343,7 +343,7 @@
   <header>
     <h1>Validade e forma lógica</h1>
     <p class="disciplina">Introdução à Lógica · Filosofia (bacharelado)</p>
-    <p class="intro">Oito argumentos, um por tela. Em cada um, diga se ele é válido e qual é a sua forma lógica. Um argumento é válido quando é impossível que as premissas sejam verdadeiras e a conclusão falsa.</p>
+    <p class="intro">O quiz tem oito argumentos, um por tela. Em cada um, diga se ele é válido e qual é a sua forma lógica. Um argumento é válido quando é impossível que as premissas sejam verdadeiras e a conclusão falsa.</p>
   </header>
 
   <div class="barra">
@@ -552,7 +552,7 @@ const ITENS = [
     explicacao: 'A 1ª premissa só diz o que acontece se o aluno estudar. Ela não diz que estudar é o único caminho para a aprovação.',
     contraexemplo: {
       situacao: 'Ele já dominava o conteúdo e foi aprovado sem estudar.',
-      comentario: 'Nessa situação, as duas premissas são verdadeiras (a 1ª continua valendo e o aluno, de fato, não estudou), mas a conclusão é falsa: ele foi aprovado.',
+      comentario: 'A 1ª premissa continua valendo e o aluno, de fato, não estudou, então as duas premissas são verdadeiras. Só que ele foi aprovado, e a conclusão é falsa.',
       mundoSituacao: { P: false, Q: true },
       mesmaForma: {
         premissas: [
@@ -573,7 +573,7 @@ const ITENS = [
     conclusao: [V('está na estante', 'Q'), '.'],
     valido: true, forma: 'sd',
     chave: { P: 'o livro está na mesa', Q: 'o livro está na estante' },
-    explicacao: 'Se o livro está em um dos dois lugares e não está na mesa, só resta a estante. Não há situação com as duas premissas verdadeiras e a conclusão falsa.'
+    explicacao: 'Se o livro está em um dos dois lugares e não está na mesa, só resta a estante. Quem aceita as duas premissas não tem como recusar a conclusão.'
   },
   {
     n: 6, titulo: 'Porto Alegre na Bahia',
@@ -645,7 +645,7 @@ const DESAFIO = {
       porque: 'Com todas as premissas verdadeiras, a conclusão de um argumento válido não pode ser falsa: é exatamente isso que a definição de validade proíbe.'
     }
   ],
-  explicacao: 'Resposta: sim, desde que ao menos uma premissa seja falsa. É o que acontece no argumento 6: ele é válido (modus ponens) e a conclusão “Porto Alegre fica no Nordeste” é falsa; isso só é possível porque uma das premissas, “Porto Alegre fica na Bahia”, também é falsa. O argumento 3 é outro exemplo. O que a validade proíbe é só a combinação de premissas todas verdadeiras com conclusão falsa; por isso um argumento sólido nunca tem conclusão falsa.'
+  explicacao: 'Resposta: sim, desde que ao menos uma premissa seja falsa. É o que acontece no argumento 6. Ele é válido (modus ponens) e a conclusão “Porto Alegre fica no Nordeste” é falsa, o que só é possível porque uma das premissas, “Porto Alegre fica na Bahia”, também é falsa. O argumento 3 é outro exemplo. A validade só proíbe premissas todas verdadeiras com conclusão falsa, e por isso um argumento sólido nunca tem conclusão falsa.'
 };
 
 function formaPorId(id) {

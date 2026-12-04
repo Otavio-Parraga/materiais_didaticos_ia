@@ -711,11 +711,11 @@ function textosExplicacao() {
       " dos doentes (" + c(a.vp) + " VP), mas também dá positivo em " + formatarPctCompacto(100 - EXEMPLO.spPct) + " dos sadios (" + c(a.fp) +
       " FP). Dos " + c(a.positivos) + " positivos, só " + c(a.vp) + " têm a doença: VPP = " + c(a.vp) + "/" + c(a.positivos) + " ≈ " + pc(a.vpp) +
       ". Entre os " + c(a.negativos) + " negativos, " + c(a.vn) + " são sadios: VPN ≈ " + pc(a.vpn) + ".",
-    "Com prevalência de 50%, há " + c(b.doentes) + " doentes e " + c(b.sadios) + " sadios: " + c(b.vp) + " VP e " + c(b.fp) +
+    "Com prevalência de 50%, há " + c(b.doentes) + " doentes e " + c(b.sadios) + " sadios, com " + c(b.vp) + " VP e " + c(b.fp) +
       " FP. VPP = " + c(b.vp) + "/" + c(b.positivos) + " = " + pc(b.vpp) + ", e o VPN também é " + pc(b.vpn) + ".",
     "Sensibilidade, especificidade, RV+ (" + formatarCompacto(a.rvPos, 2) + ") e RV− (" + formatarRV(a.rvNeg) + ") são iguais nos dois casos, porque dependem só do teste. " +
-      "A diferença está no número de sadios que podem dar falso positivo: quando a doença é rara, até um teste bom gera mais falsos positivos do que verdadeiros positivos.",
-    "A mesma conta pela RV+: chance pré-teste × RV+ = chance pós-teste. Com 1%, a chance pré-teste é " + c(a.doentes) + ":" + c(a.sadios) +
+      "A diferença está no número de sadios que podem dar falso positivo. Quando a doença é rara, até um teste bom gera mais falsos positivos do que verdadeiros positivos.",
+    "A RV+ leva ao mesmo resultado, porque chance pré-teste × RV+ = chance pós-teste. Com 1%, a chance pré-teste é " + c(a.doentes) + ":" + c(a.sadios) +
       " (1:99); multiplicada por " + formatarCompacto(a.rvPos, 2) + " dá 9:99, ou seja, 9 em 108 ≈ " + pc(probPosTeste(1, a.rvPos)) +
       ". Com 50%, a chance pré-teste é 1:1; multiplicada por " + formatarCompacto(b.rvPos, 2) + " dá 9:1, ou seja, 9 em 10 = " + pc(probPosTeste(50, b.rvPos)) + "."
   ];

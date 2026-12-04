@@ -781,12 +781,12 @@ function textoMeta(registro) {
   return ' (a ' + fmtDistanciaFrase(registro.d) + ', altura enquadrada de ' + fmtMetros(registro.h) + ', plano médio).';
 }
 function textoConclusao(e) {
-  return 'Os dois quadros são plano médio: com 50 mm a ' + fmtDistanciaFrase(e[50].d) + ' (altura de ' + fmtMetros(e[50].h) +
+  return 'Os dois quadros são plano médio, com 50 mm a ' + fmtDistanciaFrase(e[50].d) + ' (altura de ' + fmtMetros(e[50].h) +
     ') e com 200 mm a ' + fmtDistanciaFrase(e[200].d) + ' (altura de ' + fmtMetros(e[200].h) + '). ' +
-    'Como a altura enquadrada é distância × 24 ÷ f, quadruplicar a distância focal (de 50 para 200 mm) pede quatro vezes a distância para manter o quadro: ' +
-    'cerca de 2 m com 50 mm e cerca de 8 m com 200 mm dão a mesma altura, ' + fmtMetros(alturaArredondada(2, 50)) + '. ' +
-    'A escala do plano é a mesma, mas o ângulo de visão muda: ' + fmtGraus(anguloHorizontal(50)) + ' contra ' + fmtGraus(anguloHorizontal(200)) +
-    ' na horizontal. Compare o cone na vista de cima nos dois casos.';
+    'Como a altura enquadrada é distância × 24 ÷ f, quadruplicar a distância focal (de 50 para 200 mm) pede quatro vezes a distância para manter o quadro. ' +
+    'Por isso, cerca de 2 m com 50 mm e cerca de 8 m com 200 mm dão a mesma altura, ' + fmtMetros(alturaArredondada(2, 50)) + '. ' +
+    'Com a mesma escala de plano, o ângulo de visão horizontal cai de ' + fmtGraus(anguloHorizontal(50)) + ' para ' + fmtGraus(anguloHorizontal(200)) +
+    '. Compare o cone na vista de cima nos dois casos.';
 }
 
 /* --- geometria dos desenhos --- */

@@ -363,9 +363,9 @@ footer p { margin: 0; }
     <h3>O pH crítico do esmalte</h3>
     <p>O esmalte é formado principalmente por hidroxiapatita. Abaixo de um pH de cerca de 5,5, o fluido do biofilme fica subsaturado em relação a esse mineral e predomina a desmineralização: cálcio e fosfato saem do esmalte. Acima de 5,5, predomina a remineralização. O valor exato varia com as concentrações de cálcio e fosfato na saliva e no biofilme.</p>
     <h3>A saliva como tampão</h3>
-    <p>A saliva dilui e remove o açúcar da boca e neutraliza os ácidos. O principal tampão é o bicarbonato: ele reage com os íons H⁺ e forma ácido carbônico, que se decompõe em água e gás carbônico (HCO₃⁻ + H⁺ → H₂CO₃ → H₂O + CO₂). Quanto maior o fluxo salivar, maior a concentração de bicarbonato. A saliva também fornece cálcio e fosfato para repor o mineral perdido. Com fluxo reduzido (por exemplo, por efeito de alguns medicamentos ou após radioterapia de cabeça e pescoço), a recuperação do pH fica mais lenta: no modelo, 115 min em vez de 55 min.</p>
+    <p>A saliva dilui e remove o açúcar da boca e neutraliza os ácidos. O principal tampão é o bicarbonato: ele reage com os íons H⁺ e forma ácido carbônico, que se decompõe em água e gás carbônico (HCO₃⁻ + H⁺ → H₂CO₃ → H₂O + CO₂). Quanto maior o fluxo salivar, maior a concentração de bicarbonato. A saliva também fornece cálcio e fosfato para repor o mineral perdido. Com fluxo reduzido (por exemplo, por efeito de alguns medicamentos ou após radioterapia de cabeça e pescoço), a recuperação do pH fica mais lenta. No modelo, ela leva 115 min em vez de 55 min.</p>
     <h3>O flúor</h3>
-    <p>O flúor presente na saliva e no fluido do biofilme, em baixa concentração e de forma constante (por exemplo, com o uso de dentifrício fluoretado), favorece a remineralização: quando o pH volta a subir, ajuda a repor o mineral perdido na forma de hidroxiapatita fluoretada ou fluorapatita, menos solúveis em ácido. Também reduz a perda de mineral durante as quedas. O flúor não impede que as bactérias produzam ácido, por isso não anula o efeito da frequência de açúcar.</p>
+    <p>O flúor presente na saliva e no fluido do biofilme, em baixa concentração e de forma constante (por exemplo, com o uso de dentifrício fluoretado), favorece a remineralização. Quando o pH volta a subir, ele ajuda a repor o mineral perdido na forma de hidroxiapatita fluoretada ou fluorapatita, menos solúveis em ácido. Durante as quedas, reduz a perda de mineral. O flúor não impede que as bactérias produzam ácido, por isso não anula o efeito da frequência de açúcar.</p>
     <h3>Frequência pesa mais que quantidade</h3>
     <p>Em cada exposição, o pH do biofilme cai até perto do mínimo, seja a porção grande ou pequena. Cada nova queda soma mais minutos abaixo do pH crítico. Por isso, dividir o mesmo açúcar em vários lanches, ou beber um refrigerante aos golinhos, é pior do que concentrá-lo nas refeições.</p>
     <h3>O modelo desta página</h3>
@@ -660,7 +660,7 @@ var QUIZ = [
     enunciado: 'Ana e Bruno consomem a mesma quantidade total de açúcar por dia, com saliva normal. Ana concentra o açúcar nas 3 refeições; Bruno divide a mesma quantidade entre as 3 refeições e 4 lanches. Pelo modelo, o que acontece?',
     opcoes: [
       { texto: 'Ana passa mais tempo abaixo do pH crítico, porque cada refeição leva mais açúcar.', correta: false,
-        porque: 'No modelo, o pH cai até 5,0 em toda exposição, seja a porção grande ou pequena. Concentrar o açúcar não aumenta o número de quedas.' },
+        porque: 'No modelo, o pH cai até 5,0 em toda exposição, e o tamanho da porção não muda isso. Concentrar o açúcar não aumenta o número de quedas.' },
       { texto: 'Os dois passam o mesmo tempo, porque a quantidade total de açúcar é igual.', correta: false,
         porque: 'O tempo abaixo de 5,5 depende de quantas vezes o pH cai, não do total de açúcar. Compare os cenários de 3 refeições e de 3 refeições + 4 lanches.' },
       { texto: 'Bruno passa cerca de 2,3 vezes mais tempo abaixo do pH crítico: cerca de 117 min contra 50 min.', correta: true,
@@ -680,7 +680,7 @@ var QUIZ = [
       { texto: 'Porque a saliva deixa de ser produzida enquanto a pessoa bebe.', correta: false,
         porque: 'A saliva continua tamponando; ela só não tem tempo suficiente entre um gole e outro.' },
       { texto: 'Porque o pH crítico do esmalte sobe durante as exposições.', correta: false,
-        porque: 'O pH crítico é uma propriedade do mineral (≈ 5,5 para a hidroxiapatita) e não sobe com as exposições. O que muda é o pH do biofilme.' }
+        porque: 'O pH crítico é uma propriedade do mineral (≈ 5,5 para a hidroxiapatita) e não sobe com as exposições; elas alteram só o pH do biofilme.' }
     ],
     explicacao: 'Depois de cada gole, o pH desce até 5,0 em pouco mais de 1 min e começa a subir, mas o gole seguinte chega antes de ele passar de 5,5 (fica perto de 5,45). O tempo abaixo do pH crítico vira um bloco contínuo de cerca de 133 min, e o dia fecha com cerca de 183 min.'
   },

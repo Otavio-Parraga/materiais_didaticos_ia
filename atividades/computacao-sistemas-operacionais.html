@@ -470,12 +470,12 @@ var EXEMPLOS = {
 };
 
 var ALGORITMOS = {
-  fcfs: { nome: "FCFS", regra: "FCFS: atende na ordem de chegada (empate na chegada: o de menor número). Não preemptivo: cada processo roda até terminar." },
+  fcfs: { nome: "FCFS", regra: "FCFS: atende na ordem de chegada e, no empate, o de menor número. Não é preemptivo, então cada processo roda até terminar." },
   sjf: { nome: "SJF", regra: "SJF não preemptivo: quando a CPU fica livre, escolhe, entre os processos que já chegaram, o de menor burst. Em caso de empate, vai quem chegou antes e, depois, o de menor número." },
   rr: { nome: "Round Robin", regra: "Round Robin: fila circular. Cada processo roda no máximo um quantum e, se não terminou, volta para o fim da fila. Processos que chegam no mesmo instante em que um quantum termina entram na fila antes do processo que saiu da CPU." }
 };
 
-var REGRA_GERAL = "Com a fila vazia, a CPU fica ociosa até a próxima chegada. A simulação ignora o tempo de troca de contexto.Turnaround = término − chegada; espera = turnaround − burst. O número do processo é a ordem dele na tabela.";
+var REGRA_GERAL = "Com a fila vazia, a CPU fica ociosa até a próxima chegada. A simulação ignora o tempo de troca de contexto. Turnaround = término − chegada; espera = turnaround − burst. O número do processo é a ordem dele na tabela.";
 
 function nomeAlgoritmo(alg, quantum) {
   if (alg === "rr") return "Round Robin (quantum " + quantum + ")";
@@ -807,9 +807,9 @@ var QUIZ = [
   {
     pergunta: "Qual algoritmo minimiza a espera média no Exemplo A?",
     opcoes: [
-      { texto: "FCFS", correta: false, retorno: "No FCFS, P2 e P3 esperam P1 inteiro: espera média 17, a maior das três." },
+      { texto: "FCFS", correta: false, retorno: "No FCFS, P2 e P3 esperam P1 inteiro, e a espera média fica em 17, a maior das três." },
       { texto: "SJF", correta: true, retorno: "" },
-      { texto: "Round Robin com quantum 4", correta: false, retorno: "O Round Robin dá 17/3 ≈ 5,67: melhor que o FCFS, mas P2 e P3 ainda esperam a primeira fatia de P1." },
+      { texto: "Round Robin com quantum 4", correta: false, retorno: "O Round Robin dá 17/3 ≈ 5,67. É melhor que o FCFS, mas P2 e P3 ainda esperam a primeira fatia de P1." },
       { texto: "Os três dão a mesma espera média", correta: false, retorno: "A ordem de atendimento muda a espera: 17 no FCFS, 3 no SJF e 5,67 no Round Robin com quantum 4." }
     ],
     explicacao: "O SJF atende P2 e P3 (burst 3) antes de P1 (burst 24): esperas 6, 0 e 3, média 3. Com todos chegando juntos, pôr os curtos na frente dá a menor espera média possível."
@@ -817,12 +817,12 @@ var QUIZ = [
   {
     pergunta: "O que acontece com o Round Robin se o quantum for maior que todos os bursts?",
     opcoes: [
-      { texto: "Funciona como SJF, porque os processos curtos terminam primeiro", correta: false, retorno: "O Round Robin não olha o burst: continua atendendo na ordem da fila, sem reordenar pelo tamanho." },
+      { texto: "Funciona como SJF, porque os processos curtos terminam primeiro", correta: false, retorno: "O Round Robin não olha o burst. Ele continua atendendo na ordem da fila, sem reordenar pelo tamanho." },
       { texto: "Funciona como FCFS: cada processo roda até terminar, na ordem da fila", correta: true, retorno: "" },
       { texto: "A CPU fica ociosa até completar o quantum de cada processo", correta: false, retorno: "Quando um processo termina antes do fim do quantum, o escalonador escolhe o próximo na hora; o resto do quantum não é desperdiçado." },
-      { texto: "A espera média passa a ser sempre a menor possível", correta: false, retorno: "Ela fica igual à do FCFS, que pode ser alta: no Exemplo B, o Round Robin com quantum 5 dá 4, enquanto o SJF dá 3,25." }
+      { texto: "A espera média passa a ser sempre a menor possível", correta: false, retorno: "Ela fica igual à do FCFS, que pode ser alta. No Exemplo B, o Round Robin com quantum 5 dá 4, enquanto o SJF dá 3,25." }
     ],
-    explicacao: "Nenhum processo esgota o quantum, então ninguém volta para a fila: cada um roda até terminar, na ordem de chegada. No Exemplo B (bursts até 5), o Round Robin com quantum 5 produz o mesmo Gantt do FCFS e a mesma espera média, 4."
+    explicacao: "Nenhum processo esgota o quantum, então ninguém volta para a fila e cada um roda até terminar, na ordem de chegada. No Exemplo B (bursts até 5), o Round Robin com quantum 5 produz o mesmo Gantt do FCFS e a mesma espera média, 4."
   },
   {
     pergunta: "Por que a espera média do FCFS é alta no Exemplo A?",
@@ -1033,7 +1033,7 @@ var QUIZ = [
       var certo = procs[sim.passos[estado.passo - 1].escolhido].nome;
       fb.innerHTML = r.correto
         ? '<span class="veredito">Correto.</span> ' + esc(certo) + " foi para a CPU."
-        : '<span class="veredito">Ainda não.</span> Você escolheu ' + esc(procs[r.escolha].nome) + ": " + esc(r.motivo) + ". Quem foi para a CPU: " + esc(certo) + ".";
+        : '<span class="veredito">Ainda não.</span> ' + esc(r.motivo) + ". Quem foi para a CPU: " + esc(certo) + ".";
     } else {
       fb.hidden = true;
       fb.innerHTML = "";

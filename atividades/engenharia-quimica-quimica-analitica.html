@@ -771,7 +771,7 @@ function unidadePH(d) {
 
 var RESUMO = [
   "Com 0,100 mol/L, o HCl (ácido forte) está todo ionizado e começa em pH 1,00; o ácido acético (fraco, Ka = 1,8 × 10⁻⁵) ioniza pouco e começa em pH ≈ 2,88.",
-  "Antes da equivalência, no HCl o pH vem do H⁺ que sobra; no ácido acético o NaOH forma acetato e o frasco passa a ter HA e A⁻ juntos.",
+  "Antes da equivalência, o pH do HCl vem do H⁺ que sobra. No ácido acético, o NaOH forma acetato e o frasco passa a ter HA e A⁻ juntos.",
   "Com HA e A⁻ juntos, a solução é um tampão: pH = pKa + log([A⁻]/[HA]) muda pouco. Na meia-equivalência, [HA] = [A⁻] e pH = pKa ≈ 4,74.",
   "Na equivalência (Veq = Ca·Va/Cb), com HCl sobra NaCl e o pH é 7,00; com ácido acético sobra acetato, uma base fraca, e o pH é básico, ≈ 8,72.",
   "A faixa de viragem do indicador precisa cair dentro do salto, perto do pH de equivalência. Para ácido acético, a fenolftaleína serve e o alaranjado de metila, não."
@@ -788,13 +788,13 @@ var QUESTOES = [
     enunciado: "Na titulação de ácido acético (Ka = 1,8 × 10⁻⁵) com NaOH, qual é o pH na meia-equivalência (Vb = Veq/2)?",
     opcoes: ["≈ 2,88", "≈ 4,74, igual ao pKa", "7,00", "≈ 8,72"],
     correta: 1,
-    explicacao: "Na meia-equivalência metade do HA virou A⁻, então [HA] = [A⁻]. Pela equação de Henderson-Hasselbalch, pH = pKa + log([A⁻]/[HA]) = pKa + log 1 = pKa = −log(1,8 × 10⁻⁵) ≈ 4,74. É o centro da região tampão. O valor 2,88 é o pH antes de adicionar base."
+    explicacao: "Na meia-equivalência metade do HA virou A⁻, então [HA] = [A⁻]. Pela equação de Henderson-Hasselbalch, pH = pKa + log([A⁻]/[HA]) = pKa + log 1 = pKa = −log(1,8 × 10⁻⁵) ≈ 4,74. É o centro da região tampão. Já 2,88 é o pH antes de adicionar base."
   },
   {
     enunciado: "Qual indicador é adequado para titular ácido acético com NaOH?",
     opcoes: ["Fenolftaleína", "Alaranjado de metila", "Qualquer um serve"],
     correta: 0,
-    explicacao: "Fenolftaleína, porque sua faixa de viragem (pH 8,2 a 10,0) contém o pH de equivalência ≈ 8,7 e fica dentro do salto: com 0,100 mol/L o erro é menor que 0,1 mL. O alaranjado de metila (3,1 a 4,4) muda de cor ainda na região tampão, por volta de 7,8 mL, cerca de 17 mL antes da equivalência. Por isso não é verdade que qualquer um serve: com ácido fraco o salto é menor e fica em pH básico."
+    explicacao: "Fenolftaleína, porque sua faixa de viragem (pH 8,2 a 10,0) contém o pH de equivalência ≈ 8,7 e fica dentro do salto: com 0,100 mol/L o erro é menor que 0,1 mL. O alaranjado de metila (3,1 a 4,4) muda de cor ainda na região tampão, por volta de 7,8 mL, cerca de 17 mL antes da equivalência. Com ácido fraco o salto é menor e fica em pH básico, por isso não é verdade que qualquer um serve."
   }
 ];
 /* ==================== FIM DA LÓGICA PURA ==================== */
@@ -982,7 +982,7 @@ var QUESTOES = [
 
   function atualizarPorque(pH) {
     var sl = cache.salto;
-    $("salto-texto").textContent = "Com a montagem atual: de " + formatar(sl.longe.de, 2) + " a " + formatar(sl.longe.ate, 2) + " mL (10 % a 90 % de Veq, " + formatar(sl.longe.dV, 2) + " mL de base) o pH vai de " + formatar(sl.longe.pHde, 2) + " a " + formatar(sl.longe.pHate, 2) + ". De " + formatar(sl.perto.de, 2) + " a " + formatar(sl.perto.ate, 2) + " mL (só " + formatar(sl.perto.dV, 2) + " mL em torno de Veq) ele vai de " + formatar(sl.perto.pHde, 2) + " a " + formatar(sl.perto.pHate, 2) + ".";
+    $("salto-texto").textContent = "Com a montagem atual, de " + formatar(sl.longe.de, 2) + " a " + formatar(sl.longe.ate, 2) + " mL (10 % a 90 % de Veq, " + formatar(sl.longe.dV, 2) + " mL de base) o pH vai de " + formatar(sl.longe.pHde, 2) + " a " + formatar(sl.longe.pHate, 2) + ". De " + formatar(sl.perto.de, 2) + " a " + formatar(sl.perto.ate, 2) + " mL (só " + formatar(sl.perto.dV, 2) + " mL em torno de Veq) ele vai de " + formatar(sl.perto.pHde, 2) + " a " + formatar(sl.perto.pHate, 2) + ".";
     var dp = variacaoProxima(estado.acido, estado.Ca, estado.Va, estado.Cb, estado.Vb, 0.1);
     $("sensibilidade-texto").textContent = "No ponto atual (" + formatar(estado.Vb, 2) + " mL, pH " + formatar(pH, 2) + "), mais 0,10 mL de NaOH mudaria o pH em " + formatar(dp, 2) + " " + unidadePH(dp) + ".";
   }

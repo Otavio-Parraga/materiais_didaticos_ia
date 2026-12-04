@@ -346,7 +346,7 @@ table.analise td.vazio { color: var(--muted); }
   <header>
     <h1>Análise sintática passo a passo</h1>
     <p class="disciplina">Sintaxe da Oração · Letras (Língua Portuguesa)</p>
-    <p class="lead">Seis orações simples, analisadas sempre na mesma ordem: verbo, sujeito, predicação, complementos e adjuntos adverbiais. A função de cada termo depende da relação dele com o verbo, e não da palavra isolada.</p>
+    <p class="lead">Você vai analisar seis orações simples, sempre na mesma ordem: verbo, sujeito, predicação, complementos e adjuntos adverbiais. A função de cada termo depende da relação dele com o verbo, e não da palavra isolada.</p>
   </header>
 
   <div class="ferramentas">
@@ -502,22 +502,22 @@ var FRASES = [
         errosFuncao: {
           oi: 'Objeto indireto se liga ao verbo por preposição, e “o trabalho” não tem preposição.',
           ps: '“o trabalho” não é uma característica atribuída ao sujeito; é aquilo que os alunos entregaram.',
-          po: '“o trabalho” não atribui característica a outro termo; é o próprio objeto da ação de entregar.',
+          po: '“o trabalho” é o próprio objeto da ação de entregar e não atribui característica a outro termo.',
           ap: 'Agente da passiva só existe na voz passiva (em geral introduzido por “por”); aqui a voz é ativa.'
         } },
       { id: 'f1-oi', txt: 'ao professor', classe: 'preposicionado', papel: 'comp', funcao: 'oi', rotulo: 'objeto indireto',
         msgSujeito: '“ao professor” vem com preposição e indica a quem se entregou; não é quem pratica a ação.',
-        ok: '“ao professor” é objeto indireto: completa o verbo com a preposição “a” (a + o).',
+        ok: '“ao professor” completa o verbo com a preposição “a” (a + o), por isso é objeto indireto.',
         errosFuncao: {
           od: '“ao professor” vem com a preposição “a” (a + o), exigida pelo verbo: entrega-se algo a alguém; por isso não é objeto direto.',
           ps: '“ao professor” não é uma característica atribuída aos alunos; indica a quem eles entregaram.',
-          po: '“ao professor” não atribui característica a “o trabalho”; indica a quem se entregou.',
+          po: 'Predicativo do objeto atribui uma característica ao objeto, e “ao professor” só indica a quem se entregou.',
           ap: 'Agente da passiva só existe na voz passiva (em geral introduzido por “por”); aqui a voz é ativa.'
         } },
       { id: 'f1-adj', txt: 'ontem', classe: 'adverbio', papel: 'adj', adj: 'tempo', rotulo: 'adjunto adverbial de tempo',
         msgSujeito: '“ontem” indica uma circunstância da ação; não responde a “quem ou o que entregaram?”.',
         msgComp: '“ontem” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
-        ok: '“ontem” é adjunto adverbial de tempo: responde a “quando?”.',
+        ok: 'Entregaram quando? Ontem. É um adjunto adverbial de tempo.',
         errosAdj: {
           lugar: '“ontem” não responde a “onde?”; responde a “quando?”.',
           intensidade: '“ontem” não indica grau nem intensidade; responde a “quando?”.'
@@ -529,7 +529,7 @@ var FRASES = [
     msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que entregaram?”.',
     msgSem: 'Oração sem sujeito só ocorre com verbo impessoal, como os que indicam fenômenos da natureza; “entregar” tem quem pratique a ação.',
     predicacao: 'vtdi',
-    okPredicacao: '“entregaram” é transitivo direto e indireto: pede um complemento sem preposição e outro com preposição.',
+    okPredicacao: '“entregaram” é transitivo direto e indireto, porque pede dois complementos, um sem preposição e outro com preposição.',
     errosPredicacao: {
       vi: '“entregar” não tem sentido completo sozinho: quem entrega, entrega algo a alguém.',
       vtd: 'Além de “o trabalho”, sem preposição, há um complemento com preposição: “ao professor”.',
@@ -554,7 +554,7 @@ var FRASES = [
       { id: 'f2-v', txt: 'parecia', classe: 'verbo', papel: 'verbo' },
       { id: 'f2-ps', txt: 'difícil', classe: 'adjetivo', papel: 'comp', funcao: 'ps', rotulo: 'predicativo do sujeito',
         msgSujeito: '“difícil” é a característica atribuída a algo, não aquilo de que se fala; procure quem ou o que parecia difícil.',
-        ok: '“difícil” é predicativo do sujeito: característica atribuída a “A prova” pelo verbo de ligação.',
+        ok: '“difícil” é predicativo do sujeito. O verbo de ligação atribui essa característica a “A prova”.',
         errosFuncao: {
           od: 'Verbo de ligação não tem objeto direto: “difícil” atribui uma característica ao sujeito, “A prova”, e esse é o papel do predicativo.',
           oi: 'Verbo de ligação não tem objeto, e “difícil” nem tem preposição: ele caracteriza o sujeito, como predicativo.',
@@ -562,7 +562,7 @@ var FRASES = [
           ap: 'Não há voz passiva nem termo com “por”; “difícil” caracteriza o sujeito.'
         } }
     ],
-    okVerbo: '“parecia” é o verbo: varia em tempo e pessoa.',
+    okVerbo: '“parecia” é o verbo, a palavra que varia em tempo e pessoa (parece, pareciam).',
     sujeito: { tipo: 'termo', termo: 'f2-suj' },
     okSujeito: '“A prova” é o sujeito: é dela que se diz que parecia difícil.',
     msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que parecia?”.',
@@ -591,7 +591,7 @@ var FRASES = [
       { id: 'f3-int', txt: 'muito', classe: 'adverbio', papel: 'adj', adj: 'intensidade', rotulo: 'adjunto adverbial de intensidade',
         msgSujeito: '“muito” indica a intensidade da chuva, uma circunstância; não é quem ou o que choveu.',
         msgComp: '“muito” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
-        ok: '“muito” é adjunto adverbial de intensidade: indica quanto choveu.',
+        ok: '“muito” é adjunto adverbial de intensidade e indica quanto choveu.',
         errosAdj: {
           tempo: '“muito” não responde a “quando?”; indica o grau, quanto choveu.',
           lugar: '“muito” não responde a “onde?”; indica o grau, quanto choveu.'
@@ -599,7 +599,7 @@ var FRASES = [
       { id: 'f3-lug', txt: 'em Porto Alegre', classe: 'preposicionado', papel: 'adj', adj: 'lugar', rotulo: 'adjunto adverbial de lugar',
         msgSujeito: '“em Porto Alegre” vem com preposição e indica onde choveu; não é quem ou o que choveu.',
         msgComp: '“em Porto Alegre” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
-        ok: '“em Porto Alegre” é adjunto adverbial de lugar: responde a “onde?”.',
+        ok: 'Choveu onde? Em Porto Alegre. É um adjunto adverbial de lugar.',
         errosAdj: {
           tempo: '“em Porto Alegre” não responde a “quando?”; responde a “onde?”.',
           intensidade: '“em Porto Alegre” não indica grau nem intensidade; responde a “onde?”.'
@@ -611,7 +611,7 @@ var FRASES = [
     msgOculto: 'Não há sujeito oculto: a desinência de “choveu” não remete a nenhum ser que pratique a ação de chover.',
     msgSem: '',
     predicacao: 'vi',
-    okPredicacao: '“choveu” é intransitivo: tem sentido completo sem complemento.',
+    okPredicacao: '“choveu” tem sentido completo sem complemento, então é intransitivo.',
     errosPredicacao: {
       vtd: 'Não há complemento sem preposição: “muito” e “em Porto Alegre” só acrescentam circunstâncias.',
       vti: '“em Porto Alegre” tem preposição, mas indica lugar, uma circunstância; não é complemento exigido pelo verbo.',
@@ -672,7 +672,7 @@ var FRASES = [
       { id: 'f5-v', txt: 'consideraram', classe: 'verbo', papel: 'verbo' },
       { id: 'f5-od', txt: 'o réu', classe: 'nominal', papel: 'comp', funcao: 'od', rotulo: 'objeto direto',
         msgSujeito: '“o réu” é quem foi considerado, não quem considerou; procure o termo que concorda com “consideraram”.',
-        ok: '“o réu” é objeto direto: completa o verbo sem preposição.',
+        ok: '“o réu” completa “consideraram” sem preposição. É objeto direto.',
         errosFuncao: {
           oi: '“o réu” não tem preposição: os jurados consideraram alguém, diretamente.',
           ps: '“o réu” não é característica dos jurados; é quem eles consideraram.',
@@ -681,7 +681,7 @@ var FRASES = [
         } },
       { id: 'f5-po', txt: 'inocente', classe: 'adjetivo', papel: 'comp', funcao: 'po', rotulo: 'predicativo do objeto',
         msgSujeito: '“inocente” é uma característica atribuída a alguém, não quem pratica a ação de considerar.',
-        ok: '“inocente” é predicativo do objeto: característica atribuída a “o réu”.',
+        ok: '“inocente” é predicativo do objeto, porque atribui uma característica a “o réu”.',
         errosFuncao: {
           od: '“inocente” não é quem os jurados consideraram, e sim a característica que atribuíram ao réu.',
           oi: '“inocente” não tem preposição nem indica a quem; é uma característica do réu.',
@@ -689,7 +689,7 @@ var FRASES = [
           ap: 'Não há voz passiva nem “por”; “inocente” é uma característica atribuída ao réu.'
         } }
     ],
-    okVerbo: '“consideraram” é o verbo: indica a ação e varia em tempo e pessoa.',
+    okVerbo: '“consideraram” indica a ação dos jurados e varia em tempo e pessoa. É o verbo.',
     sujeito: { tipo: 'termo', termo: 'f5-suj' },
     okSujeito: '“Os jurados” é o sujeito e concorda com “consideraram”.',
     msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que consideraram?”.',
@@ -719,7 +719,7 @@ var FRASES = [
       { id: 'f6-v', txt: 'foi escrito', classe: 'verbo', papel: 'verbo', locucao: true },
       { id: 'f6-ap', txt: 'por Machado de Assis', classe: 'preposicionado', papel: 'comp', funcao: 'ap', rotulo: 'agente da passiva',
         msgSujeito: '“por Machado de Assis” indica quem praticou a ação, mas, na voz passiva, o sujeito é o termo que sofre a ação e concorda com “foi escrito”.',
-        ok: '“por Machado de Assis” é agente da passiva: indica quem pratica a ação na voz passiva.',
+        ok: '“por Machado de Assis” é agente da passiva, o termo que indica quem pratica a ação na voz passiva.',
         errosFuncao: {
           od: '“por Machado de Assis” vem com a preposição “por” e indica quem praticou a ação; não é objeto direto.',
           oi: 'Na voz passiva, o termo com “por” que indica quem praticou a ação não é objeto indireto.',

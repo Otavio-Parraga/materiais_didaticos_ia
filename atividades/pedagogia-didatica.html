@@ -614,10 +614,10 @@ function comentariosDoPlano(nObj, nAtiv, nAval) {
 
   if (nAval < nObj) {
     lista.push({ tipo: 'abaixo', alvo: 'avaliacao', titulo: 'Avaliação abaixo do objetivo.',
-      texto: 'A avaliação (' + rotuloNivel(nAval) + ') exige menos que o objetivo (' + obj + '): ela não verifica o que se pretendia ensinar.' });
+      texto: 'O objetivo está no ' + obj + ', e a avaliação fica no ' + rotuloNivel(nAval) + '. Assim, ela não verifica o que se pretendia ensinar.' });
   } else if (nAval > nObj) {
     lista.push({ tipo: 'acima', alvo: 'avaliacao', titulo: 'Avaliação acima do objetivo.',
-      texto: 'A avaliação (' + rotuloNivel(nAval) + ') exige mais que o objetivo (' + obj + '): cobra-se dos alunos algo que não foi planejado.' });
+      texto: 'O objetivo está no ' + obj + ', mas a avaliação sobe até o ' + rotuloNivel(nAval) + ', e cobra dos alunos algo que não foi planejado.' });
   } else {
     lista.push({ tipo: 'ok', alvo: 'avaliacao', titulo: 'Avaliação no nível do objetivo.',
       texto: 'A avaliação (' + rotuloNivel(nAval) + ') verifica o mesmo processo que o objetivo pede.' });
@@ -625,7 +625,7 @@ function comentariosDoPlano(nObj, nAtiv, nAval) {
 
   if (nAtiv === nAval && nAtiv !== nObj) {
     lista.push({ tipo: 'nota', alvo: 'plano', titulo: 'Atividade e avaliação combinam entre si, mas não com o objetivo.',
-      texto: 'As duas estão no ' + rotuloNivel(nAtiv) + ', e o objetivo está no ' + obj + '. No alinhamento construtivo, a referência é o objetivo: por isso o plano conta como desalinhado.' });
+      texto: 'As duas estão no ' + rotuloNivel(nAtiv) + ', e o objetivo está no ' + obj + '. No alinhamento construtivo, a referência é o objetivo, e por isso o plano conta como desalinhado.' });
   }
   return lista;
 }

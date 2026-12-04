@@ -625,8 +625,8 @@ function mensagemSugestao(res, hexAntes, lAntes) {
     return 'Não foi possível chegar a 4,5:1 mudando só a claridade do texto.';
   }
   return 'Texto ' + (res.direcao === 'escurecer' ? 'escurecido' : 'clareado') + ' de ' + hexAntes + ' para ' + res.hex +
-    ', com o mesmo matiz: claridade de ' + formatarNumero(lAntes, 1) + '% para ' + formatarNumero(res.hsl.l, 1) +
-    '%. Nova razão: ' + formatarRazao(res.razao) + '.';
+    ', com o mesmo matiz (claridade de ' + formatarNumero(lAntes, 1) + '% para ' + formatarNumero(res.hsl.l, 1) +
+    '%). A nova razão é ' + formatarRazao(res.razao) + '.';
 }
 
 function fraseResumo(razao) {
@@ -651,7 +651,7 @@ function verificarDesafio(rgb) {
     return com('neutro', hex + ' é um tom neutro (preto, branco ou cinza), sem matiz. Volte a um laranja, como #FF8C00, e mude só a claridade.');
   }
   if (h < DESAFIO.matizMin || h > DESAFIO.matizMax) {
-    return com('matiz', hex + ' tem matiz de ' + h + '°, fora da faixa dos laranjas (de 15° a 45°). Mantenha o matiz e mude só a claridade.');
+    return com('matiz', hex + ' tem matiz de ' + h + '°, fora da faixa dos laranjas (de 15° a 45°). Parta de um matiz dentro dessa faixa, como o de #FF8C00, e ajuste a claridade.');
   }
   if (s < DESAFIO.saturacaoMin) {
     return com('saturacao', hex + ' tem saturação de ' + s + '% e fica acinzentado. Para parecer laranja, use pelo menos 60%.');

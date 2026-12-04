@@ -705,8 +705,8 @@ function linhasExplicacao(p, m) {
   m = m || calcular(p);
   return [
     'Eliminação de 1ª ordem: k = 0,693 / t½ = ' + formatar(m.k, 3) + ' h⁻¹. A cada meia-vida (' + formatarHoras(p.meiaVida) + ' h), a concentração cai pela metade, qualquer que seja a dose.',
-    'Cada dose soma C0 = Dose / Vd = ' + formatar(m.c0, 1) + ' mg/L ao que restou das anteriores; o acúmulo para quando o que é eliminado em um intervalo se iguala ao que entra: R = 1 / (1 − e^(−k·τ)) = ' + formatar(m.R, 2) + '.',
-    'O tempo até o equilíbrio depende só da meia-vida: 4 t½ = ' + formatarHoras(m.t94) + ' h (≈ 93,8%) e 5 t½ = ' + formatarHoras(m.t97) + ' h (≈ 96,9%); mudar a dose ou o intervalo não altera esse tempo.',
+    'Cada dose soma C0 = Dose / Vd = ' + formatar(m.c0, 1) + ' mg/L ao que restou das anteriores. O acúmulo para quando o que sai em um intervalo se iguala ao que entra, com fator de acúmulo R = 1 / (1 − e^(−k·τ)) = ' + formatar(m.R, 2) + '.',
+    'O tempo até o equilíbrio depende só da meia-vida: 4 t½ = ' + formatarHoras(m.t94) + ' h (≈ 93,8%) e 5 t½ = ' + formatarHoras(m.t97) + ' h (≈ 96,9%). Mudar a dose ou o intervalo não altera esse tempo.',
     'Cmédia,ss = Dose / (CL · τ) = ' + formatar(m.cmed, 1) + ' mg/L depende só da dose por unidade de tempo, por isso a mesma dose diária dá a mesma média. Intervalos maiores aumentam a distância entre pico (' + formatar(m.cmax, 1) + ') e vale (' + formatar(m.cmin, 1) + ' mg/L).',
     'Uma dose de ataque de Dose × R = ' + formatar(m.doseAtaque, 0) + ' mg leva a concentração ao pico de equilíbrio já na primeira dose. Daí em diante, cada dose só repõe o que foi eliminado.'
   ];

@@ -111,7 +111,7 @@ b { font-weight: 600; }
 
 <header class="abertura">
   <h1>Recursos para o Moodle</h1>
-  <p class="lead">Nove exemplos de arquivos que a IA gera e que entram no Moodle, do banco de questões ao pacote SCORM. Todos tratam do mesmo tema, escalas pentatônicas e intervalos, para facilitar a comparação entre os formatos.</p>
+  <p class="lead">Nove exemplos de arquivos que a IA gera e que entram no Moodle, como um banco de questões ou um pacote SCORM. Todos tratam do mesmo tema, escalas pentatônicas e intervalos, o que facilita comparar os formatos.</p>
   <p class="mais">Cada exemplo traz o arquivo para baixar, o passo a passo para subir no Moodle e um prompt para pedir à IA o mesmo tipo de arquivo sobre o seu conteúdo.</p>
   <nav aria-label="Os nove exemplos">
     <ol class="indice">
@@ -134,7 +134,7 @@ b { font-weight: 600; }
   <p class="ex">Exemplo 1</p>
   <h2 id="h-gift" data-curto="Questões em GIFT">Questões em GIFT</h2>
   <p class="onde">No Moodle: Banco de questões › Importar › GIFT, depois Questionário</p>
-  <p class="desc">Um banco de 16 questões em GIFT, um formato de texto simples que o Moodle importa direto para o banco de questões. Traz sete tipos de questão, com feedback em cada alternativa, em duas subcategorias: Intervalos e Pentatônicas.</p>
+  <p class="desc">O arquivo traz 16 questões em GIFT, um formato de texto simples que o Moodle importa direto para o banco de questões. As questões são de sete tipos, têm feedback em cada alternativa e ficam em duas subcategorias: Intervalos e Pentatônicas.</p>
 
   <ul class="arquivos">
     <li>
@@ -147,12 +147,12 @@ b { font-weight: 600; }
     <li>No curso, abra <b>Mais › Banco de questões</b>.</li>
     <li>No menu suspenso do topo da página (o que mostra “Questões”), escolha <b>Importar</b>.</li>
     <li>Em <b>Formato de arquivo</b>, marque <b>GIFT</b>.</li>
-    <li>Em <b>Geral</b>, marque <b>Obter categoria do arquivo</b> (e <b>Obter contexto do arquivo</b>, se aparecer). É isso que cria a categoria Pentatônicas e intervalos, com as subcategorias.</li>
+    <li>Em <b>Geral</b>, marque <b>Obter categoria do arquivo</b> (e <b>Obter contexto do arquivo</b>, se aparecer). Essa opção cria a categoria Pentatônicas e intervalos e as subcategorias.</li>
     <li>Arraste o .txt para <b>Importar questões de um arquivo</b>, clique em <b>Importar</b> e depois em <b>Continuar</b>.</li>
     <li>Para aplicar, ative o <b>Modo de edição</b> e clique em <b>Adicionar uma atividade ou recurso › Questionário</b>. Em <b>Comportamento da questão</b>, escolha <b>Interativo com múltiplas tentativas</b> para treino ou <b>Feedback adiado</b> para avaliação. Em <b>Opções de revisão</b>, deixe marcados <b>Feedback específico</b> e <b>Feedback geral</b>.</li>
     <li>Clique em <b>Salvar e mostrar</b> e em <b>Adicionar questão</b>. Em <b>Adicionar</b>, escolha <b>+ do banco de questões</b> para marcar as questões, ou <b>+ uma questão aleatória</b> para sortear de uma subcategoria.</li>
   </ol>
-  <p>Importar o mesmo arquivo duas vezes duplica as questões. Se a importação der erro, o mais comum é um caractere especial sem barra invertida (F# em vez de F\#) ou um arquivo que não foi salvo em UTF-8.</p>
+  <p>Importar o mesmo arquivo duas vezes duplica as questões. Se a importação der erro, a causa mais comum é um caractere especial sem barra invertida (F# em vez de F\#) ou um arquivo que não foi salvo em UTF-8.</p>
 
   <h3>Como pedir à IA</h3>
   <p>Cole a resposta num editor de texto puro (Bloco de Notas, VS Code ou TextEdit em texto simples) e salve como .txt.</p>
@@ -183,7 +183,7 @@ Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como
   <p class="ex">Exemplo 2</p>
   <h2 id="h-pagina" data-curto="Página formatada">Página formatada em HTML</h2>
   <p class="onde">No Moodle: recurso Página, colado no modo código-fonte do editor, ou recurso Arquivo</p>
-  <p class="desc">Uma página de conteúdo com tabela de intervalos, caixas de definição, atenção, dica e resumo e um teclado desenhado em HTML. Usa só HTML com estilos inline, sem scripts nem imagens, e por isso funciona na maioria das instalações do Moodle.</p>
+  <p class="desc">Na página há uma tabela de intervalos, caixas de definição, atenção, dica e resumo e um teclado desenhado em HTML. Como o código usa só HTML com estilos inline, sem scripts nem imagens, ele funciona na maioria das instalações do Moodle.</p>
 
   <ul class="arquivos">
     <li>
@@ -200,12 +200,12 @@ Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como
   <h3>Como subir no Moodle como Página</h3>
   <ol class="passos">
     <li>Ative o <b>Modo de edição</b> e, na seção desejada, clique em <b>Adicionar uma atividade ou recurso › Página</b>. Preencha o <b>Nome</b>.</li>
-    <li>Em <b>Conteúdo da página</b>, abra o modo de código-fonte. No TinyMCE (padrão a partir do Moodle 4.3): <b>Ferramentas › Código-fonte</b> ou o botão <b>&lt;/&gt;</b>; se ele não aparecer, clique em <b>⋯ (Mais)</b>. No Atto: <b>Mostrar mais botões</b> e depois o botão <b>HTML</b>.</li>
+    <li>Em <b>Conteúdo da página</b>, abra o modo de código-fonte. No TinyMCE (padrão a partir do Moodle 4.3), use <b>Ferramentas › Código-fonte</b> ou o botão <b>&lt;/&gt;</b>; se ele não aparecer, clique em <b>⋯ (Mais)</b>. No Atto, clique em <b>Mostrar mais botões</b> e depois no botão <b>HTML</b>.</li>
     <li>Abra pagina_pentatonicas.html num editor de texto puro (VS Code, Bloco de Notas), selecione tudo e copie.</li>
     <li>Na janela de código-fonte, apague o que já estiver lá (às vezes há um &lt;p&gt;&lt;/p&gt; vazio) e cole.</li>
-    <li>Confirme com <b>Salvar</b> na janela de código-fonte (TinyMCE) ou clicando de novo em <b>HTML</b> (Atto). Depois, <b>Salvar e mostrar</b>.</li>
+    <li>No TinyMCE, confirme com <b>Salvar</b> na janela de código-fonte; no Atto, clique de novo em <b>HTML</b>. Depois, clique em <b>Salvar e mostrar</b>.</li>
   </ol>
-  <p>Copie do arquivo, e não da prévia no navegador: a prévia leva o texto formatado, e não o código. No Mac, o TextEdit abre o .html já formatado; use o VS Code ou ative em <b>Ajustes › Abrir e Salvar</b> a opção “Exibir arquivos HTML como código HTML”. Se os estilos sumirem depois de salvar, o Moodle pode estar filtrando os atributos style, e vale perguntar ao suporte.</p>
+  <p>Copie do arquivo, e não da prévia no navegador, porque da prévia sai o texto formatado em vez do código. No Mac, o TextEdit abre o .html já formatado; use o VS Code ou ative em <b>Ajustes › Abrir e Salvar</b> a opção “Exibir arquivos HTML como código HTML”. Se os estilos sumirem depois de salvar, o Moodle pode estar filtrando os atributos style; nesse caso, fale com o suporte.</p>
 
   <h3>Como subir no Moodle como Arquivo</h3>
   <ol class="passos">
@@ -245,7 +245,7 @@ Entregue só o código, num único bloco, para eu salvar como .html.</pre>
   <p class="ex">Exemplo 3</p>
   <h2 id="h-simulador" data-curto="Simulador com som">Simulador em HTML, com som</h2>
   <p class="onde">No Moodle: recurso Arquivo, ou recurso URL com um link publicado</p>
-  <p class="desc">Um único arquivo HTML, com CSS e JavaScript embutidos, que funciona sem internet. Tem duas abas: um explorador de escalas com teclado que toca as notas e um treino de intervalos de 10 rodadas.</p>
+  <p class="desc">O simulador é um único arquivo HTML, com CSS e JavaScript embutidos, e funciona sem internet. Ele tem duas abas: um explorador de escalas, com um teclado que toca as notas, e um treino de intervalos de 10 rodadas.</p>
 
   <ul class="arquivos">
     <li>
@@ -262,7 +262,7 @@ Entregue só o código, num único bloco, para eu salvar como .html.</pre>
     <li>Clique em <b>Salvar e mostrar</b> e teste como aluno, também no celular.</li>
     <li>Se o navegador baixar o arquivo, aparecer o código ou os botões não responderem, o Moodle está bloqueando o JavaScript. Publique o arquivo num endereço https (Netlify Drop, GitHub Pages ou o link de compartilhamento da IA) e use <b>Adicionar uma atividade ou recurso › URL</b>, colando o endereço em <b>URL externa</b>.</li>
   </ol>
-  <p>Não cole o código numa Página nem num Rótulo: o Moodle remove as tags script e o simulador para de funcionar. O placar fica só com o aluno; para dar nota, use o <a href="#gift">questionário</a> ou o <a href="#scorm">quiz SCORM</a>. No iPhone e no iPad, a chave de modo silencioso deixa o som do navegador mudo.</p>
+  <p>Não cole o código numa Página nem num Rótulo: o Moodle remove as tags script e o simulador para de funcionar. O placar só aparece para o aluno e não vai para o livro de notas; para dar nota, use o <a href="#gift">questionário</a> ou o <a href="#scorm">quiz SCORM</a>. No iPhone e no iPad, a chave de modo silencioso deixa o som do navegador mudo.</p>
 
   <h3>Como pedir à IA</h3>
   <p>É o mesmo modelo de prompt das <a href="atividades.html">atividades interativas</a>.</p>
@@ -290,7 +290,7 @@ Não colete dados nem grave nada no navegador. O teclado pode rolar para os lado
   <p class="ex">Exemplo 4</p>
   <h2 id="h-scorm" data-curto="Quiz SCORM com nota">Quiz com nota em pacote SCORM</h2>
   <p class="onde">No Moodle: atividade Pacote SCORM</p>
-  <p class="desc">Um quiz de 8 questões, 4 de teoria e 4 de escuta, que roda dentro do Moodle e envia a nota de 0 a 100 para o livro de notas. A nota mínima para aprovação é 70.</p>
+  <p class="desc">O quiz tem 8 questões, 4 de teoria e 4 de escuta. Ele roda dentro do Moodle e envia a nota, de 0 a 100, para o livro de notas. A nota mínima para aprovação é 70.</p>
 
   <ul class="arquivos">
     <li>
@@ -342,12 +342,12 @@ Se não conseguir gerar o .zip, entregue os quatro arquivos em blocos separados.
   <p class="ex">Exemplo 5</p>
   <h2 id="h-licao" data-curto="Lição com decisões">Lição ramificada, com decisões</h2>
   <p class="onde">No Moodle: atividade Lição, montada seguindo o roteiro</p>
-  <p class="desc">Um estudo de caso em que o aluno é o solista de uma balada pop em Dó maior e toma duas decisões: qual pentatônica usar e em que nota terminar a frase. Cada escolha leva a uma página que mostra a consequência e explica o intervalo. Como a Lição só importa questões, e não páginas, o exemplo é um roteiro de montagem mais as 3 questões finais em GIFT.</p>
+  <p class="desc">No estudo de caso, o aluno é o solista de uma balada pop em Dó maior e toma duas decisões: qual pentatônica usar e em que nota terminar a frase. Cada escolha leva a uma página que mostra a consequência e explica o intervalo. Como a Lição só importa questões, e não páginas, o exemplo traz um roteiro de montagem e as 3 questões finais em GIFT.</p>
 
   <ul class="arquivos">
     <li>
       <a class="baixar" href="moodle/05_licao_ramificada/ROTEIRO_LICAO.md" download aria-label="Baixar ROTEIRO_LICAO.md, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">ROTEIRO_<wbr>LICAO.md</span><span class="tam">Baixar · 22 KB</span></a>
-      <span class="papel">As 12 páginas com título, HTML e botões, o fluxograma e as configurações. Abre em qualquer editor de texto.</span>
+      <span class="papel">O roteiro traz as 12 páginas, cada uma com título, HTML e botões, além do fluxograma e das configurações. Qualquer editor de texto abre o arquivo.</span>
     </li>
     <li>
       <a class="baixar" href="moodle/05_licao_ramificada/questoes_licao.txt" download aria-label="Baixar questoes_licao.txt, 2,5 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>licao.txt</span><span class="tam">Baixar · 2,5 KB</span></a>
@@ -358,20 +358,20 @@ Se não conseguir gerar o .zip, entregue os quatro arquivos em blocos separados.
   <h3>Como subir no Moodle</h3>
   <ol class="passos">
     <li>Abra o ROTEIRO_LICAO.md e leia as seções 3 e 4 antes de criar qualquer página.</li>
-    <li>Clique em <b>Adicionar uma atividade ou recurso › Lição</b> e use as configurações da seção 4 do roteiro. A essencial é <b>Pontuação personalizada</b> = Sim.</li>
+    <li>Clique em <b>Adicionar uma atividade ou recurso › Lição</b> e use as configurações da seção 4 do roteiro. A que não pode faltar é <b>Pontuação personalizada</b> = Sim.</li>
     <li>Crie as páginas de conteúdo P1 a P9, na ordem: a primeira em <b>Adicionar uma página de conteúdo</b>; as seguintes em <b>Editar</b>, pelo menu <b>Adicionar uma nova página…</b> da última página da lista. Cole o HTML no modo código-fonte e deixe todos os botões com <b>Ir para</b> = Próxima página.</li>
     <li>Em <b>Editar</b>, na página Resumo do caso (P9), abra <b>Adicionar uma nova página… › Importar questões</b>, escolha <b>GIFT</b> e envie questoes_licao.txt.</li>
     <li>Volte às páginas P1 a P8 e troque o <b>Ir para</b> de cada botão pelo destino indicado no roteiro. Ajuste os saltos das questões como na seção 6.</li>
-    <li>Teste como estudante, seguindo as duas passadas da seção 7 do roteiro.</li>
+    <li>Teste como estudante e faça as duas passadas descritas na seção 7 do roteiro.</li>
   </ol>
-  <p>A montagem leva de 20 a 30 minutos. O segredo é criar todas as páginas antes de definir os saltos, porque o Moodle só deixa saltar para páginas que já existem.</p>
+  <p>A montagem leva de 20 a 30 minutos. Crie todas as páginas antes de definir os saltos, porque o Moodle só deixa saltar para páginas que já existem.</p>
 
   <h3>Como pedir à IA</h3>
   <p>A IA entrega o roteiro em texto, e você monta a Lição copiando e colando.</p>
   <div class="prompt">
     <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-licao" aria-label="Copiar o prompt da lição ramificada">Copiar</button></div>
     <pre id="pr-licao">Monte o roteiro de uma Lição ramificada do Moodle sobre escalas pentatônicas e intervalos, para alunos iniciantes de teoria musical.
-Caso: o aluno é o solista de uma balada pop em Dó maior (acordes C – Am – F – G). Primeiro ele escolhe a escala do solo, depois a nota em que termina a frase sobre o acorde final de C.
+Caso: o aluno é o solista de uma balada pop em Dó maior (acordes C, Am, F e G, nessa ordem). Primeiro ele escolhe a escala do solo, depois a nota em que termina a frase sobre o acorde final de C.
 Quero 2 decisões, cerca de 10 páginas e nenhum caminho sem saída: uma escolha ruim mostra a consequência, explica o intervalo e volta para a decisão.
 Para cada página: título, conteúdo em HTML curto com estilos inline e uma tabela de botões com o texto do botão e o "Ir para" (o destino pelo título da página).
 Inclua também:
@@ -381,7 +381,7 @@ Inclua também:
 - 3 questões finais de múltipla escolha em formato GIFT, com feedback em cada alternativa, para importar dentro da Lição.
 Conteúdo correto que você deve usar:
 - Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá. Dó menor pentatônica: Dó, Mi bemol, Fá, Sol, Si bemol. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol, relativa de Dó maior.
-- Dó–Mi bemol é terça menor (3 semitons) e Dó–Mi é terça maior (4 semitons). Sobre o acorde de C, o Mi bemol da escala briga com o Mi do acorde.
+- De Dó a Mi bemol é uma terça menor (3 semitons), e de Dó a Mi, uma terça maior (4 semitons). Sobre o acorde de C, o Mi bemol da escala briga com o Mi do acorde.
 - Sobre o acorde final de C, terminar em Dó resolve a frase; em Lá (sexta maior, 9 semitons) soa bonito, mas aberto; em Si (sétima maior, 11 semitons) fica no ar.</pre>
   </div>
 </section>
@@ -390,7 +390,7 @@ Conteúdo correto que você deve usar:
   <p class="ex">Exemplo 6</p>
   <h2 id="h-h5p" data-curto="H5P: arrastar e lacunas">Arrastar palavras, lacunas e cartões (H5P)</h2>
   <p class="onde">No Moodle: atividade H5P, ou Banco de questões › Importar › XML do Moodle</p>
-  <p class="desc">O mesmo conteúdo em três atividades H5P prontas, com os botões em português e as bibliotecas do H5P dentro do pacote. O arquivo XML leva o conteúdo para questões nativas do Moodle, para quando o H5P não estiver liberado.</p>
+  <p class="desc">Aqui o mesmo conteúdo vira três atividades H5P prontas, com os botões em português e as bibliotecas do H5P dentro de cada pacote. Se o H5P não estiver liberado, o arquivo XML leva o conteúdo para questões nativas do Moodle.</p>
 
   <ul class="arquivos">
     <li>
@@ -425,7 +425,7 @@ Conteúdo correto que você deve usar:
     <li>No curso, abra <b>Mais › Banco de questões</b> e escolha <b>Importar</b> no menu suspenso da página.</li>
     <li>Em <b>Formato do arquivo</b>, marque <b>XML do Moodle</b>. Em <b>Geral</b>, deixe marcados <b>Obter categoria do arquivo</b> e <b>Obter contexto do arquivo</b>.</li>
     <li>Arraste questoes_nativas_moodle.xml, clique em <b>Importar</b> e depois em <b>Continuar</b>.</li>
-    <li>Crie um Questionário com <b>Interativo com várias tentativas</b>, vá em <b>Questões › Adicionar › do banco de questões</b>, escolha a categoria <b>Arrastar e lacunas</b> e adicione as 4 questões.</li>
+    <li>Crie um Questionário com o comportamento <b>Interativo com várias tentativas</b>. Depois, em <b>Questões › Adicionar › do banco de questões</b>, escolha a categoria <b>Arrastar e lacunas</b> e adicione as 4 questões.</li>
   </ol>
 
   <h3>Como pedir à IA</h3>
@@ -443,14 +443,14 @@ Conteúdo correto que você deve usar:
 - Dó maior e Lá menor pentatônica têm as mesmas notas: são escalas relativas.
 Se você consegue criar arquivos, gere também o pacote .h5p pronto (tipo H5P.DragText), com os botões em português, para eu enviar na atividade H5P do Moodle.</pre>
   </div>
-  <p>Para lacunas ou cartões, troque o tipo por Fill in the Blanks ou Dialog Cards. Sem H5P, peça o mesmo conteúdo como questão Arrastar e soltar no texto, em XML do Moodle, para importar no banco de questões.</p>
+  <p>Para lacunas ou cartões, troque o tipo por Fill in the Blanks ou Dialog Cards. Onde não houver H5P, peça o mesmo conteúdo como questão Arrastar e soltar no texto, em XML do Moodle, para importar no banco de questões.</p>
 </section>
 
 <section id="livro" aria-labelledby="h-livro">
   <p class="ex">Exemplo 7</p>
   <h2 id="h-livro" data-curto="Apostila no Livro">Apostila em capítulos no Livro</h2>
   <p class="onde">No Moodle: recurso Livro › Importar capítulo</p>
-  <p class="desc">Uma apostila curta em seis capítulos e subcapítulos, com tabelas e mini-teclados coloridos. Vem num .zip com um arquivo HTML por capítulo, que o Livro importa de uma vez.</p>
+  <p class="desc">É uma apostila curta, dividida em seis capítulos e subcapítulos, com tabelas e mini-teclados coloridos. Ela vem num .zip com um arquivo HTML por capítulo, e o Livro importa todos de uma vez.</p>
 
   <ul class="arquivos">
     <li>
@@ -471,7 +471,7 @@ Se você consegue criar arquivos, gere também o pacote .h5p pronto (tipo H5P.Dr
   <p>Importe num livro vazio: os capítulos importados entram sempre no fim, e importar de novo duplica tudo.</p>
 
   <h3>Como pedir à IA</h3>
-  <p>O importador lê os arquivos em ordem alfabética, tira o título do &lt;title&gt; e o conteúdo do &lt;body&gt;. Por isso o prompt fixa os nomes.</p>
+  <p>O importador lê os arquivos em ordem alfabética, tira o título do &lt;title&gt; e o conteúdo do &lt;body&gt;. Por isso o prompt já define os nomes dos arquivos.</p>
   <div class="prompt">
     <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-livro" aria-label="Copiar o prompt da apostila em capítulos">Copiar</button></div>
     <pre id="pr-livro">Crie uma apostila curta sobre intervalos e escalas pentatônicas, para alunos iniciantes de teoria musical, para importar no recurso Livro do Moodle.
@@ -497,7 +497,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
   <p class="ex">Exemplo 8</p>
   <h2 id="h-imagens" data-curto="Imagens e diagramas">Imagens e diagramas</h2>
   <p class="onde">No Moodle: imagem dentro de uma Página ou de um capítulo do Livro</p>
-  <p class="desc">Quatro figuras em PNG, com 1600 px de largura e fundo branco. A IA escreveu um script em Python que desenha cada figura, e por isso teclas, casas e textos saem exatos e dá para refazer tudo em outro tom.</p>
+  <p class="desc">São quatro figuras em PNG, com 1600 px de largura e fundo branco. Cada figura foi desenhada por um script em Python que a IA escreveu, por isso as teclas, as casas e os textos saem exatos e dá para refazer tudo em outro tom.</p>
 
   <ul class="galeria">
     <li>
@@ -575,7 +575,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
     <li>Abra a Página (campo <b>Conteúdo da página</b>) ou o capítulo do Livro (campo <b>Conteúdo</b>) em modo de edição.</li>
     <li>Clique no botão <b>Imagem</b> da barra do editor.</li>
     <li>Envie o PNG. No TinyMCE, dá para arrastar o arquivo para a janela; nos dois editores funciona <b>Procurar repositórios › Enviar um arquivo › Escolher arquivo › Enviar este arquivo</b>.</li>
-    <li>Preencha a descrição da imagem com o texto alternativo de cada figura, acima. Não marque <b>Esta imagem é decorativa</b>: estas imagens têm conteúdo.</li>
+    <li>Preencha a descrição da imagem com o texto alternativo de cada figura, acima. Não marque <b>Esta imagem é decorativa</b>: estas imagens trazem informação.</li>
     <li>Use 800 px de largura com a proporção mantida (até 1000 px na tabela de intervalos), insira a imagem e salve a Página ou o capítulo.</li>
   </ol>
   <p>Confira no celular, ou estreitando a janela, se a imagem encolhe para caber na tela. Se não encolher, use uma largura menor, como 700 px.</p>
@@ -598,12 +598,12 @@ Depois de gerar, confira a imagem e me diga se as teclas pretas e as notas desta
   <p class="ex">Exemplo 9</p>
   <h2 id="h-notebooklm" data-curto="Fonte para o NotebookLM">Fonte para o NotebookLM</h2>
   <p class="onde">Fora do Moodle: o NotebookLM gera áudio, vídeo e imagens, que depois sobem no Moodle</p>
-  <p class="desc">Aqui o arquivo não vai direto para o Moodle. É um texto de apoio que serve de fonte para o NotebookLM, que gera a partir dele resumo em áudio, vídeo, mapa mental, infográfico e slides. Depois você baixa o que foi gerado e sobe no Moodle.</p>
+  <p class="desc">Este arquivo não vai direto para o Moodle. Ele é um texto de apoio que o NotebookLM usa como fonte para gerar resumo em áudio, vídeo, mapa mental, infográfico e slides. Depois você baixa o que foi gerado e sobe no Moodle.</p>
 
   <ul class="arquivos">
     <li>
       <a class="baixar" href="moodle/09_NotebookLM/fonte_pentatonicas_e_intervalos.md" download aria-label="Baixar fonte_pentatonicas_e_intervalos.md, 6,1 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">fonte_<wbr>pentatonicas_<wbr>e_<wbr>intervalos.md</span><span class="tam">Baixar · 6,1 KB</span></a>
-      <span class="papel">Texto em Markdown, com tabelas. Abre em qualquer editor de texto.</span>
+      <span class="papel">Texto em Markdown, com tabelas, que abre em qualquer editor de texto.</span>
     </li>
   </ul>
 
@@ -616,10 +616,10 @@ Depois de gerar, confira a imagem e me diga se as teclas pretas e as notas desta
     <li>Baixe o resultado (menu <b>⋮ › Baixar</b>). Áudio, vídeo e slides em PDF sobem como recurso <b>Arquivo</b>; áudio e vídeo também entram numa <b>Página</b> pelo botão de mídia do editor. Mapa mental e infográfico entram como imagem numa Página ou num capítulo do Livro.</li>
     <li>Se o vídeo ou o áudio passar do limite de upload do Moodle, publique no YouTube como não listado ou no Google Drive com link e use o recurso <b>URL</b>.</li>
   </ol>
-  <p>O quiz e os cartões do NotebookLM servem para praticar dentro do próprio NotebookLM e não exportam para o Moodle. Confira o áudio, os slides e o infográfico antes de publicar: o NotebookLM fica preso às fontes, mas ainda pode simplificar demais ou trocar uma nota.</p>
+  <p>O quiz e os cartões do NotebookLM são para praticar dentro do próprio NotebookLM; eles não exportam para o Moodle. Confira o áudio, os slides e o infográfico antes de publicar: o NotebookLM fica preso às fontes, mas ainda pode simplificar demais ou trocar uma nota.</p>
 
   <h3>Como pedir à IA</h3>
-  <p>Como fonte, suba o seu próprio material de aula, com os fatos, as tabelas e os exemplos que você usa, como o arquivo acima. No Estúdio, diga em cada item o público, o foco e a duração. Para o resumo em áudio:</p>
+  <p>Suba como fonte o seu próprio material de aula, nos moldes do arquivo acima, com os fatos, as tabelas e os exemplos que você usa. No Estúdio, escreva nas instruções de cada item o público, o foco e a duração. Para o resumo em áudio, por exemplo:</p>
   <div class="prompt">
     <div class="prompt-topo"><span class="rot">Instruções para o Estúdio</span><button type="button" class="copiar" data-alvo="pr-estudio" aria-label="Copiar as instruções para o resumo em áudio">Copiar</button></div>
     <pre id="pr-estudio">Público: estudantes iniciantes de teoria musical. Explique a diferença entre pentatônica maior e menor e a ideia de escalas relativas usando Dó maior e Lá menor como exemplo. Sem jargão desnecessário. Duração curta.</pre>
