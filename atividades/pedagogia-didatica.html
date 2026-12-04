@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Planejador de alinhamento construtivo</title>
+<meta name="description" content="Planejador em 3 etapas que coloca objetivo, atividade e avaliação na escada da Taxonomia de Bloom revisada e mostra se a sequência didática está alinhada.">
+<style>
+/* Cartaz de sala de aula: fundo branco, os seis níveis de Bloom como degraus em arco-íris pastel. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --soft: #f4f6fa;
+  --text: #1f2340;
+  --muted: #545a73;
+  --border: #e2e5ee;
+  --borda-controle: #868ca6;
+  --accent: #0b6b6b;
+  --accent-rgb: 11, 107, 107;
+  --accent-text: #ffffff;
+  --ok: #1d6838;
+  --parcial: #8a5a00;
+  --bad: #a4351d;
+  --h: 46px;
+  --rot: 8rem;
+  --passo: 7%;
+
+  /* Níveis 1 (Lembrar) a 6 (Criar): -f fundo pastel, -i tinta para texto e traços */
+  --n1-f: #ffd0c9; --n1-i: #a3311f;
+  --n2-f: #ffdcb4; --n2-i: #934a00;
+  --n3-f: #fff0a6; --n3-i: #6f5a00;
+  --n4-f: #cdeec5; --n4-i: #2c6a21;
+  --n5-f: #c4e2fb; --n5-i: #1b5b91;
+  --n6-f: #ded0fb; --n6-i: #5c39a6;
+  --faixa-1: #ff9f92; --faixa-2: #ffbe72; --faixa-3: #f7dc5a; --faixa-4: #9ad88c; --faixa-5: #8cc4f4; --faixa-6: #bea5f4;
+
+  --redondo: ui-rounded, "SF Pro Rounded", Nunito, "Varela Round", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+  --redondo-titulo: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, "Varela Round", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171d;
+    --surface: #1c1f27;
+    --soft: #252935;
+    --text: #eceef5;
+    --muted: #aab0c4;
+    --border: #343a4a;
+    --borda-controle: #7c849c;
+    --accent: #6fd6cf;
+    --accent-rgb: 111, 214, 207;
+    --accent-text: #0a2423;
+    --ok: #7fcb98;
+    --parcial: #e3b766;
+    --bad: #f2a08b;
+
+    --n1-f: #4b2723; --n1-i: #ffab9f;
+    --n2-f: #4a321b; --n2-i: #ffc285;
+    --n3-f: #453e19; --n3-i: #f2db6c;
+    --n4-f: #233f27; --n4-i: #9edc93;
+    --n5-f: #1c3952; --n5-i: #95c9f6;
+    --n6-f: #342a55; --n6-i: #c7b3fb;
+    --faixa-1: #ffab9f; --faixa-2: #ffc285; --faixa-3: #f2db6c; --faixa-4: #9edc93; --faixa-5: #95c9f6; --faixa-6: #c7b3fb;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--redondo);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.voltar { max-width: 960px; margin: 0 auto; padding: 10px 16px 0; font-size: .875rem; }
+.voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 10px 0; font-weight: 600; }
+.voltar a:hover { color: var(--text); text-decoration: underline; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
+header { padding-bottom: 22px; position: relative; }
+/* faixa de cartaz com as seis cores dos níveis */
+header::after {
+  content: ""; display: block; height: 10px; margin-top: 22px; border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--faixa-1) 0 16.66%, var(--faixa-2) 16.66% 33.33%, var(--faixa-3) 33.33% 50%,
+    var(--faixa-4) 50% 66.66%, var(--faixa-5) 66.66% 83.33%, var(--faixa-6) 83.33% 100%);
+}
+h1 {
+  font-family: var(--redondo-titulo);
+  font-size: clamp(1.75rem, 5vw, 2.6rem); line-height: 1.12; font-weight: 800;
+  margin: 14px 0 10px; letter-spacing: -0.015em;
+}
+.disciplina {
+  display: inline-block; margin: 0 0 16px; padding: 3px 14px;
+  font-size: .85rem; font-weight: 700; color: var(--muted);
+  border: 2px solid var(--border); border-radius: 999px;
+}
+.lead { margin: 0; max-width: 46em; font-size: 1.04rem; }
+h2 {
+  font-family: var(--redondo-titulo);
+  font-size: 1.45rem; line-height: 1.25; margin: 44px 0 14px; font-weight: 800;
+  display: flex; align-items: center; gap: 12px;
+}
+h2::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 5px; background: var(--marca-h2, var(--n5-f)); box-shadow: inset 0 0 0 2px var(--marca-h2-i, var(--n5-i)); }
+main > section:nth-of-type(1) h2 { --marca-h2: var(--n1-f); --marca-h2-i: var(--n1-i); }
+main > section:nth-of-type(2) h2 { --marca-h2: var(--n3-f); --marca-h2-i: var(--n3-i); }
+main > section:nth-of-type(3) h2 { --marca-h2: var(--n4-f); --marca-h2-i: var(--n4-i); }
+main > section:nth-of-type(4) h2 { --marca-h2: var(--n6-f); --marca-h2-i: var(--n6-i); }
+h3 { font-family: var(--redondo-titulo); font-size: 1.08rem; line-height: 1.35; margin: 0 0 10px; font-weight: 800; }
+
+.painel {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  min-width: 0;
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--borda-controle);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+  font-weight: 700;
+}
+button:hover { background: var(--soft); }
+button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 800; }
+button.primario:hover { filter: brightness(1.1); background: var(--accent); }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Planejador */
+.planejador { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 820px) {
+  .planejador { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: start; }
+}
+.bloco { padding: 16px 0; border-top: 2px dotted var(--border); }
+.bloco:first-child { padding-top: 0; border-top: 0; }
+.campo + .campo { margin-top: 12px; }
+.campo label, .etapa-titulo { display: block; font-weight: 700; margin-bottom: 6px; }
+.etapa-num {
+  display: inline-block;
+  margin: 0 0 6px; padding: 1px 10px; font-size: .76rem; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent);
+  background: rgba(var(--accent-rgb), .09); border-radius: 999px;
+}
+input[type="text"], select {
+  display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px;
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 2px solid var(--borda-controle); border-radius: 12px;
+}
+select {
+  cursor: pointer; text-overflow: ellipsis;
+  -webkit-appearance: none; appearance: none; padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 52%, calc(100% - 14px) 52%;
+  background-size: 6px 6px; background-repeat: no-repeat;
+}
+.leitura { margin: 6px 0 0; font-size: .875rem; color: var(--muted); }
+.leitura strong { color: var(--text); font-weight: 700; }
+.form-acoes { padding-top: 16px; border-top: 2px dotted var(--border); }
+.explicacao { margin-top: 14px; padding-top: 12px; border-top: 2px dotted var(--border); }
+.explicacao p { margin: 0 0 8px; }
+.explicacao p:last-child { margin-bottom: 0; }
+
+/* Indicador */
+.indicador { --c: var(--bad); border-left: 5px solid var(--c); border-radius: 3px; padding: 2px 0 2px 14px; margin-bottom: 20px; }
+.indicador[data-situacao="alinhado"] { --c: var(--ok); }
+.indicador[data-situacao="parcial"] { --c: var(--parcial); }
+.indicador-rotulo { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.indicador-valor { margin: 0; font-family: var(--redondo-titulo); font-size: clamp(1.5rem, 5.5vw, 1.95rem); font-weight: 800; line-height: 1.2; color: var(--c); }
+.indicador-desc { margin: 4px 0 0; font-size: .925rem; }
+
+/* Escada */
+.escada { margin: 0; font-size: .875rem; }
+.escada-cab, .escada-corpo {
+  display: grid;
+  grid-template-columns: var(--rot) repeat(3, minmax(0, 1fr));
+}
+.escada-cab { margin-bottom: 8px; font-size: .78rem; font-weight: 800; color: var(--muted); line-height: 1.25; }
+.escada-cab span { text-align: center; padding: 0 2px; }
+.escada-cab span:first-child { text-align: left; }
+.escada-corpo { position: relative; height: calc(6 * var(--h)); }
+.degraus { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
+.degrau { height: var(--h); display: flex; justify-content: flex-end; }
+/* Degrau 1 da lista é o nível 6 (Criar); o último é o nível 1 (Lembrar). */
+.degrau:nth-child(1) { --lf: var(--n6-f); --li: var(--n6-i); }
+.degrau:nth-child(2) { --lf: var(--n5-f); --li: var(--n5-i); }
+.degrau:nth-child(3) { --lf: var(--n4-f); --li: var(--n4-i); }
+.degrau:nth-child(4) { --lf: var(--n3-f); --li: var(--n3-i); }
+.degrau:nth-child(5) { --lf: var(--n2-f); --li: var(--n2-i); }
+.degrau:nth-child(6) { --lf: var(--n1-f); --li: var(--n1-i); }
+.degrau-bloco {
+  width: calc(100% - (var(--n) - 1) * var(--passo));
+  height: 100%;
+  display: flex; align-items: center; gap: .35em;
+  padding: 0 .4em;
+  background: var(--lf, rgba(var(--accent-rgb), var(--alfa, .12)));
+  border-top: 3px solid var(--li, rgba(var(--accent-rgb), .6));
+  border-radius: 12px 0 0 0;
+  white-space: nowrap; overflow: hidden;
+}
+.degrau-num {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.45em; height: 1.45em; border-radius: 50%;
+  background: var(--surface); color: var(--li, var(--accent));
+  font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.degrau-nome { font-weight: 800; }
+.pista {
+  grid-row: 1; position: relative; min-width: 0;
+  background-image: repeating-linear-gradient(to bottom,
+    var(--border) 0, var(--border) 2px,
+    transparent 2px, transparent var(--h));
+}
+.pista-objetivo { grid-column: 2; }
+.pista-atividade { grid-column: 3; }
+.pista-avaliacao { grid-column: 4; }
+.linha-objetivo {
+  grid-column: 2 / 5; grid-row: 1; align-self: start;
+  height: 0; border-top: 3px dashed var(--accent); opacity: .8;
+  z-index: 1; pointer-events: none;
+  transform: translateY(calc((6 - var(--nivel, 6)) * var(--h) + var(--h) / 2 - 1px));
+  transition: transform .45s cubic-bezier(.3, .7, .3, 1);
+}
+.marcador {
+  position: absolute; left: 5%; right: 5%; top: calc((var(--h) - 32px) / 2);
+  height: 32px; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 999px; padding: 0 4px;
+  font-size: .8rem; font-weight: 800; line-height: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 2.5px solid var(--accent); background: var(--surface); color: var(--text);
+  transform: translateY(calc((6 - var(--nivel, 1)) * var(--h)));
+  transition: transform .45s cubic-bezier(.3, .7, .3, 1);
+}
+.marcador-objetivo { background: var(--accent); color: var(--accent-text); }
+.m-longo { display: none; }
+@media (min-width: 480px) {
+  .m-longo { display: inline; }
+  .m-curto { display: none; }
+}
+.legenda { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: .82rem; color: var(--muted); font-weight: 600; }
+.legenda-traco { display: inline-block; width: 28px; border-top: 3px dashed var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .marcador, .linha-objetivo { transition: none; }
+}
+
+/* Comentários */
+.comentarios-titulo { margin-top: 24px; }
+.feedback { list-style: none; margin: 0; padding: 0; }
+.feedback li { margin: 0 0 12px; padding: 2px 0 2px 12px; border-left: 4px solid var(--muted); border-radius: 2px; font-size: .95rem; }
+.feedback li:last-child { margin-bottom: 0; }
+.feedback strong { display: block; }
+.feedback .fb-ok { border-left-color: var(--ok); }
+.feedback .fb-ok strong { color: var(--ok); }
+.feedback .fb-ajuste { border-left-color: var(--bad); }
+.feedback .fb-ajuste strong { color: var(--bad); }
+.feedback .fb-nota { border-left-color: var(--parcial); }
+.feedback .fb-nota strong { color: var(--parcial); }
+
+/* Resumo */
+textarea.resumo {
+  display: block; width: 100%; min-height: 17em; margin: 0 0 14px; padding: 14px;
+  font: inherit; font-size: .925rem; line-height: 1.55; color: var(--text);
+  background: var(--soft); border: 2px solid var(--border); border-radius: 14px;
+  resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.status { margin: 10px 0 0; font-size: .925rem; min-height: 1.5em; }
+
+/* Consulta */
+details.consulta > summary { padding: 10px 0; cursor: pointer; font-weight: 800; min-height: 44px; }
+.consulta-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+@media (min-width: 640px) { .consulta-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .consulta-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Aqui a ordem é a natural: 1 (Lembrar) a 6 (Criar). */
+.consulta-nivel:nth-child(1) { --lf: var(--n1-f); --li: var(--n1-i); }
+.consulta-nivel:nth-child(2) { --lf: var(--n2-f); --li: var(--n2-i); }
+.consulta-nivel:nth-child(3) { --lf: var(--n3-f); --li: var(--n3-i); }
+.consulta-nivel:nth-child(4) { --lf: var(--n4-f); --li: var(--n4-i); }
+.consulta-nivel:nth-child(5) { --lf: var(--n5-f); --li: var(--n5-i); }
+.consulta-nivel:nth-child(6) { --lf: var(--n6-f); --li: var(--n6-i); }
+.consulta-nivel { border: 2px solid var(--lf, var(--border)); border-top: 8px solid var(--lf, var(--border)); border-radius: 14px; padding: 10px 12px 12px; }
+.consulta-nivel h3 { margin: 0 0 6px; font-size: 1.02rem; color: var(--li, var(--text)); }
+.consulta-nivel dl { margin: 0; font-size: .92rem; }
+.consulta-nivel dt { color: var(--muted); font-size: .78rem; font-weight: 800; margin-top: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.consulta-nivel dd { margin: 0; }
+
+/* Desafio */
+.desafio-tarefa { font-family: var(--redondo-titulo); font-weight: 800; font-size: 1.08rem; margin: 0 0 6px; }
+.plano-atual { list-style: none; margin: 0 0 16px; padding: 0; font-size: .95rem; }
+.plano-atual li { padding: 7px 0; border-bottom: 2px dotted var(--border); }
+.plano-atual li:first-child { border-top: 2px dotted var(--border); }
+.plano-atual .pa-rotulo { display: block; font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.plano-atual .pa-nivel { color: var(--muted); }
+.ir-planejador { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.resultado { margin: 12px 0 0; min-height: 1.5em; }
+.resultado.ok, .resultado.bad { padding-left: 12px; border-left: 4px solid; }
+.resultado.ok { border-left-color: var(--ok); }
+.resultado.bad { border-left-color: var(--bad); }
+.resultado.ok strong { color: var(--ok); }
+.resultado.bad strong { color: var(--bad); }
+
+.rodape { margin-top: 48px; padding-top: 16px; border-top: 2px dotted var(--border); font-size: .85rem; color: var(--muted); }
+.rodape p { margin: 0; }
+
+@media (max-width: 419px) {
+  :root { --rot: 6.6rem; --passo: 7%; }
+  .painel { padding: 14px; border-radius: 16px; }
+  .escada { font-size: .82rem; }
+  .escada-cab { font-size: .7rem; }
+  .degrau-bloco { padding: 0 .35em; gap: .3em; }
+  .degrau-num { width: auto; height: auto; background: none; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Planejador de alinhamento construtivo</h1>
+    <p class="disciplina">Didática · Pedagogia</p>
+    <p class="lead">Monte uma sequência didática em 3 etapas e veja, na escada da Taxonomia de Bloom revisada, se o objetivo, a atividade e a avaliação exigem o mesmo nível de processo cognitivo. O planejador abre com um plano já preenchido: descubra onde ele quebra.</p>
+  </header>
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+
+  <section aria-labelledby="h-planejador">
+    <h2 id="h-planejador">Planejador</h2>
+    <div class="planejador">
+      <div class="painel">
+        <div class="bloco">
+          <p class="etapa-num">Turma e tema</p>
+          <div class="campo">
+            <label for="inp-tema">Tema</label>
+            <input type="text" id="inp-tema" maxlength="90" autocomplete="off" spellcheck="true">
+          </div>
+          <div class="campo">
+            <label for="inp-ano">Ano escolar</label>
+            <input type="text" id="inp-ano" maxlength="90" autocomplete="off" spellcheck="true">
+          </div>
+        </div>
+
+        <div class="bloco">
+          <p class="etapa-num">Etapa 1 · Objetivo de aprendizagem</p>
+          <label class="etapa-titulo" for="sel-objetivo">O aluno será capaz de…</label>
+          <select id="sel-objetivo" autocomplete="off" aria-describedby="leitura-objetivo"></select>
+          <p class="leitura" id="leitura-objetivo"></p>
+        </div>
+
+        <div class="bloco">
+          <p class="etapa-num">Etapa 2 · Atividade principal</p>
+          <label class="etapa-titulo" for="sel-atividade">O que os alunos fazem em aula</label>
+          <select id="sel-atividade" autocomplete="off" aria-describedby="leitura-atividade"></select>
+          <p class="leitura" id="leitura-atividade"></p>
+        </div>
+
+        <div class="bloco">
+          <p class="etapa-num">Etapa 3 · Avaliação</p>
+          <label class="etapa-titulo" for="sel-avaliacao">Instrumento de avaliação</label>
+          <select id="sel-avaliacao" autocomplete="off" aria-describedby="leitura-avaliacao"></select>
+          <p class="leitura" id="leitura-avaliacao"></p>
+        </div>
+
+        <div class="form-acoes">
+          <div class="acoes">
+            <button type="button" class="primario" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+            <button type="button" id="btn-reiniciar">Reiniciar</button>
+          </div>
+          <div class="explicacao" id="explicacao" hidden></div>
+        </div>
+      </div>
+
+      <div class="painel">
+        <div class="indicador" id="indicador" data-situacao="desalinhado">
+          <p class="indicador-rotulo">Situação do plano</p>
+          <p class="indicador-valor" id="indicador-valor">Desalinhado</p>
+          <p class="indicador-desc" id="indicador-desc"></p>
+        </div>
+
+        <figure class="escada" id="escada" role="img" aria-label="Escada da Taxonomia de Bloom revisada">
+          <div class="escada-cab" aria-hidden="true">
+            <span>Nível</span><span>Objetivo</span><span>Atividade</span><span>Avaliação</span>
+          </div>
+          <div class="escada-corpo">
+            <div class="degraus" id="degraus"></div>
+            <div class="pista pista-objetivo">
+              <span class="marcador marcador-objetivo" id="marca-objetivo"><span class="m-longo">Objetivo</span><span class="m-curto">Obj.</span></span>
+            </div>
+            <div class="pista pista-atividade">
+              <span class="marcador" id="marca-atividade"><span class="m-longo">Atividade</span><span class="m-curto">Ativ.</span></span>
+            </div>
+            <div class="pista pista-avaliacao">
+              <span class="marcador" id="marca-avaliacao"><span class="m-longo">Avaliação</span><span class="m-curto">Aval.</span></span>
+            </div>
+            <div class="linha-objetivo" id="linha-objetivo"></div>
+          </div>
+        </figure>
+        <p class="legenda" aria-hidden="true"><span class="legenda-traco"></span>nível do objetivo</p>
+
+        <h3 class="comentarios-titulo">Comentários sobre o plano</h3>
+        <ul class="feedback" id="feedback"></ul>
+      </div>
+    </div>
+    <p class="sr-only" id="anuncio" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h-resumo">
+    <h2 id="h-resumo">Resumo do plano</h2>
+    <div class="painel">
+      <textarea class="resumo" id="resumo" readonly rows="14" aria-labelledby="h-resumo"></textarea>
+      <div class="acoes">
+        <button type="button" class="primario" id="btn-copiar">Copiar resumo</button>
+      </div>
+      <p class="status" id="copiar-status" role="status"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-consulta">
+    <h2 id="h-consulta">Tabela de consulta</h2>
+    <details class="painel consulta" id="consulta">
+      <summary>Verbos, atividades e avaliações de cada nível</summary>
+      <div class="consulta-grade" id="consulta-grade"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-desafio">
+    <h2 id="h-desafio">Desafio final</h2>
+    <div class="painel">
+      <p class="desafio-tarefa">Corrija o plano pré-carregado.</p>
+      <p>O plano sobre o ciclo da água quer que os alunos produzam, mas a aula só pede que completem uma lista, e a prova é de múltipla escolha sobre definições. Mude o que for preciso no planejador até que objetivo, atividade e avaliação fiquem no mesmo nível e depois verifique aqui.</p>
+      <ul class="plano-atual" id="plano-atual"></ul>
+      <div class="acoes">
+        <button type="button" class="primario" id="btn-verificar">Verificar meu plano</button>
+        <a class="ir-planejador" href="#h-planejador">Voltar ao planejador</a>
+      </div>
+      <p class="resultado" id="desafio-resultado" role="status"></p>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Níveis e processos cognitivos: Taxonomia de Bloom revisada (Anderson e Krathwohl, 2001). Alinhamento construtivo: John Biggs.</p>
+  </footer>
+</main>
+
+<script>
+/* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+const NIVEIS = [
+  { n: 1, nome: 'Lembrar' },
+  { n: 2, nome: 'Entender' },
+  { n: 3, nome: 'Aplicar' },
+  { n: 4, nome: 'Analisar' },
+  { n: 5, nome: 'Avaliar' },
+  { n: 6, nome: 'Criar' }
+];
+
+const VERBOS = [
+  { id: 'reconhecer', texto: 'reconhecer', nivel: 1 },
+  { id: 'listar', texto: 'listar', nivel: 1 },
+  { id: 'nomear', texto: 'nomear', nivel: 1 },
+  { id: 'explicar', texto: 'explicar', nivel: 2 },
+  { id: 'resumir', texto: 'resumir', nivel: 2 },
+  { id: 'exemplificar', texto: 'exemplificar', nivel: 2 },
+  { id: 'classificar', texto: 'classificar', nivel: 2 },
+  { id: 'executar', texto: 'executar', nivel: 3 },
+  { id: 'resolver', texto: 'resolver', nivel: 3 },
+  { id: 'usar-procedimento', texto: 'usar um procedimento', nivel: 3 },
+  { id: 'diferenciar', texto: 'diferenciar', nivel: 4 },
+  { id: 'organizar', texto: 'organizar', nivel: 4 },
+  { id: 'ponto-de-vista', texto: 'identificar o ponto de vista do autor', nivel: 4 },
+  { id: 'verificar', texto: 'verificar', nivel: 5 },
+  { id: 'criticar', texto: 'criticar', nivel: 5 },
+  { id: 'julgar', texto: 'julgar com critérios', nivel: 5 },
+  { id: 'gerar-hipoteses', texto: 'gerar hipóteses', nivel: 6 },
+  { id: 'planejar', texto: 'planejar', nivel: 6 },
+  { id: 'produzir', texto: 'produzir', nivel: 6 }
+];
+
+const ATIVIDADES = [
+  { id: 'lista', texto: 'completar lista de nomes ou datas', nivel: 1 },
+  { id: 'explicar-texto', texto: 'explicar um texto com as próprias palavras', nivel: 2 },
+  { id: 'exercicios', texto: 'resolver exercícios com um procedimento já ensinado', nivel: 3 },
+  { id: 'mapa', texto: 'montar um mapa conceitual separando ideias principais e secundárias', nivel: 4 },
+  { id: 'debate', texto: 'debater com critérios para escolher entre duas propostas', nivel: 5 },
+  { id: 'produto', texto: 'criar um produto autoral, como livro ilustrado, maquete ou jogo', nivel: 6 }
+];
+
+const AVALIACOES = [
+  { id: 'multipla', texto: 'prova de múltipla escolha sobre definições', nivel: 1 },
+  { id: 'dissertativa', texto: 'questão dissertativa do tipo “explique”', nivel: 2 },
+  { id: 'situacao', texto: 'situação-problema nova para resolver', nivel: 3 },
+  { id: 'caso', texto: 'estudo de caso com análise de causas', nivel: 4 },
+  { id: 'parecer', texto: 'parecer crítico corrigido com rubrica', nivel: 5 },
+  { id: 'portfolio', texto: 'projeto ou portfólio autoral corrigido com rubrica', nivel: 6 }
+];
+
+const PLANO_INICIAL = Object.freeze({
+  tema: 'Ciclo da água',
+  ano: '3º ano do Ensino Fundamental',
+  objetivo: 'produzir',
+  atividade: 'lista',
+  avaliacao: 'multipla'
+});
+
+const SITUACOES = {
+  alinhado: 'Alinhado',
+  parcial: 'Parcialmente alinhado',
+  desalinhado: 'Desalinhado'
+};
+
+const EXPLICACAO = [
+  'Alinhamento construtivo (John Biggs): o planejamento parte do objetivo de aprendizagem, isto é, do que o aluno deve ser capaz de fazer ao final.',
+  'A atividade deve fazer o aluno praticar esse mesmo processo cognitivo, e a avaliação deve pedir que ele o demonstre.',
+  'Quando os três exigem o mesmo nível da Taxonomia de Bloom revisada, o que se ensina, o que se pratica e o que se avalia coincidem.'
+];
+
+function nomeNivel(n) {
+  for (let i = 0; i < NIVEIS.length; i++) if (NIVEIS[i].n === n) return NIVEIS[i].nome;
+  return '';
+}
+
+function rotuloNivel(n) {
+  return 'nível ' + n + ', ' + nomeNivel(n);
+}
+
+function buscarItem(lista, id) {
+  for (let i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+  return null;
+}
+
+function capitalizar(t) {
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
+function ordenarAlfabetica(lista) {
+  return lista.slice().sort(function (a, b) { return a.texto.localeCompare(b.texto, 'pt-BR'); });
+}
+
+function juntarComOu(itens) {
+  if (itens.length <= 1) return itens.join('');
+  return itens.slice(0, -1).join(', ') + ' ou ' + itens[itens.length - 1];
+}
+
+function verbosDoNivel(n) {
+  return VERBOS.filter(function (v) { return v.nivel === n; }).map(function (v) { return v.texto; });
+}
+
+function niveisDoPlano(plano) {
+  const o = buscarItem(VERBOS, plano.objetivo);
+  const a = buscarItem(ATIVIDADES, plano.atividade);
+  const v = buscarItem(AVALIACOES, plano.avaliacao);
+  return {
+    objetivo: o ? o.nivel : null,
+    atividade: a ? a.nivel : null,
+    avaliacao: v ? v.nivel : null
+  };
+}
+
+/* Alinhado: os três no mesmo nível.
+   Parcialmente alinhado: dois iguais, sendo o objetivo um deles (a referência do alinhamento construtivo).
+   Desalinhado: nem a atividade nem a avaliação no nível do objetivo. */
+function classificarAlinhamento(nObj, nAtiv, nAval) {
+  if (nObj === nAtiv && nObj === nAval) return 'alinhado';
+  if (nObj === nAtiv || nObj === nAval) return 'parcial';
+  return 'desalinhado';
+}
+
+function descreverSituacao(nObj, nAtiv, nAval) {
+  const s = classificarAlinhamento(nObj, nAtiv, nAval);
+  if (s === 'alinhado') return 'Objetivo, atividade e avaliação estão no ' + rotuloNivel(nObj) + '.';
+  if (s === 'parcial') {
+    return nAtiv === nObj
+      ? 'Objetivo e atividade estão no mesmo nível; a avaliação está em outro.'
+      : 'Objetivo e avaliação estão no mesmo nível; a atividade está em outro.';
+  }
+  return nAtiv === nAval
+    ? 'Atividade e avaliação estão no mesmo nível entre si, mas nenhuma das duas está no nível do objetivo.'
+    : 'Objetivo, atividade e avaliação estão em três níveis diferentes.';
+}
+
+function comentariosDoPlano(nObj, nAtiv, nAval) {
+  const lista = [];
+  const obj = rotuloNivel(nObj);
+
+  if (nAtiv < nObj) {
+    lista.push({ tipo: 'abaixo', alvo: 'atividade', titulo: 'Atividade abaixo do objetivo.',
+      texto: 'A atividade (' + rotuloNivel(nAtiv) + ') exige menos que o objetivo (' + obj + '): os alunos serão cobrados por algo que não praticaram.' });
+  } else if (nAtiv > nObj) {
+    lista.push({ tipo: 'acima', alvo: 'atividade', titulo: 'Atividade acima do objetivo.',
+      texto: 'A atividade (' + rotuloNivel(nAtiv) + ') exige mais que o objetivo (' + obj + '): pede-se aos alunos algo que não foi planejado.' });
+  } else {
+    lista.push({ tipo: 'ok', alvo: 'atividade', titulo: 'Atividade no nível do objetivo.',
+      texto: 'A atividade (' + rotuloNivel(nAtiv) + ') faz os alunos praticarem o mesmo processo que o objetivo pede.' });
+  }
+
+  if (nAval < nObj) {
+    lista.push({ tipo: 'abaixo', alvo: 'avaliacao', titulo: 'Avaliação abaixo do objetivo.',
+      texto: 'A avaliação (' + rotuloNivel(nAval) + ') exige menos que o objetivo (' + obj + '): ela não verifica o que se pretendia ensinar.' });
+  } else if (nAval > nObj) {
+    lista.push({ tipo: 'acima', alvo: 'avaliacao', titulo: 'Avaliação acima do objetivo.',
+      texto: 'A avaliação (' + rotuloNivel(nAval) + ') exige mais que o objetivo (' + obj + '): cobra-se dos alunos algo que não foi planejado.' });
+  } else {
+    lista.push({ tipo: 'ok', alvo: 'avaliacao', titulo: 'Avaliação no nível do objetivo.',
+      texto: 'A avaliação (' + rotuloNivel(nAval) + ') verifica o mesmo processo que o objetivo pede.' });
+  }
+
+  if (nAtiv === nAval && nAtiv !== nObj) {
+    lista.push({ tipo: 'nota', alvo: 'plano', titulo: 'Atividade e avaliação combinam entre si, mas não com o objetivo.',
+      texto: 'As duas estão no ' + rotuloNivel(nAtiv) + ', e o objetivo está no ' + obj + '. No alinhamento construtivo, a referência é o objetivo: por isso o plano conta como desalinhado.' });
+  }
+  return lista;
+}
+
+function textoOuPadrao(t) {
+  const s = (t == null ? '' : String(t)).trim();
+  return s || '(não informado)';
+}
+
+function resumoPlano(plano) {
+  const o = buscarItem(VERBOS, plano.objetivo);
+  const a = buscarItem(ATIVIDADES, plano.atividade);
+  const v = buscarItem(AVALIACOES, plano.avaliacao);
+  const s = classificarAlinhamento(o.nivel, a.nivel, v.nivel);
+  const linhas = [
+    'PLANO DE SEQUÊNCIA DIDÁTICA',
+    'Tema: ' + textoOuPadrao(plano.tema),
+    'Ano escolar: ' + textoOuPadrao(plano.ano),
+    '',
+    '1. Objetivo (' + rotuloNivel(o.nivel) + '): O aluno será capaz de ' + o.texto + '.',
+    '2. Atividade principal (' + rotuloNivel(a.nivel) + '): ' + capitalizar(a.texto) + '.',
+    '3. Avaliação (' + rotuloNivel(v.nivel) + '): ' + capitalizar(v.texto) + '.',
+    '',
+    'Alinhamento: ' + SITUACOES[s] + '. ' + descreverSituacao(o.nivel, a.nivel, v.nivel)
+  ];
+  comentariosDoPlano(o.nivel, a.nivel, v.nivel).forEach(function (c) {
+    linhas.push('- ' + c.titulo + ' ' + c.texto);
+  });
+  linhas.push('', 'Níveis da Taxonomia de Bloom revisada (Anderson e Krathwohl, 2001).');
+  return linhas.join('\n');
+}
+
+function avaliarDesafio(plano) {
+  const n = niveisDoPlano(plano);
+  const s = classificarAlinhamento(n.objetivo, n.atividade, n.avaliacao);
+  const nivelOriginal = buscarItem(VERBOS, PLANO_INICIAL.objetivo).nivel;
+
+  if (s !== 'alinhado') {
+    return {
+      resolvido: false, poucoAmbicioso: false, nivel: null, titulo: 'Ainda não.',
+      texto: 'O plano está ' + (s === 'parcial' ? 'parcialmente alinhado' : 'desalinhado') + '. ' +
+        descreverSituacao(n.objetivo, n.atividade, n.avaliacao) +
+        ' Ajuste as escolhas no planejador até que os três fiquem no mesmo nível; os comentários abaixo da escada mostram o que falta.'
+    };
+  }
+  if (n.objetivo === 1) {
+    return {
+      resolvido: true, poucoAmbicioso: true, nivel: 1, titulo: 'Correto.',
+      texto: 'O plano ficou alinhado, mas pouco ambicioso: para alinhar, o objetivo desceu do ' + rotuloNivel(nivelOriginal) +
+        ', para o ' + rotuloNivel(1) + ', o mais simples da taxonomia. Agora os alunos só precisam ' + juntarComOu(verbosDoNivel(1)) +
+        '. Experimente alinhar o plano mantendo um objetivo mais alto.'
+    };
+  }
+  if (n.objetivo === nivelOriginal) {
+    return {
+      resolvido: true, poucoAmbicioso: false, nivel: n.objetivo, titulo: 'Correto.',
+      texto: 'O plano está alinhado no ' + rotuloNivel(n.objetivo) + ': você manteve o objetivo nesse nível e levou a atividade e a avaliação até ele. Os alunos praticam e demonstram o mesmo processo que o objetivo pede.'
+    };
+  }
+  return {
+    resolvido: true, poucoAmbicioso: false, nivel: n.objetivo, titulo: 'Correto.',
+    texto: 'O plano está alinhado no ' + rotuloNivel(n.objetivo) + ': objetivo, atividade e avaliação exigem o mesmo processo cognitivo. O objetivo original pedia o ' +
+      rotuloNivel(nivelOriginal) + '; você escolheu um objetivo de outro nível e ajustou o resto a ele.'
+  };
+}
+/* ===== FIM: LÓGICA PURA ===== */
+
+/* ===== INTERFACE (DOM) ===== */
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+
+  const el = {
+    tema: byId('inp-tema'),
+    ano: byId('inp-ano'),
+    selObjetivo: byId('sel-objetivo'),
+    selAtividade: byId('sel-atividade'),
+    selAvaliacao: byId('sel-avaliacao'),
+    leituraObjetivo: byId('leitura-objetivo'),
+    leituraAtividade: byId('leitura-atividade'),
+    leituraAvaliacao: byId('leitura-avaliacao'),
+    btnExplicar: byId('btn-explicar'),
+    btnReiniciar: byId('btn-reiniciar'),
+    explicacao: byId('explicacao'),
+    indicador: byId('indicador'),
+    indicadorValor: byId('indicador-valor'),
+    indicadorDesc: byId('indicador-desc'),
+    escada: byId('escada'),
+    degraus: byId('degraus'),
+    marcaObjetivo: byId('marca-objetivo'),
+    marcaAtividade: byId('marca-atividade'),
+    marcaAvaliacao: byId('marca-avaliacao'),
+    linhaObjetivo: byId('linha-objetivo'),
+    feedback: byId('feedback'),
+    anuncio: byId('anuncio'),
+    resumo: byId('resumo'),
+    btnCopiar: byId('btn-copiar'),
+    copiarStatus: byId('copiar-status'),
+    consulta: byId('consulta'),
+    consultaGrade: byId('consulta-grade'),
+    planoAtual: byId('plano-atual'),
+    btnVerificar: byId('btn-verificar'),
+    desafioResultado: byId('desafio-resultado')
+  };
+
+  const estado = { plano: Object.assign({}, PLANO_INICIAL), explicar: false };
+
+  function criar(tag, classe, texto) {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    return n;
+  }
+
+  function preencherSelect(sel, lista, comMaiuscula) {
+    ordenarAlfabetica(lista).forEach(function (item) {
+      const op = document.createElement('option');
+      op.value = item.id;
+      op.textContent = comMaiuscula ? capitalizar(item.texto) : item.texto;
+      sel.appendChild(op);
+    });
+  }
+
+  function montarDegraus() {
+    for (let i = NIVEIS.length - 1; i >= 0; i--) {
+      const nv = NIVEIS[i];
+      const linha = criar('div', 'degrau');
+      const bloco = criar('div', 'degrau-bloco');
+      bloco.style.setProperty('--n', String(nv.n));
+      bloco.style.setProperty('--alfa', String(0.06 + nv.n * 0.04));
+      bloco.appendChild(criar('span', 'degrau-num', String(nv.n)));
+      bloco.appendChild(criar('span', 'degrau-nome', nv.nome));
+      linha.appendChild(bloco);
+      el.degraus.appendChild(linha);
+    }
+  }
+
+  function montarExplicacao() {
+    EXPLICACAO.forEach(function (t) { el.explicacao.appendChild(criar('p', null, t)); });
+  }
+
+  function montarConsulta() {
+    NIVEIS.forEach(function (nv) {
+      const caixa = criar('div', 'consulta-nivel');
+      caixa.appendChild(criar('h3', null, nv.n + ' · ' + nv.nome));
+      const dl = document.createElement('dl');
+      const at = ATIVIDADES.filter(function (x) { return x.nivel === nv.n; }).map(function (x) { return capitalizar(x.texto); });
+      const av = AVALIACOES.filter(function (x) { return x.nivel === nv.n; }).map(function (x) { return capitalizar(x.texto); });
+      [['Verbos do objetivo', verbosDoNivel(nv.n).join(', ')], ['Atividade', at.join('; ')], ['Avaliação', av.join('; ')]].forEach(function (par) {
+        dl.appendChild(criar('dt', null, par[0]));
+        dl.appendChild(criar('dd', null, par[1]));
+      });
+      caixa.appendChild(dl);
+      el.consultaGrade.appendChild(caixa);
+    });
+  }
+
+  function aplicarNoFormulario(plano) {
+    el.tema.value = plano.tema;
+    el.ano.value = plano.ano;
+    el.selObjetivo.value = plano.objetivo;
+    el.selAtividade.value = plano.atividade;
+    el.selAvaliacao.value = plano.avaliacao;
+  }
+
+  function lerFormulario() {
+    estado.plano = {
+      tema: el.tema.value,
+      ano: el.ano.value,
+      objetivo: el.selObjetivo.value,
+      atividade: el.selAtividade.value,
+      avaliacao: el.selAvaliacao.value
+    };
+  }
+
+  function preencherLeitura(alvo, n) {
+    alvo.textContent = '';
+    alvo.appendChild(document.createTextNode('Na escada: '));
+    alvo.appendChild(criar('strong', null, rotuloNivel(n)));
+  }
+
+  function renderPlanoAtual(n) {
+    const o = buscarItem(VERBOS, estado.plano.objetivo);
+    const a = buscarItem(ATIVIDADES, estado.plano.atividade);
+    const v = buscarItem(AVALIACOES, estado.plano.avaliacao);
+    el.planoAtual.textContent = '';
+    [['Objetivo', 'O aluno será capaz de ' + o.texto + '.', n.objetivo],
+     ['Atividade', capitalizar(a.texto) + '.', n.atividade],
+     ['Avaliação', capitalizar(v.texto) + '.', n.avaliacao]].forEach(function (linha) {
+      const li = document.createElement('li');
+      li.appendChild(criar('span', 'pa-rotulo', linha[0]));
+      li.appendChild(document.createTextNode(linha[1] + ' '));
+      li.appendChild(criar('span', 'pa-nivel', '(' + rotuloNivel(linha[2]) + ')'));
+      el.planoAtual.appendChild(li);
+    });
+  }
+
+  function render() {
+    const n = niveisDoPlano(estado.plano);
+    const s = classificarAlinhamento(n.objetivo, n.atividade, n.avaliacao);
+
+    el.marcaObjetivo.style.setProperty('--nivel', String(n.objetivo));
+    el.marcaAtividade.style.setProperty('--nivel', String(n.atividade));
+    el.marcaAvaliacao.style.setProperty('--nivel', String(n.avaliacao));
+    el.linhaObjetivo.style.setProperty('--nivel', String(n.objetivo));
+
+    el.indicador.setAttribute('data-situacao', s);
+    el.indicadorValor.textContent = SITUACOES[s];
+    el.indicadorDesc.textContent = descreverSituacao(n.objetivo, n.atividade, n.avaliacao);
+
+    el.escada.setAttribute('aria-label', 'Escada da Taxonomia de Bloom revisada. Objetivo no ' + rotuloNivel(n.objetivo) +
+      '; atividade no ' + rotuloNivel(n.atividade) + '; avaliação no ' + rotuloNivel(n.avaliacao) + '.');
+
+    preencherLeitura(el.leituraObjetivo, n.objetivo);
+    preencherLeitura(el.leituraAtividade, n.atividade);
+    preencherLeitura(el.leituraAvaliacao, n.avaliacao);
+
+    el.feedback.textContent = '';
+    comentariosDoPlano(n.objetivo, n.atividade, n.avaliacao).forEach(function (c) {
+      const cls = c.tipo === 'ok' ? 'fb-ok' : (c.tipo === 'nota' ? 'fb-nota' : 'fb-ajuste');
+      const li = criar('li', cls);
+      li.appendChild(criar('strong', null, c.titulo));
+      li.appendChild(document.createTextNode(c.texto));
+      el.feedback.appendChild(li);
+    });
+
+    renderPlanoAtual(n);
+    renderResumo();
+    return s;
+  }
+
+  function renderResumo() {
+    el.resumo.value = resumoPlano(estado.plano);
+  }
+
+  function limparDesafio() {
+    el.desafioResultado.textContent = '';
+    el.desafioResultado.className = 'resultado';
+  }
+
+  function aoMudarEscolha(chave, rotulo) {
+    lerFormulario();
+    const s = render();
+    limparDesafio();
+    el.copiarStatus.textContent = '';
+    const n = niveisDoPlano(estado.plano);
+    el.anuncio.textContent = rotulo + ' no ' + rotuloNivel(n[chave]) + '. Plano: ' + SITUACOES[s] + '.';
+  }
+
+  function definirExplicacao(aberta) {
+    estado.explicar = aberta;
+    el.explicacao.hidden = !aberta;
+    el.btnExplicar.setAttribute('aria-expanded', String(aberta));
+    el.btnExplicar.textContent = aberta ? 'Ocultar explicação' : 'Explicar';
+  }
+
+  function copiarPorSelecao() {
+    try {
+      el.resumo.focus();
+      el.resumo.select();
+      el.resumo.setSelectionRange(0, el.resumo.value.length);
+      return document.execCommand('copy');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copiarResumo() {
+    const texto = el.resumo.value;
+    function sucesso() { el.copiarStatus.textContent = 'Resumo copiado para a área de transferência.'; }
+    function falha() {
+      el.resumo.focus();
+      el.resumo.select();
+      el.copiarStatus.textContent = 'Não foi possível copiar automaticamente. O texto está selecionado: use Ctrl+C (ou toque e segure, no celular).';
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(sucesso, function () {
+        if (copiarPorSelecao()) sucesso(); else falha();
+      });
+    } else if (copiarPorSelecao()) {
+      sucesso();
+    } else {
+      falha();
+    }
+  }
+
+  function verificarDesafio() {
+    lerFormulario();
+    const r = avaliarDesafio(estado.plano);
+    el.desafioResultado.className = 'resultado ' + (r.resolvido ? 'ok' : 'bad');
+    el.desafioResultado.textContent = '';
+    el.desafioResultado.appendChild(criar('strong', null, r.titulo));
+    el.desafioResultado.appendChild(document.createTextNode(' ' + r.texto));
+  }
+
+  function reiniciar() {
+    estado.plano = Object.assign({}, PLANO_INICIAL);
+    aplicarNoFormulario(estado.plano);
+    definirExplicacao(false);
+    limparDesafio();
+    el.copiarStatus.textContent = '';
+    el.consulta.open = false;
+    const s = render();
+    el.anuncio.textContent = 'Plano reiniciado. Plano: ' + SITUACOES[s] + '.';
+  }
+
+  function iniciar() {
+    preencherSelect(el.selObjetivo, VERBOS, false);
+    preencherSelect(el.selAtividade, ATIVIDADES, true);
+    preencherSelect(el.selAvaliacao, AVALIACOES, true);
+    montarDegraus();
+    montarExplicacao();
+    montarConsulta();
+    aplicarNoFormulario(estado.plano);
+    definirExplicacao(false);
+    render();
+
+    el.selObjetivo.addEventListener('change', function () { aoMudarEscolha('objetivo', 'Objetivo'); });
+    el.selAtividade.addEventListener('change', function () { aoMudarEscolha('atividade', 'Atividade'); });
+    el.selAvaliacao.addEventListener('change', function () { aoMudarEscolha('avaliacao', 'Avaliação'); });
+    el.tema.addEventListener('input', function () { lerFormulario(); renderResumo(); el.copiarStatus.textContent = ''; });
+    el.ano.addEventListener('input', function () { lerFormulario(); renderResumo(); el.copiarStatus.textContent = ''; });
+    el.btnExplicar.addEventListener('click', function () { definirExplicacao(!estado.explicar); });
+    el.btnReiniciar.addEventListener('click', reiniciar);
+    el.btnCopiar.addEventListener('click', copiarResumo);
+    el.btnVerificar.addEventListener('click', verificarDesafio);
+  }
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

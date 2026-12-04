@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Análise sintática passo a passo</title>
+<meta name="description" content="Roteiro da análise sintática da oração simples em cinco passos: verbo, sujeito, predicação, complementos e adjuntos adverbiais, com seis frases, perguntas-guia e modo desafio.">
+<style>
+/* Caderno de gramática: folha pautada, tinta azul e marca-textos. */
+:root {
+  --capa: #24407a;          /* capa azul do caderno, atrás da folha */
+  --capa-texto: #e4ebf8;
+  --papel: #fcfdff;
+  --pauta: #d3e0f2;         /* linhas da pauta */
+  --margem: #ee9aa7;        /* linha vermelha da margem */
+  --soft: #f1f5fb;
+  --text: #1b2a5c;          /* tinta azul de caneta */
+  --muted: #47567c;
+  --border: #c3cee2;
+  --borda-controle: #6b7aa1;
+  --accent: #1f3a93;
+  --accent-text: #ffffff;
+  --accent-soft: #3f8f22;   /* passo concluído: traço de marca-texto verde-escuro */
+  --ok: #1e6b2f;
+  --bad: #ad2c22;
+  --foco: #c2185b;
+  --sombra: rgba(10, 22, 60, .45);
+  --brilho: rgba(255, 255, 255, .22);
+  --sombra-traco: rgba(0, 0, 0, .05);
+
+  /* --t-*: tinta do marca-texto (fundo); --c-*: mesma cor, escurecida para texto */
+  --c-suj: #765800;   --t-suj: #ffeb6b;
+  --c-verbo: #b0175f; --t-verbo: #ffb3d6;
+  --c-od: #2f6a12;    --t-od: #c2f193;
+  --c-oi: #105e9a;    --t-oi: #ace0ff;
+  --c-ps: #9c4600;    --t-ps: #ffcc91;
+  --c-po: #6a3fb5;    --t-po: #ddcbff;
+  --c-ap: #0a6a5d;    --t-ap: #a6f1e0;
+  --c-adv: #a33a24;   --t-adv: #ffbcab;
+
+  --serifa: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+  --humanista: Seravek, "Gill Sans Nova", Candara, "Segoe UI", Ubuntu, "Noto Sans", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --capa: #0a0f1d;
+    --capa-texto: #c5d0ea;
+    --papel: #151b2a;
+    --pauta: #243150;
+    --margem: #7c3546;
+    --soft: #1c2436;
+    --text: #e3e9f8;
+    --muted: #a8b4d2;
+    --border: #34415f;
+    --borda-controle: #7686ad;
+    --accent: #a3bcff;
+    --accent-text: #0c1531;
+    --accent-soft: #86d461;
+    --ok: #8ad69c;
+    --bad: #ff9f92;
+    --foco: #ff8fc0;
+    --sombra: rgba(0, 0, 0, .7);
+    --brilho: rgba(255, 255, 255, .04);
+    --sombra-traco: rgba(0, 0, 0, .12);
+
+    --c-suj: #ffe46a;   --t-suj: #504612;
+    --c-verbo: #ff9fcb; --t-verbo: #582240;
+    --c-od: #a8e57f;    --t-od: #2d4a19;
+    --c-oi: #8fcfff;    --t-oi: #163d5d;
+    --c-ps: #ffb978;    --t-ps: #553313;
+    --c-po: #c9b1ff;    --t-po: #3a2b63;
+    --c-ap: #79e6d1;    --t-ap: #114840;
+    --c-adv: #ffa592;   --t-adv: #562920;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--capa);
+  color: var(--text);
+  font-family: var(--humanista);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.voltar { max-width: 960px; margin: 0 auto; padding: 10px 16px 6px; font-size: .875rem; }
+.voltar a { color: var(--capa-texto); text-decoration: none; display: inline-block; padding: 8px 0; letter-spacing: .02em; }
+.voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.voltar a:focus-visible { outline-color: var(--capa-texto); }
+
+/* A folha pautada */
+main {
+  position: relative;
+  max-width: 960px; margin: 0 auto; padding: 14px 16px 56px;
+  background-color: var(--papel);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--pauta) 27px, var(--pauta) 28px);
+  background-position: 0 6px;
+}
+@media (min-width: 760px) {
+  main {
+    margin: 0 auto 48px;
+    padding: 30px 40px 64px 104px;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow: 0 1px 0 var(--sombra), 0 18px 40px -26px var(--sombra);
+    background-image:
+      linear-gradient(to right, transparent 80px, var(--margem) 80px, var(--margem) 81px, transparent 81px, transparent 84px, var(--margem) 84px, var(--margem) 85px, transparent 85px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--pauta) 27px, var(--pauta) 28px);
+    background-position: 0 0, 0 6px;
+  }
+  /* furos do fichário */
+  main::before {
+    content: ""; position: absolute; left: 26px; top: 36px; bottom: 36px; width: 22px;
+    background: radial-gradient(circle at 50% 50%, var(--capa) 0 8px, var(--border) 8.5px 9.5px, transparent 10px) 0 0 / 22px 84px repeat-y;
+    pointer-events: none;
+  }
+}
+
+h1 {
+  font-family: var(--serifa);
+  font-size: clamp(1.6rem, 4.4vw, 2.2rem); line-height: 1.25; font-weight: 600;
+  margin: 0; letter-spacing: -0.005em;
+  display: inline;
+  padding: 0 .12em;
+  background-image: linear-gradient(176deg, transparent 0 46%, var(--t-suj) 46% 90%, transparent 90%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+header { padding-top: 6px; }
+.disciplina {
+  margin: 10px 0 14px; font-size: .875rem; color: var(--muted);
+  font-style: italic; letter-spacing: .01em;
+}
+.lead { margin: 0 0 22px; max-width: 46em; }
+h2 { font-family: var(--serifa); font-size: 1.25rem; line-height: 1.3; margin: 0 0 8px; font-weight: 600; }
+
+.painel { background: transparent; border: 0; padding: 4px 0; }
+.roteiro {
+  margin: 0 0 22px; padding-bottom: 18px;
+  border-bottom: 2px dashed var(--border);
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--borda-controle);
+  background: var(--papel);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+}
+button:hover:not(:disabled) { background: var(--soft); border-color: var(--accent); }
+button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.primario:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+
+/* Barra de ferramentas */
+.ferramentas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; }
+.modos { display: inline-flex; }
+.modos button { border-radius: 0; }
+.modos button:first-child { border-radius: 4px 0 0 4px; }
+.modos button:last-child { border-radius: 0 4px 4px 0; margin-left: -1.5px; }
+.modos button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; position: relative; }
+.ferramentas .espaco { flex: 1 1 auto; }
+@media (max-width: 520px) { .ferramentas .espaco { display: none; } }
+
+/* Roteiro (Explicar) */
+.roteiro ol { margin: 0; padding-left: 1.5em; }
+.roteiro li { margin: 0 0 10px; max-width: 52em; }
+.roteiro li::marker { font-family: var(--serifa); font-weight: 700; color: var(--accent); }
+.roteiro li:last-child { margin-bottom: 0; }
+.roteiro li strong {
+  background-image: linear-gradient(176deg, transparent 0 50%, var(--t-oi) 50% 92%, transparent 92%);
+  padding: 0 .1em;
+}
+
+/* Topo da atividade */
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0 0 12px; font-size: .9rem; color: var(--muted); }
+.topo p { margin: 0; }
+.topo strong { color: var(--text); font-family: var(--serifa); font-size: 1.05rem; }
+
+/* Barra de passos */
+.passos { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.passos li {
+  border-top: 5px solid var(--border);
+  border-radius: 1px;
+  padding-top: 6px;
+  font-size: .82rem;
+  line-height: 1.3;
+  color: var(--muted);
+  min-width: 0;
+}
+.passos .passo-num { font-family: var(--serifa); font-weight: 700; margin-right: 4px; }
+.passos li.feito { border-top-color: var(--accent-soft); color: var(--text); }
+.passos li.atual { border-top: 7px solid var(--accent); padding-top: 4px; color: var(--text); font-weight: 700; }
+@media (max-width: 560px) {
+  .passos .passo-nome {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .passos li { text-align: center; }
+}
+
+/* Painel do passo */
+.passo-titulo { font-size: 1.15rem; margin: 0 0 2px; }
+.passo-instrucao { margin: 0 0 8px; }
+.guia { margin: 0 0 4px; padding: 4px 0 4px 14px; border-left: 2px solid var(--margem); }
+.guia p { margin: 0; }
+.guia .guia-pergunta { font-weight: 600; }
+.guia .guia-dica { color: var(--muted); font-size: .92rem; font-style: italic; }
+
+/* Frase e termos */
+.frase {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: 16px 8px;
+  margin: 18px 0 6px;
+  font-family: var(--serifa);
+  font-size: 1.3rem;
+  min-width: 0;
+}
+.termo { display: inline-flex; flex-direction: column; align-items: stretch; max-width: 100%; }
+.bloco {
+  font-size: inherit;
+  min-height: 48px;
+  min-width: 5.5rem;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1.5px solid var(--borda-controle);
+  background: var(--papel);
+  overflow-wrap: anywhere;
+}
+.bloco:disabled { cursor: default; border-style: dashed; border-color: var(--border); color: var(--text); background: transparent; }
+.bloco[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+/* Termo analisado: traço de marca-texto, bordas irregulares */
+.termo.analisado .bloco {
+  border: 0;
+  border-bottom: 3px solid var(--fc);
+  background-color: var(--ft);
+  background-image: linear-gradient(172deg, var(--brilho) 0 26%, transparent 26% 80%, var(--sombra-traco) 80%);
+  border-radius: .55em .2em .5em .15em / .25em .55em .2em .5em;
+}
+.rotulo {
+  width: 0; min-width: 100%;
+  margin-top: 5px;
+  font-family: var(--humanista);
+  font-size: .72rem; line-height: 1.25; font-weight: 700;
+  letter-spacing: .02em;
+  text-align: center;
+  color: var(--fc, var(--muted));
+  min-height: 1.25em;
+}
+.chip {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; min-width: 5.5rem; padding: 6px 12px;
+  border: 1.5px dashed var(--fc); border-radius: .55em .2em .5em .15em / .25em .55em .2em .5em;
+  background: var(--ft);
+  color: var(--text); font-style: italic;
+}
+.ponto { padding-top: 12px; margin-left: -6px; }
+.f-suj { --fc: var(--c-suj); --ft: var(--t-suj); }
+.f-verbo { --fc: var(--c-verbo); --ft: var(--t-verbo); }
+.f-od { --fc: var(--c-od); --ft: var(--t-od); }
+.f-oi { --fc: var(--c-oi); --ft: var(--t-oi); }
+.f-ps { --fc: var(--c-ps); --ft: var(--t-ps); }
+.f-po { --fc: var(--c-po); --ft: var(--t-po); }
+.f-ap { --fc: var(--c-ap); --ft: var(--t-ap); }
+.f-adv { --fc: var(--c-adv); --ft: var(--t-adv); }
+
+.notas-frase { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; font-size: .85rem; }
+.nota-tag { border-left: 3px solid var(--fc, var(--border)); padding-left: 8px; color: var(--muted); font-weight: 600; font-style: italic; }
+
+/* Controles do passo */
+.controles { margin: 16px 0 0; }
+.controles:empty { display: none; }
+.linha-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.opcoes button { text-align: left; }
+.escolha { margin: 0 0 14px; padding: 12px; border: 1.5px dashed var(--borda-controle); border-radius: 4px; background: var(--papel); }
+.escolha-titulo { margin: 0 0 8px; font-weight: 600; }
+.escolha .cancelar { margin-top: 8px; font-size: .9rem; }
+.controles .separado { margin-top: 4px; }
+
+/* Feedback */
+.feedback { margin: 16px 0 0; min-height: 1.75em; }
+.fb { margin: 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--border); max-width: 52em; }
+.fb strong { margin-right: 4px; }
+.fb-ok { border-left-color: var(--ok); }
+.fb-ok strong { color: var(--ok); }
+.fb-erro { border-left-color: var(--bad); }
+.fb-erro strong { color: var(--bad); }
+.fb-info { color: var(--muted); }
+.fb-extra { margin: 6px 0 0; padding-left: 12px; color: var(--muted); font-style: italic; }
+
+/* Conclusão e tabelas */
+.conclusao { margin: 22px 0 0; padding-top: 16px; border-top: 2px dashed var(--border); }
+.conclusao .acoes { margin-top: 14px; }
+.tabela-wrap { overflow-x: auto; margin: 0 0 18px; }
+table.analise { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: .95rem; }
+table.analise caption { text-align: left; font-family: var(--serifa); font-weight: 600; font-size: 1.05rem; padding: 0 0 4px; }
+table.analise th, table.analise td { text-align: left; vertical-align: top; padding: 5px 10px; }
+table.analise th { font-size: .78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1.5px solid var(--borda-controle); }
+table.analise td:first-child { width: 38%; font-family: var(--serifa); font-size: 1.02rem; border-bottom: 1px solid var(--pauta); }
+table.analise td.funcao {
+  background-color: var(--ft, transparent);
+  border-left: 4px solid var(--fc, var(--border));
+  border-radius: 0 .5em .2em 0 / 0 .25em .5em 0;
+}
+table.analise td.vazio { color: var(--muted); }
+
+.resumo h2 { margin-bottom: 4px; }
+.resumo .placar-final { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+.resumo .nota { margin: 0 0 18px; color: var(--muted); font-size: .9rem; font-style: italic; }
+.resumo .grade-tabelas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 28px; }
+@media (min-width: 820px) { .resumo .grade-tabelas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.resumo .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Análise sintática passo a passo</h1>
+    <p class="disciplina">Sintaxe da Oração · Letras – Língua Portuguesa</p>
+    <p class="lead">Seis orações simples, analisadas sempre na mesma ordem: verbo, sujeito, predicação, complementos e adjuntos adverbiais. A função de cada termo depende da relação dele com o verbo, e não da palavra isolada.</p>
+  </header>
+
+  <div class="ferramentas">
+    <div class="modos" role="group" aria-label="Modo da atividade">
+      <button type="button" id="btn-guiado" aria-pressed="true">Modo guiado</button>
+      <button type="button" id="btn-desafio" aria-pressed="false">Modo desafio</button>
+    </div>
+    <span class="espaco"></span>
+    <button type="button" id="btn-explicar" aria-expanded="false" aria-controls="roteiro">Explicar</button>
+    <button type="button" id="btn-reiniciar">Reiniciar</button>
+  </div>
+
+  <section id="roteiro" class="painel roteiro" aria-labelledby="roteiro-titulo" hidden>
+    <h2 id="roteiro-titulo">Roteiro da análise da oração simples</h2>
+    <ol>
+      <li><strong>Verbo.</strong> Localize o verbo ou a locução verbal (verbo auxiliar + verbo principal): a palavra que indica ação, estado ou fenômeno e varia em tempo, modo, número e pessoa. A análise começa por ele porque a função dos outros termos depende da relação com o verbo.</li>
+      <li><strong>Sujeito.</strong> Pergunte “Quem ou o que + verbo?”. O sujeito concorda com o verbo. Se ele não está escrito, mas a desinência verbal indica a pessoa, o sujeito é oculto. Se o verbo é impessoal, como os que indicam fenômenos da natureza, a oração é sem sujeito.</li>
+      <li><strong>Predicação.</strong> Pergunte “O verbo pede complemento? Com ou sem preposição?”. Intransitivo: não pede complemento. Transitivo direto: pede complemento sem preposição obrigatória. Transitivo indireto: pede complemento com preposição. Transitivo direto e indireto: pede os dois. De ligação: liga o sujeito a uma característica. Voz passiva analítica: locução verbal, em geral ser + particípio, em que o sujeito sofre a ação; na voz ativa, o verbo principal seria transitivo direto.</li>
+      <li><strong>Complementos.</strong> Localize os termos que completam o sentido do verbo: objeto direto, objeto indireto e, na voz passiva, o agente da passiva (em geral introduzido por “por”, indica quem pratica a ação). Neste passo entram também os predicativos: do sujeito (característica do sujeito, ligada a ele pelo verbo de ligação) e do objeto (característica atribuída ao objeto). Se nada completa o verbo, não há complemento.</li>
+      <li><strong>Adjuntos adverbiais.</strong> Os termos que sobraram indicam circunstâncias. Pergunte “O termo indica uma circunstância?”: quando? (tempo), onde? (lugar), quanto ou com que intensidade? (intensidade).</li>
+    </ol>
+  </section>
+
+  <section id="atividade" class="painel" aria-labelledby="passo-titulo">
+    <div class="topo">
+      <p><strong id="frase-contador">Frase 1 de 6</strong> · <span id="modo-atual">modo guiado</span></p>
+      <p id="placar">Acertos na 1ª tentativa: 0 de 0</p>
+    </div>
+
+    <ol id="passos" class="passos" aria-label="Passos da análise">
+      <li><span class="passo-num">1</span><span class="passo-nome">Verbo</span><span class="sr"></span></li>
+      <li><span class="passo-num">2</span><span class="passo-nome">Sujeito</span><span class="sr"></span></li>
+      <li><span class="passo-num">3</span><span class="passo-nome">Predicação</span><span class="sr"></span></li>
+      <li><span class="passo-num">4</span><span class="passo-nome">Complementos</span><span class="sr"></span></li>
+      <li><span class="passo-num">5</span><span class="passo-nome">Adjuntos</span><span class="sr"></span></li>
+    </ol>
+
+    <div id="painel-passo">
+      <h2 id="passo-titulo" class="passo-titulo" tabindex="-1">Passo 1 de 5 · Verbo</h2>
+      <p id="passo-instrucao" class="passo-instrucao"></p>
+      <div id="passo-guia" class="guia"></div>
+    </div>
+
+    <div id="frase" class="frase" role="group" aria-label="Termos da frase"></div>
+    <div id="notas-frase" class="notas-frase" hidden></div>
+
+    <div id="passo-controles" class="controles"></div>
+
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+    <div id="conclusao" class="conclusao" hidden>
+      <h2 id="conclusao-titulo" tabindex="-1">Análise completa</h2>
+      <div id="conclusao-tabela" class="tabela-wrap"></div>
+      <div class="acoes"><button type="button" id="btn-proxima" class="primario">Próxima frase</button></div>
+    </div>
+  </section>
+
+  <section id="resumo" class="painel resumo" aria-labelledby="resumo-titulo" hidden>
+    <h2 id="resumo-titulo" tabindex="-1">Análise das 6 frases</h2>
+    <p id="resumo-placar" class="placar-final"></p>
+    <p class="nota">Cada decisão conta uma vez: verbo, sujeito, predicação, cada complemento (ou “não há complemento”) e cada adjunto adverbial.</p>
+    <div id="resumo-tabelas" class="grade-tabelas"></div>
+    <div class="acoes">
+      <button type="button" id="btn-recomecar" class="primario">Recomeçar</button>
+      <button type="button" id="btn-trocar-modo">Ir para o modo desafio</button>
+    </div>
+  </section>
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+</main>
+
+<script>
+/* ===== INÍCIO DO BLOCO PURO (dados e regras; não usa o DOM) ===== */
+var PASSOS = [
+  { n: 1, nome: 'Verbo' },
+  { n: 2, nome: 'Sujeito' },
+  { n: 3, nome: 'Predicação' },
+  { n: 4, nome: 'Complementos' },
+  { n: 5, nome: 'Adjuntos adverbiais' }
+];
+
+var GUIAS = {
+  1: {
+    instrucao: 'Clique no verbo ou na locução verbal.',
+    pergunta: 'Qual palavra (ou locução) indica ação, estado ou fenômeno e varia em tempo e pessoa?',
+    dica: 'Troque mentalmente o tempo da frase (passado, presente, futuro): a palavra que muda de forma é o verbo.'
+  },
+  2: {
+    instrucao: 'Clique no sujeito ou use um dos botões “Sujeito oculto” e “Oração sem sujeito”.',
+    pergunta: 'Quem ou o que + verbo?',
+    dica: ''
+  },
+  3: {
+    instrucao: 'Escolha a predicação do verbo.',
+    pergunta: 'O verbo pede complemento? Com ou sem preposição?',
+    dica: 'Se o verbo só liga o sujeito a uma característica, é de ligação; se há ser + particípio e o sujeito sofre a ação, é voz passiva analítica.'
+  },
+  4: {
+    instrucao: 'Clique em cada complemento e escolha a função, ou use o botão “Não há complemento”.',
+    pergunta: 'O verbo pede complemento? Com ou sem preposição?',
+    dica: 'Objeto direto: sem preposição obrigatória. Objeto indireto: com preposição exigida pelo verbo. Predicativo: característica do sujeito ou do objeto. Agente da passiva: em geral com “por”, na voz passiva.'
+  },
+  5: {
+    instrucao: 'Clique em cada termo restante e classifique o adjunto adverbial.',
+    pergunta: 'O termo indica uma circunstância?',
+    dica: 'Quando? → tempo. Onde? → lugar. Quanto, com que intensidade? → intensidade.'
+  }
+};
+
+var PREDICACOES = [
+  { id: 'vi', nome: 'intransitivo', rotulo: 'verbo intransitivo' },
+  { id: 'vtd', nome: 'transitivo direto', rotulo: 'verbo transitivo direto' },
+  { id: 'vti', nome: 'transitivo indireto', rotulo: 'verbo transitivo indireto' },
+  { id: 'vtdi', nome: 'transitivo direto e indireto', rotulo: 'verbo transitivo direto e indireto' },
+  { id: 'vl', nome: 'de ligação', rotulo: 'verbo de ligação' },
+  { id: 'passiva', nome: 'voz passiva analítica', rotulo: 'voz passiva analítica' }
+];
+
+var FUNCOES = [
+  { id: 'od', nome: 'objeto direto' },
+  { id: 'oi', nome: 'objeto indireto' },
+  { id: 'ps', nome: 'predicativo do sujeito' },
+  { id: 'po', nome: 'predicativo do objeto' },
+  { id: 'ap', nome: 'agente da passiva' }
+];
+
+var ADJUNTOS = [
+  { id: 'tempo', nome: 'de tempo', rotulo: 'adjunto adverbial de tempo' },
+  { id: 'lugar', nome: 'de lugar', rotulo: 'adjunto adverbial de lugar' },
+  { id: 'intensidade', nome: 'de intensidade', rotulo: 'adjunto adverbial de intensidade' }
+];
+
+/* Explicação do passo 1 conforme a classe do termo clicado por engano. */
+var MSG_CLASSE = {
+  nominal: function (t) { return '“' + t + '” (artigo + substantivo) nomeia seres ou coisas; não indica ação, estado ou fenômeno nem varia em tempo e pessoa, como o verbo.'; },
+  preposicionado: function (t) { return '“' + t + '” é introduzido por preposição; não indica ação, estado ou fenômeno nem varia em tempo e pessoa, como o verbo.'; },
+  adverbio: function (t) { return '“' + t + '” é advérbio: indica uma circunstância e não varia em tempo e pessoa, como o verbo.'; },
+  adjetivo: function (t) { return '“' + t + '” é adjetivo: indica uma qualidade e não varia em tempo e pessoa, como o verbo.'; }
+};
+
+var MSG_SEM_ADJUNTO = 'Não sobrou termo para o passo 5: esta oração não tem adjunto adverbial.';
+
+/* As 6 frases do prompt, com exatamente a análise pedida. */
+var FRASES = [
+  {
+    id: 'f1',
+    texto: 'Os alunos entregaram o trabalho ao professor ontem.',
+    termos: [
+      { id: 'f1-suj', txt: 'Os alunos', classe: 'nominal', papel: 'sujeito', rotulo: 'sujeito simples' },
+      { id: 'f1-v', txt: 'entregaram', classe: 'verbo', papel: 'verbo' },
+      { id: 'f1-od', txt: 'o trabalho', classe: 'nominal', papel: 'comp', funcao: 'od', rotulo: 'objeto direto',
+        msgSujeito: '“o trabalho” é aquilo que foi entregue, não quem entregou; “entregaram” concorda com outro termo.',
+        ok: '“o trabalho” é objeto direto: completa o verbo sem preposição.',
+        errosFuncao: {
+          oi: 'Objeto indireto se liga ao verbo por preposição, e “o trabalho” não tem preposição.',
+          ps: '“o trabalho” não é uma característica atribuída ao sujeito; é aquilo que os alunos entregaram.',
+          po: '“o trabalho” não atribui característica a outro termo; é o próprio objeto da ação de entregar.',
+          ap: 'Agente da passiva só existe na voz passiva (em geral introduzido por “por”); aqui a voz é ativa.'
+        } },
+      { id: 'f1-oi', txt: 'ao professor', classe: 'preposicionado', papel: 'comp', funcao: 'oi', rotulo: 'objeto indireto',
+        msgSujeito: '“ao professor” vem com preposição e indica a quem se entregou; não é quem pratica a ação.',
+        ok: '“ao professor” é objeto indireto: completa o verbo com a preposição “a” (a + o).',
+        errosFuncao: {
+          od: '“ao professor” vem com a preposição “a” (a + o), exigida pelo verbo: entrega-se algo a alguém; por isso não é objeto direto.',
+          ps: '“ao professor” não é uma característica atribuída aos alunos; indica a quem eles entregaram.',
+          po: '“ao professor” não atribui característica a “o trabalho”; indica a quem se entregou.',
+          ap: 'Agente da passiva só existe na voz passiva (em geral introduzido por “por”); aqui a voz é ativa.'
+        } },
+      { id: 'f1-adj', txt: 'ontem', classe: 'adverbio', papel: 'adj', adj: 'tempo', rotulo: 'adjunto adverbial de tempo',
+        msgSujeito: '“ontem” indica uma circunstância da ação; não responde a “quem ou o que entregaram?”.',
+        msgComp: '“ontem” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
+        ok: '“ontem” é adjunto adverbial de tempo: responde a “quando?”.',
+        errosAdj: {
+          lugar: '“ontem” não responde a “onde?”; responde a “quando?”.',
+          intensidade: '“ontem” não indica grau nem intensidade; responde a “quando?”.'
+        } }
+    ],
+    okVerbo: '“entregaram” é o verbo: indica a ação e varia em tempo e pessoa.',
+    sujeito: { tipo: 'termo', termo: 'f1-suj' },
+    okSujeito: '“Os alunos” é o sujeito simples (um só núcleo, “alunos”) e concorda com “entregaram”.',
+    msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que entregaram?”.',
+    msgSem: 'Oração sem sujeito só ocorre com verbo impessoal, como os que indicam fenômenos da natureza; “entregar” tem quem pratique a ação.',
+    predicacao: 'vtdi',
+    okPredicacao: '“entregaram” é transitivo direto e indireto: pede um complemento sem preposição e outro com preposição.',
+    errosPredicacao: {
+      vi: '“entregar” não tem sentido completo sozinho: quem entrega, entrega algo a alguém.',
+      vtd: 'Além de “o trabalho”, sem preposição, há um complemento com preposição: “ao professor”.',
+      vti: 'Além de “ao professor”, com preposição, há um complemento sem preposição: “o trabalho”.',
+      vl: '“entregar” indica uma ação; não liga o sujeito a uma característica.',
+      passiva: 'Não há locução ser + particípio: “entregaram” está na voz ativa, e o sujeito pratica a ação.'
+    },
+    msgNaoHaComp: '“entregaram” é transitivo direto e indireto, então pede complementos: procure-os na oração.',
+    analise: [
+      { termo: 'Os alunos', funcao: 'sujeito simples', cor: 'suj' },
+      { termo: 'entregaram', funcao: 'verbo transitivo direto e indireto', cor: 'verbo' },
+      { termo: 'o trabalho', funcao: 'objeto direto', cor: 'od' },
+      { termo: 'ao professor', funcao: 'objeto indireto', cor: 'oi' },
+      { termo: 'ontem', funcao: 'adjunto adverbial de tempo', cor: 'adv' }
+    ]
+  },
+  {
+    id: 'f2',
+    texto: 'A prova parecia difícil.',
+    termos: [
+      { id: 'f2-suj', txt: 'A prova', classe: 'nominal', papel: 'sujeito', rotulo: 'sujeito' },
+      { id: 'f2-v', txt: 'parecia', classe: 'verbo', papel: 'verbo' },
+      { id: 'f2-ps', txt: 'difícil', classe: 'adjetivo', papel: 'comp', funcao: 'ps', rotulo: 'predicativo do sujeito',
+        msgSujeito: '“difícil” é a característica atribuída a algo, não aquilo de que se fala; procure quem ou o que parecia difícil.',
+        ok: '“difícil” é predicativo do sujeito: característica atribuída a “A prova” pelo verbo de ligação.',
+        errosFuncao: {
+          od: 'Verbo de ligação não tem objeto direto: “difícil” atribui uma característica ao sujeito, “A prova”, e esse é o papel do predicativo.',
+          oi: 'Verbo de ligação não tem objeto, e “difícil” nem tem preposição: ele caracteriza o sujeito, como predicativo.',
+          po: 'Não há objeto nesta oração; “difícil” caracteriza o sujeito, “A prova”.',
+          ap: 'Não há voz passiva nem termo com “por”; “difícil” caracteriza o sujeito.'
+        } }
+    ],
+    okVerbo: '“parecia” é o verbo: varia em tempo e pessoa.',
+    sujeito: { tipo: 'termo', termo: 'f2-suj' },
+    okSujeito: '“A prova” é o sujeito: é dela que se diz que parecia difícil.',
+    msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que parecia?”.',
+    msgSem: 'Oração sem sujeito só ocorre com verbo impessoal; aqui, “parecer” atribui uma característica a um termo escrito na oração.',
+    predicacao: 'vl',
+    okPredicacao: '“parecia” é verbo de ligação: liga o sujeito a uma característica.',
+    errosPredicacao: {
+      vi: 'Sem “difícil”, a oração fica incompleta (“A prova parecia”); o verbo precisa de um termo que caracterize o sujeito.',
+      vtd: '“difícil” não é objeto sobre o qual recai uma ação: é uma característica da própria prova, ligada a ela pelo verbo.',
+      vti: 'Não há complemento com preposição; “difícil” é uma característica do sujeito, ligada a ele pelo verbo.',
+      vtdi: 'Não há dois complementos: há só “difícil”, que caracteriza o sujeito.',
+      passiva: 'Não há locução ser + particípio; “parecia” apenas liga o sujeito a uma característica.'
+    },
+    msgNaoHaComp: 'Com verbo de ligação, a oração precisa de um predicativo do sujeito; procure a característica atribuída à prova.',
+    analise: [
+      { termo: 'A prova', funcao: 'sujeito', cor: 'suj' },
+      { termo: 'parecia', funcao: 'verbo de ligação', cor: 'verbo' },
+      { termo: 'difícil', funcao: 'predicativo do sujeito', cor: 'ps' }
+    ]
+  },
+  {
+    id: 'f3',
+    texto: 'Choveu muito em Porto Alegre.',
+    termos: [
+      { id: 'f3-v', txt: 'Choveu', classe: 'verbo', papel: 'verbo' },
+      { id: 'f3-int', txt: 'muito', classe: 'adverbio', papel: 'adj', adj: 'intensidade', rotulo: 'adjunto adverbial de intensidade',
+        msgSujeito: '“muito” indica a intensidade da chuva, uma circunstância; não é quem ou o que choveu.',
+        msgComp: '“muito” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
+        ok: '“muito” é adjunto adverbial de intensidade: indica quanto choveu.',
+        errosAdj: {
+          tempo: '“muito” não responde a “quando?”; indica o grau, quanto choveu.',
+          lugar: '“muito” não responde a “onde?”; indica o grau, quanto choveu.'
+        } },
+      { id: 'f3-lug', txt: 'em Porto Alegre', classe: 'preposicionado', papel: 'adj', adj: 'lugar', rotulo: 'adjunto adverbial de lugar',
+        msgSujeito: '“em Porto Alegre” vem com preposição e indica onde choveu; não é quem ou o que choveu.',
+        msgComp: '“em Porto Alegre” não completa o sentido do verbo: indica uma circunstância, por isso fica para o passo 5.',
+        ok: '“em Porto Alegre” é adjunto adverbial de lugar: responde a “onde?”.',
+        errosAdj: {
+          tempo: '“em Porto Alegre” não responde a “quando?”; responde a “onde?”.',
+          intensidade: '“em Porto Alegre” não indica grau nem intensidade; responde a “onde?”.'
+        } }
+    ],
+    okVerbo: '“Choveu” é o verbo da oração.',
+    sujeito: { tipo: 'sem' },
+    okSujeito: 'Oração sem sujeito: “chover” é verbo impessoal (fenômeno da natureza).',
+    msgOculto: 'Não há sujeito oculto: a desinência de “choveu” não remete a nenhum ser que pratique a ação de chover.',
+    msgSem: '',
+    predicacao: 'vi',
+    okPredicacao: '“choveu” é intransitivo: tem sentido completo sem complemento.',
+    errosPredicacao: {
+      vtd: 'Não há complemento sem preposição: “muito” e “em Porto Alegre” só acrescentam circunstâncias.',
+      vti: '“em Porto Alegre” tem preposição, mas indica lugar, uma circunstância; não é complemento exigido pelo verbo.',
+      vtdi: '“chover” tem sentido completo sozinho; os outros termos só acrescentam circunstâncias.',
+      vl: '“chover” indica um fenômeno da natureza; não liga um sujeito a uma característica.',
+      passiva: 'Não há locução ser + particípio nem sujeito que sofra a ação.'
+    },
+    okSemComp: 'Não há complemento: “choveu” é intransitivo.',
+    analise: [
+      { termo: null, funcao: 'oração sem sujeito (verbo impessoal, fenômeno da natureza)', cor: 'suj' },
+      { termo: 'Choveu', funcao: 'verbo intransitivo', cor: 'verbo' },
+      { termo: null, funcao: 'não há complemento', cor: null },
+      { termo: 'muito', funcao: 'adjunto adverbial de intensidade', cor: 'adv' },
+      { termo: 'em Porto Alegre', funcao: 'adjunto adverbial de lugar', cor: 'adv' }
+    ]
+  },
+  {
+    id: 'f4',
+    texto: 'Precisamos de mais tempo.',
+    termos: [
+      { id: 'f4-v', txt: 'Precisamos', classe: 'verbo', papel: 'verbo' },
+      { id: 'f4-oi', txt: 'de mais tempo', classe: 'preposicionado', papel: 'comp', funcao: 'oi', rotulo: 'objeto indireto',
+        msgSujeito: '“de mais tempo” vem com preposição e é aquilo de que se precisa; não é quem precisa.',
+        ok: '“de mais tempo” é objeto indireto: completa o verbo com a preposição “de”, exigida por “precisar”.',
+        errosFuncao: {
+          od: '“de mais tempo” vem com a preposição “de”, exigida pelo verbo (precisar de algo); por isso não é objeto direto.',
+          ps: '“de mais tempo” não é uma característica do sujeito; é aquilo de que se precisa.',
+          po: 'Não há objeto direto para receber uma característica; “de mais tempo” é o complemento do verbo.',
+          ap: 'Não há voz passiva nem preposição “por”; “de mais tempo” é aquilo de que se precisa.'
+        } }
+    ],
+    okVerbo: '“Precisamos” é o verbo da oração.',
+    sujeito: { tipo: 'oculto', txt: '(nós)' },
+    okSujeito: 'Sujeito oculto (nós), indicado pela desinência -mos de “Precisamos”.',
+    msgOculto: '',
+    msgSem: '“precisar” não é verbo impessoal: a desinência do verbo indica a pessoa que precisa.',
+    predicacao: 'vti',
+    okPredicacao: '“precisamos” é transitivo indireto: pede complemento com preposição (precisar de algo).',
+    errosPredicacao: {
+      vi: 'Quem precisa, precisa de algo: “precisar” pede complemento.',
+      vtd: 'O complemento vem com preposição: precisar de algo.',
+      vtdi: 'Há um só complemento, e ele vem com preposição (“de mais tempo”).',
+      vl: '“precisar” não liga o sujeito a uma característica; indica necessidade de algo.',
+      passiva: 'Não há locução ser + particípio; o sujeito é quem precisa, não quem sofre a ação.'
+    },
+    msgNaoHaComp: '“precisamos” é transitivo indireto, então pede um complemento com preposição.',
+    analise: [
+      { termo: null, funcao: 'sujeito oculto (nós, indicado pela desinência -mos)', cor: 'suj' },
+      { termo: 'Precisamos', funcao: 'verbo transitivo indireto', cor: 'verbo' },
+      { termo: 'de mais tempo', funcao: 'objeto indireto', cor: 'oi' }
+    ]
+  },
+  {
+    id: 'f5',
+    texto: 'Os jurados consideraram o réu inocente.',
+    termos: [
+      { id: 'f5-suj', txt: 'Os jurados', classe: 'nominal', papel: 'sujeito', rotulo: 'sujeito' },
+      { id: 'f5-v', txt: 'consideraram', classe: 'verbo', papel: 'verbo' },
+      { id: 'f5-od', txt: 'o réu', classe: 'nominal', papel: 'comp', funcao: 'od', rotulo: 'objeto direto',
+        msgSujeito: '“o réu” é quem foi considerado, não quem considerou; procure o termo que concorda com “consideraram”.',
+        ok: '“o réu” é objeto direto: completa o verbo sem preposição.',
+        errosFuncao: {
+          oi: '“o réu” não tem preposição: os jurados consideraram alguém, diretamente.',
+          ps: '“o réu” não é característica dos jurados; é quem eles consideraram.',
+          po: '“o réu” é o objeto que recebe uma característica; o predicativo do objeto é a característica, não o objeto.',
+          ap: 'A voz é ativa e “o réu” não vem com “por”; é quem os jurados consideraram.'
+        } },
+      { id: 'f5-po', txt: 'inocente', classe: 'adjetivo', papel: 'comp', funcao: 'po', rotulo: 'predicativo do objeto',
+        msgSujeito: '“inocente” é uma característica atribuída a alguém, não quem pratica a ação de considerar.',
+        ok: '“inocente” é predicativo do objeto: característica atribuída a “o réu”.',
+        errosFuncao: {
+          od: '“inocente” não é quem os jurados consideraram, e sim a característica que atribuíram ao réu.',
+          oi: '“inocente” não tem preposição nem indica a quem; é uma característica do réu.',
+          ps: '“inocente” caracteriza o réu, que é o objeto, e não o sujeito “Os jurados”.',
+          ap: 'Não há voz passiva nem “por”; “inocente” é uma característica atribuída ao réu.'
+        } }
+    ],
+    okVerbo: '“consideraram” é o verbo: indica a ação e varia em tempo e pessoa.',
+    sujeito: { tipo: 'termo', termo: 'f5-suj' },
+    okSujeito: '“Os jurados” é o sujeito e concorda com “consideraram”.',
+    msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que consideraram?”.',
+    msgSem: '“considerar” não é verbo impessoal: há quem pratique a ação de considerar.',
+    predicacao: 'vtd',
+    okPredicacao: '“consideraram” é transitivo direto: pede complemento sem preposição.',
+    errosPredicacao: {
+      vi: 'Quem considera, considera alguém ou algo: “considerar” pede complemento.',
+      vti: 'O complemento “o réu” vem sem preposição.',
+      vtdi: 'Não há complemento com preposição; “inocente” é uma característica atribuída ao réu, não objeto indireto.',
+      vl: '“inocente” caracteriza o réu, não o sujeito, e “considerar” indica uma ação dos jurados; por isso não é verbo de ligação.',
+      passiva: 'Não há locução ser + particípio; os jurados praticam a ação de considerar.'
+    },
+    msgNaoHaComp: '“consideraram” é transitivo direto e pede complemento; há também uma característica atribuída a esse complemento.',
+    analise: [
+      { termo: 'Os jurados', funcao: 'sujeito', cor: 'suj' },
+      { termo: 'consideraram', funcao: 'verbo transitivo direto', cor: 'verbo' },
+      { termo: 'o réu', funcao: 'objeto direto', cor: 'od' },
+      { termo: 'inocente', funcao: 'predicativo do objeto', cor: 'po' }
+    ]
+  },
+  {
+    id: 'f6',
+    texto: 'O livro foi escrito por Machado de Assis.',
+    termos: [
+      { id: 'f6-suj', txt: 'O livro', classe: 'nominal', papel: 'sujeito', rotulo: 'sujeito paciente' },
+      { id: 'f6-v', txt: 'foi escrito', classe: 'verbo', papel: 'verbo', locucao: true },
+      { id: 'f6-ap', txt: 'por Machado de Assis', classe: 'preposicionado', papel: 'comp', funcao: 'ap', rotulo: 'agente da passiva',
+        msgSujeito: '“por Machado de Assis” indica quem praticou a ação, mas, na voz passiva, o sujeito é o termo que sofre a ação e concorda com “foi escrito”.',
+        ok: '“por Machado de Assis” é agente da passiva: indica quem pratica a ação na voz passiva.',
+        errosFuncao: {
+          od: '“por Machado de Assis” vem com a preposição “por” e indica quem praticou a ação; não é objeto direto.',
+          oi: 'Na voz passiva, o termo com “por” que indica quem praticou a ação não é objeto indireto.',
+          ps: '“por Machado de Assis” não é característica do livro; indica quem o escreveu.',
+          po: 'Não há objeto nesta oração; “por Machado de Assis” indica quem praticou a ação.'
+        } }
+    ],
+    okVerbo: '“foi escrito” é uma locução verbal: verbo auxiliar + verbo principal (escrito).',
+    sujeito: { tipo: 'termo', termo: 'f6-suj' },
+    okSujeito: '“O livro” é sujeito paciente: concorda com “foi escrito” e sofre a ação.',
+    msgOculto: 'O sujeito não está oculto: há na oração um termo que responde a “quem ou o que foi escrito?”.',
+    msgSem: 'Oração sem sujeito só ocorre com verbo impessoal; aqui há algo que foi escrito, e esse termo está na oração.',
+    predicacao: 'passiva',
+    okPredicacao: 'Voz passiva analítica: locução “foi escrito” (ser + particípio); “escrever” é transitivo direto na voz ativa.',
+    errosPredicacao: {
+      vi: '“foi escrito” é locução ser + particípio: a oração está na voz passiva analítica, com sujeito que sofre a ação.',
+      vtd: '“escrever” é transitivo direto na voz ativa, mas aqui a locução ser + particípio está na voz passiva analítica.',
+      vti: '“por Machado de Assis” não é objeto indireto: indica quem praticou a ação, numa locução ser + particípio (voz passiva).',
+      vtdi: 'Não há objeto direto nem indireto: “foi escrito” é locução ser + particípio, na voz passiva analítica.',
+      vl: '“foi”, aqui, não liga o sujeito a uma característica: é o auxiliar da locução “foi escrito” (ser + particípio), na voz passiva analítica.'
+    },
+    msgNaoHaComp: 'Há um termo introduzido por “por” que indica quem praticou a ação; procure-o.',
+    analise: [
+      { termo: 'O livro', funcao: 'sujeito paciente', cor: 'suj' },
+      { termo: 'foi escrito', funcao: 'voz passiva analítica (locução foi escrito; escrever é transitivo direto na voz ativa)', cor: 'verbo' },
+      { termo: 'por Machado de Assis', funcao: 'agente da passiva', cor: 'ap' }
+    ]
+  }
+];
+
+function clonar(o) { return JSON.parse(JSON.stringify(o)); }
+function porId(lista, id) {
+  for (var i = 0; i < lista.length; i++) { if (lista[i].id === id) return lista[i]; }
+  return null;
+}
+function predicacaoPorId(id) { return porId(PREDICACOES, id); }
+function funcaoPorId(id) { return porId(FUNCOES, id); }
+function adjuntoPorId(id) { return porId(ADJUNTOS, id); }
+function termoPorId(frase, id) { return porId(frase.termos, id); }
+function termosComPapel(frase, papel) {
+  return frase.termos.filter(function (t) { return t.papel === papel; });
+}
+function termoVerbo(frase) { return termosComPapel(frase, 'verbo')[0]; }
+function rotuloVerbo(frase) { return predicacaoPorId(frase.predicacao).rotulo; }
+function corTermo(termo) {
+  if (termo.papel === 'sujeito') return 'suj';
+  if (termo.papel === 'verbo') return 'verbo';
+  if (termo.papel === 'comp') return termo.funcao;
+  return 'adv';
+}
+function maiuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* Decisões que contam para o placar em uma frase. */
+function totalItensFrase(frase) {
+  return 3 + Math.max(1, termosComPapel(frase, 'comp').length) + termosComPapel(frase, 'adj').length;
+}
+function totalItens() {
+  return FRASES.reduce(function (s, f) { return s + totalItensFrase(f); }, 0);
+}
+
+function ordemPadrao() { return FRASES.map(function (_, i) { return i; }); }
+function embaralhar(n, rng) {
+  var a = [];
+  for (var i = 0; i < n; i++) a.push(i);
+  for (var j = n - 1; j > 0; j--) {
+    var k = Math.floor(rng() * (j + 1));
+    var tmp = a[j]; a[j] = a[k]; a[k] = tmp;
+  }
+  return a;
+}
+/* Ordem aleatória do modo desafio, evitando repetir a ordem original. */
+function ordemDesafio(rng) {
+  var o = embaralhar(FRASES.length, rng);
+  for (var tent = 0; tent < 20 && o.join(',') === ordemPadrao().join(','); tent++) {
+    o = embaralhar(FRASES.length, rng);
+  }
+  return o;
+}
+
+function estadoFraseInicial() {
+  return { passo: 1, verbo: false, sujeito: null, predicacao: null, comps: {}, semComp: false, adjs: {}, sel: null, errou: false, concluida: false };
+}
+function criarEstado(modo, ordem) {
+  return { modo: modo, ordem: ordem.slice(), pos: 0, f: estadoFraseInicial(), acertos: 0, itens: 0, fim: false };
+}
+function fraseAtual(e) { return FRASES[e.ordem[e.pos]]; }
+function mostraGuia(e) { return e.modo === 'guiado'; }
+
+function guiaDoPasso(frase, passo) {
+  var g = GUIAS[passo];
+  var dica = g.dica;
+  if (passo === 2) dica = 'Aqui: quem ou o que + ' + termoVerbo(frase).txt.toLowerCase() + '? O sujeito concorda com o verbo.';
+  return { instrucao: g.instrucao, pergunta: g.pergunta, dica: dica };
+}
+
+function termoAnalisado(f, termo) {
+  if (termo.papel === 'verbo') return f.verbo;
+  if (termo.papel === 'sujeito') return f.sujeito === 'termo';
+  if (termo.papel === 'comp') return !!f.comps[termo.id];
+  if (termo.papel === 'adj') return !!f.adjs[termo.id];
+  return false;
+}
+function termoClicavel(e, termo) {
+  var f = e.f;
+  if (e.fim || f.concluida || termoAnalisado(f, termo)) return false;
+  if (f.passo === 1 || f.passo === 2) return true;
+  if (f.passo === 4) return termo.papel === 'comp' || termo.papel === 'adj';
+  if (f.passo === 5) return termo.papel === 'adj';
+  return false;
+}
+function rotuloExibido(frase, termo, f) {
+  if (!termoAnalisado(f, termo)) return '';
+  if (termo.papel === 'verbo') {
+    if (f.predicacao) return rotuloVerbo(frase);
+    return termo.locucao ? 'locução verbal' : 'verbo';
+  }
+  return termo.rotulo;
+}
+function pendentes(frase, f, papel) {
+  return termosComPapel(frase, papel).filter(function (t) { return !termoAnalisado(f, t); }).length;
+}
+
+/* Aplica uma ação do aluno e devolve o novo estado e o feedback. Não altera o estado recebido. */
+function aplicar(estado, acao) {
+  var e = clonar(estado);
+  function res(fb) { return { estado: e, fb: fb || null }; }
+  function info(msg) { return res({ tipo: 'info', msg: msg }); }
+  function erro(msg) { e.f.errou = true; return res({ tipo: 'erro', msg: msg }); }
+  function acerto(msg) {
+    e.itens += 1;
+    if (!e.f.errou) e.acertos += 1;
+    e.f.errou = false;
+    return { tipo: 'ok', msg: msg, extra: '' };
+  }
+  if (!acao || !acao.tipo) return info('Ação inválida.');
+  if (e.fim) return info('A rodada terminou. Use “Reiniciar” para começar de novo.');
+  var frase = fraseAtual(e);
+  var f = e.f;
+  function entrarPasso5(fb) {
+    f.passo = 5;
+    f.sel = null;
+    if (termosComPapel(frase, 'adj').length === 0) {
+      f.concluida = true;
+      fb.extra = MSG_SEM_ADJUNTO;
+    }
+  }
+
+  if (acao.tipo === 'proxima') {
+    if (!f.concluida) return info('Termine a análise desta frase antes de seguir.');
+    if (e.pos + 1 >= e.ordem.length) { e.fim = true; }
+    else { e.pos += 1; e.f = estadoFraseInicial(); }
+    return res(null);
+  }
+  if (f.concluida) return info('Esta frase já foi analisada. Siga para a próxima.');
+
+  var t = null;
+  if (acao.tipo === 'termo') {
+    t = termoPorId(frase, acao.termo);
+    if (!t) return info('Esse termo não está nesta frase.');
+    if (termoAnalisado(f, t)) return info('Esse termo já foi analisado.');
+  }
+
+  if (f.passo === 1) {
+    if (acao.tipo !== 'termo') return info('Neste passo, clique no verbo ou na locução verbal.');
+    if (t.papel === 'verbo') {
+      var fb1 = acerto(frase.okVerbo);
+      f.verbo = true; f.passo = 2;
+      return res(fb1);
+    }
+    return erro(MSG_CLASSE[t.classe](t.txt));
+  }
+
+  if (f.passo === 2) {
+    var suj = frase.sujeito;
+    var okSuj = function (tipo) {
+      var fb2 = acerto(frase.okSujeito);
+      f.sujeito = tipo; f.passo = 3;
+      return res(fb2);
+    };
+    if (acao.tipo === 'termo') {
+      if (suj.tipo === 'termo' && t.id === suj.termo) return okSuj('termo');
+      return erro(t.msgSujeito);
+    }
+    if (acao.tipo === 'oculto') return suj.tipo === 'oculto' ? okSuj('oculto') : erro(frase.msgOculto);
+    if (acao.tipo === 'sem') return suj.tipo === 'sem' ? okSuj('sem') : erro(frase.msgSem);
+    return info('Neste passo, clique no sujeito ou use os botões “Sujeito oculto” e “Oração sem sujeito”.');
+  }
+
+  if (f.passo === 3) {
+    if (acao.tipo !== 'predicacao' || !predicacaoPorId(acao.valor)) return info('Neste passo, escolha a predicação do verbo nos botões.');
+    if (acao.valor === frase.predicacao) {
+      var fb3 = acerto(frase.okPredicacao);
+      f.predicacao = acao.valor; f.passo = 4;
+      return res(fb3);
+    }
+    return erro(frase.errosPredicacao[acao.valor]);
+  }
+
+  if (f.passo === 4) {
+    if (acao.tipo === 'termo') {
+      if (t.papel === 'comp') { f.sel = t.id; return res({ tipo: 'sel', msg: 'Escolha a função de “' + t.txt + '”.' }); }
+      if (t.papel === 'adj') { f.sel = null; return erro(t.msgComp); }
+      return info('Esse termo já foi analisado.');
+    }
+    if (acao.tipo === 'funcao') {
+      if (!f.sel) return info('Primeiro clique no termo que você quer classificar.');
+      if (!funcaoPorId(acao.valor)) return info('Função desconhecida.');
+      var tc = termoPorId(frase, f.sel);
+      if (tc.funcao === acao.valor) {
+        var fb4 = acerto(tc.ok);
+        f.comps[tc.id] = acao.valor; f.sel = null;
+        if (pendentes(frase, f, 'comp') === 0) entrarPasso5(fb4);
+        return res(fb4);
+      }
+      return erro(tc.errosFuncao[acao.valor]);
+    }
+    if (acao.tipo === 'semComp') {
+      f.sel = null;
+      if (termosComPapel(frase, 'comp').length === 0) {
+        var fb5 = acerto(frase.okSemComp);
+        f.semComp = true;
+        entrarPasso5(fb5);
+        return res(fb5);
+      }
+      return erro(frase.msgNaoHaComp);
+    }
+    if (acao.tipo === 'cancelar') { f.sel = null; return res(null); }
+    return info('Neste passo, clique em um complemento ou use o botão “Não há complemento”.');
+  }
+
+  if (f.passo === 5) {
+    if (acao.tipo === 'termo') {
+      if (t.papel === 'adj') { f.sel = t.id; return res({ tipo: 'sel', msg: 'Classifique o adjunto adverbial “' + t.txt + '”.' }); }
+      return info('Esse termo já foi analisado.');
+    }
+    if (acao.tipo === 'adjunto') {
+      if (!f.sel) return info('Primeiro clique no termo que você quer classificar.');
+      if (!adjuntoPorId(acao.valor)) return info('Tipo de adjunto desconhecido.');
+      var ta = termoPorId(frase, f.sel);
+      if (ta.adj === acao.valor) {
+        var fb6 = acerto(ta.ok);
+        f.adjs[ta.id] = acao.valor; f.sel = null;
+        if (pendentes(frase, f, 'adj') === 0) f.concluida = true;
+        return res(fb6);
+      }
+      return erro(ta.errosAdj[acao.valor]);
+    }
+    if (acao.tipo === 'cancelar') { f.sel = null; return res(null); }
+    return info('Neste passo, clique em um termo restante e classifique-o.');
+  }
+  return info('Ação não reconhecida.');
+}
+/* ===== FIM DO BLOCO PURO ===== */
+
+/* ===== Interface (DOM) ===== */
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function criar(tag, props, filhos) {
+    var n = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'texto') n.textContent = v;
+        else if (k === 'classe') n.className = v;
+        else n.setAttribute(k, v === true ? '' : String(v));
+      });
+    }
+    (filhos || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  var estado = criarEstado('guiado', ordemPadrao());
+  var fb = null;
+  var fbToken = 0;
+
+  function tabelaAnalise(frase) {
+    var corpo = criar('tbody', null, frase.analise.map(function (l) {
+      var tdTermo = l.termo
+        ? criar('td', { texto: l.termo })
+        : criar('td', { classe: 'vazio' }, [criar('span', { 'aria-hidden': 'true', texto: '—' }), criar('span', { classe: 'sr', texto: 'sem termo escrito na frase' })]);
+      var tdFuncao = criar('td', { classe: 'funcao' + (l.cor ? ' f-' + l.cor : ''), texto: l.funcao });
+      return criar('tr', null, [tdTermo, tdFuncao]);
+    }));
+    var tabela = criar('table', { classe: 'analise' }, [
+      criar('caption', { texto: frase.texto }),
+      criar('thead', null, [criar('tr', null, [criar('th', { scope: 'col', texto: 'Termo' }), criar('th', { scope: 'col', texto: 'Análise' })])]),
+      corpo
+    ]);
+    return criar('div', { classe: 'tabela-wrap' }, [tabela]);
+  }
+
+  function renderModo() {
+    el('btn-guiado').setAttribute('aria-pressed', String(estado.modo === 'guiado'));
+    el('btn-desafio').setAttribute('aria-pressed', String(estado.modo === 'desafio'));
+    el('modo-atual').textContent = estado.modo === 'guiado'
+      ? 'modo guiado'
+      : 'modo desafio: ordem aleatória, sem perguntas-guia';
+    el('btn-trocar-modo').textContent = estado.modo === 'guiado' ? 'Ir para o modo desafio' : 'Voltar ao modo guiado';
+  }
+
+  function renderPassos() {
+    var f = estado.f;
+    var lis = el('passos').children;
+    for (var i = 0; i < lis.length; i++) {
+      var n = i + 1;
+      var feito = f.concluida || n < f.passo;
+      var atual = !f.concluida && n === f.passo;
+      lis[i].className = feito ? 'feito' : (atual ? 'atual' : '');
+      if (atual) lis[i].setAttribute('aria-current', 'step'); else lis[i].removeAttribute('aria-current');
+      lis[i].querySelector('.sr').textContent = feito ? ' (concluído)' : (atual ? ' (passo atual)' : '');
+    }
+  }
+
+  function renderPainelPasso(frase) {
+    var f = estado.f;
+    el('painel-passo').hidden = f.concluida;
+    if (f.concluida) return;
+    var g = guiaDoPasso(frase, f.passo);
+    el('passo-titulo').textContent = 'Passo ' + f.passo + ' de 5 · ' + PASSOS[f.passo - 1].nome;
+    el('passo-instrucao').textContent = g.instrucao;
+    var guia = el('passo-guia');
+    guia.innerHTML = '';
+    if (mostraGuia(estado)) {
+      guia.hidden = false;
+      guia.appendChild(criar('p', { classe: 'guia-pergunta' }, ['Pergunta-guia: ' + g.pergunta]));
+      if (g.dica) guia.appendChild(criar('p', { classe: 'guia-dica', texto: g.dica }));
+    } else {
+      guia.hidden = true;
+    }
+  }
+
+  function renderFrase(frase) {
+    var f = estado.f;
+    var cont = el('frase');
+    cont.innerHTML = '';
+    if (f.sujeito === 'oculto') {
+      cont.appendChild(criar('span', { classe: 'termo analisado f-suj' }, [
+        criar('span', { classe: 'chip', texto: frase.sujeito.txt }),
+        criar('span', { classe: 'rotulo', texto: 'sujeito oculto' })
+      ]));
+    }
+    var selecionavel = (f.passo === 4 || f.passo === 5) && !f.concluida;
+    frase.termos.forEach(function (t) {
+      var analisado = termoAnalisado(f, t);
+      var clicavel = termoClicavel(estado, t);
+      var rot = rotuloExibido(frase, t, f);
+      var btn = criar('button', {
+        type: 'button',
+        classe: 'bloco',
+        'data-termo': t.id,
+        'data-key': 't:' + t.id,
+        disabled: !clicavel,
+        'aria-pressed': selecionavel && clicavel ? String(f.sel === t.id) : null,
+        texto: t.txt
+      });
+      cont.appendChild(criar('span', { classe: 'termo' + (analisado ? ' analisado f-' + corTermo(t) : '') }, [
+        btn,
+        criar('span', { classe: 'rotulo', texto: rot || ' ', 'aria-hidden': rot ? null : 'true' })
+      ]));
+    });
+    cont.appendChild(criar('span', { classe: 'ponto', 'aria-hidden': 'true', texto: '.' }));
+
+    var notas = el('notas-frase');
+    notas.innerHTML = '';
+    if (f.sujeito === 'sem') notas.appendChild(criar('span', { classe: 'nota-tag f-suj', texto: 'oração sem sujeito' }));
+    if (f.semComp) notas.appendChild(criar('span', { classe: 'nota-tag', texto: 'não há complemento' }));
+    notas.hidden = !notas.firstChild;
+  }
+
+  function botao(texto, acao, valor, classe) {
+    return criar('button', {
+      type: 'button',
+      classe: classe || null,
+      'data-acao': acao,
+      'data-valor': valor || null,
+      'data-key': acao + (valor ? ':' + valor : ''),
+      texto: texto
+    });
+  }
+
+  function escolha(titulo, opcoes, acao) {
+    return criar('div', { classe: 'escolha', role: 'group', 'aria-label': titulo }, [
+      criar('p', { classe: 'escolha-titulo', texto: titulo }),
+      criar('div', { classe: 'opcoes' }, opcoes.map(function (o) { return botao(o.texto, acao, o.id); })),
+      botao('Escolher outro termo', 'cancelar', null, 'cancelar')
+    ]);
+  }
+
+  function renderControles(frase) {
+    var f = estado.f;
+    var c = el('passo-controles');
+    c.innerHTML = '';
+    if (f.concluida) return;
+    if (f.passo === 2) {
+      c.appendChild(criar('div', { classe: 'linha-botoes' }, [
+        botao('Sujeito oculto', 'oculto'),
+        botao('Oração sem sujeito', 'sem')
+      ]));
+    } else if (f.passo === 3) {
+      c.appendChild(criar('div', { classe: 'opcoes', role: 'group', 'aria-label': 'Predicação do verbo' },
+        PREDICACOES.map(function (p) { return botao(maiuscula(p.nome), 'pred', p.id); })));
+    } else if (f.passo === 4) {
+      if (f.sel) {
+        var tc = termoPorId(frase, f.sel);
+        c.appendChild(escolha('Função de “' + tc.txt + '”', FUNCOES.map(function (o) { return { id: o.id, texto: maiuscula(o.nome) }; }), 'fun'));
+      }
+      c.appendChild(criar('div', { classe: 'linha-botoes separado' }, [botao('Não há complemento', 'semComp')]));
+    } else if (f.passo === 5 && f.sel) {
+      var ta = termoPorId(frase, f.sel);
+      c.appendChild(escolha('Adjunto adverbial: “' + ta.txt + '”', ADJUNTOS.map(function (o) { return { id: o.id, texto: maiuscula(o.nome) }; }), 'adj'));
+    }
+  }
+
+  function renderFeedback() {
+    var box = el('feedback');
+    var meu = ++fbToken;
+    box.innerHTML = '';
+    if (!fb) return;
+    var partes = [];
+    if (fb.tipo === 'ok') {
+      partes.push(criar('p', { classe: 'fb fb-ok' }, [criar('strong', { texto: 'Correto.' }), ' ' + fb.msg]));
+    } else if (fb.tipo === 'erro') {
+      partes.push(criar('p', { classe: 'fb fb-erro' }, [criar('strong', { texto: 'Ainda não.' }), ' ' + fb.msg + ' Tente de novo.']));
+    } else {
+      partes.push(criar('p', { classe: 'fb fb-info', texto: fb.msg }));
+    }
+    if (fb.extra) partes.push(criar('p', { classe: 'fb-extra', texto: fb.extra }));
+    /* pequeno atraso para leitores de tela anunciarem mesmo mensagens repetidas */
+    setTimeout(function () {
+      if (meu !== fbToken) return;
+      partes.forEach(function (p) { box.appendChild(p); });
+    }, 40);
+  }
+
+  function renderConclusao(frase) {
+    var f = estado.f;
+    var c = el('conclusao');
+    c.hidden = !f.concluida;
+    if (!f.concluida) return;
+    var alvo = el('conclusao-tabela');
+    alvo.innerHTML = '';
+    alvo.appendChild(tabelaAnalise(frase));
+    el('btn-proxima').textContent = estado.pos + 1 >= estado.ordem.length ? 'Ver as 6 análises' : 'Próxima frase';
+  }
+
+  function renderResumo() {
+    el('resumo-placar').textContent = 'Acertos na primeira tentativa: ' + estado.acertos + ' de ' + estado.itens + ' decisões.';
+    var alvo = el('resumo-tabelas');
+    alvo.innerHTML = '';
+    FRASES.forEach(function (fr) { alvo.appendChild(tabelaAnalise(fr)); });
+  }
+
+  function render() {
+    renderModo();
+    el('placar').textContent = 'Acertos na 1ª tentativa: ' + estado.acertos + ' de ' + estado.itens;
+    el('atividade').hidden = estado.fim;
+    el('resumo').hidden = !estado.fim;
+    if (estado.fim) { renderResumo(); renderFeedback(); return; }
+    var frase = fraseAtual(estado);
+    el('frase-contador').textContent = 'Frase ' + (estado.pos + 1) + ' de ' + estado.ordem.length;
+    renderPassos();
+    renderPainelPasso(frase);
+    renderFrase(frase);
+    renderControles(frase);
+    renderFeedback();
+    renderConclusao(frase);
+  }
+
+  function focar(n) { if (n && typeof n.focus === 'function') n.focus(); }
+
+  function agir(acao, chave) {
+    var antes = estado;
+    var r = aplicar(estado, acao);
+    estado = r.estado;
+    fb = r.fb;
+    render();
+    if (estado.fim) { focar(el('resumo-titulo')); return; }
+    if (estado.f.concluida && !antes.f.concluida) { focar(el('conclusao-titulo')); return; }
+    if (acao.tipo === 'proxima') { focar(el('passo-titulo')); return; }
+    if (fb && fb.tipo === 'sel') { focar(document.querySelector('#passo-controles .opcoes button')); return; }
+    if (estado.f.passo !== antes.f.passo) { focar(el('passo-titulo')); return; }
+    if (chave) {
+      var b = document.querySelector('[data-key="' + chave + '"]');
+      if (b && !b.disabled) { b.focus(); return; }
+    }
+    focar(el('passo-titulo'));
+  }
+
+  function reiniciar(modo) {
+    estado = criarEstado(modo, modo === 'desafio' ? ordemDesafio(Math.random) : ordemPadrao());
+    fb = null;
+    render();
+  }
+
+  el('frase').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-termo]');
+    if (!b || b.disabled) return;
+    agir({ tipo: 'termo', termo: b.getAttribute('data-termo') }, b.getAttribute('data-key'));
+  });
+
+  el('passo-controles').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-acao]');
+    if (!b) return;
+    var a = b.getAttribute('data-acao');
+    var v = b.getAttribute('data-valor');
+    var mapa = {
+      oculto: { tipo: 'oculto' },
+      sem: { tipo: 'sem' },
+      pred: { tipo: 'predicacao', valor: v },
+      fun: { tipo: 'funcao', valor: v },
+      adj: { tipo: 'adjunto', valor: v },
+      semComp: { tipo: 'semComp' },
+      cancelar: { tipo: 'cancelar' }
+    };
+    if (mapa[a]) agir(mapa[a], b.getAttribute('data-key'));
+  });
+
+  el('btn-proxima').addEventListener('click', function () { agir({ tipo: 'proxima' }); });
+
+  el('btn-explicar').addEventListener('click', function () {
+    var painel = el('roteiro');
+    var abrir = painel.hidden;
+    painel.hidden = !abrir;
+    this.setAttribute('aria-expanded', String(abrir));
+  });
+
+  el('btn-reiniciar').addEventListener('click', function () { reiniciar(estado.modo); });
+  el('btn-guiado').addEventListener('click', function () { reiniciar('guiado'); });
+  el('btn-desafio').addEventListener('click', function () { reiniciar('desafio'); });
+  el('btn-recomecar').addEventListener('click', function () { reiniciar(estado.modo); focar(el('passo-titulo')); });
+  el('btn-trocar-modo').addEventListener('click', function () {
+    reiniciar(estado.modo === 'guiado' ? 'desafio' : 'guiado');
+    focar(el('passo-titulo'));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

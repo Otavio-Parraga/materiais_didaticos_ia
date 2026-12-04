@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Viga biapoiada: reações, cortante e momento</title>
+<meta name="description" content="Simulação de viga biapoiada: reações de apoio, diagrama de esforço cortante (DEC) e de momento fletor (DMF) para carga concentrada ou distribuída.">
+<style>
+  /* Identidade: prancha técnica. Claro = filme de desenho com traço azul; escuro = cópia heliográfica (blueprint). */
+  :root {
+    color-scheme: light;
+    --bg: #eef3f9;
+    --grid: rgba(20, 82, 163, 0.055);
+    --grid-major: rgba(20, 82, 163, 0.11);
+    --surface: #ffffff;
+    --surface-2: #f2f6fb;
+    --ink: #0c2a52;
+    --ink-2: #24466f;
+    --muted: #4a6283;
+    --line: #c8d6e8;
+    --line-strong: #6f8db3;
+    --frame: #1452a3;
+    --accent: #1452a3;
+    --accent-soft: rgba(20, 82, 163, 0.12);
+    --diag-fill: rgba(20, 82, 163, 0.16);
+    --on-accent: #ffffff;
+    --focus: #0a6fc2;
+    --track: #6f8db3;
+    --viga: #c9d8ec;
+    --ok: #17663a;
+    --no: #8a4b00;
+    --f-tec: "DIN Alternate", Bahnschrift, "D-DIN", "DIN 2014", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
+    --f-texto: "Helvetica Neue", "Segoe UI", Roboto, Arial, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #123a6b;
+      --grid: rgba(225, 240, 255, 0.06);
+      --grid-major: rgba(225, 240, 255, 0.12);
+      --surface: #174579;
+      --surface-2: #1d4f88;
+      --ink: #f4f8ff;
+      --ink-2: #d5e4f7;
+      --muted: #b4cbe8;
+      --line: #3a6699;
+      --line-strong: #8aa9d1;
+      --frame: #d5e4f7;
+      --accent: #7fe0ff;
+      --accent-soft: rgba(127, 224, 255, 0.16);
+      --diag-fill: rgba(127, 224, 255, 0.2);
+      --on-accent: #0a2747;
+      --focus: #fff3b0;
+      --track: #8aa9d1;
+      --viga: #2a5e9c;
+      --ok: #9ff0bf;
+      --no: #ffd28a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    background-position: -1px -1px;
+    color: var(--ink);
+    font: 16px/1.6 var(--f-texto);
+    overflow-wrap: break-word;
+  }
+  .voltar, header, main { max-width: 980px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .voltar { padding-top: 8px; font: 0.8rem/1.4 var(--f-mono); letter-spacing: 0.02em; }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink-2); text-decoration: none; }
+  .voltar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* cabeçalho como carimbo / legenda de prancha */
+  header { padding-top: 6px; padding-bottom: 14px; position: relative; }
+  h1 {
+    font-family: var(--f-tec); font-weight: 700;
+    font-size: clamp(1.55rem, 1.1rem + 1.9vw, 2.25rem); line-height: 1.12;
+    margin: 6px 0 10px; letter-spacing: 0.005em; color: var(--ink);
+  }
+  .disciplina {
+    display: inline-block; margin: 0; padding: 3px 10px;
+    border: 1px solid var(--frame); color: var(--ink-2); background: var(--surface);
+    font: 600 0.74rem/1.5 var(--f-mono); text-transform: uppercase; letter-spacing: 0.09em;
+  }
+  .intro { margin: 14px 0 0; color: var(--ink-2); max-width: 70ch; }
+  /* linha de cota decorativa sob o cabeçalho */
+  header::after {
+    content: ""; display: block; height: 11px; margin-top: 16px;
+    background:
+      linear-gradient(var(--frame), var(--frame)) left center / 100% 1px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) left center / 1px 11px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) right center / 1px 11px no-repeat;
+    opacity: 0.55;
+  }
+
+  h2, h3 { font-family: var(--f-tec); font-weight: 700; }
+  h2 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.98rem; line-height: 1.3; margin: 0 0 14px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
+  }
+  /* cota com marcas nas pontas ao lado de cada título de painel */
+  h2::after {
+    content: ""; flex: 1 1 24px; min-width: 24px; height: 9px;
+    background:
+      linear-gradient(var(--line-strong), var(--line-strong)) left center / 100% 1px no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) left center / 1px 9px no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) right center / 1px 9px no-repeat;
+  }
+  h3 { font-size: 0.95rem; line-height: 1.3; margin: 0 0 8px; letter-spacing: 0.04em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  sub { font-size: 0.72em; line-height: 0; }
+
+  main { padding-top: 6px; padding-bottom: 48px; }
+  /* painéis: folha com margem dupla, cantos vivos */
+  .painel {
+    background: var(--surface);
+    border: 1px solid var(--frame);
+    box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line);
+    border-radius: 0; padding: 18px; min-width: 0;
+  }
+  @media (max-width: 420px) { .painel { padding: 16px 13px; } }
+
+  /* ---------- layout ---------- */
+  .sim { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "controles" "figura" "contas"; margin-top: 8px; }
+  .p-controles { grid-area: controles; }
+  .p-figura { grid-area: figura; }
+  .p-contas { grid-area: contas; }
+  @media (min-width: 860px) {
+    .sim { grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "controles figura" "contas figura"; align-items: start; }
+  }
+  @media (min-width: 860px) and (min-height: 780px) {
+    .p-figura { position: sticky; top: 12px; }
+  }
+
+  /* ---------- botões ---------- */
+  .botao {
+    font: 700 0.86rem/1.3 var(--f-tec); letter-spacing: 0.06em; text-transform: uppercase;
+    min-height: 44px; padding: 9px 14px;
+    border-radius: 0; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover { background: var(--surface-2); border-color: var(--frame); }
+  .botao-principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .botao-principal:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
+
+  .modo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--frame); border-radius: 0; overflow: hidden; }
+  .modo .botao { border: 0; border-radius: 0; min-height: 48px; padding: 8px 10px; font-size: 0.8rem; }
+  .modo .botao + .botao { border-left: 1px solid var(--frame); }
+  .modo .botao[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+  .modo .botao:focus-visible { outline-offset: -4px; }
+
+  /* ---------- controles deslizantes (régua graduada) ---------- */
+  .controle { margin-top: 16px; }
+  .controle[hidden] { display: none; }
+  .controle-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .controle-topo label { font-weight: 600; font-size: 0.95rem; }
+  .controle-topo output {
+    font: 600 0.98rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
+    color: var(--accent); padding: 1px 6px; border-bottom: 1px solid var(--accent);
+  }
+  .controle-linha { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+  .passo {
+    width: 40px; height: 40px; padding: 0; border-radius: 0;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font: 600 1.2rem/1 var(--f-mono); cursor: pointer;
+  }
+  .passo:hover { background: var(--surface-2); border-color: var(--frame); }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px; border-radius: 0;
+    background:
+      linear-gradient(var(--track), var(--track)) left center / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--track) 0 1px, transparent 1px 10%) left center / 100% 10px no-repeat;
+  }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -5px; border-radius: 0; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+  input[type="range"]::-moz-range-track {
+    height: 10px; border-radius: 0;
+    background:
+      linear-gradient(var(--track), var(--track)) left center / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--track) 0 1px, transparent 1px 10%) left center / 100% 10px no-repeat;
+  }
+  input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border-radius: 0; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+  input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 0; }
+  .extremos { display: flex; justify-content: space-between; padding: 0 48px; margin-top: -6px; font: 0.72rem/1.4 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .acoes .botao { flex: 1 1 120px; }
+
+  .explicacao { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+  .explicacao ol { margin: 0; padding-left: 1.4em; font-size: 0.93rem; color: var(--ink-2); }
+  .explicacao li + li { margin-top: 6px; }
+  .explicacao li::marker { font-family: var(--f-mono); color: var(--accent); }
+
+  /* ---------- figura: traço de prancha ---------- */
+  .caixa-svg { width: 100%; }
+  .figura { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .figura text { font-family: var(--f-mono); font-size: 11.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+  .figura text .sub { font-size: 9px; }
+  .figura .forte { fill: var(--ink); font-weight: 700; }
+  .figura .titulo-diag { fill: var(--ink); font-family: var(--f-tec); font-weight: 700; font-size: 13px; letter-spacing: 0.03em; }
+  .figura .rotulo-carga { fill: var(--accent); font-weight: 700; }
+  .figura .viga { fill: var(--viga); stroke: var(--ink); stroke-width: 1.2; }
+  .figura .apoio { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  .figura .chao { stroke: var(--ink); stroke-width: 1.4; }
+  .figura .hachura { stroke: var(--ink-2); stroke-width: 0.9; }
+  .figura .reacao-haste { stroke: var(--ink); stroke-width: 2.2; }
+  .figura .reacao-ponta { fill: var(--ink); }
+  .figura .q-linha { stroke: var(--accent); stroke-width: 2; }
+  .figura .q-haste { stroke: var(--accent); stroke-width: 1.4; }
+  .figura .q-ponta { fill: var(--accent); }
+  .figura .cota { stroke: var(--muted); stroke-width: 0.9; }
+  /* linha-guia em traço-ponto, como linha de centro */
+  .figura .guia { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 9 3 2 3; opacity: 0.85; }
+  .figura .eixo { stroke: var(--ink); stroke-width: 1.2; }
+  .figura .diag-area { fill: var(--diag-fill); stroke: none; }
+  .figura .diag-linha { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+  .figura .alvo { fill: transparent; stroke: none; }
+  .figura .arrastavel { touch-action: none; cursor: grab; }
+  .figura.arrastando, .figura.arrastando .arrastavel { cursor: grabbing; }
+  .carga .haste { stroke: var(--accent); stroke-width: 3; }
+  .carga .ponta { fill: var(--accent); }
+  .carga .pega { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+  .carga .foco { fill: none; stroke: var(--focus); stroke-width: 2.5; opacity: 0; }
+  .carga:focus { outline: none; }
+  .carga:focus .foco { opacity: 1; }
+  .carga:focus:not(:focus-visible) .foco { opacity: 0; }
+  .carga:hover .pega, .figura.arrastando .carga .pega { stroke: var(--accent-soft); stroke-width: 6; }
+
+  .legenda { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
+
+  /* ---------- contas: quadro de legenda ---------- */
+  .resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 16px; border: 1px solid var(--frame); }
+  .resumo > div { border-left: 1px solid var(--line-strong); border-radius: 0; padding: 7px 10px; background: var(--surface-2); min-width: 0; }
+  .resumo > div:first-child { border-left: 0; }
+  .resumo dt { font: 600 0.72rem/1.35 var(--f-mono); color: var(--muted); letter-spacing: 0.02em; }
+  .resumo dd { margin: 2px 0 0; font: 700 1.02rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
+  @media (max-width: 420px) { .resumo > div { padding: 6px 7px; } .resumo dd { font-size: 0.9rem; } }
+  .resumo .nota { display: block; font: 400 0.74rem/1.35 var(--f-texto); color: var(--muted); }
+  .contas { list-style: none; margin: 0 0 16px; padding: 0; font: 0.86rem/1.55 var(--f-mono); font-variant-numeric: tabular-nums; }
+  .contas li { padding: 6px 0; border-top: 1px dashed var(--line); }
+  .contas li:first-child { border-top: 0; padding-top: 0; }
+  .selo { display: inline-block; margin-left: 4px; font: 700 0.74rem/1.4 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ok); white-space: nowrap; }
+  .selo.nao { color: var(--no); }
+  .interpretacao-bloco { border-top: 1px solid var(--line); padding-top: 12px; }
+  .interpretacao-bloco h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+  .interpretacao { margin: 0; min-height: 4.8em; color: var(--ink); }
+
+  /* ---------- desafio ---------- */
+  .desafio { margin-top: 18px; }
+  .desafio > p { margin: 0 0 14px; color: var(--ink-2); }
+  .questoes { margin: 0; padding-left: 1.6em; }
+  .questoes > li::marker { font: 700 0.95rem var(--f-mono); color: var(--accent); }
+  .questao + .questao { margin-top: 18px; }
+  .questao .enunciado { display: block; font-weight: 600; margin-bottom: 6px; }
+  .resposta-linha { display: flex; align-items: center; gap: 8px; }
+  .resposta-linha input {
+    font: 16px/1.3 var(--f-mono); width: 9em; max-width: 60%; min-height: 44px; padding: 8px 10px;
+    border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; background: var(--surface-2); color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .resposta-linha input:focus { border-bottom-color: var(--accent); }
+  .resposta-linha input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .unidade { color: var(--muted); font-family: var(--f-mono); font-size: 0.9rem; }
+  .feedback { margin: 8px 0 0; font-size: 0.93rem; }
+  .feedback:empty { display: none; }
+  .feedback.certo, .feedback.errado, .feedback.pendente { border-left: 3px solid var(--line-strong); padding: 2px 0 2px 10px; }
+  .feedback.certo { border-left-color: var(--ok); }
+  .feedback.certo strong { color: var(--ok); }
+  .feedback.errado { border-left-color: var(--no); }
+  .feedback.errado strong { color: var(--no); }
+  .placar { margin: 14px 0 0; font: 700 1rem/1.4 var(--f-mono); }
+  .placar:empty { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header>
+  <h1>Viga biapoiada: reações, cortante e momento</h1>
+  <p class="disciplina">Estruturas Isostáticas · Engenharia Civil</p>
+  <p class="intro">Mude o vão, o valor e a posição da carga, ou arraste a seta da carga sobre a viga. As reações de apoio e os diagramas de esforço cortante (DEC) e de momento fletor (DMF) se atualizam na hora.</p>
+</header>
+
+<main>
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+
+  <div class="sim">
+    <section class="painel p-controles" aria-labelledby="t-controles">
+      <h2 id="t-controles">Controles</h2>
+
+      <div class="modo" role="group" aria-label="Tipo de carga">
+        <button type="button" class="botao" id="modo-conc" aria-pressed="true">Carga concentrada</button>
+        <button type="button" class="botao" id="modo-dist" aria-pressed="false">Carga distribuída uniforme</button>
+      </div>
+
+      <div class="controle" id="ctl-L">
+        <div class="controle-topo"><label for="in-L">Vão L</label><output id="out-L" for="in-L">6 m</output></div>
+        <div class="controle-linha">
+          <button type="button" class="passo" data-alvo="L" data-dir="-1" aria-label="Diminuir o vão L">−</button>
+          <input type="range" id="in-L" min="2" max="10" step="0.5" value="6">
+          <button type="button" class="passo" data-alvo="L" data-dir="1" aria-label="Aumentar o vão L">+</button>
+        </div>
+        <div class="extremos" aria-hidden="true"><span>2 m</span><span>10 m</span></div>
+      </div>
+
+      <div class="controle" id="ctl-P">
+        <div class="controle-topo"><label for="in-P">Carga concentrada P</label><output id="out-P" for="in-P">12 kN</output></div>
+        <div class="controle-linha">
+          <button type="button" class="passo" data-alvo="P" data-dir="-1" aria-label="Diminuir a carga P">−</button>
+          <input type="range" id="in-P" min="1" max="50" step="1" value="12">
+          <button type="button" class="passo" data-alvo="P" data-dir="1" aria-label="Aumentar a carga P">+</button>
+        </div>
+        <div class="extremos" aria-hidden="true"><span>1 kN</span><span>50 kN</span></div>
+      </div>
+
+      <div class="controle" id="ctl-a">
+        <div class="controle-topo"><label for="in-a">Posição a, medida a partir de A</label><output id="out-a" for="in-a">2 m</output></div>
+        <div class="controle-linha">
+          <button type="button" class="passo" data-alvo="a" data-dir="-1" aria-label="Mover a carga para perto de A">−</button>
+          <input type="range" id="in-a" min="0" max="6" step="0.1" value="2">
+          <button type="button" class="passo" data-alvo="a" data-dir="1" aria-label="Mover a carga para perto de B">+</button>
+        </div>
+        <div class="extremos" aria-hidden="true"><span>0</span><span id="a-max">6 m</span></div>
+      </div>
+
+      <div class="controle" id="ctl-q" hidden>
+        <div class="controle-topo"><label for="in-q">Carga distribuída q</label><output id="out-q" for="in-q">5 kN/m</output></div>
+        <div class="controle-linha">
+          <button type="button" class="passo" data-alvo="q" data-dir="-1" aria-label="Diminuir a carga q">−</button>
+          <input type="range" id="in-q" min="1" max="20" step="1" value="5">
+          <button type="button" class="passo" data-alvo="q" data-dir="1" aria-label="Aumentar a carga q">+</button>
+        </div>
+        <div class="extremos" aria-hidden="true"><span>1 kN/m</span><span>20 kN/m</span></div>
+      </div>
+
+      <div class="acoes">
+        <button type="button" class="botao" id="bt-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+        <button type="button" class="botao" id="bt-reiniciar">Reiniciar</button>
+      </div>
+
+      <div class="explicacao" id="explicacao" hidden>
+        <h3>Carga, cortante e momento</h3>
+        <ol id="lista-explicacao"></ol>
+      </div>
+    </section>
+
+    <section class="painel p-figura" aria-labelledby="t-figura">
+      <h2 id="t-figura">Viga e diagramas</h2>
+      <div class="caixa-svg" id="caixa-svg">
+        <svg id="figura" class="figura" role="group" aria-label="Viga biapoiada com a carga, as reações de apoio, o diagrama de esforço cortante e o diagrama de momento fletor" viewBox="0 0 600 560" width="600" height="560">
+          <g id="camada"></g>
+          <rect id="faixa-viga" class="alvo arrastavel" x="18" y="86" width="564" height="40"></rect>
+          <g id="carga" class="carga arrastavel" tabindex="0" role="slider" aria-label="Posição a da carga P sobre a viga" aria-valuemin="0" aria-valuemax="6" aria-valuenow="2" aria-valuetext="a = 2 m" transform="translate(150 0)">
+            <rect class="alvo" x="-22" y="4" width="44" height="98"></rect>
+            <rect class="foco" x="-15" y="20" width="30" height="83" rx="6"></rect>
+            <line class="haste" x1="0" y1="35" x2="0" y2="90"></line>
+            <path class="ponta" d="M -6 89 L 6 89 L 0 99 Z"></path>
+            <circle class="pega" cx="0" cy="31" r="7"></circle>
+          </g>
+        </svg>
+      </div>
+      <p class="legenda">Convenção: momento fletor positivo traciona a fibra inferior e é desenhado abaixo do eixo, do lado tracionado; cortante positivo, acima do eixo. A: apoio fixo; B: apoio móvel. Unidades: m, kN, kN/m e kN·m. Setas e diagramas em escala relativa à carga atual; os valores estão escritos ao lado.</p>
+    </section>
+
+    <section class="painel p-contas" aria-labelledby="t-contas">
+      <h2 id="t-contas">Contas com os valores atuais</h2>
+      <dl class="resumo" id="resumo"></dl>
+      <ul class="contas" id="lista-contas"></ul>
+      <h3>Equilíbrio</h3>
+      <ul class="contas" id="lista-equilibrio"></ul>
+      <div class="interpretacao-bloco">
+        <h3>Leitura</h3>
+        <p class="interpretacao" id="interpretacao" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="painel desafio" aria-labelledby="t-desafio">
+    <h2 id="t-desafio">Desafio final</h2>
+    <p>Calcule e responda com um número; vírgula ou ponto valem. A correção aceita diferença de até 1%.</p>
+    <form id="form-desafio" novalidate>
+      <ol class="questoes" id="questoes"></ol>
+      <div class="acoes">
+        <button type="submit" class="botao botao-principal">Corrigir</button>
+      </div>
+      <p class="placar" id="placar" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+
+/* Faixas dos controles, como pede o enunciado. O máximo de a é o vão L. */
+var LIMITES = {
+  L: { min: 2, max: 10, passo: 0.5 },
+  P: { min: 1, max: 50, passo: 1 },
+  a: { min: 0, passo: 0.1 },
+  q: { min: 1, max: 20, passo: 1 }
+};
+var ESTADO_INICIAL = { modo: "concentrada", L: 6, P: 12, a: 2, q: 5 };
+var EPS = 1e-9;
+
+function limitar(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+/* Arredonda ao passo do controle e remove o ruído de ponto flutuante (6 − 2,3 = 3,7). */
+function arredondarPasso(v, passo) {
+  return Number((Math.round(v / passo) * passo).toFixed(6));
+}
+function limpar(v) { return Number(v.toFixed(9)); }
+
+function numeroOu(v, padrao) {
+  var n = Number(v);
+  return isFinite(n) ? n : padrao;
+}
+
+function normalizar(e) {
+  var L = arredondarPasso(limitar(numeroOu(e.L, ESTADO_INICIAL.L), LIMITES.L.min, LIMITES.L.max), LIMITES.L.passo);
+  var P = arredondarPasso(limitar(numeroOu(e.P, ESTADO_INICIAL.P), LIMITES.P.min, LIMITES.P.max), LIMITES.P.passo);
+  var q = arredondarPasso(limitar(numeroOu(e.q, ESTADO_INICIAL.q), LIMITES.q.min, LIMITES.q.max), LIMITES.q.passo);
+  var a = arredondarPasso(limitar(numeroOu(e.a, ESTADO_INICIAL.a), 0, L), LIMITES.a.passo);
+  if (a > L) a = L;
+  return { modo: e.modo === "distribuida" ? "distribuida" : "concentrada", L: L, P: P, a: a, q: q };
+}
+
+/* Reações, momento máximo e somas de equilíbrio. */
+function calcular(e0) {
+  var e = normalizar(e0);
+  var L = e.L;
+  if (e.modo === "concentrada") {
+    var P = e.P, a = e.a;
+    var b = limpar(L - a);                 // b = L − a
+    var RA = P * b / L;                    // R_A = P·b/L
+    var RB = P * a / L;                    // R_B = P·a/L
+    return {
+      modo: "concentrada", L: L, P: P, a: a, b: b, q: null, W: P,
+      RA: RA, RB: RB,
+      Mmax: P * a * b / L,                 // sob a carga
+      xMmax: a,
+      Vref: P, Mref: P * L / 4,            // escalas fixas para P e L dados
+      somaFy: RA + RB - P,                 // R_A + R_B − P = 0
+      somaMA: RB * L - P * a               // ΣM_A = 0
+    };
+  }
+  var q = e.q, W = q * L;
+  var R = q * L / 2;                       // R_A = R_B = q·L/2
+  return {
+    modo: "distribuida", L: L, P: null, a: null, b: null, q: q, W: W,
+    RA: R, RB: R,
+    Mmax: q * L * L / 8,                   // q·L²/8 no meio do vão
+    xMmax: L / 2, xV0: L / 2,
+    Vref: R, Mref: q * L * L / 8,
+    somaFy: R + R - W,
+    somaMA: R * L - W * L / 2
+  };
+}
+
+function naCargaSobreApoio(r) { return r.modo === "concentrada" && (r.a <= EPS || r.L - r.a <= EPS); }
+function noMeio(r) { return r.modo === "concentrada" && Math.abs(r.a - r.L / 2) <= EPS; }
+
+/* V(x): +R_A para 0 < x < a, −R_B para a < x < L (indefinido sob a carga: salto de P). */
+function cortante(r, x) {
+  if (r.modo === "concentrada") {
+    if (x < r.a) return r.RA;
+    if (x > r.a) return -r.RB;
+    return null;
+  }
+  return r.q * r.L / 2 - r.q * x;          // V(x) = q·L/2 − q·x
+}
+
+/* M(x): R_A·x para x ≤ a e R_B·(L − x) para x ≥ a; ou q·x·(L − x)/2. */
+function momento(r, x) {
+  if (r.modo === "concentrada") {
+    return x <= r.a ? r.RA * x : r.RB * (r.L - x);
+  }
+  return r.q * x * (r.L - x) / 2;
+}
+
+/* Pontos [x, valor] dos diagramas, começando e terminando no eixo. */
+function pontosDiagramas(r, n) {
+  var L = r.L;
+  if (r.modo === "concentrada") {
+    var V = naCargaSobreApoio(r)
+      ? [[0, 0], [L, 0]]
+      : [[0, 0], [0, r.RA], [r.a, r.RA], [r.a, -r.RB], [L, -r.RB], [L, 0]];
+    return { V: V, M: [[0, 0], [r.a, r.Mmax], [L, 0]] };
+  }
+  n = n || 48;
+  var M = [];
+  for (var i = 0; i <= n; i++) {
+    var x = L * i / n;
+    M.push([x, momento(r, x)]);
+  }
+  return { V: [[0, 0], [0, r.RA], [L, -r.RB], [L, 0]], M: M };
+}
+
+/* Números com vírgula decimal, até 2 casas, sinal de menos tipográfico. */
+function fmt(x, casas) {
+  if (casas === undefined) casas = 2;
+  if (x === null || x === undefined || !isFinite(x)) return "—";
+  var f = Math.pow(10, casas);
+  var v = Math.round(x * f) / f;
+  if (v === 0) v = 0;
+  var s = Math.abs(v).toFixed(casas);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  s = s.replace(".", ",");
+  return (v < 0 ? "−" : "") + s;
+}
+function fmtSinal(x) {
+  var s = fmt(x);
+  return (s === "0" || s.charAt(0) === "−") ? s : "+" + s;
+}
+
+/* Painel de contas: linhas com os números atuais, equilíbrio e resumo. */
+function contas(r) {
+  var linhas = [], eq = [], resumo = [];
+  var L = r.L, RA = r.RA, RB = r.RB;
+  if (r.modo === "concentrada") {
+    var P = r.P, a = r.a, b = r.b;
+    var sobre = naCargaSobreApoio(r), meio = noMeio(r);
+    linhas.push("b = L − a = " + fmt(L) + " − " + fmt(a) + " = " + fmt(b) + " m");
+    linhas.push("R_A = P·b/L = " + fmt(P) + "·" + fmt(b) + "/" + fmt(L) + " = " + fmt(RA) + " kN");
+    linhas.push("R_B = P·a/L = " + fmt(P) + "·" + fmt(a) + "/" + fmt(L) + " = " + fmt(RB) + " kN");
+    if (a <= EPS) {
+      linhas.push("Cortante: a carga está sobre o apoio A; V = −R_B = 0 para 0 < x < " + fmt(L) + " m.");
+      linhas.push("Momento: M(x) = R_B·(L − x) = 0 em toda a viga.");
+    } else if (L - a <= EPS) {
+      linhas.push("Cortante: a carga está sobre o apoio B; V = +R_A = 0 para 0 < x < " + fmt(L) + " m.");
+      linhas.push("Momento: M(x) = R_A·x = 0 em toda a viga.");
+    } else {
+      linhas.push("Cortante: V = +R_A = " + fmtSinal(RA) + " kN para 0 < x < " + fmt(a) + " m e V = −R_B = " +
+        fmtSinal(-RB) + " kN para " + fmt(a) + " < x < " + fmt(L) + " m; salto de " + fmt(P) + " kN (= P) sob a carga.");
+      linhas.push("Momento: M(x) = R_A·x = " + fmt(RA) + "·x para x ≤ " + fmt(a) + " m e M(x) = R_B·(L − x) = " +
+        fmt(RB) + "·(" + fmt(L) + " − x) para x ≥ " + fmt(a) + " m.");
+    }
+    var expr = "M_máx = P·a·b/L = " + fmt(P) + "·" + fmt(a) + "·" + fmt(b) + "/" + fmt(L) + " = " + fmt(r.Mmax);
+    var nota;
+    if (sobre) {
+      linhas.push(expr + ": com a carga sobre um apoio, o momento é zero em toda a viga.");
+      nota = "momento nulo";
+    } else if (meio) {
+      linhas.push(expr + " kN·m em x = " + fmt(a) + " m, no meio do vão; é o caso M = P·L/4 = " +
+        fmt(P) + "·" + fmt(L) + "/4 = " + fmt(P * L / 4) + " kN·m.");
+      nota = "no meio do vão (x = " + fmt(a) + " m)";
+    } else {
+      linhas.push(expr + " kN·m em x = a = " + fmt(a) + " m, sob a carga.");
+      nota = "em x = " + fmt(a) + " m";
+    }
+    eq.push({
+      texto: "R_A + R_B = " + fmt(RA) + " + " + fmt(RB) + " = " + fmt(RA + RB) + " kN = P",
+      ok: Math.abs(r.somaFy) <= EPS * Math.max(1, P)
+    });
+    eq.push({
+      texto: "ΣM_A = R_B·L − P·a = " + fmt(RB) + "·" + fmt(L) + " − " + fmt(P) + "·" + fmt(a) + " = " +
+        fmt(RB * L) + " − " + fmt(P * a) + " = " + fmt(r.somaMA),
+      ok: Math.abs(r.somaMA) <= EPS * Math.max(1, P * L)
+    });
+    resumo.push({ rotulo: "R_A", valor: fmt(RA) + " kN" });
+    resumo.push({ rotulo: "R_B", valor: fmt(RB) + " kN" });
+    resumo.push({ rotulo: "M_máx", valor: fmt(r.Mmax) + " kN·m", nota: nota });
+  } else {
+    var q = r.q;
+    linhas.push("R_A = R_B = q·L/2 = " + fmt(q) + "·" + fmt(L) + "/2 = " + fmt(RA) + " kN");
+    linhas.push("Cortante: V(x) = q·L/2 − q·x = " + fmt(RA) + " − " + fmt(q) + "·x, uma reta que vai de " +
+      fmtSinal(RA) + " kN em A a " + fmtSinal(-RB) + " kN em B e cruza zero em x = L/2 = " + fmt(L / 2) + " m.");
+    linhas.push("Momento: M(x) = q·x·(L − x)/2 = " + fmt(q) + "·x·(" + fmt(L) + " − x)/2, uma parábola.");
+    linhas.push("M_máx = q·L²/8 = " + fmt(q) + "·" + fmt(L) + "²/8 = " + fmt(r.Mmax) + " kN·m em x = " +
+      fmt(L / 2) + " m, no meio do vão, onde V = 0.");
+    eq.push({
+      texto: "R_A + R_B = " + fmt(RA) + " + " + fmt(RB) + " = " + fmt(RA + RB) + " kN = q·L",
+      ok: Math.abs(r.somaFy) <= EPS * Math.max(1, r.W)
+    });
+    eq.push({
+      texto: "ΣM_A = R_B·L − (q·L)·L/2 = " + fmt(RB) + "·" + fmt(L) + " − " + fmt(r.W) + "·" + fmt(L) + "/2 = " +
+        fmt(RB * L) + " − " + fmt(r.W * L / 2) + " = " + fmt(r.somaMA),
+      ok: Math.abs(r.somaMA) <= EPS * Math.max(1, r.W * L)
+    });
+    resumo.push({ rotulo: "R_A", valor: fmt(RA) + " kN" });
+    resumo.push({ rotulo: "R_B", valor: fmt(RB) + " kN" });
+    resumo.push({ rotulo: "M_máx", valor: fmt(r.Mmax) + " kN·m", nota: "no meio do vão (x = " + fmt(L / 2) + " m)" });
+  }
+  return { linhas: linhas, equilibrio: eq, resumo: resumo };
+}
+
+/* Frase curta de interpretação, mostrada ao soltar a carga. */
+function interpretar(r) {
+  if (r.modo === "distribuida") {
+    return "A carga é simétrica: cada apoio recebe metade de q·L (" + fmt(r.RA) + " kN). O cortante cai em linha reta e zera no meio do vão, onde o momento é máximo (" + fmt(r.Mmax) + " kN·m).";
+  }
+  if (r.a <= EPS) {
+    return "A carga está sobre o apoio A: vai inteira para A (R_A = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
+  }
+  if (r.L - r.a <= EPS) {
+    return "A carga está sobre o apoio B: vai inteira para B (R_B = P = " + fmt(r.P) + " kN) e o momento é zero em toda a viga.";
+  }
+  if (noMeio(r)) {
+    return "A carga está no meio do vão: cada apoio recebe metade (" + fmt(r.RA) + " kN) e o momento chega ao maior valor possível, P·L/4 = " + fmt(r.Mmax) + " kN·m.";
+  }
+  if (r.a < r.L / 2) {
+    return "A carga está mais perto de A, por isso A recebe a maior parte (" + fmt(r.RA) + " de " + fmt(r.P) + " kN). O pico do momento, " + fmt(r.Mmax) + " kN·m, fica sob a carga.";
+  }
+  return "A carga está mais perto de B, por isso B recebe a maior parte (" + fmt(r.RB) + " de " + fmt(r.P) + " kN). O pico do momento, " + fmt(r.Mmax) + " kN·m, fica sob a carga.";
+}
+
+/* Geometria da figura (px), com largura W igual à do contêiner. */
+function geometria(W) {
+  var mx = 30;
+  return {
+    W: W, H: 560, x0: mx, x1: W - mx,
+    yRotuloP: 16, yPega: 31, yViga: 100, hViga: 10, compSeta: 64,
+    yQ: 64, yRotuloQ: 52,
+    yChao: 132, yPontaReacao: 142, yRotuloReacao: 168,
+    yCota: 214, yCota1: 230, yCota2: 244,
+    yTituloV: 272, yEixoV: 344, hV: 50,
+    yTituloM: 438, yEixoM: 452, hM: 80
+  };
+}
+function xPx(x, L, x0, x1) { return x0 + (x / L) * (x1 - x0); }
+function xDePx(px, L, x0, x1, passo) {
+  var t = limitar((px - x0) / (x1 - x0), 0, 1);
+  return arredondarPasso(t * L, passo || LIMITES.a.passo);
+}
+/* Seta proporcional ao valor: a carga total (P ou q·L) tem comprimento compMax. */
+function comprimentoSeta(valor, referencia, compMax) {
+  return referencia > 0 ? compMax * Math.abs(valor) / referencia : 0;
+}
+/* DEC: cortante positivo acima do eixo. */
+function yDEC(V, yEixo, h, Vref) { return yEixo - V * h / Vref; }
+/* DMF: momento positivo (traciona a fibra inferior) abaixo do eixo. */
+function yDMF(M, yEixo, h, Mref) { return yEixo + M * h / Mref; }
+function larguraTexto(s) { return String(s).length * 6.9; }
+/* Trechos de [y0, y1] fora das faixas ocupadas por textos (a linha-guia não corta rótulos). */
+function segmentosGuia(y0, y1, faixas) {
+  var ordenadas = faixas.slice().sort(function (p, q) { return p[0] - q[0]; });
+  var segs = [], atual = y0;
+  ordenadas.forEach(function (f) {
+    if (f[1] <= atual || f[0] >= y1) return;
+    if (f[0] > atual) segs.push([atual, f[0]]);
+    atual = Math.max(atual, f[1]);
+  });
+  if (atual < y1) segs.push([atual, y1]);
+  return segs;
+}
+function posTexto(xc, largura, W) { return limitar(xc, largura / 2 + 2, W - largura / 2 - 2); }
+
+var EXPLICACAO = [
+  "As reações saem do equilíbrio da viga inteira (ΣF_y = 0 e ΣM_A = 0): o apoio mais próximo da carga recebe a maior parte dela.",
+  "Entre cargas concentradas o cortante é constante; sob a carga concentrada ele dá um salto igual ao valor da carga, P.",
+  "Sob carga distribuída uniforme o cortante varia em linha reta, com inclinação −q (dV/dx = −q).",
+  "O cortante é a inclinação do diagrama de momento: dM/dx = V. Cortante constante dá momento em reta; cortante em reta dá momento em parábola.",
+  "Por isso o momento é máximo onde o cortante troca de sinal: sob a carga concentrada ou, na carga distribuída, no meio do vão, onde V = 0. Nos apoios das extremidades, M = 0."
+];
+
+var QUESTOES = [
+  {
+    id: "q1",
+    enunciado: "Com P = 20 kN, L = 5 m e a = 1 m, quanto vale R_B?",
+    caso: { modo: "concentrada", P: 20, L: 5, a: 1 }, grandeza: "RB",
+    resposta: 4, unidade: "kN",
+    dica: "B recebe a parte da carga proporcional à distância da carga até A: R_B = P·a/L.",
+    resolucao: "R_B = P·a/L = 20·1/5 = 4 kN."
+  },
+  {
+    id: "q2",
+    enunciado: "No mesmo caso (P = 20 kN, L = 5 m e a = 1 m), qual é o momento fletor máximo?",
+    caso: { modo: "concentrada", P: 20, L: 5, a: 1 }, grandeza: "Mmax",
+    resposta: 16, unidade: "kN·m",
+    dica: "O máximo fica sob a carga: M_máx = P·a·b/L, com b = L − a.",
+    resolucao: "b = 5 − 1 = 4 m; M_máx = P·a·b/L = 20·1·4/5 = 16 kN·m."
+  },
+  {
+    id: "q3",
+    enunciado: "Com carga distribuída uniforme q = 5 kN/m e L = 4 m, qual é o momento fletor máximo?",
+    caso: { modo: "distribuida", q: 5, L: 4 }, grandeza: "Mmax",
+    resposta: 10, unidade: "kN·m",
+    dica: "Na carga distribuída uniforme o máximo fica no meio do vão: M_máx = q·L²/8.",
+    resolucao: "M_máx = q·L²/8 = 5·4²/8 = 10 kN·m."
+  }
+];
+var TOLERANCIA = 0.01; // 1%
+
+/* Lê "4", "4,0", "4.0" ou "4 kN"; devolve NaN se não houver número. */
+function lerNumero(texto) {
+  if (texto === null || texto === undefined) return NaN;
+  var s = String(texto).replace(/\s+/g, "").replace(/−/g, "-");
+  var m = s.match(/^[-+]?(\d+([.,]\d*)?|[.,]\d+)/);
+  if (!m) return NaN;
+  return Number(m[0].replace(",", "."));
+}
+
+function corrigir(texto, resposta, tolerancia) {
+  if (tolerancia === undefined) tolerancia = TOLERANCIA;
+  if (texto === null || texto === undefined || String(texto).trim() === "") return { estado: "vazio", valor: NaN };
+  var v = lerNumero(texto);
+  if (!isFinite(v)) return { estado: "invalido", valor: NaN };
+  var certo = Math.abs(v - resposta) <= tolerancia * Math.abs(resposta) + 1e-9;
+  return { estado: certo ? "certo" : "errado", valor: v };
+}
+
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+/* ==================== INTERFACE (DOM) ==================== */
+(function () {
+  var el = {
+    modoConc: document.getElementById("modo-conc"),
+    modoDist: document.getElementById("modo-dist"),
+    inL: document.getElementById("in-L"),
+    inP: document.getElementById("in-P"),
+    inA: document.getElementById("in-a"),
+    inQ: document.getElementById("in-q"),
+    outL: document.getElementById("out-L"),
+    outP: document.getElementById("out-P"),
+    outA: document.getElementById("out-a"),
+    outQ: document.getElementById("out-q"),
+    ctlP: document.getElementById("ctl-P"),
+    ctlA: document.getElementById("ctl-a"),
+    ctlQ: document.getElementById("ctl-q"),
+    aMax: document.getElementById("a-max"),
+    btExplicar: document.getElementById("bt-explicar"),
+    btReiniciar: document.getElementById("bt-reiniciar"),
+    explicacao: document.getElementById("explicacao"),
+    listaExplicacao: document.getElementById("lista-explicacao"),
+    caixa: document.getElementById("caixa-svg"),
+    svg: document.getElementById("figura"),
+    camada: document.getElementById("camada"),
+    faixa: document.getElementById("faixa-viga"),
+    carga: document.getElementById("carga"),
+    resumo: document.getElementById("resumo"),
+    contas: document.getElementById("lista-contas"),
+    equilibrio: document.getElementById("lista-equilibrio"),
+    interpretacao: document.getElementById("interpretacao"),
+    form: document.getElementById("form-desafio"),
+    questoes: document.getElementById("questoes"),
+    placar: document.getElementById("placar")
+  };
+
+  var estado = copiar(ESTADO_INICIAL);
+  var arrastando = false;
+  var idPonteiro = null;
+  var ultimaLargura = 600;
+
+  function copiar(o) { return { modo: o.modo, L: o.L, P: o.P, a: o.a, q: o.q }; }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  /* "R_A" vira R com A subscrito (HTML). */
+  function sub(texto) {
+    return esc(texto).replace(/([A-Za-zΣ])_(máx|A|B|y)/g, "$1<sub>$2</sub>");
+  }
+  /* Idem, em SVG, com tspan. */
+  function subSvg(texto) {
+    return esc(texto).replace(/([A-Za-z])_(máx|A|B)/g, '$1<tspan class="sub" dy="3">$2</tspan><tspan dy="-3">​</tspan>');
+  }
+
+  /* ---------- desenho em SVG ---------- */
+  function n1(v) { return Math.round(v * 10) / 10; }
+  function linha(x1, y1, x2, y2, cls) {
+    return '<line class="' + cls + '" x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '"></line>';
+  }
+  function texto(x, y, conteudo, cls, ancora) {
+    return '<text x="' + n1(x) + '" y="' + n1(y) + '"' + (cls ? ' class="' + cls + '"' : "") +
+      ' text-anchor="' + (ancora || "middle") + '">' + conteudo + "</text>";
+  }
+  function caminho(pts, fechar) {
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + n1(p[0]) + " " + n1(p[1]); }).join(" ");
+    return fechar ? d + " Z" : d;
+  }
+  function setaVertical(x, yCauda, yPonta, cls) {
+    var comp = Math.abs(yPonta - yCauda);
+    if (comp < 0.5) return "";
+    var dir = yPonta > yCauda ? 1 : -1;
+    var cab = Math.min(9, comp);
+    var meia = Math.max(2.5, 5.5 * cab / 9);
+    var yBase = yPonta - dir * cab;
+    var s = "";
+    if (comp > cab) s += linha(x, yCauda, x, yBase, cls + "-haste");
+    s += '<path class="' + cls + '-ponta" d="M' + n1(x - meia) + " " + n1(yBase) + " L" + n1(x + meia) + " " +
+      n1(yBase) + " L" + n1(x) + " " + n1(yPonta) + ' Z"></path>';
+    return s;
+  }
+  function apoioFixo(x, G) {
+    var y0 = G.yViga + G.hViga, yb = G.yChao - 4;
+    var s = '<path class="apoio" d="M' + n1(x) + " " + y0 + " L" + n1(x - 12) + " " + yb + " L" + n1(x + 12) + " " + yb + ' Z"></path>';
+    s += linha(x - 17, G.yChao, x + 17, G.yChao, "chao");
+    for (var i = 0; i < 6; i++) s += linha(x - 14 + i * 6, G.yChao, x - 19 + i * 6, G.yChao + 6, "hachura");
+    return s;
+  }
+  function apoioMovel(x, G) {
+    var y0 = G.yViga + G.hViga, yb = G.yChao - 10;
+    var s = '<path class="apoio" d="M' + n1(x) + " " + y0 + " L" + n1(x - 11) + " " + yb + " L" + n1(x + 11) + " " + yb + ' Z"></path>';
+    s += '<circle class="apoio" cx="' + n1(x - 6) + '" cy="' + (yb + 4.5) + '" r="4"></circle>';
+    s += '<circle class="apoio" cx="' + n1(x + 6) + '" cy="' + (yb + 4.5) + '" r="4"></circle>';
+    s += linha(x - 17, G.yChao, x + 17, G.yChao, "chao");
+    for (var i = 0; i < 6; i++) s += linha(x - 14 + i * 6, G.yChao, x - 19 + i * 6, G.yChao + 6, "hachura");
+    return s;
+  }
+
+  function desenhar(r) {
+    var W = Math.round(el.caixa.clientWidth) || 600;
+    if (W < 260) W = 260;
+    ultimaLargura = W;
+    var G = geometria(W);
+    el.svg.setAttribute("viewBox", "0 0 " + W + " " + G.H);
+    el.svg.setAttribute("width", String(W));
+    el.svg.setAttribute("height", String(G.H));
+
+    var L = r.L, conc = r.modo === "concentrada";
+    var X = function (x) { return xPx(x, L, G.x0, G.x1); };
+    var s = [];
+
+    /* guia vertical: da posição da carga (ou do meio do vão) até o pico do DMF */
+    var xgM = conc ? r.a : L / 2, xg = X(xgM);
+    var faixas = [
+      [G.yRotuloReacao - 17, G.yRotuloReacao + 7],
+      [G.yCota1 - 14, G.yCota2 + 5],
+      [G.yTituloV - 15, G.yTituloV + 6],
+      [G.yTituloM - 15, G.yTituloM + 6]
+    ];
+    if (conc) {
+      var yRotPos = yDEC(r.RA, G.yEixoV, G.hV, r.Vref) - 6, yRotNeg = yDEC(-r.RB, G.yEixoV, G.hV, r.Vref) + 15;
+      faixas.push([yRotPos - 15, yRotPos + 5], [yRotNeg - 15, yRotNeg + 5]);
+    }
+    segmentosGuia(G.yViga + G.hViga + 2, yDMF(momento(r, xgM), G.yEixoM, G.hM, r.Mref), faixas).forEach(function (sg) {
+      s.push(linha(xg, sg[0], xg, sg[1], "guia"));
+    });
+
+    /* viga e apoios */
+    s.push('<rect class="viga" x="' + G.x0 + '" y="' + G.yViga + '" width="' + n1(G.x1 - G.x0) + '" height="' + G.hViga + '"></rect>');
+    s.push(apoioFixo(G.x0, G));
+    s.push(apoioMovel(G.x1, G));
+    s.push(texto(G.x0 - 18, G.yChao - 8, "A", "forte", "end"));
+    s.push(texto(G.x1 + 18, G.yChao - 8, "B", "forte", "start"));
+
+    /* carga */
+    if (conc) {
+      var rotP = "P = " + fmt(r.P) + " kN";
+      s.push(texto(posTexto(X(r.a), larguraTexto(rotP), W), G.yRotuloP, esc(rotP), "rotulo-carga"));
+    } else {
+      var nSetas = Math.max(6, Math.min(20, Math.round((G.x1 - G.x0) / 26)));
+      s.push(linha(G.x0, G.yQ, G.x1, G.yQ, "q-linha"));
+      for (var i = 0; i <= nSetas; i++) {
+        var xs = G.x0 + (G.x1 - G.x0) * i / nSetas;
+        s.push(setaVertical(xs, G.yQ, G.yViga - 1, "q"));
+      }
+      s.push(texto((G.x0 + G.x1) / 2, G.yRotuloQ, esc("q = " + fmt(r.q) + " kN/m"), "rotulo-carga"));
+    }
+
+    /* reações: setas para cima, comprimento proporcional ao valor */
+    var cA = comprimentoSeta(r.RA, r.W, G.compSeta), cB = comprimentoSeta(r.RB, r.W, G.compSeta);
+    s.push(setaVertical(G.x0, G.yPontaReacao + cA, G.yPontaReacao, "reacao"));
+    s.push(setaVertical(G.x1, G.yPontaReacao + cB, G.yPontaReacao, "reacao"));
+    s.push(texto(G.x0 + 9, G.yRotuloReacao, subSvg("R_A = " + fmt(r.RA) + " kN"), "forte", "start"));
+    s.push(texto(G.x1 - 9, G.yRotuloReacao, subSvg("R_B = " + fmt(r.RB) + " kN"), "forte", "end"));
+
+    /* cotas */
+    s.push(linha(G.x0, G.yCota, G.x1, G.yCota, "cota"));
+    var marcas = conc ? [0, r.a, L] : [0, L];
+    marcas.forEach(function (m) { s.push(linha(X(m), G.yCota - 5, X(m), G.yCota + 5, "cota")); });
+    if (conc) {
+      var tA = "a = " + fmt(r.a) + " m", tB = "b = " + fmt(r.b) + " m";
+      var xa = X(r.a);
+      if (xa - G.x0 >= larguraTexto(tA) + 8) s.push(texto((G.x0 + xa) / 2, G.yCota1, esc(tA), "", "middle"));
+      else s.push(texto(G.x0, G.yCota2, esc(tA), "", "start"));
+      if (G.x1 - xa >= larguraTexto(tB) + 8) s.push(texto((xa + G.x1) / 2, G.yCota1, esc(tB), "", "middle"));
+      else s.push(texto(G.x1, G.yCota2, esc(tB), "", "end"));
+    } else {
+      s.push(texto((G.x0 + G.x1) / 2, G.yCota1, esc("L = " + fmt(L) + " m"), "", "middle"));
+    }
+
+    var pts = pontosDiagramas(r);
+
+    /* DEC */
+    s.push(texto(2, G.yTituloV, "Esforço cortante · DEC (kN)", "titulo-diag", "start"));
+    var ptsV = pts.V.map(function (p) { return [X(p[0]), yDEC(p[1], G.yEixoV, G.hV, r.Vref)]; });
+    s.push('<path class="diag-area" d="' + caminho(ptsV, true) + '"></path>');
+    s.push(linha(G.x0, G.yEixoV, G.x1, G.yEixoV, "eixo"));
+    s.push('<path class="diag-linha" d="' + caminho(ptsV, false) + '"></path>');
+    var rot;
+    if (conc) {
+      var temPos = r.a > EPS && r.RA > EPS, temNeg = L - r.a > EPS && r.RB > EPS;
+      if (temPos) {
+        rot = fmtSinal(r.RA) + " kN";
+        s.push(texto(posTexto((G.x0 + X(r.a)) / 2, larguraTexto(rot), W), yDEC(r.RA, G.yEixoV, G.hV, r.Vref) - 6, esc(rot)));
+      }
+      if (temNeg) {
+        rot = fmtSinal(-r.RB) + " kN";
+        s.push(texto(posTexto((X(r.a) + G.x1) / 2, larguraTexto(rot), W), yDEC(-r.RB, G.yEixoV, G.hV, r.Vref) + 15, esc(rot)));
+      }
+      if (!temPos && !temNeg) s.push(texto((G.x0 + G.x1) / 2, G.yEixoV - 8, "V = 0 em todo o vão"));
+    } else {
+      s.push(texto(G.x0 + 4, yDEC(r.RA, G.yEixoV, G.hV, r.Vref) - 6, esc(fmtSinal(r.RA) + " kN"), "", "start"));
+      s.push(texto(G.x1 - 4, yDEC(-r.RB, G.yEixoV, G.hV, r.Vref) + 15, esc(fmtSinal(-r.RB) + " kN"), "", "end"));
+      s.push(texto(X(L / 2) + 6, G.yEixoV - 7, esc("V = 0 em x = " + fmt(L / 2) + " m"), "", "start"));
+    }
+
+    /* DMF (positivo para baixo, lado tracionado) */
+    s.push(texto(2, G.yTituloM, "Momento fletor · DMF (kN·m)", "titulo-diag", "start"));
+    var ptsM = pts.M.map(function (p) { return [X(p[0]), yDMF(p[1], G.yEixoM, G.hM, r.Mref)]; });
+    s.push('<path class="diag-area" d="' + caminho(ptsM, true) + '"></path>');
+    s.push(linha(G.x0, G.yEixoM, G.x1, G.yEixoM, "eixo"));
+    s.push('<path class="diag-linha" d="' + caminho(ptsM, false) + '"></path>');
+    if (r.Mmax > EPS) {
+      rot = fmt(r.Mmax) + " kN·m";
+      s.push(texto(posTexto(X(r.xMmax), larguraTexto(rot), W), yDMF(r.Mmax, G.yEixoM, G.hM, r.Mref) + 16, esc(rot), "forte"));
+    } else {
+      s.push(texto((G.x0 + G.x1) / 2, G.yEixoM + 18, "M = 0 em toda a viga"));
+    }
+
+    el.camada.innerHTML = s.join("");
+
+    /* faixa da viga e seta arrastável */
+    el.faixa.setAttribute("x", String(G.x0 - 12));
+    el.faixa.setAttribute("width", String(n1(G.x1 - G.x0 + 24)));
+    el.faixa.style.display = conc ? "" : "none";
+    el.carga.style.display = conc ? "" : "none";
+    el.carga.setAttribute("tabindex", conc ? "0" : "-1");
+    if (conc) el.carga.setAttribute("transform", "translate(" + n1(X(r.a)) + " 0)");
+  }
+
+  /* ---------- painel de contas ---------- */
+  function escreverContas(r) {
+    var c = contas(r);
+    el.resumo.innerHTML = c.resumo.map(function (it) {
+      return "<div><dt>" + sub(it.rotulo) + "</dt><dd>" + sub(it.valor) +
+        (it.nota ? '<span class="nota">' + sub(it.nota) + "</span>" : "") + "</dd></div>";
+    }).join("");
+    el.contas.innerHTML = c.linhas.map(function (l) { return "<li>" + sub(l) + "</li>"; }).join("");
+    el.equilibrio.innerHTML = c.equilibrio.map(function (q) {
+      return "<li>" + sub(q.texto) + ' <span class="selo' + (q.ok ? "" : " nao") + '">' +
+        (q.ok ? "equilíbrio verificado" : "não confere") + "</span></li>";
+    }).join("");
+  }
+
+  function escreverInterpretacao(r) { el.interpretacao.innerHTML = sub(interpretar(r)); }
+
+  /* ---------- controles ---------- */
+  function sincronizarControles() {
+    var e = estado, conc = e.modo === "concentrada";
+    el.inA.max = String(e.L);
+    el.inL.value = String(e.L);
+    el.inP.value = String(e.P);
+    el.inA.value = String(e.a);
+    el.inQ.value = String(e.q);
+    el.outL.textContent = fmt(e.L) + " m";
+    el.outP.textContent = fmt(e.P) + " kN";
+    el.outA.textContent = fmt(e.a) + " m";
+    el.outQ.textContent = fmt(e.q) + " kN/m";
+    el.inL.setAttribute("aria-valuetext", fmt(e.L) + " m");
+    el.inP.setAttribute("aria-valuetext", fmt(e.P) + " kN");
+    el.inA.setAttribute("aria-valuetext", fmt(e.a) + " m");
+    el.inQ.setAttribute("aria-valuetext", fmt(e.q) + " kN/m");
+    el.aMax.textContent = fmt(e.L) + " m";
+    el.modoConc.setAttribute("aria-pressed", conc ? "true" : "false");
+    el.modoDist.setAttribute("aria-pressed", conc ? "false" : "true");
+    el.ctlP.hidden = !conc;
+    el.ctlA.hidden = !conc;
+    el.ctlQ.hidden = conc;
+    el.carga.setAttribute("aria-valuemax", String(e.L));
+    el.carga.setAttribute("aria-valuenow", String(e.a));
+    el.carga.setAttribute("aria-valuetext", "a = " + fmt(e.a) + " m");
+  }
+
+  function atualizar(op) {
+    estado = normalizar(estado);
+    var r = calcular(estado);
+    sincronizarControles();
+    desenhar(r);
+    escreverContas(r);
+    if (op && op.interpretar) escreverInterpretacao(r);
+    else if (op && op.limpar) el.interpretacao.textContent = "";
+  }
+
+  [["L", el.inL], ["P", el.inP], ["a", el.inA], ["q", el.inQ]].forEach(function (par) {
+    var chave = par[0], input = par[1];
+    input.addEventListener("input", function () {
+      estado[chave] = Number(input.value);
+      atualizar({ limpar: true });
+    });
+    input.addEventListener("change", function () {
+      estado[chave] = Number(input.value);
+      atualizar({ interpretar: true });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".passo"), function (bt) {
+    bt.addEventListener("click", function () {
+      var chave = bt.getAttribute("data-alvo"), dir = Number(bt.getAttribute("data-dir"));
+      estado[chave] = estado[chave] + dir * LIMITES[chave].passo;
+      atualizar({ interpretar: true });
+    });
+  });
+
+  el.modoConc.addEventListener("click", function () { estado.modo = "concentrada"; atualizar({ interpretar: true }); });
+  el.modoDist.addEventListener("click", function () { estado.modo = "distribuida"; atualizar({ interpretar: true }); });
+
+  /* ---------- arrastar a carga (Pointer Events: mouse, toque e caneta) ---------- */
+  function moverPara(clientX) {
+    var rect = el.svg.getBoundingClientRect();
+    if (!rect.width) return;
+    var G = geometria(ultimaLargura);
+    var px = (clientX - rect.left) * (ultimaLargura / rect.width);
+    var novo = xDePx(px, estado.L, G.x0, G.x1, LIMITES.a.passo);
+    if (novo !== estado.a) {
+      estado.a = novo;
+      atualizar({ limpar: true });
+    }
+  }
+  function aoPressionar(ev) {
+    if (estado.modo !== "concentrada") return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    ev.preventDefault();
+    arrastando = true;
+    idPonteiro = ev.pointerId;
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { /* opcional */ }
+    el.svg.classList.add("arrastando");
+    el.interpretacao.textContent = "";
+    moverPara(ev.clientX);
+  }
+  function aoMover(ev) {
+    if (!arrastando || ev.pointerId !== idPonteiro) return;
+    ev.preventDefault();
+    moverPara(ev.clientX);
+  }
+  function aoSoltar(ev) {
+    if (!arrastando || ev.pointerId !== idPonteiro) return;
+    arrastando = false;
+    idPonteiro = null;
+    el.svg.classList.remove("arrastando");
+    atualizar({ interpretar: true });
+  }
+  el.carga.addEventListener("pointerdown", aoPressionar);
+  el.faixa.addEventListener("pointerdown", aoPressionar);
+  /* no toque, impede que o gesto iniciado na viga role a página (o resto da figura rola normalmente) */
+  [el.carga, el.faixa].forEach(function (alvo) {
+    alvo.addEventListener("touchstart", function (ev) {
+      if (estado.modo === "concentrada" && ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+  });
+  /* com a captura do ponteiro, os eventos seguintes sobem até window */
+  window.addEventListener("pointermove", aoMover);
+  window.addEventListener("pointerup", aoSoltar);
+  window.addEventListener("pointercancel", aoSoltar);
+
+  /* teclado na seta da carga */
+  el.carga.addEventListener("keydown", function (ev) {
+    if (estado.modo !== "concentrada") return;
+    var a = estado.a, novo;
+    switch (ev.key) {
+      case "ArrowLeft": case "ArrowDown": novo = a - LIMITES.a.passo; break;
+      case "ArrowRight": case "ArrowUp": novo = a + LIMITES.a.passo; break;
+      case "PageDown": novo = a - 1; break;
+      case "PageUp": novo = a + 1; break;
+      case "Home": novo = 0; break;
+      case "End": novo = estado.L; break;
+      default: return;
+    }
+    ev.preventDefault();
+    estado.a = novo;
+    atualizar({ interpretar: true });
+  });
+
+  /* ---------- explicar ---------- */
+  el.listaExplicacao.innerHTML = EXPLICACAO.map(function (l) { return "<li>" + sub(l) + "</li>"; }).join("");
+  function mostrarExplicacao(abrir) {
+    el.explicacao.hidden = !abrir;
+    el.btExplicar.setAttribute("aria-expanded", abrir ? "true" : "false");
+    el.btExplicar.textContent = abrir ? "Fechar explicação" : "Explicar";
+  }
+  el.btExplicar.addEventListener("click", function () { mostrarExplicacao(el.explicacao.hidden); });
+
+  /* ---------- desafio ---------- */
+  el.questoes.innerHTML = QUESTOES.map(function (q) {
+    return '<li class="questao">' +
+      '<label class="enunciado" for="resp-' + q.id + '">' + sub(q.enunciado) + "</label>" +
+      '<div class="resposta-linha"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="resp-' +
+      q.id + '" aria-describedby="fb-' + q.id + '"><span class="unidade">' + esc(q.unidade) + "</span></div>" +
+      '<p class="feedback" id="fb-' + q.id + '"></p></li>';
+  }).join("");
+
+  el.form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var acertos = 0;
+    QUESTOES.forEach(function (q) {
+      var inp = document.getElementById("resp-" + q.id);
+      var fb = document.getElementById("fb-" + q.id);
+      var res = corrigir(inp.value, q.resposta);
+      fb.className = "feedback";
+      if (res.estado === "certo") {
+        acertos++;
+        fb.classList.add("certo");
+        fb.innerHTML = "<strong>Correto.</strong> " + sub(q.resolucao);
+        inp.removeAttribute("aria-invalid");
+      } else if (res.estado === "vazio") {
+        fb.classList.add("pendente");
+        fb.innerHTML = "<strong>Sem resposta.</strong> Digite um número.";
+        inp.removeAttribute("aria-invalid");
+      } else if (res.estado === "invalido") {
+        fb.classList.add("errado");
+        fb.innerHTML = "<strong>Ainda não.</strong> Não reconheci um número; escreva, por exemplo, 12,5.";
+        inp.setAttribute("aria-invalid", "true");
+      } else {
+        fb.classList.add("errado");
+        fb.innerHTML = "<strong>Ainda não.</strong> " + sub(q.dica);
+        inp.setAttribute("aria-invalid", "true");
+      }
+    });
+    el.placar.textContent = "Acertos: " + acertos + " de " + QUESTOES.length + ".";
+  });
+
+  function limparDesafio() {
+    QUESTOES.forEach(function (q) {
+      var inp = document.getElementById("resp-" + q.id);
+      var fb = document.getElementById("fb-" + q.id);
+      inp.value = "";
+      inp.removeAttribute("aria-invalid");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+    });
+    el.placar.textContent = "";
+  }
+
+  /* ---------- reiniciar ---------- */
+  el.btReiniciar.addEventListener("click", function () {
+    arrastando = false;
+    el.svg.classList.remove("arrastando");
+    estado = copiar(ESTADO_INICIAL);
+    mostrarExplicacao(false);
+    limparDesafio();
+    atualizar({ interpretar: true });
+  });
+
+  /* ---------- largura da figura acompanha o contêiner ---------- */
+  function aoRedimensionar() {
+    var w = Math.round(el.caixa.clientWidth);
+    if (w && w !== ultimaLargura) desenhar(calcular(estado));
+  }
+  if (typeof ResizeObserver === "function") new ResizeObserver(aoRedimensionar).observe(el.caixa);
+  else window.addEventListener("resize", aoRedimensionar);
+
+  atualizar({ interpretar: true });
+})();
+</script>
+</body>
+</html>

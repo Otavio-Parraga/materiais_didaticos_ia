@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fator de correção e índice de cocção</title>
+<meta name="description" content="Calculadora de peso bruto, peso líquido e peso cozido: fator de correção (FC), índice de cocção (IC) e planejamento de compras.">
+<style>
+/* Identidade: feira / ficha de receita.
+   Branco, verde-folha e laranja-cenoura, barras em pílula, tipografia arredondada. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --panel: #f0f6e8;
+  --ink: #1d2a1a;
+  --muted: #55624f;
+  --rule: #dce6d0;
+  --rule-strong: #a9bd98;
+  --field: #7a9168;
+  --leaf: #2d7629;
+  --leaf-deep: #225c1f;
+  --leaf-fill: #4a9a3e;
+  --leaf-soft: #e2f0d7;
+  --carrot: #dc610c;
+  --carrot-ink: #ad4a05;
+  --carrot-soft: #fff0e2;
+  --carrot-line: #f2c49c;
+  --btn-bg: #2d7629;
+  --btn-ink: #ffffff;
+  --discard: #958a72;
+  --cook: #dc610c;
+  --ok: #276f2f;
+  --notyet: #9a4708;
+  --focus: #ad4a05;
+  --awn-a: #3d8a36;
+  --awn-b: #cfe5bd;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, "Varela Round", "Segoe UI", Roboto, sans-serif;
+  --text: ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111811;
+    --surface: #172017;
+    --panel: #1b281b;
+    --ink: #e6efe0;
+    --muted: #a8b8a1;
+    --rule: #2a3a29;
+    --rule-strong: #4d6446;
+    --field: #6f8a66;
+    --leaf: #8ad37f;
+    --leaf-deep: #a6e09c;
+    --leaf-fill: #5fae54;
+    --leaf-soft: #213622;
+    --carrot: #ef8a3b;
+    --carrot-ink: #f5a668;
+    --carrot-soft: #2e2116;
+    --carrot-line: #6b4426;
+    --btn-bg: #8ad37f;
+    --btn-ink: #0f1d0e;
+    --discard: #8a816f;
+    --cook: #ef8a3b;
+    --ok: #86cf8e;
+    --notyet: #e9ad6e;
+    --focus: #f5a668;
+    --awn-a: #2f6c2a;
+    --awn-b: #1d361c;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+/* toldo de banca de feira: listras com bainha recortada */
+body::before {
+  content: "";
+  display: block;
+  height: 38px;
+  background:
+    radial-gradient(circle at 14px 24px, var(--awn-a) 13.5px, transparent 14px) 0 0 / 56px 38px repeat-x,
+    radial-gradient(circle at 42px 24px, var(--awn-b) 13.5px, transparent 14px) 0 0 / 56px 38px repeat-x,
+    linear-gradient(90deg, var(--awn-a) 0 28px, var(--awn-b) 28px 56px) 0 0 / 56px 24px repeat-x;
+}
+nav.voltar {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 6px 16px 0;
+  font-size: 0.9rem;
+}
+nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
+nav.voltar a:hover { color: var(--leaf); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+main { max-width: 960px; margin: 0 auto; padding: 4px 16px 56px; }
+h1, h2, h3, .fator .num, .resultados li.destaque .val, .placar { font-family: var(--round); }
+h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.45rem);
+  line-height: 1.12;
+  margin: 10px 0 10px;
+  letter-spacing: -0.015em;
+  font-weight: 800;
+  color: var(--leaf);
+  max-width: 22ch;
+}
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 8px; font-weight: 800; }
+h3 { font-size: 1.08rem; line-height: 1.35; margin: 0 0 6px; font-weight: 700; }
+p { margin: 0 0 12px; }
+/* etiqueta de preço da banca */
+.disciplina {
+  display: inline-block;
+  color: var(--carrot-ink);
+  background: var(--carrot-soft);
+  border: 2px solid var(--carrot-line);
+  border-radius: 999px;
+  padding: 2px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+.intro { max-width: 44rem; font-size: 1.08rem; }
+.pequeno { font-size: 0.9rem; color: var(--muted); }
+a { color: var(--leaf); }
+
+button, input, select { font: inherit; color: inherit; }
+button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--rule-strong);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover { border-color: var(--leaf); background: var(--leaf-soft); }
+button.primario { background: var(--btn-bg); color: var(--btn-ink); border-color: var(--btn-bg); font-weight: 700; }
+button.primario:hover { background: var(--leaf-deep); border-color: var(--leaf-deep); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+input[type="text"], select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--field);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+input[type="text"]:hover, select:hover { border-color: var(--leaf); }
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 13px) 52%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+input[type="text"] { width: 100%; }
+input[type="range"] {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--leaf);
+  background: transparent;
+  cursor: pointer;
+}
+
+.barra-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; align-items: center; }
+.barra-acoes .status { flex-basis: 100%; margin: 0; min-height: 1.2em; }
+
+#explicacao {
+  background: var(--panel);
+  border-radius: 24px;
+  padding: 20px 20px 8px;
+  margin: 0 0 26px;
+}
+#explicacao dl { margin: 0 0 14px; }
+#explicacao dt { font-weight: 700; color: var(--leaf); }
+#explicacao dd { margin: 0 0 8px; }
+#explicacao ol { margin: 0 0 12px; padding-left: 1.4em; }
+#explicacao ol li::marker { color: var(--carrot-ink); font-weight: 700; }
+#explicacao .bloco { margin-bottom: 14px; }
+#explicacao p, #explicacao dd { max-width: 70ch; }
+
+/* abas como seletor em pílula */
+.abas {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 22px;
+  background: var(--panel);
+  border-radius: 999px;
+  max-width: 520px;
+}
+.abas button {
+  flex: 1 1 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 10px 10px;
+}
+.abas button[aria-selected="true"] { color: var(--btn-ink); background: var(--btn-bg); }
+.abas button:hover { color: var(--ink); background: var(--leaf-soft); }
+.abas button[aria-selected="true"]:hover { color: var(--btn-ink); background: var(--leaf-deep); }
+
+.grade { display: grid; grid-template-columns: 1fr; gap: 22px; }
+@media (min-width: 760px) {
+  .grade { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; }
+}
+.campo { margin-bottom: 14px; }
+.campo label { display: block; font-weight: 700; margin-bottom: 4px; }
+.campo .dica { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); }
+.com-unidade { display: flex; align-items: center; gap: 8px; }
+.com-unidade input { flex: 1 1 auto; min-width: 0; }
+.com-unidade .unid { color: var(--muted); min-width: 1.5em; font-weight: 600; }
+
+/* exemplos como etiquetas de produto */
+.exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.exemplos button {
+  font-size: 0.9375rem;
+  text-align: left;
+  background: var(--carrot-soft);
+  border-color: var(--carrot-line);
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 8px 14px;
+}
+.exemplos button:hover { border-color: var(--carrot); background: var(--carrot-soft); }
+
+/* FC e IC: fichas com aba colorida */
+.fatores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.fator {
+  border: 2px solid var(--rule);
+  border-top: 8px solid var(--leaf-fill);
+  border-radius: 20px;
+  padding: 10px 16px 12px;
+  background: var(--surface);
+}
+.fator + .fator { border-top-color: var(--carrot); }
+.fator .nome { display: block; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.fator .num { display: block; font-size: 2.3rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.resultados { margin: 0 0 14px; padding: 0; list-style: none; }
+.resultados li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 2px 12px; padding: 10px 0; border-bottom: 2px dotted var(--rule-strong);
+}
+.resultados .rot { color: var(--muted); }
+.resultados .rot strong { color: var(--ink); font-weight: 700; }
+.resultados .val { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.resultados .val .kg { color: var(--muted); margin-left: 8px; font-weight: 400; }
+.resultados li.destaque { border-bottom: 0; margin-top: 6px; padding: 12px 16px; background: var(--leaf-soft); border-radius: 18px; }
+.resultados li.destaque .val { font-size: 1.5rem; font-weight: 800; color: var(--leaf); }
+.resultados li.destaque .rot strong { font-size: 1.08rem; }
+
+.formulas { margin: 0 0 14px; padding: 10px 14px; background: var(--panel); border-radius: 16px; }
+.formulas:empty { display: none; }
+.formula {
+  margin: 0 0 6px;
+  font-variant-numeric: tabular-nums;
+  padding-left: 0;
+}
+.formula:last-child { margin-bottom: 0; }
+.formula span { white-space: nowrap; }
+.formula .f-rot { font-weight: 800; color: var(--leaf); }
+.formula .f-res { font-weight: 700; }
+.sub-titulo { font-family: var(--round); font-size: 0.95rem; color: var(--leaf); margin: 20px 0 8px; font-weight: 700; }
+
+.mensagens { margin: 0 0 14px; padding-left: 1.2em; }
+.mensagens li { margin-bottom: 4px; }
+.mensagens li::marker { color: var(--carrot); }
+.mensagens .fator-msg { font-weight: 700; white-space: nowrap; }
+.erros p { color: var(--notyet); margin-bottom: 6px; }
+.erros p strong { font-weight: 700; }
+
+/* barras PB -> PL -> PC em pílula */
+.grafico { margin: 6px 0 10px; }
+.barra-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-bottom: 5px; }
+.barra-cab .sigla { font-family: var(--round); font-weight: 800; min-width: 2em; color: var(--leaf); }
+.barra-cab .nome { color: var(--muted); }
+.barra-cab .valor { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.trilho { display: flex; gap: 3px; height: 28px; width: 100%; }
+.seg { display: block; height: 100%; min-width: 2px; }
+.seg:first-child { border-radius: 999px 0 0 999px; }
+.seg:last-child { border-radius: 0 999px 999px 0; }
+.seg:only-child { border-radius: 999px; }
+.seg-alimento { background: var(--leaf-fill); }
+.seg-descarte { background: var(--discard); }
+.seg-ganho { background: var(--cook); }
+.seg-perda {
+  background: repeating-linear-gradient(135deg, var(--cook) 0 3px, transparent 3px 8px);
+  box-shadow: inset 0 0 0 2px var(--cook);
+}
+.transicao { color: var(--muted); font-size: 0.9rem; margin: 6px 0 8px; padding-left: 2em; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
+.legenda li { display: flex; align-items: center; gap: 7px; }
+.legenda .amostra { display: inline-block; width: 24px; height: 14px; border-radius: 999px; }
+
+.controle { margin-bottom: 10px; }
+.controle .topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.controle label { font-weight: 700; }
+.controle .faixa-txt { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
+.controle .num { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.controle .num input { width: 5.5em; text-align: right; }
+.controle .num .unid { color: var(--muted); min-width: 1em; font-weight: 600; }
+
+details.erro-comum { background: var(--carrot-soft); border-radius: 18px; padding: 2px 16px; margin: 18px 0 0; }
+details.erro-comum summary { cursor: pointer; padding: 10px 0; font-weight: 700; min-height: 44px; }
+details.erro-comum summary::marker { color: var(--carrot-ink); }
+details.erro-comum p { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+
+section.desafio { margin-top: 48px; padding-top: 0; }
+section.desafio > h2 { color: var(--leaf); }
+.placar { color: var(--muted); font-weight: 700; }
+/* cada situação como ficha de receita */
+.desafio-item {
+  border: 2px solid var(--rule);
+  border-radius: 22px;
+  padding: 16px 18px 18px;
+  margin-bottom: 14px;
+  background: var(--surface);
+}
+.desafio-item:last-child { margin-bottom: 0; }
+.desafio-item h3 { margin-bottom: 6px; color: var(--ink); }
+.linha-resp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.linha-resp input { flex: 1 1 9em; width: auto; min-width: 0; max-width: 14em; }
+.linha-resp select { flex: 0 0 auto; }
+.linha-resp label { flex-basis: 100%; font-weight: 700; }
+.retorno { margin-top: 12px; }
+.retorno:empty { display: none; }
+.retorno .bloco-retorno { padding: 4px 0 4px 14px; border-left: 4px solid var(--rule-strong); border-radius: 2px; }
+.retorno .bloco-retorno.certo { border-left-color: var(--ok); }
+.retorno .bloco-retorno.ainda { border-left-color: var(--notyet); }
+.retorno .rotulo { font-weight: 800; margin-bottom: 4px; }
+.retorno .certo .rotulo { color: var(--ok); }
+.retorno .ainda .rotulo { color: var(--notyet); }
+.retorno ol { margin: 6px 0 0; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
+.retorno ol li { margin-bottom: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Fator de correção e índice de cocção</h1>
+    <p class="disciplina">Bases da Técnica Dietética · Nutrição</p>
+    <p class="intro">Do peso bruto ao peso cozido: calcule o FC e o IC a partir de uma pesagem feita em aula e use esses fatores para decidir quanto comprar.</p>
+    <div class="barra-acoes">
+      <button type="button" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+      <button type="button" id="btn-reiniciar">Reiniciar</button>
+      <p class="status pequeno" id="status-geral" role="status" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <section id="explicacao" hidden aria-labelledby="explicacao-titulo">
+    <h2 id="explicacao-titulo" tabindex="-1">Resumo do conceito</h2>
+    <dl>
+      <dt>Peso bruto (PB)</dt>
+      <dd>Peso do alimento como foi comprado, ainda com cascas, talos, sementes, ossos ou aparas.</dd>
+      <dt>Peso líquido (PL)</dt>
+      <dd>Peso do alimento cru depois do pré-preparo, já limpo: é a parte que vai para a cocção.</dd>
+      <dt>Peso cozido (PC)</dt>
+      <dd>Peso do alimento depois da cocção, pronto para servir.</dd>
+    </dl>
+    <div class="bloco">
+      <h3>Fator de correção (FC)</h3>
+      <p>FC = PB ÷ PL, também chamado indicador de parte comestível. Como o pré-preparo só retira partes do alimento, o PB nunca é menor que o PL e o FC é sempre maior ou igual a 1. Um FC de 1,25 quer dizer que, para ter 1 kg limpo, é preciso comprar 1,25 kg. FC = 1: não há perdas no pré-preparo.</p>
+    </div>
+    <div class="bloco">
+      <h3>Índice de cocção (IC)</h3>
+      <p>IC = PC ÷ PL, sempre em relação ao alimento cru já limpo; também chamado fator de cocção. IC &lt; 1: o alimento perde peso ao cozinhar (ex.: perda de água em carnes). IC &gt; 1: o alimento ganha peso (ex.: absorção de água por arroz e massas).</p>
+    </div>
+    <div class="bloco">
+      <h3>Planejar a compra</h3>
+      <ol>
+        <li>PC total = nº de porções × porção pronta</li>
+        <li>PL necessário = PC total ÷ IC</li>
+        <li>PB a comprar = PL × FC</li>
+      </ol>
+      <p>A conta parte do prato pronto e volta até a compra: do cozido para o cru limpo (divide-se pelo IC) e do cru limpo para o comprado (multiplica-se pelo FC). Multiplicar pelo IC em vez de dividir faz faltar comida quando o alimento perde peso no cozimento e sobrar quando ele ganha.</p>
+      <p>FC e IC variam com o alimento, o corte, a técnica de preparo e o manipulador. Os valores desta página são ilustrativos; o ideal é medir na própria cozinha, como na aba Laboratório.</p>
+    </div>
+  </section>
+
+  <div class="abas" role="tablist" aria-label="Ferramentas">
+    <button type="button" role="tab" id="aba-lab" aria-controls="painel-lab" aria-selected="true">Laboratório</button>
+    <button type="button" role="tab" id="aba-plano" aria-controls="painel-plano" aria-selected="false" tabindex="-1">Planejar compra</button>
+  </div>
+
+  <!-- ABA LABORATÓRIO -->
+  <section id="painel-lab" role="tabpanel" aria-labelledby="aba-lab" tabindex="0">
+    <div class="grade">
+      <div>
+        <p>Digite os três pesos, em gramas, de um alimento pesado em aula.</p>
+        <div class="campo">
+          <label for="lab-pb">Peso bruto (PB) <span class="dica">como comprado</span></label>
+          <div class="com-unidade"><input type="text" id="lab-pb" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unid">g</span></div>
+        </div>
+        <div class="campo">
+          <label for="lab-pl">Peso líquido (PL) <span class="dica">cru, depois de limpo</span></label>
+          <div class="com-unidade"><input type="text" id="lab-pl" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unid">g</span></div>
+        </div>
+        <div class="campo">
+          <label for="lab-pc">Peso cozido (PC) <span class="dica">depois da cocção</span></label>
+          <div class="com-unidade"><input type="text" id="lab-pc" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unid">g</span></div>
+        </div>
+        <p class="sub-titulo" id="lab-exemplos-titulo">Preencher com um exemplo</p>
+        <div class="exemplos" id="lab-exemplos" role="group" aria-labelledby="lab-exemplos-titulo"></div>
+        <p class="pequeno" id="lab-aviso"></p>
+      </div>
+
+      <div aria-live="polite">
+        <div class="erros" id="lab-erros"></div>
+        <div class="fatores">
+          <div class="fator"><span class="nome">Fator de correção</span><span class="num" id="lab-fc">–</span></div>
+          <div class="fator"><span class="nome">Índice de cocção</span><span class="num" id="lab-ic">–</span></div>
+        </div>
+        <p class="sub-titulo">Fórmulas com os seus valores</p>
+        <div class="formulas" id="lab-formulas"></div>
+        <ul class="mensagens" id="lab-mensagens"></ul>
+        <ul class="resultados" id="lab-diferencas"></ul>
+      </div>
+    </div>
+    <p class="sub-titulo">PB → PL → PC</p>
+    <div class="grafico" id="lab-barras"></div>
+    <ul class="legenda" aria-label="Legenda das barras">
+      <li><span class="amostra seg-alimento"></span>alimento aproveitado</li>
+      <li><span class="amostra seg-descarte"></span>descartado no pré-preparo</li>
+      <li><span class="amostra seg-perda"></span>perda no cozimento</li>
+      <li><span class="amostra seg-ganho"></span>ganho no cozimento</li>
+    </ul>
+  </section>
+
+  <!-- ABA PLANEJAR COMPRA -->
+  <section id="painel-plano" role="tabpanel" aria-labelledby="aba-plano" tabindex="0" hidden>
+    <div class="grade">
+      <div>
+        <p>Escolha quantas porções servir, o peso da porção pronta e os fatores do alimento.</p>
+        <div class="controle">
+          <div class="topo">
+            <label for="plano-porcoes-campo">Número de porções <span class="faixa-txt">de 1 a 200</span></label>
+            <span class="num"><input type="text" id="plano-porcoes-campo" inputmode="numeric" autocomplete="off"><span class="unid"></span></span>
+          </div>
+          <input type="range" id="plano-porcoes-faixa" min="1" max="200" step="1" aria-label="Número de porções (controle deslizante)">
+        </div>
+        <div class="controle">
+          <div class="topo">
+            <label for="plano-porcao-campo">Porção pronta <span class="faixa-txt">de 20 a 300 g</span></label>
+            <span class="num"><input type="text" id="plano-porcao-campo" inputmode="numeric" autocomplete="off"><span class="unid">g</span></span>
+          </div>
+          <input type="range" id="plano-porcao-faixa" min="20" max="300" step="1" aria-label="Porção pronta em gramas (controle deslizante)">
+        </div>
+        <div class="controle">
+          <div class="topo">
+            <label for="plano-fc-campo">Fator de correção (FC) <span class="faixa-txt">de 1,00 a 3,00</span></label>
+            <span class="num"><input type="text" id="plano-fc-campo" inputmode="decimal" autocomplete="off"><span class="unid"></span></span>
+          </div>
+          <input type="range" id="plano-fc-faixa" min="1" max="3" step="0.01" aria-label="Fator de correção (controle deslizante)">
+        </div>
+        <div class="controle">
+          <div class="topo">
+            <label for="plano-ic-campo">Índice de cocção (IC) <span class="faixa-txt">de 0,30 a 3,00</span></label>
+            <span class="num"><input type="text" id="plano-ic-campo" inputmode="decimal" autocomplete="off"><span class="unid"></span></span>
+          </div>
+          <input type="range" id="plano-ic-faixa" min="0.3" max="3" step="0.01" aria-label="Índice de cocção (controle deslizante)">
+        </div>
+        <p class="sub-titulo" id="plano-exemplos-titulo">Usar FC e IC de exemplo</p>
+        <div class="exemplos" id="plano-exemplos" role="group" aria-labelledby="plano-exemplos-titulo"></div>
+        <p class="pequeno" id="plano-aviso"></p>
+      </div>
+
+      <div aria-live="polite">
+        <ul class="resultados" aria-label="Quanto comprar">
+          <li><span class="rot"><strong>PC total</strong> pronto para servir</span><span class="val"><span id="res-pc">–</span><span class="kg" id="res-pc-kg"></span></span></li>
+          <li><span class="rot"><strong>PL necessário</strong> cru, já limpo</span><span class="val"><span id="res-pl">–</span><span class="kg" id="res-pl-kg"></span></span></li>
+          <li class="destaque"><span class="rot"><strong>PB a comprar</strong></span><span class="val"><span id="res-pb">–</span><span class="kg" id="res-pb-kg"></span></span></li>
+        </ul>
+        <p class="sub-titulo">Fórmulas com os seus valores</p>
+        <div class="formulas" id="plano-formulas"></div>
+        <ul class="mensagens" id="plano-mensagens"></ul>
+      </div>
+    </div>
+    <p class="sub-titulo">PB → PL → PC</p>
+    <div class="grafico" id="plano-barras"></div>
+    <ul class="legenda" aria-label="Legenda das barras">
+      <li><span class="amostra seg-alimento"></span>alimento aproveitado</li>
+      <li><span class="amostra seg-descarte"></span>descartado no pré-preparo</li>
+      <li><span class="amostra seg-perda"></span>perda no cozimento</li>
+      <li><span class="amostra seg-ganho"></span>ganho no cozimento</li>
+    </ul>
+    <details class="erro-comum" id="plano-erro-comum">
+      <summary>E se a conta for feita ao contrário?</summary>
+      <div id="plano-erro-texto"></div>
+    </details>
+  </section>
+
+  <!-- DESAFIO -->
+  <section class="desafio" aria-labelledby="desafio-titulo">
+    <h2 id="desafio-titulo">Desafio: três situações de compra</h2>
+    <p>Calcule quanto comprar (PB) em cada situação e digite a resposta em gramas ou em quilos. A resposta é aceita com tolerância de ±2%.</p>
+    <p class="pequeno" id="desafio-aviso"></p>
+    <p class="placar" id="desafio-placar" aria-live="polite"></p>
+    <div id="desafio-lista"></div>
+  </section>
+</main>
+
+<script>
+/* === INICIO: LOGICA PURA (sem DOM) === */
+var EPS = 1e-9;
+var TOLERANCIA = 0.02; // ±2% no desafio
+
+var LIMITES = {
+  porcoes: { min: 1, max: 200, passo: 1, casas: 0 },
+  porcao: { min: 20, max: 300, passo: 1, casas: 0 },
+  fc: { min: 1.00, max: 3.00, passo: 0.01, casas: 2 },
+  ic: { min: 0.30, max: 3.00, passo: 0.01, casas: 2 }
+};
+
+var PADRAO_LAB = { pb: 1000, pl: 800, pc: 560 };
+var PADRAO_PLANO = { porcoes: 20, porcao: 100, fc: 1.20, ic: 0.70 };
+
+// Valores ilustrativos (FC e IC reais variam com alimento, corte, técnica e manipulador)
+var EXEMPLOS = [
+  { id: 'carne', nome: 'Carne bovina grelhada', fc: 1.20, ic: 0.70, lab: { pb: 1200, pl: 1000, pc: 700 } },
+  { id: 'arroz', nome: 'Arroz branco', fc: 1.00, ic: 2.50, lab: { pb: 500, pl: 500, pc: 1250 } }
+];
+
+var AVISO_ILUSTRATIVO = 'Valores ilustrativos: FC e IC variam com o alimento, o corte, a técnica de preparo e o manipulador.';
+
+var MENSAGENS = {
+  fcIgual: 'não há perdas no pré-preparo',
+  fcMaior: 'há perdas no pré-preparo (cascas, talos, ossos, aparas), por isso se compra mais do que o peso limpo',
+  icMenor: 'o alimento perde peso ao cozinhar (ex.: perda de água em carnes)',
+  icMaior: 'o alimento ganha peso (ex.: absorção de água por arroz e massas)',
+  icIgual: 'o peso não muda no cozimento'
+};
+
+var DESAFIOS = [
+  {
+    id: 1,
+    titulo: 'Carne para o restaurante universitário',
+    enunciado: 'O restaurante vai servir 150 porções de 120 g de carne bovina grelhada pronta. Use FC 1,20 e IC 0,70. Quanto comprar de carne?',
+    porcoes: 150, porcao: 120, fc: 1.20, ic: 0.70
+  },
+  {
+    id: 2,
+    titulo: 'Arroz para um almoço',
+    enunciado: 'Um almoço terá 80 porções de 90 g de arroz branco pronto. Use FC 1,00 e IC 2,50. Quanto arroz cru comprar?',
+    porcoes: 80, porcao: 90, fc: 1.00, ic: 2.50
+  },
+  {
+    id: 3,
+    titulo: 'A partir da pesagem feita em aula',
+    enunciado: 'Na aula, um grupo pesou um alimento: 2000 g como comprado (PB), 1600 g depois de limpo (PL) e 1200 g depois de cozido (PC). Quanto comprar para servir 60 porções de 80 g desse alimento pronto?',
+    porcoes: 60, porcao: 80, lab: { pb: 2000, pl: 1600, pc: 1200 }
+  }
+];
+
+function quaseIgual(a, b) {
+  return Math.abs(a - b) <= EPS * Math.max(1, Math.abs(a), Math.abs(b));
+}
+function valido(x) { return typeof x === 'number' && isFinite(x) && x > 0; }
+function calcFC(pb, pl) { return pb / pl; }
+function calcIC(pc, pl) { return pc / pl; }
+
+// Planejamento: PC total = porções × porção; PL = PC total ÷ IC; PB = PL × FC
+function planejar(porcoes, porcao, fc, ic) {
+  var pcTotal = porcoes * porcao;
+  var pl = pcTotal / ic;
+  var pb = pl * fc;
+  return { pcTotal: pcTotal, pl: pl, pb: pb };
+}
+
+// O erro comum: multiplicar pelo IC em vez de dividir
+function erroMultiplicarIC(porcoes, porcao, fc, ic) {
+  var pcTotal = porcoes * porcao;
+  var pl = pcTotal * ic;
+  var pb = pl * fc;
+  var pronto = pl * ic; // o que essa compra rende depois de cozida
+  return { pcTotal: pcTotal, pl: pl, pb: pb, pronto: pronto, porcoes: pronto / porcao };
+}
+
+function classificar(x) {
+  if (quaseIgual(x, 1)) return 'igual';
+  return x > 1 ? 'maior' : 'menor';
+}
+
+function mensagensFatores(fc, ic) {
+  var lista = [];
+  if (isFinite(fc)) {
+    var cf = classificar(fc);
+    if (cf === 'igual') lista.push({ chave: 'fcIgual', sigla: 'FC', valor: fc, comparacao: 'igual a 1', texto: MENSAGENS.fcIgual });
+    else if (cf === 'maior') lista.push({ chave: 'fcMaior', sigla: 'FC', valor: fc, comparacao: 'maior que 1', texto: MENSAGENS.fcMaior });
+  }
+  if (isFinite(ic)) {
+    var ci = classificar(ic);
+    if (ci === 'menor') lista.push({ chave: 'icMenor', sigla: 'IC', valor: ic, comparacao: 'menor que 1', texto: MENSAGENS.icMenor });
+    else if (ci === 'maior') lista.push({ chave: 'icMaior', sigla: 'IC', valor: ic, comparacao: 'maior que 1', texto: MENSAGENS.icMaior });
+    else lista.push({ chave: 'icIgual', sigla: 'IC', valor: ic, comparacao: 'igual a 1', texto: MENSAGENS.icIgual });
+  }
+  return lista;
+}
+
+function avaliarLab(pb, pl, pc) {
+  var r = { erros: [], fc: NaN, ic: NaN, descarte: NaN, variacao: NaN };
+  if (!valido(pb)) r.erros.push('Digite o peso bruto (PB) em gramas, maior que zero.');
+  if (!valido(pl)) r.erros.push('Digite o peso líquido (PL) em gramas, maior que zero.');
+  if (!valido(pc)) r.erros.push('Digite o peso cozido (PC) em gramas, maior que zero.');
+  if (valido(pb) && valido(pl)) {
+    if (pl > pb && !quaseIgual(pl, pb)) {
+      r.erros.push('O PL não pode ser maior que o PB: o pré-preparo só retira partes do alimento, por isso o FC é sempre maior ou igual a 1.');
+    } else {
+      r.fc = calcFC(pb, pl);
+      r.descarte = pb - pl;
+    }
+  }
+  if (valido(pl) && valido(pc)) {
+    r.ic = calcIC(pc, pl);
+    r.variacao = pc - pl;
+  }
+  return r;
+}
+
+// ---- formatação pt-BR (vírgula decimal; espaço separando milhares a partir de 10 000) ----
+function fmtNum(x, casas) {
+  if (typeof x !== 'number' || !isFinite(x)) return '–';
+  casas = casas || 0;
+  var s = Math.abs(x).toFixed(casas);
+  var partes = s.split('.');
+  var inteiro = partes[0];
+  if (inteiro.length > 4) inteiro = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  var negativo = x < 0 && Number(s) !== 0;
+  return (negativo ? '−' : '') + inteiro + (partes.length > 1 ? ',' + partes[1] : '');
+}
+function exato(x, casas) {
+  return Math.abs(x - Number(x.toFixed(casas))) <= 1e-9 * Math.max(1, Math.abs(x));
+}
+// até 'max' casas, sem casas quando o valor arredondado é inteiro
+function fmtAuto(x, max) {
+  if (typeof x !== 'number' || !isFinite(x)) return '–';
+  var r = Number(x.toFixed(max));
+  if (r === Math.round(r)) return fmtNum(r, 0);
+  return fmtNum(x, max);
+}
+function fmtG(x) { return fmtAuto(x, 1) + ' g'; }
+function fmtKg(x) { return fmtNum(x / 1000, 2) + ' kg'; }
+function fmtFator(x) {
+  if (typeof x !== 'number' || !isFinite(x)) return '–';
+  var r2 = Number(x.toFixed(2));
+  if (r2 === 1 && !quaseIgual(x, 1)) return fmtNum(x, 3);
+  return fmtNum(x, 2);
+}
+function sinalG(x) { return exato(x, 1) ? '=' : '≈'; }
+function sinalFator(x) { return exato(x, 2) ? '=' : '≈'; }
+// resultado arredondado ao grama, com ≈ quando houve arredondamento
+function resultadoG(x) { return (exato(x, 0) ? '' : '≈ ') + fmtNum(Math.round(x), 0) + ' g'; }
+function resultadoKg(x) { return (exato(x / 1000, 2) ? '' : '≈ ') + fmtKg(x); }
+
+function mensagemTexto(m) {
+  return m.sigla + ' = ' + fmtFator(m.valor) + ' (' + m.comparacao + '): ' + m.texto + '.';
+}
+
+function formulaTexto(f) {
+  return f.rotulo + ' = ' + f.simbolica + ' = ' + f.substituida + ' ' + f.sinal + ' ' + f.resultado;
+}
+
+function formulasLab(pb, pl, pc, r) {
+  var lista = [];
+  if (isFinite(r.fc)) lista.push({ rotulo: 'FC', simbolica: 'PB ÷ PL', substituida: fmtG(pb) + ' ÷ ' + fmtG(pl), sinal: sinalFator(r.fc), resultado: fmtFator(r.fc) });
+  if (isFinite(r.ic)) lista.push({ rotulo: 'IC', simbolica: 'PC ÷ PL', substituida: fmtG(pc) + ' ÷ ' + fmtG(pl), sinal: sinalFator(r.ic), resultado: fmtFator(r.ic) });
+  return lista;
+}
+
+function formulasPlano(porcoes, porcao, fc, ic) {
+  var r = planejar(porcoes, porcao, fc, ic);
+  return [
+    { rotulo: 'PC total', simbolica: 'nº de porções × porção pronta', substituida: fmtNum(porcoes, 0) + ' × ' + fmtG(porcao), sinal: sinalG(r.pcTotal), resultado: fmtG(r.pcTotal) },
+    { rotulo: 'PL', simbolica: 'PC total ÷ IC', substituida: fmtG(r.pcTotal) + ' ÷ ' + fmtFator(ic), sinal: sinalG(r.pl), resultado: fmtG(r.pl) },
+    { rotulo: 'PB', simbolica: 'PL × FC', substituida: fmtG(r.pl) + ' × ' + fmtFator(fc), sinal: sinalG(r.pb), resultado: fmtG(r.pb) + ' (' + fmtKg(r.pb) + ')' }
+  ];
+}
+
+function pct(parte, todo) { return 100 * parte / todo; }
+
+// Barras horizontais PB -> PL -> PC, com larguras em % da maior barra
+function modeloBarras(pb, pl, pc) {
+  var max = Math.max(pb, pl, pc);
+  var linhas = [
+    { sigla: 'PB', nome: 'peso bruto', valor: pb, segmentos: [
+      { tipo: 'alimento', valor: pl }, { tipo: 'descarte', valor: pb - pl }] },
+    { sigla: 'PL', nome: 'peso líquido', valor: pl, segmentos: [
+      { tipo: 'alimento', valor: pl }] },
+    { sigla: 'PC', nome: 'peso cozido', valor: pc, segmentos: pc <= pl
+      ? [{ tipo: 'alimento', valor: pc }, { tipo: 'perda', valor: pl - pc }]
+      : [{ tipo: 'alimento', valor: pl }, { tipo: 'ganho', valor: pc - pl }] }
+  ];
+  linhas.forEach(function (l) {
+    l.segmentos = l.segmentos.filter(function (s) { return s.valor > EPS * max; });
+    l.segmentos.forEach(function (s) { s.largura = pct(s.valor, max); });
+  });
+  var descarte = pb - pl;
+  var variacao = pc - pl;
+  var transicoes = [
+    'pré-preparo: ' + (quaseIgual(pb, pl) ? 'nada descartado' :
+      fmtG(descarte) + ' descartados (' + fmtAuto(pct(descarte, pb), 1) + '% do PB)'),
+    'cozimento: ' + (quaseIgual(pc, pl) ? 'peso igual ao cru' :
+      (variacao < 0 ? 'perda de ' + fmtG(-variacao) : 'ganho de ' + fmtG(variacao)) +
+      ' (' + fmtAuto(pct(Math.abs(variacao), pl), 1) + '% do PL)')
+  ];
+  return { maximo: max, linhas: linhas, transicoes: transicoes };
+}
+
+function analiseErroComum(porcoes, porcao, fc, ic) {
+  var certo = planejar(porcoes, porcao, fc, ic);
+  var e = erroMultiplicarIC(porcoes, porcao, fc, ic);
+  if (quaseIgual(ic, 1)) {
+    return { aplica: false, linhas: ['Com IC = 1, multiplicar ou dividir pelo IC dá o mesmo resultado. Mude o IC para ver o efeito do erro.'] };
+  }
+  var falta = e.porcoes < porcoes;
+  return {
+    aplica: true,
+    falta: falta,
+    porcoesObtidas: e.porcoes,
+    linhas: [
+      'Multiplicando pelo IC em vez de dividir: PL = ' + fmtG(e.pcTotal) + ' × ' + fmtFator(ic) + ' ' + sinalG(e.pl) + ' ' + fmtG(e.pl) +
+        ' e PB = ' + fmtG(e.pl) + ' × ' + fmtFator(fc) + ' ' + sinalG(e.pb) + ' ' + fmtG(e.pb) + ' (o certo seria ' + resultadoG(certo.pb) + ').',
+      'Depois de limpa e cozida, essa compra rende ' + fmtG(e.pl) + ' × ' + fmtFator(ic) + ' ' + sinalG(e.pronto) + ' ' + fmtG(e.pronto) +
+        ' de alimento pronto: ' + fmtAuto(e.porcoes, 1) + ' porções de ' + fmtG(porcao) + ' em vez de ' + fmtNum(porcoes, 0) + '. ' +
+        (falta ? 'Falta comida.' : 'Sobra comida.')
+    ]
+  };
+}
+
+// ---- leitura de números digitados (aceita vírgula ou ponto decimal) ----
+// pontoMilhar: se true, "3.429" é lido como 3429 (padrão brasileiro para gramas)
+function lerNumero(txt, pontoMilhar) {
+  var s = String(txt == null ? '' : txt).trim().replace(/[\s  ]/g, '');
+  if (s === '') return NaN;
+  if (s.indexOf(',') >= 0) {
+    if (!/^((\d{1,3}(\.\d{3})+)|\d*),\d*$/.test(s) || s === ',') return NaN;
+    var t = s.replace(/\./g, '').replace(',', '.');
+    return parseFloat(t.charAt(0) === '.' ? '0' + t : t);
+  }
+  if (s.indexOf('.') >= 0) {
+    if (pontoMilhar && /^\d{1,3}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, ''));
+    if (/^\d*\.\d+$/.test(s) || /^\d+\.$/.test(s)) return parseFloat(s.charAt(0) === '.' ? '0' + s : s);
+    return NaN;
+  }
+  if (/^\d+$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+
+// Lê uma massa; aceita sufixo "g" ou "kg", que tem prioridade sobre a unidade escolhida
+function lerMassa(txt, unidadePadrao) {
+  var s = String(txt == null ? '' : txt).trim().toLowerCase().replace(/[\s  ]/g, '');
+  var unidade = unidadePadrao === 'kg' ? 'kg' : 'g';
+  var m = s.match(/^(.*?)(kg|g)$/);
+  if (m) { s = m[1]; unidade = m[2]; }
+  var v = lerNumero(s, unidade === 'g');
+  return { valor: v, unidade: unidade, gramas: unidade === 'kg' ? v * 1000 : v };
+}
+
+function limitar(v, lim) {
+  if (typeof v !== 'number' || !isFinite(v)) return NaN;
+  var x = Math.min(lim.max, Math.max(lim.min, v));
+  return Number((Math.round(x / lim.passo) * lim.passo).toFixed(lim.casas));
+}
+
+function resolverDesafio(d) {
+  var passos = [];
+  var fc = d.fc, ic = d.ic;
+  if (d.lab) {
+    var r = avaliarLab(d.lab.pb, d.lab.pl, d.lab.pc);
+    fc = r.fc;
+    ic = r.ic;
+    formulasLab(d.lab.pb, d.lab.pl, d.lab.pc, r).forEach(function (f) { passos.push(formulaTexto(f)); });
+  }
+  formulasPlano(d.porcoes, d.porcao, fc, ic).forEach(function (f) { passos.push(formulaTexto(f)); });
+  var p = planejar(d.porcoes, d.porcao, fc, ic);
+  return { fc: fc, ic: ic, pcTotal: p.pcTotal, pl: p.pl, pb: p.pb, passos: passos };
+}
+
+function corrigirDesafio(d, respostaG) {
+  var s = resolverDesafio(d);
+  if (!valido(respostaG)) return { estado: 'invalido', solucao: s };
+  var erroRel = Math.abs(respostaG - s.pb) / s.pb;
+  if (erroRel <= TOLERANCIA + EPS) return { estado: 'correto', erroRel: erroRel, solucao: s, diagnostico: null };
+  var candidatos = [
+    { chave: 'multiplicouIC', valor: s.pcTotal * s.ic * s.fc, texto: 'Parece que você multiplicou pelo IC. Para voltar do alimento pronto para o cru, divida o PC total pelo IC.' },
+    { chave: 'dividiuFC', valor: s.pl / s.fc, texto: 'Parece que você dividiu pelo FC. O PB é maior que o PL: multiplique o PL pelo FC.' },
+    { chave: 'semFC', valor: s.pl, texto: 'Esse valor é o PL (cru, já limpo). Falta multiplicar pelo FC para chegar ao que se compra.' },
+    { chave: 'semIC', valor: s.pcTotal * s.fc, texto: 'Faltou o IC: o peso muda no cozimento, então divida o PC total pelo IC antes de aplicar o FC.' },
+    { chave: 'soPC', valor: s.pcTotal, texto: 'Esse valor é o PC total (peso pronto). Ainda falta dividir pelo IC e multiplicar pelo FC.' },
+    { chave: 'unidadeKg', valor: s.pb / 1000, texto: 'O número confere, mas parece estar em kg com a unidade marcada como g. Confira a unidade.' },
+    { chave: 'unidadeG', valor: s.pb * 1000, texto: 'O número confere, mas parece estar em g com a unidade marcada como kg. Confira a unidade.' }
+  ];
+  var melhor = null;
+  candidatos.forEach(function (c) {
+    if (Math.abs(c.valor - s.pb) / s.pb <= TOLERANCIA) return; // coincide com a resposta certa
+    var e = Math.abs(respostaG - c.valor) / c.valor;
+    if (e <= TOLERANCIA && (!melhor || e < melhor.erro)) melhor = { chave: c.chave, texto: c.texto, erro: e };
+  });
+  return { estado: 'incorreto', erroRel: erroRel, solucao: s, diagnostico: melhor };
+}
+/* === FIM: LOGICA PURA === */
+
+/* === INTERFACE (DOM) === */
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'texto') e.textContent = attrs[k];
+        else if (k === 'classe') e.className = attrs[k];
+        else e.setAttribute(k, attrs[k]);
+      });
+    }
+    (filhos || []).forEach(function (f) {
+      if (f == null) return;
+      e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    });
+    return e;
+  }
+  function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
+
+  function guardar(chave, valor) { try { window.localStorage.setItem(chave, valor); } catch (e) { /* opcional */ } }
+  function recuperar(chave) { try { return window.localStorage.getItem(chave); } catch (e) { return null; } }
+
+  /* ---------- partes compartilhadas ---------- */
+  function renderFormulas(alvo, lista) {
+    limpar(alvo);
+    lista.forEach(function (f) {
+      alvo.appendChild(el('p', { classe: 'formula' }, [
+        el('span', { classe: 'f-rot', texto: f.rotulo }), ' ',
+        el('span', { texto: '= ' + f.simbolica }), ' ',
+        el('span', { classe: 'f-sub', texto: '= ' + f.substituida }), ' ',
+        el('span', { classe: 'f-res', texto: f.sinal + ' ' + f.resultado })
+      ]));
+    });
+  }
+
+  function renderMensagens(alvo, lista) {
+    limpar(alvo);
+    lista.forEach(function (m) {
+      alvo.appendChild(el('li', { 'data-chave': m.chave }, [
+        el('span', { classe: 'fator-msg', texto: m.sigla + ' = ' + fmtFator(m.valor) + ' (' + m.comparacao + ')' }),
+        ': ' + m.texto + '.'
+      ]));
+    });
+  }
+
+  var NOMES_SEG = {
+    alimento: 'alimento aproveitado',
+    descarte: 'descartado no pré-preparo',
+    perda: 'perda no cozimento',
+    ganho: 'ganho no cozimento'
+  };
+
+  function renderBarras(alvo, modelo) {
+    limpar(alvo);
+    modelo.linhas.forEach(function (linha, i) {
+      if (i > 0) alvo.appendChild(el('p', { classe: 'transicao', texto: '↓ ' + modelo.transicoes[i - 1] }));
+      var descricao = linha.sigla + ' ' + fmtG(linha.valor) + ': ' + linha.segmentos.map(function (s) {
+        return NOMES_SEG[s.tipo] + ' ' + fmtG(s.valor);
+      }).join(', ');
+      var trilho = el('div', { classe: 'trilho', role: 'img', 'aria-label': descricao });
+      linha.segmentos.forEach(function (s) {
+        var seg = el('span', { classe: 'seg seg-' + s.tipo, title: NOMES_SEG[s.tipo] + ': ' + fmtG(s.valor) });
+        seg.style.width = 'calc(' + s.largura.toFixed(3) + '% - 1px)';
+        trilho.appendChild(seg);
+      });
+      alvo.appendChild(el('div', { classe: 'barra' }, [
+        el('div', { classe: 'barra-cab' }, [
+          el('span', { classe: 'sigla', texto: linha.sigla }),
+          el('span', { classe: 'nome', texto: linha.nome }),
+          el('span', { classe: 'valor', texto: fmtG(linha.valor) + ' · ' + fmtKg(linha.valor) })
+        ]),
+        trilho
+      ]));
+    });
+  }
+
+  function botoesExemplo(alvo, aoEscolher, comLab) {
+    EXEMPLOS.forEach(function (ex) {
+      var texto = comLab
+        ? ex.nome + ' (' + fmtG(ex.lab.pb) + ', ' + fmtG(ex.lab.pl) + ', ' + fmtG(ex.lab.pc) + ')'
+        : ex.nome + ' · FC ' + fmtFator(ex.fc) + ' · IC ' + fmtFator(ex.ic);
+      var b = el('button', { type: 'button', texto: texto, 'data-exemplo': ex.id });
+      b.addEventListener('click', function () { aoEscolher(ex); });
+      alvo.appendChild(b);
+    });
+  }
+
+  /* ---------- abas ---------- */
+  var abas = [
+    { botao: $('aba-lab'), painel: $('painel-lab') },
+    { botao: $('aba-plano'), painel: $('painel-plano') }
+  ];
+  function ativarAba(i, focar) {
+    abas.forEach(function (a, j) {
+      var ativa = i === j;
+      a.botao.setAttribute('aria-selected', ativa ? 'true' : 'false');
+      a.botao.tabIndex = ativa ? 0 : -1;
+      a.painel.hidden = !ativa;
+    });
+    if (focar) abas[i].botao.focus();
+    guardar('ftd-aba', String(i));
+  }
+  abas.forEach(function (a, i) {
+    a.botao.addEventListener('click', function () { ativarAba(i, false); });
+    a.botao.addEventListener('keydown', function (ev) {
+      var alvo = null;
+      if (ev.key === 'ArrowRight') alvo = (i + 1) % abas.length;
+      else if (ev.key === 'ArrowLeft') alvo = (i - 1 + abas.length) % abas.length;
+      else if (ev.key === 'Home') alvo = 0;
+      else if (ev.key === 'End') alvo = abas.length - 1;
+      if (alvo !== null) { ev.preventDefault(); ativarAba(alvo, true); }
+    });
+  });
+
+  /* ---------- Laboratório ---------- */
+  var labIn = { pb: $('lab-pb'), pl: $('lab-pl'), pc: $('lab-pc') };
+
+  function preencherLab(v) {
+    labIn.pb.value = fmtAuto(v.pb, 1).replace(/ /g, '');
+    labIn.pl.value = fmtAuto(v.pl, 1).replace(/ /g, '');
+    labIn.pc.value = fmtAuto(v.pc, 1).replace(/ /g, '');
+    atualizarLab();
+  }
+
+  function atualizarLab() {
+    var pb = lerMassa(labIn.pb.value, 'g').gramas;
+    var pl = lerMassa(labIn.pl.value, 'g').gramas;
+    var pc = lerMassa(labIn.pc.value, 'g').gramas;
+    var r = avaliarLab(pb, pl, pc);
+
+    var caixaErros = $('lab-erros');
+    limpar(caixaErros);
+    r.erros.forEach(function (msg) {
+      caixaErros.appendChild(el('p', null, [el('strong', { texto: 'Confira: ' }), msg]));
+    });
+
+    $('lab-fc').textContent = fmtFator(r.fc);
+    $('lab-ic').textContent = fmtFator(r.ic);
+    renderFormulas($('lab-formulas'), formulasLab(pb, pl, pc, r));
+    renderMensagens($('lab-mensagens'), mensagensFatores(r.fc, r.ic));
+
+    var dif = $('lab-diferencas');
+    limpar(dif);
+    var barras = $('lab-barras');
+    if (r.erros.length === 0) {
+      var linhasDif = [
+        ['Descarte no pré-preparo', r.descarte, r.descarte / pb],
+        [r.variacao < 0 ? 'Perda no cozimento' : (r.variacao > 0 ? 'Ganho no cozimento' : 'Variação no cozimento'), Math.abs(r.variacao), Math.abs(r.variacao) / pl]
+      ];
+      linhasDif.forEach(function (d, k) {
+        dif.appendChild(el('li', null, [
+          el('span', { classe: 'rot', texto: d[0] + ' (' + fmtAuto(100 * d[2], 1) + '% do ' + (k === 0 ? 'PB' : 'PL') + ')' }),
+          el('span', { classe: 'val' }, [fmtG(d[1]), el('span', { classe: 'kg', texto: fmtKg(d[1]) })])
+        ]));
+      });
+      renderBarras(barras, modeloBarras(pb, pl, pc));
+    } else {
+      limpar(barras);
+      barras.appendChild(el('p', { classe: 'pequeno', texto: 'As barras aparecem quando os três pesos estiverem corretos.' }));
+    }
+  }
+
+  ['pb', 'pl', 'pc'].forEach(function (k) {
+    labIn[k].addEventListener('input', atualizarLab);
+  });
+  botoesExemplo($('lab-exemplos'), function (ex) { preencherLab(ex.lab); }, true);
+  $('lab-aviso').textContent = AVISO_ILUSTRATIVO;
+
+  /* ---------- Planejar compra ---------- */
+  var estado = {};
+  var chavesPlano = ['porcoes', 'porcao', 'fc', 'ic'];
+  var ctrl = {};
+  chavesPlano.forEach(function (k) {
+    ctrl[k] = { faixa: $('plano-' + k + '-faixa'), campo: $('plano-' + k + '-campo') };
+  });
+
+  function textoValor(k, v) { return fmtNum(v, LIMITES[k].casas).replace(/ /g, ''); }
+
+  function definir(k, v, atualizarCampo) {
+    estado[k] = v;
+    ctrl[k].faixa.value = String(v);
+    if (atualizarCampo) ctrl[k].campo.value = textoValor(k, v);
+  }
+
+  function atualizarPlano() {
+    var p = estado;
+    var r = planejar(p.porcoes, p.porcao, p.fc, p.ic);
+    $('res-pc').textContent = resultadoG(r.pcTotal);
+    $('res-pc-kg').textContent = resultadoKg(r.pcTotal);
+    $('res-pl').textContent = resultadoG(r.pl);
+    $('res-pl-kg').textContent = resultadoKg(r.pl);
+    $('res-pb').textContent = resultadoG(r.pb);
+    $('res-pb-kg').textContent = resultadoKg(r.pb);
+    renderFormulas($('plano-formulas'), formulasPlano(p.porcoes, p.porcao, p.fc, p.ic));
+    renderMensagens($('plano-mensagens'), mensagensFatores(p.fc, p.ic));
+    renderBarras($('plano-barras'), modeloBarras(r.pb, r.pl, r.pcTotal));
+    var erro = analiseErroComum(p.porcoes, p.porcao, p.fc, p.ic);
+    var caixa = $('plano-erro-texto');
+    limpar(caixa);
+    erro.linhas.forEach(function (t) { caixa.appendChild(el('p', { texto: t })); });
+  }
+
+  chavesPlano.forEach(function (k) {
+    var c = ctrl[k];
+    c.faixa.addEventListener('input', function () {
+      definir(k, limitar(parseFloat(c.faixa.value), LIMITES[k]), true);
+      atualizarPlano();
+    });
+    c.campo.addEventListener('input', function () {
+      var v = lerNumero(c.campo.value, false);
+      if (isFinite(v) && v >= LIMITES[k].min && v <= LIMITES[k].max) {
+        definir(k, limitar(v, LIMITES[k]), false);
+        atualizarPlano();
+      }
+    });
+    c.campo.addEventListener('change', function () {
+      var v = limitar(lerNumero(c.campo.value, false), LIMITES[k]);
+      definir(k, isFinite(v) ? v : estado[k], true);
+      atualizarPlano();
+    });
+  });
+
+  function preencherPlano(v) {
+    chavesPlano.forEach(function (k) { if (v[k] !== undefined) definir(k, v[k], true); });
+    atualizarPlano();
+  }
+  botoesExemplo($('plano-exemplos'), function (ex) { preencherPlano({ fc: ex.fc, ic: ex.ic }); }, false);
+  $('plano-aviso').textContent = AVISO_ILUSTRATIVO;
+
+  /* ---------- Desafio ---------- */
+  var acertos = {};
+  var itensDesafio = [];
+
+  function atualizarPlacar() {
+    var n = Object.keys(acertos).filter(function (k) { return acertos[k]; }).length;
+    $('desafio-placar').textContent = 'Situações resolvidas: ' + n + ' de ' + DESAFIOS.length + '.';
+  }
+
+  function mostrarRetorno(item, resultado, lida) {
+    var alvo = item.retorno;
+    limpar(alvo);
+    if (resultado.estado === 'invalido') {
+      alvo.appendChild(el('div', { classe: 'bloco-retorno ainda' }, [
+        el('p', { classe: 'rotulo', texto: 'Ainda não' }),
+        el('p', { texto: 'Digite um número maior que zero, por exemplo 2400 ou 2,4 (com a unidade kg).' })
+      ]));
+      return;
+    }
+    var s = resultado.solucao;
+    var certo = resultado.estado === 'correto';
+    var filhos = [
+      el('p', { classe: 'rotulo', texto: certo ? 'Correto' : 'Ainda não' }),
+      el('p', { texto: 'Sua resposta: ' + fmtG(lida) + ' (' + fmtKg(lida) + '). Resposta esperada: ' + resultadoG(s.pb) + ' (' + resultadoKg(s.pb) + '), aceita com ±2%.' })
+    ];
+    if (!certo && resultado.diagnostico) filhos.push(el('p', { texto: resultado.diagnostico.texto }));
+    if (!certo && !resultado.diagnostico) filhos.push(el('p', { texto: 'Refaça a conta seguindo os passos abaixo e tente de novo.' }));
+    filhos.push(el('p', { classe: 'pequeno', texto: 'Conta passo a passo:' }));
+    filhos.push(el('ol', null, s.passos.map(function (t) { return el('li', { texto: t }); })));
+    alvo.appendChild(el('div', { classe: 'bloco-retorno ' + (certo ? 'certo' : 'ainda') }, filhos));
+  }
+
+  function montarDesafios() {
+    var lista = $('desafio-lista');
+    limpar(lista);
+    itensDesafio = [];
+    DESAFIOS.forEach(function (d) {
+      var idResp = 'desafio-' + d.id + '-resp';
+      var idUn = 'desafio-' + d.id + '-un';
+      var entrada = el('input', { type: 'text', id: idResp, inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false' });
+      var unidade = el('select', { id: idUn, 'aria-label': 'Unidade da resposta da situação ' + d.id }, [
+        el('option', { value: 'g', texto: 'g' }),
+        el('option', { value: 'kg', texto: 'kg' })
+      ]);
+      var retorno = el('div', { classe: 'retorno', 'aria-live': 'polite' });
+      var form = el('form', { novalidate: 'novalidate' }, [
+        el('div', { classe: 'linha-resp' }, [
+          el('label', { 'for': idResp, texto: 'Quanto comprar (PB)?' }),
+          entrada, unidade,
+          el('button', { type: 'submit', classe: 'primario', texto: 'Corrigir' })
+        ])
+      ]);
+      var item = { desafio: d, entrada: entrada, unidade: unidade, retorno: retorno };
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var lida = lerMassa(entrada.value, unidade.value).gramas;
+        var resultado = corrigirDesafio(d, lida);
+        if (resultado.estado === 'correto') acertos[d.id] = true;
+        mostrarRetorno(item, resultado, lida);
+        atualizarPlacar();
+      });
+      itensDesafio.push(item);
+      lista.appendChild(el('article', { classe: 'desafio-item' }, [
+        el('h3', { texto: 'Situação ' + d.id + ' · ' + d.titulo }),
+        el('p', { texto: d.enunciado }),
+        form,
+        retorno
+      ]));
+    });
+    atualizarPlacar();
+  }
+  $('desafio-aviso').textContent = AVISO_ILUSTRATIVO;
+
+  /* ---------- Explicar e Reiniciar ---------- */
+  var btnExplicar = $('btn-explicar');
+  var painelExplicacao = $('explicacao');
+  function mostrarExplicacao(abrir) {
+    painelExplicacao.hidden = !abrir;
+    btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    btnExplicar.textContent = abrir ? 'Fechar explicação' : 'Explicar';
+    if (abrir) $('explicacao-titulo').focus();
+  }
+  btnExplicar.addEventListener('click', function () { mostrarExplicacao(painelExplicacao.hidden); });
+
+  function reiniciar(anunciar) {
+    preencherLab(PADRAO_LAB);
+    preencherPlano(PADRAO_PLANO);
+    acertos = {};
+    montarDesafios();
+    painelExplicacao.hidden = true;
+    btnExplicar.setAttribute('aria-expanded', 'false');
+    btnExplicar.textContent = 'Explicar';
+    ativarAba(0, false);
+    $('status-geral').textContent = anunciar ? 'Tudo voltou aos valores iniciais.' : '';
+  }
+  $('btn-reiniciar').addEventListener('click', function () { reiniciar(true); });
+
+  var abaGuardada = recuperar('ftd-aba');
+  reiniciar(false);
+  if (abaGuardada === '1') ativarAba(1, false);
+})();
+</script>
+</body>
+</html>

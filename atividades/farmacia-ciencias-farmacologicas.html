@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doses repetidas e estado de equilíbrio</title>
+<meta name="description" content="Simulação de doses repetidas: meia-vida, intervalo entre doses, acúmulo, estado de equilíbrio e oscilação entre pico e vale.">
+<style>
+/* Identidade: bomba de infusão / monitor de laboratório.
+   Branco clínico frio, teal profundo, mostradores tipo LCD, faixa terapêutica verde suave. */
+:root {
+  --bg: #edf2f3;
+  --surface: #ffffff;
+  --faceplate: #e2eaec;
+  --ink: #10272b;
+  --muted: #4a6267;
+  --line: #c4d2d5;
+  --key-edge: #6f868b;
+  --housing: #aebfc3;
+  --grid: #e1e9eb;
+  --accent: #0a6a70;
+  --accent-hover: #08575c;
+  --accent-soft: #dbeeed;
+  --on-accent: #ffffff;
+  --band: rgba(84, 176, 116, 0.20);
+  --band-edge: #3f915f;
+  --ok: #1f7346;
+  --warn: #964510;
+  --ref: #43545a;
+  --led: #2fbf71;
+  --lcd-bg: #0b2a2c;
+  --lcd-ink: #93f2da;
+  --lcd-muted: #8dbab3;
+  --lcd-line: rgba(147, 242, 218, 0.16);
+  --bezel: #b8c8cc;
+  --radius: 14px;
+  --sans: "Avenir Next", Avenir, "Segoe UI", "Nunito Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1315;
+    --surface: #101e21;
+    --faceplate: #0d191b;
+    --ink: #e0edef;
+    --muted: #9cb4b9;
+    --line: #26393d;
+    --key-edge: #5d787d;
+    --housing: #2e4549;
+    --grid: #1a2b2f;
+    --accent: #4fc2bf;
+    --accent-hover: #73d4d1;
+    --accent-soft: #15333a;
+    --on-accent: #04191b;
+    --band: rgba(98, 200, 132, 0.17);
+    --band-edge: #5bb67f;
+    --ok: #7fd3a0;
+    --warn: #eaa56d;
+    --ref: #b5c7cb;
+    --led: #49d98a;
+    --lcd-bg: #03100f;
+    --lcd-ink: #9ff7e3;
+    --lcd-muted: #82aba5;
+    --lcd-line: rgba(159, 247, 227, 0.14);
+    --bezel: #2b4347;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  border-top: 5px solid var(--accent);
+}
+nav.voltar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+  font-size: 0.875rem;
+}
+nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; }
+nav.voltar a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+main { max-width: 980px; margin: 0 auto; padding: 6px 16px 36px; }
+header { margin-bottom: 22px; }
+h1 {
+  font-size: clamp(1.55rem, 1.1rem + 1.8vw, 2.1rem);
+  line-height: 1.18;
+  margin: 6px 0 10px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  max-width: 26ch;
+}
+/* etiqueta do canal, como na carcaça da bomba */
+.disciplina {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 3px 12px 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.disciplina::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--led);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 22%, transparent);
+  flex: none;
+}
+.intro { margin: 0; max-width: 68ch; color: var(--ink); }
+h2 { font-size: 1.12rem; margin: 0 0 10px; line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; }
+h3 { font-size: 0.98rem; margin: 0 0 6px; line-height: 1.3; font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "grafico" "controles" "painel";
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .sim {
+    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-areas: "grafico controles" "painel controles";
+    align-items: start;
+  }
+}
+.area-grafico { grid-area: grafico; min-width: 0; }
+.area-controles { grid-area: controles; min-width: 0; }
+.area-painel { grid-area: painel; min-width: 0; }
+
+.cartao {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+/* painel de controle: face da bomba, com teclas em relevo */
+.area-controles .cartao {
+  background: var(--faceplate);
+  border-color: var(--housing);
+}
+figure { margin: 0; }
+#caixa-grafico { width: 100%; min-width: 0; }
+#grafico { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
+#grafico .grade { stroke: var(--grid); stroke-width: 1; }
+#grafico .eixo { stroke: var(--muted); stroke-width: 1; }
+#grafico .txt { fill: var(--muted); font-size: 11px; font-family: inherit; }
+#grafico .txt-ref { fill: var(--ref); font-size: 11px; font-family: inherit; font-weight: 600; }
+#grafico .faixa { fill: var(--band); }
+#grafico .faixa-borda { stroke: var(--band-edge); stroke-width: 1; }
+#grafico .curva { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linejoin: round; }
+#grafico .ref { stroke: var(--ref); stroke-width: 1.25; stroke-dasharray: 6 4; }
+#grafico .ref-media { stroke: var(--ref); stroke-width: 1.4; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+#grafico .ref-tempo { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+#grafico .marca-dose { stroke: var(--accent); stroke-width: 2.5; opacity: 0.6; }
+#grafico .cursor { stroke: var(--muted); stroke-width: 1; opacity: 0.7; }
+#grafico .ponto { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+#grafico .rotulo-fundo { fill: var(--lcd-bg); stroke: var(--bezel); }
+#grafico .rotulo-txt { fill: var(--lcd-ink); font-size: 11px; font-family: var(--mono); }
+
+.legenda {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda svg { flex: none; }
+.leg-faixa { fill: var(--band); stroke: var(--band-edge); }
+.leg-curva { stroke: var(--accent); stroke-width: 2.25; }
+.leg-ref { stroke: var(--ref); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.leg-media { stroke: var(--ref); stroke-width: 1.5; stroke-dasharray: 1.5 3; stroke-linecap: round; }
+.leg-tempo { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.leg-dose { stroke: var(--accent); stroke-width: 2.5; opacity: 0.6; }
+
+.feedback {
+  margin: 16px 0 0;
+  padding: 4px 0 4px 14px;
+  border-left: 4px solid var(--line);
+}
+.feedback[data-estado="dentro"] { border-left-color: var(--ok); }
+.feedback[data-estado="fora"] { border-left-color: var(--warn); }
+.feedback .rotulo-fb { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.feedback p { margin: 2px 0; font-weight: 600; }
+.feedback .det { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.feedback[data-estado="dentro"] p.frase-principal { color: var(--ok); }
+.feedback[data-estado="fora"] p.frase-principal { color: var(--warn); }
+
+.leitura { margin-top: 16px; }
+.leitura label { font-size: 0.9rem; color: var(--muted); display: block; }
+.leitura-valor { font-variant-numeric: tabular-nums; margin: 2px 0 0; font-size: 0.95rem; }
+.leitura-valor strong { font-weight: 600; font-family: var(--mono); font-size: 0.92em; color: var(--accent); }
+
+.grupo { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.grupo:last-child { margin-bottom: 0; }
+.grupo > legend, .grupo-titulo { font-weight: 600; font-size: 0.95rem; padding: 0; margin: 0 0 6px; }
+.nota { font-size: 0.85rem; color: var(--muted); margin: -2px 0 8px; }
+
+.controle { margin: 0 0 12px; }
+.controle-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.controle-topo label { font-size: 0.95rem; font-weight: 500; }
+/* mini-visor de programação, como na bomba */
+.controle-topo output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 5.5em;
+  text-align: right;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  box-shadow: 0 0 0 2px var(--bezel);
+}
+input[type="range"] {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.escala { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: -6px; font-variant-numeric: tabular-nums; }
+
+/* teclas do painel */
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--key-edge);
+  border-bottom-width: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.25;
+  font-weight: 500;
+}
+button:hover { border-color: var(--accent); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primario { background: var(--accent); color: var(--on-accent); border-color: var(--accent-hover); font-weight: 600; }
+button.primario:hover { background: var(--accent-hover); }
+
+.cenarios { display: grid; gap: 8px; }
+.cenarios button { text-align: left; width: 100%; }
+.cenarios small { display: block; font-size: 0.8rem; opacity: 0.88; font-weight: 400; }
+.intervalos { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.intervalos button { padding: 8px 2px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.pares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pares button { width: 100%; }
+
+/* visor LCD dos valores calculados */
+.painel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 4px 14px;
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  border: 5px solid var(--bezel);
+  border-radius: 12px;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
+.painel > div { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--lcd-line); min-width: 0; }
+.painel > div:last-child { border-bottom: 0; }
+@media (min-width: 560px) {
+  .painel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .painel > div:nth-last-child(-n+3) { border-bottom: 0; }
+}
+.painel dt { font-size: 0.8rem; color: var(--lcd-muted); line-height: 1.35; }
+.painel dd {
+  margin: 3px 0 0;
+  font-family: var(--mono);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--lcd-ink);
+  text-shadow: 0 0 8px rgba(147, 242, 218, 0.28);
+}
+.painel dd small { display: block; font-family: var(--sans); font-size: 0.76rem; font-weight: 400; color: var(--lcd-muted); text-shadow: none; letter-spacing: 0; margin-top: 2px; }
+
+.explicacao { margin-top: 18px; }
+.explicacao ol { margin: 0; padding-left: 1.3em; }
+.explicacao li { margin: 0 0 6px; }
+.explicacao li::marker { color: var(--accent); font-weight: 600; }
+.explicacao li:last-child { margin-bottom: 0; }
+
+details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+summary::marker { color: var(--accent); }
+details ul { margin: 6px 0 0; padding-left: 1.2em; }
+details li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.tabela-rolagem { overflow-x: auto; max-height: 320px; overflow-y: auto; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { font-family: var(--mono); font-size: 0.85rem; }
+th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+th:first-child, td:first-child { text-align: left; }
+
+.desafio { margin-top: 36px; }
+.pergunta { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+.pergunta legend { font-weight: 600; padding: 0 4px; margin-left: -4px; max-width: 100%; white-space: normal; }
+.opcao { display: flex; gap: 10px; align-items: flex-start; padding: 9px 8px; border-radius: 8px; cursor: pointer; min-height: 44px; }
+.opcao:hover { background: var(--accent-soft); }
+.opcao input { margin: 4px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.opcao .marca { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+.opcao.correta .marca { color: var(--ok); }
+.resultado { margin: 8px 0 0; padding: 2px 0 2px 12px; border-left: 4px solid var(--line); }
+.resultado[data-estado="certo"] { border-left-color: var(--ok); }
+.resultado[data-estado="errado"], .resultado[data-estado="vazio"] { border-left-color: var(--warn); }
+.resultado strong { display: block; }
+.resultado[data-estado="certo"] strong { color: var(--ok); }
+.resultado[data-estado="errado"] strong, .resultado[data-estado="vazio"] strong { color: var(--warn); }
+.resultado p { margin: 2px 0 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#placar { font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
+
+footer { max-width: 980px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+footer p { margin: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { button:active:not(:disabled) { transform: none; } }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Doses repetidas: acúmulo e estado de equilíbrio</h1>
+    <p class="disciplina">Ciências Farmacológicas I · Farmácia</p>
+    <p class="intro">Ajuste a dose, a meia-vida, o volume de distribuição e o intervalo entre doses do Fármaco X (hipotético) e observe como ele se acumula até o estado de equilíbrio e quanto oscila entre pico e vale.</p>
+  </header>
+
+  <section class="sim" aria-label="Simulação">
+    <div class="area-grafico">
+      <div class="cartao">
+        <figure>
+          <div id="caixa-grafico">
+            <svg id="grafico" role="img" aria-label="Gráfico de concentração por tempo" viewBox="0 0 640 380"></svg>
+          </div>
+          <figcaption>
+            <ul class="legenda">
+              <li><svg width="22" height="12" aria-hidden="true"><rect class="leg-faixa" x="0.5" y="0.5" width="21" height="11"/></svg><span>Faixa terapêutica (8 a 24 mg/L)</span></li>
+              <li><svg width="22" height="12" aria-hidden="true"><line class="leg-curva" x1="0" y1="6" x2="22" y2="6"/></svg><span>Concentração</span></li>
+              <li><svg width="22" height="12" aria-hidden="true"><line class="leg-ref" x1="0" y1="6" x2="22" y2="6"/></svg><span>C<sub>max,ss</sub> e C<sub>min,ss</sub></span></li>
+              <li><svg width="22" height="12" aria-hidden="true"><line class="leg-media" x1="1" y1="6" x2="22" y2="6"/></svg><span>C<sub>média,ss</sub></span></li>
+              <li><svg width="22" height="12" aria-hidden="true"><line class="leg-tempo" x1="11" y1="0" x2="11" y2="12"/></svg><span>4 × t½ (≈ 94% do equilíbrio)</span></li>
+              <li><svg width="22" height="12" aria-hidden="true"><line class="leg-dose" x1="11" y1="2" x2="11" y2="12"/></svg><span>Doses</span></li>
+            </ul>
+          </figcaption>
+        </figure>
+
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+
+        <div class="leitura">
+          <label for="cursor-t">Ler o gráfico no tempo (arraste aqui ou toque no gráfico)</label>
+          <input type="range" id="cursor-t" min="0" max="96" step="0.5" value="12">
+          <p class="leitura-valor" id="leitura-valor"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="area-controles">
+      <div class="cartao">
+        <fieldset class="grupo">
+          <legend>Mesma dose diária: 2000 mg</legend>
+          <p class="nota">Com t½ = 6 h e Vd = 50 L</p>
+          <div class="cenarios" id="cenarios"></div>
+        </fieldset>
+
+        <div class="grupo">
+          <div class="controle">
+            <div class="controle-topo"><label for="dose">Dose</label><output id="dose-saida" for="dose"></output></div>
+            <input type="range" id="dose" min="100" max="1000" step="50" value="500">
+            <div class="escala" aria-hidden="true"><span>100</span><span>1000 mg</span></div>
+          </div>
+          <div class="controle">
+            <div class="controle-topo"><label for="meia-vida">Meia-vida (t½)</label><output id="meia-vida-saida" for="meia-vida"></output></div>
+            <input type="range" id="meia-vida" min="1" max="24" step="1" value="6">
+            <div class="escala" aria-hidden="true"><span>1</span><span>24 h</span></div>
+          </div>
+          <div class="controle">
+            <div class="controle-topo"><label for="vd">Volume de distribuição (Vd)</label><output id="vd-saida" for="vd"></output></div>
+            <input type="range" id="vd" min="10" max="100" step="5" value="50">
+            <div class="escala" aria-hidden="true"><span>10</span><span>100 L</span></div>
+          </div>
+        </div>
+
+        <div class="grupo" role="group" aria-labelledby="tau-titulo">
+          <p class="grupo-titulo" id="tau-titulo">Intervalo entre doses (τ)</p>
+          <div class="intervalos" id="intervalos"></div>
+        </div>
+
+        <div class="grupo" role="group" aria-labelledby="modo-titulo">
+          <p class="grupo-titulo" id="modo-titulo">Esquema</p>
+          <div class="pares">
+            <button type="button" id="btn-ataque" aria-pressed="false">Dose de ataque</button>
+            <button type="button" id="btn-unica" aria-pressed="false">Dose única</button>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <div class="pares">
+            <button type="button" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+            <button type="button" id="btn-reiniciar">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="area-painel">
+      <div class="cartao">
+        <h2 id="painel-titulo">Valores calculados</h2>
+        <dl class="painel" aria-labelledby="painel-titulo">
+          <div><dt>Constante de eliminação k</dt><dd id="v-k"></dd></div>
+          <div><dt>C<sub>0</sub> = Dose / Vd</dt><dd id="v-c0"></dd></div>
+          <div><dt>Fator de acúmulo R</dt><dd id="v-r"></dd></div>
+          <div><dt>C<sub>max,ss</sub> (pico)</dt><dd id="v-cmax"></dd></div>
+          <div><dt>C<sub>min,ss</sub> (vale)</dt><dd id="v-cmin"></dd></div>
+          <div><dt>C<sub>média,ss</sub></dt><dd id="v-cmed"></dd></div>
+          <div><dt>Tempo até ~94% do equilíbrio</dt><dd id="v-t94"></dd></div>
+          <div><dt>Depuração CL = k · Vd</dt><dd id="v-cl"></dd></div>
+          <div><dt>Dose de ataque (Dose × R)</dt><dd id="v-ataque"></dd></div>
+        </dl>
+
+        <div id="explicacao" class="explicacao" hidden tabindex="-1">
+          <h3>Resumo</h3>
+          <ol id="explicacao-lista"></ol>
+        </div>
+
+        <details>
+          <summary>Fórmulas do modelo</summary>
+          <p>Modelo de um compartimento, bolus intravenoso e eliminação de 1ª ordem.</p>
+          <ul>
+            <li>k = ln 2 / t½ = 0,693 / t½ (h<sup>−1</sup>)</li>
+            <li>C<sub>0</sub> = Dose / Vd (mg/L)</li>
+            <li>C(t) = soma, para cada dose n já administrada (n = 0, 1, 2…), de C<sub>0</sub> · e<sup>−k·(t − n·τ)</sup></li>
+            <li>R = 1 / (1 − e<sup>−k·τ</sup>)</li>
+            <li>C<sub>max,ss</sub> = C<sub>0</sub> · R; C<sub>min,ss</sub> = C<sub>max,ss</sub> · e<sup>−k·τ</sup></li>
+            <li>CL = k · Vd (L/h); C<sub>média,ss</sub> = Dose / (CL · τ)</li>
+            <li>Tempo até o equilíbrio: 4 t½ ≈ 93,8%; 5 t½ ≈ 96,9% (independe da dose e do intervalo)</li>
+            <li>Dose de ataque = Dose × R</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Picos e vales dose a dose</summary>
+          <div class="tabela-rolagem">
+            <table>
+              <thead><tr><th scope="col">Dose</th><th scope="col">Horário (h)</th><th scope="col">Pico logo após (mg/L)</th><th scope="col" id="col-vale">Vale antes da próxima (mg/L)</th></tr></thead>
+              <tbody id="tabela-corpo"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="desafio" aria-labelledby="desafio-titulo">
+    <h2 id="desafio-titulo">Desafio final</h2>
+    <p>Responda às três perguntas e clique em Corrigir. Use a simulação para conferir.</p>
+    <form id="form-desafio" novalidate>
+      <div id="perguntas"></div>
+      <div class="acoes">
+        <button type="submit" class="primario">Corrigir</button>
+        <button type="button" id="btn-limpar">Limpar respostas</button>
+        <p id="placar" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>
+  <p>Modelo didático simplificado com fármaco fictício. Uso exclusivamente didático; não substitui protocolo clínico.</p>
+</footer>
+
+<script>
+'use strict';
+/* ================= BLOCO PURO: INÍCIO =================
+   Lógica do domínio, sem acesso ao DOM.
+   Modelo de um compartimento, bolus IV, eliminação de 1ª ordem. */
+
+var T_FIM = 96;            // horas simuladas
+var PASSO_CURVA = 0.25;    // h entre pontos da curva
+var FAIXA = { min: 8, max: 24 };   // faixa terapêutica do Fármaco X (mg/L)
+var LIMITES = {
+  dose: { min: 100, max: 1000, passo: 50 },
+  meiaVida: { min: 1, max: 24, passo: 1 },
+  vd: { min: 10, max: 100, passo: 5 }
+};
+var INTERVALOS = [3, 4, 6, 8, 12, 24];
+var PADRAO = { dose: 500, meiaVida: 6, vd: 50, tau: 6, ataque: false, unica: false };
+var CENARIOS = [
+  { id: 'c3', rotulo: '250 mg a cada 3 h', detalhe: '8 doses por dia', dose: 250, tau: 3, meiaVida: 6, vd: 50 },
+  { id: 'c6', rotulo: '500 mg a cada 6 h', detalhe: '4 doses por dia', dose: 500, tau: 6, meiaVida: 6, vd: 50 },
+  { id: 'c12', rotulo: '1000 mg a cada 12 h', detalhe: '2 doses por dia', dose: 1000, tau: 12, meiaVida: 6, vd: 50 }
+];
+var FRASES = {
+  pico: 'pico acima da faixa: risco de toxicidade',
+  vale: 'vale abaixo da faixa: risco de perda de efeito',
+  dentro: 'pico e vale dentro da faixa'
+};
+var EPS = 1e-9;
+
+function constanteEliminacao(meiaVida) { return Math.LN2 / meiaVida; }
+
+function calcular(p) {
+  var k = constanteEliminacao(p.meiaVida);
+  var c0 = p.dose / p.vd;
+  var restaNoIntervalo = Math.exp(-k * p.tau);
+  var R = 1 / (1 - restaNoIntervalo);
+  var cmax = c0 * R;
+  var cmin = cmax * restaNoIntervalo;
+  var cl = k * p.vd;
+  var cmed = p.dose / (cl * p.tau);
+  return {
+    k: k, c0: c0, R: R, cl: cl, cmax: cmax, cmin: cmin, cmed: cmed,
+    restaNoIntervalo: restaNoIntervalo,
+    t94: 4 * p.meiaVida, t97: 5 * p.meiaVida,
+    doseDiaria: p.dose * 24 / p.tau,
+    doseAtaque: p.dose * R
+  };
+}
+
+function horariosDoses(p) {
+  if (p.unica) return [{ n: 0, t: 0, quantidade: p.dose }];
+  var R = calcular(p).R;
+  var lista = [];
+  for (var n = 0; n * p.tau < T_FIM; n++) {
+    lista.push({ n: n, t: n * p.tau, quantidade: (n === 0 && p.ataque) ? p.dose * R : p.dose });
+  }
+  return lista;
+}
+
+// C(t): soma das contribuições de cada dose já administrada.
+// antes = true ignora uma dose dada exatamente no instante t (valor "logo antes da dose").
+function concentracao(t, p, antes) {
+  var k = constanteEliminacao(p.meiaVida);
+  var doses = horariosDoses(p);
+  var c = 0;
+  for (var i = 0; i < doses.length; i++) {
+    var d = doses[i];
+    if (d.t < t || (!antes && d.t === t)) c += (d.quantidade / p.vd) * Math.exp(-k * (t - d.t));
+  }
+  return c;
+}
+
+function curva(p, passo) {
+  passo = passo || PASSO_CURVA;
+  var tempos = horariosDoses(p).map(function (d) { return d.t; });
+  var pts = [];
+  var n = Math.round(T_FIM / passo);
+  for (var i = 0; i <= n; i++) {
+    var t = i * passo;
+    if (tempos.indexOf(t) >= 0) {
+      pts.push({ t: t, c: concentracao(t, p, true) });
+      pts.push({ t: t, c: concentracao(t, p, false) });
+    } else {
+      pts.push({ t: t, c: concentracao(t, p, false) });
+    }
+  }
+  return pts;
+}
+
+function picosEVales(p) {
+  var doses = horariosDoses(p);
+  return doses.map(function (d, i) {
+    var proxima = (i + 1 < doses.length) ? doses[i + 1].t : T_FIM;
+    return { n: d.n + 1, t: d.t, pico: concentracao(d.t, p, false), vale: concentracao(proxima, p, true), tVale: proxima };
+  });
+}
+
+function fracaoEquilibrio(t, meiaVida) { return 1 - Math.pow(0.5, t / meiaVida); }
+
+function tempoAteConcentracao(c0, alvo, meiaVida) {
+  return Math.log(c0 / alvo) / constanteEliminacao(meiaVida);
+}
+
+function avaliarFaixa(p, m) {
+  m = m || calcular(p);
+  var itens = [];
+  if (p.unica) {
+    var pico = m.c0;
+    if (pico > FAIXA.max + EPS) itens.push({ chave: 'pico', texto: FRASES.pico });
+    else if (pico < FAIXA.min - EPS) itens.push({ chave: 'picoBaixo', texto: 'pico abaixo da faixa: a dose única não atinge concentração eficaz' });
+    else itens.push({ chave: 'picoDentro', texto: 'pico dentro da faixa' });
+    if (pico > FAIXA.min + EPS) {
+      itens.push({ chave: 'queda', texto: 'sem doses repetidas não há acúmulo: a concentração fica abaixo de 8 mg/L a partir de ' +
+        formatarHoras(tempoAteConcentracao(pico, FAIXA.min, p.meiaVida)) + ' h' });
+    }
+    var foraU = itens[0].chave !== 'picoDentro';
+    return { codigo: foraU ? 'fora' : 'neutro', itens: itens };
+  }
+  var acima = m.cmax > FAIXA.max + EPS;
+  var abaixo = m.cmin < FAIXA.min - EPS;
+  if (acima) itens.push({ chave: 'pico', texto: FRASES.pico });
+  if (abaixo) itens.push({ chave: 'vale', texto: FRASES.vale });
+  if (!acima && !abaixo) itens.push({ chave: 'dentro', texto: FRASES.dentro });
+  if (m.cmin > FAIXA.max + EPS) itens.push({ chave: 'valeAlto', texto: 'o vale também fica acima da faixa' });
+  if (m.cmax < FAIXA.min - EPS) itens.push({ chave: 'picoBaixo', texto: 'o pico também fica abaixo da faixa' });
+  return { codigo: (acima || abaixo) ? 'fora' : 'dentro', acima: acima, abaixo: abaixo, itens: itens };
+}
+
+function leitura(t, p) {
+  var tempos = horariosDoses(p).map(function (d) { return d.t; });
+  var ehDose = tempos.indexOf(t) >= 0;
+  return {
+    t: t,
+    c: concentracao(t, p, false),
+    antes: ehDose ? concentracao(t, p, true) : null,
+    fracaoEquilibrio: fracaoEquilibrio(t, p.meiaVida),
+    restanteDoseUnica: Math.pow(0.5, t / p.meiaVida)
+  };
+}
+
+function cenarioAtivo(p) {
+  if (p.unica) return null;
+  for (var i = 0; i < CENARIOS.length; i++) {
+    var c = CENARIOS[i];
+    if (c.dose === p.dose && c.tau === p.tau && c.meiaVida === p.meiaVida && c.vd === p.vd) return c.id;
+  }
+  return null;
+}
+
+function escalaY(maxValor) {
+  var alvo = Math.max(maxValor * 1.08, 30);
+  var bruto = alvo / 6;
+  var mag = Math.pow(10, Math.floor(Math.log10(bruto)));
+  var mult = [1, 2, 2.5, 5, 10];
+  var passo = 10 * mag;
+  for (var i = 0; i < mult.length; i++) {
+    if (mult[i] * mag >= bruto - EPS) { passo = mult[i] * mag; break; }
+  }
+  return { max: Math.ceil(alvo / passo - EPS) * passo, passo: passo };
+}
+
+function formatar(x, casas) {
+  if (typeof x !== 'number' || !isFinite(x)) return '—';
+  var s = Math.abs(x).toFixed(casas);
+  var partes = s.split('.');
+  var inteiro = partes[0];
+  if (inteiro.length > 4) inteiro = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  var r = inteiro + (partes.length > 1 ? ',' + partes[1] : '');
+  if (x < 0 && Number(s) !== 0) r = '−' + r;
+  return r;
+}
+
+// concentrações pequenas ganham mais casas para não parecer que o fármaco "zerou"
+function formatarConc(c) {
+  if (c === 0 || c >= 1) return formatar(c, 1);
+  if (c >= 0.1) return formatar(c, 2);
+  if (c >= 0.01) return formatar(c, 3);
+  return '< 0,01';
+}
+
+function formatarHoras(t) {
+  return Math.abs(t - Math.round(t)) < 1e-9 ? formatar(t, 0) : formatar(t, 1);
+}
+
+function linhasExplicacao(p, m) {
+  m = m || calcular(p);
+  return [
+    'Eliminação de 1ª ordem: k = 0,693 / t½ = ' + formatar(m.k, 3) + ' h⁻¹; a cada meia-vida (' + formatarHoras(p.meiaVida) + ' h) a concentração cai pela metade, qualquer que seja a dose.',
+    'Cada dose soma C0 = Dose / Vd = ' + formatar(m.c0, 1) + ' mg/L ao que restou das anteriores; o acúmulo para quando o que é eliminado em um intervalo se iguala ao que entra: R = 1 / (1 − e^(−k·τ)) = ' + formatar(m.R, 2) + '.',
+    'O tempo até o equilíbrio depende só da meia-vida: 4 t½ = ' + formatarHoras(m.t94) + ' h (≈ 93,8%) e 5 t½ = ' + formatarHoras(m.t97) + ' h (≈ 96,9%); mudar a dose ou o intervalo não altera esse tempo.',
+    'Cmédia,ss = Dose / (CL · τ) = ' + formatar(m.cmed, 1) + ' mg/L depende só da dose por unidade de tempo: mesma dose diária, mesma média; intervalos maiores aumentam a distância entre pico (' + formatar(m.cmax, 1) + ') e vale (' + formatar(m.cmin, 1) + ' mg/L).',
+    'Dose de ataque = Dose × R = ' + formatar(m.doseAtaque, 0) + ' mg leva a concentração ao pico de equilíbrio já na primeira dose; as doses seguintes apenas repõem o que foi eliminado.'
+  ];
+}
+
+var PERGUNTAS = [
+  {
+    id: 'q1',
+    enunciado: 'Com t½ = 6 h, Vd = 50 L e τ = 6 h, a dose é dobrada de 500 mg para 1000 mg. O que acontece com o tempo até atingir cerca de 94% do estado de equilíbrio?',
+    opcoes: [
+      'Cai pela metade, para cerca de 12 h.',
+      'Continua em cerca de 24 h (4 × t½); só pico e vale dobram.',
+      'Dobra, para cerca de 48 h.',
+      'Passa a depender do volume de distribuição.'
+    ],
+    correta: 1,
+    explicacao: 'O tempo até o equilíbrio depende só da meia-vida (4 t½ ≈ 93,8%; 5 t½ ≈ 96,9%). Dobrar a dose dobra C0, Cmax,ss e Cmin,ss (de 20 e 10 para 40 e 20 mg/L), mas não muda a velocidade com que o equilíbrio é alcançado.'
+  },
+  {
+    id: 'q2',
+    enunciado: 'Com t½ = 6 h e Vd = 50 L, três esquemas somam 2000 mg por dia: 250 mg a cada 3 h, 500 mg a cada 6 h e 1000 mg a cada 12 h. Qual afirmação é correta?',
+    opcoes: [
+      'O esquema de 1000 mg a cada 12 h tem Cmédia,ss maior, porque cada dose é maior.',
+      'Os três têm o mesmo pico e o mesmo vale, porque a dose diária é igual.',
+      'Os três têm Cmédia,ss ≈ 14,4 mg/L, mas só o de 1000 mg a cada 12 h deixa pico e vale fora da faixa (26,7 e 6,7 mg/L).',
+      'O esquema de 250 mg a cada 3 h demora mais para atingir o equilíbrio, porque cada dose é menor.'
+    ],
+    correta: 2,
+    explicacao: 'Cmédia,ss = Dose / (CL · τ) depende da dose por unidade de tempo, que é a mesma nos três (2000 mg/24 h). O intervalo muda a oscilação: pico/vale ≈ 17,1/12,1 (τ 3 h), 20/10 (τ 6 h) e 26,7/6,7 mg/L (τ 12 h). O tempo até o equilíbrio é igual nos três (4 × 6 = 24 h).'
+  },
+  {
+    id: 'q3',
+    enunciado: 'Com 500 mg a cada 6 h, t½ = 6 h e Vd = 50 L, qual dose de ataque faz o fármaco atingir o estado de equilíbrio já na primeira dose?',
+    opcoes: [
+      '1000 mg, ou seja, Dose × R com R = 2.',
+      '500 mg: a primeira dose igual às demais já basta.',
+      '2000 mg, a dose diária inteira de uma vez.',
+      '3000 mg, seis vezes a dose de manutenção.'
+    ],
+    correta: 0,
+    explicacao: 'Como τ = t½, e^(−k·τ) = 0,5 e R = 1 / (1 − 0,5) = 2. A dose de ataque é Dose × R = 1000 mg, que gera 1000 / 50 = 20 mg/L = Cmax,ss na primeira dose; as doses seguintes de 500 mg só repõem a metade eliminada a cada 6 h.'
+  }
+];
+
+function corrigir(respostas) {
+  var acertos = 0;
+  var detalhes = PERGUNTAS.map(function (q) {
+    var r = respostas[q.id];
+    var estado = (r === undefined || r === null) ? 'vazio' : (r === q.correta ? 'certo' : 'errado');
+    if (estado === 'certo') acertos++;
+    return { id: q.id, estado: estado };
+  });
+  return { acertos: acertos, total: PERGUNTAS.length, detalhes: detalhes };
+}
+/* ================= BLOCO PURO: FIM ================= */
+
+(function () {
+  var estado = Object.assign({}, PADRAO);
+  var cursorT = 12;
+  var arrastando = false;
+  var geo = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $('grafico');
+  var caixa = $('caixa-grafico');
+  var inDose = $('dose'), inMeia = $('meia-vida'), inVd = $('vd'), inCursor = $('cursor-t');
+  var btnAtaque = $('btn-ataque'), btnUnica = $('btn-unica');
+  var btnExplicar = $('btn-explicar'), caixaExplicacao = $('explicacao');
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function mg(x) { return formatarConc(x) + ' mg/L'; }
+  function tab(x) { return x >= 0.01 ? formatar(x, 2) : '< 0,01'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* ---------- montagem dos botões ---------- */
+  var cenariosBox = $('cenarios');
+  CENARIOS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.cenario = c.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = esc(c.rotulo) + '<small>' + esc(c.detalhe) + '</small>';
+    b.addEventListener('click', function () {
+      estado.dose = c.dose; estado.tau = c.tau; estado.meiaVida = c.meiaVida; estado.vd = c.vd;
+      estado.ataque = false; estado.unica = false;
+      atualizar();
+    });
+    cenariosBox.appendChild(b);
+  });
+
+  var intervalosBox = $('intervalos');
+  INTERVALOS.forEach(function (tau) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tau = String(tau);
+    b.setAttribute('aria-pressed', 'false');
+    b.textContent = tau + ' h';
+    b.addEventListener('click', function () {
+      estado.tau = tau; estado.unica = false;
+      atualizar();
+    });
+    intervalosBox.appendChild(b);
+  });
+
+  /* ---------- desafio ---------- */
+  var perguntasBox = $('perguntas');
+  PERGUNTAS.forEach(function (q, i) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'pergunta';
+    fs.id = 'pergunta-' + q.id;
+    var html = '<legend>' + (i + 1) + '. ' + esc(q.enunciado) + '</legend>';
+    q.opcoes.forEach(function (op, j) {
+      html += '<label class="opcao" data-indice="' + j + '"><input type="radio" name="' + q.id + '" value="' + j + '">' +
+        '<span>' + esc(op) + '<span class="marca"></span></span></label>';
+    });
+    html += '<div class="resultado" id="resultado-' + q.id + '" hidden></div>';
+    fs.innerHTML = html;
+    perguntasBox.appendChild(fs);
+  });
+
+  function lerRespostas() {
+    var r = {};
+    PERGUNTAS.forEach(function (q) {
+      var marcado = document.querySelector('input[name="' + q.id + '"]:checked');
+      r[q.id] = marcado ? Number(marcado.value) : null;
+    });
+    return r;
+  }
+
+  function limparCorrecao() {
+    PERGUNTAS.forEach(function (q) {
+      var res = $('resultado-' + q.id);
+      res.hidden = true; res.innerHTML = ''; res.removeAttribute('data-estado');
+      var labels = document.querySelectorAll('#pergunta-' + q.id + ' .opcao');
+      Array.prototype.forEach.call(labels, function (l) {
+        l.classList.remove('correta');
+        l.querySelector('.marca').textContent = '';
+      });
+    });
+    $('placar').textContent = '';
+  }
+
+  $('form-desafio').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    limparCorrecao();
+    var respostas = lerRespostas();
+    var res = corrigir(respostas);
+    res.detalhes.forEach(function (d, i) {
+      var q = PERGUNTAS[i];
+      var box = $('resultado-' + q.id);
+      var titulo = d.estado === 'certo' ? 'Correto' : (d.estado === 'errado' ? 'Ainda não' : 'Sem resposta');
+      box.dataset.estado = d.estado;
+      box.innerHTML = '<strong>' + titulo + '</strong><p>' + esc(q.explicacao) + '</p>';
+      box.hidden = false;
+      var labels = document.querySelectorAll('#pergunta-' + q.id + ' .opcao');
+      Array.prototype.forEach.call(labels, function (l, j) {
+        if (j === q.correta) { l.classList.add('correta'); l.querySelector('.marca').textContent = ' (resposta correta)'; }
+        else if (respostas[q.id] === j) { l.querySelector('.marca').textContent = ' (sua resposta)'; }
+      });
+    });
+    $('placar').textContent = 'Acertos: ' + res.acertos + ' de ' + res.total;
+  });
+
+  function limparDesafio() {
+    $('form-desafio').reset();
+    limparCorrecao();
+  }
+  $('btn-limpar').addEventListener('click', limparDesafio);
+
+  /* ---------- controles ---------- */
+  inDose.addEventListener('input', function () { estado.dose = Number(inDose.value); atualizar(); });
+  inMeia.addEventListener('input', function () { estado.meiaVida = Number(inMeia.value); atualizar(); });
+  inVd.addEventListener('input', function () { estado.vd = Number(inVd.value); atualizar(); });
+  inCursor.addEventListener('input', function () { cursorT = Number(inCursor.value); desenhar(); atualizarLeitura(); });
+
+  btnAtaque.addEventListener('click', function () {
+    if (estado.unica) return;
+    estado.ataque = !estado.ataque;
+    atualizar();
+  });
+  btnUnica.addEventListener('click', function () {
+    estado.unica = !estado.unica;
+    atualizar();
+  });
+
+  btnExplicar.addEventListener('click', function () {
+    var abrir = caixaExplicacao.hidden;
+    caixaExplicacao.hidden = !abrir;
+    btnExplicar.setAttribute('aria-expanded', String(abrir));
+    btnExplicar.textContent = abrir ? 'Ocultar explicação' : 'Explicar';
+    if (abrir) {
+      atualizarExplicacao();
+      try { caixaExplicacao.scrollIntoView({ block: 'nearest' }); } catch (e) { /* opcional */ }
+    }
+  });
+
+  $('btn-reiniciar').addEventListener('click', function () {
+    estado = Object.assign({}, PADRAO);
+    cursorT = 12;
+    caixaExplicacao.hidden = true;
+    btnExplicar.setAttribute('aria-expanded', 'false');
+    btnExplicar.textContent = 'Explicar';
+    limparDesafio();
+    atualizar();
+  });
+
+  /* ---------- gráfico ---------- */
+  function desenhar() {
+    var larg = Math.max(260, Math.floor(caixa.clientWidth || 640));
+    var alt = Math.round(Math.min(380, Math.max(240, larg * 0.62)));
+    var p = estado, m = calcular(p), pts = curva(p);
+    var maxC = 0;
+    pts.forEach(function (q) { if (q.c > maxC) maxC = q.c; });
+    if (!p.unica) maxC = Math.max(maxC, m.cmax);
+    var ey = escalaY(maxC);
+    var casasY = (ey.passo % 1 === 0) ? 0 : 1;
+    var mgE = Math.round(Math.max(40, 26 + formatar(ey.max, casasY).length * 6.6));
+    var mgD = larg < 420 ? 50 : 62, mgS = 22, mgI = 42;
+    var pw = larg - mgE - mgD, ph = alt - mgS - mgI;
+    var X = function (t) { return mgE + (t / T_FIM) * pw; };
+    var Y = function (c) { return mgS + (1 - c / ey.max) * ph; };
+    geo = { larg: larg, mgE: mgE, pw: pw };
+    var s = '';
+
+    // faixa terapêutica
+    var yTopo = Y(Math.min(FAIXA.max, ey.max)), yBase = Y(FAIXA.min);
+    s += '<rect class="faixa" x="' + mgE + '" y="' + yTopo.toFixed(1) + '" width="' + pw + '" height="' + (yBase - yTopo).toFixed(1) + '"/>';
+    s += '<line class="faixa-borda" x1="' + mgE + '" x2="' + (mgE + pw) + '" y1="' + yTopo.toFixed(1) + '" y2="' + yTopo.toFixed(1) + '"/>';
+    s += '<line class="faixa-borda" x1="' + mgE + '" x2="' + (mgE + pw) + '" y1="' + yBase.toFixed(1) + '" y2="' + yBase.toFixed(1) + '"/>';
+
+    // grade e eixo y
+    for (var v = 0; v <= ey.max + EPS; v += ey.passo) {
+      var yy = Y(v).toFixed(1);
+      if (v > 0) s += '<line class="grade" x1="' + mgE + '" x2="' + (mgE + pw) + '" y1="' + yy + '" y2="' + yy + '"/>';
+      s += '<text class="txt" x="' + (mgE - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end">' + formatar(v, casasY) + '</text>';
+    }
+    // eixo x
+    for (var t = 0; t <= T_FIM; t += 12) {
+      var xx = X(t).toFixed(1);
+      s += '<line class="eixo" x1="' + xx + '" x2="' + xx + '" y1="' + (mgS + ph) + '" y2="' + (mgS + ph + 4) + '"/>';
+      s += '<text class="txt" x="' + xx + '" y="' + (mgS + ph + 17) + '" text-anchor="middle">' + t + '</text>';
+    }
+    s += '<text class="txt" x="' + (mgE + pw / 2) + '" y="' + (alt - 6) + '" text-anchor="middle">Tempo (h)</text>';
+    s += '<text class="txt" transform="translate(11 ' + (mgS + ph / 2) + ') rotate(-90)" text-anchor="middle">Concentração (mg/L)</text>';
+
+    // marcas de dose
+    horariosDoses(p).forEach(function (d) {
+      var xd = X(d.t).toFixed(1);
+      s += '<line class="marca-dose" x1="' + xd + '" x2="' + xd + '" y1="' + (mgS + ph - 7) + '" y2="' + (mgS + ph) + '"/>';
+    });
+
+    // 4 t½
+    if (!p.unica && !p.ataque && m.t94 <= T_FIM) {
+      var x94 = X(m.t94);
+      s += '<line class="ref-tempo" x1="' + x94.toFixed(1) + '" x2="' + x94.toFixed(1) + '" y1="' + mgS + '" y2="' + (mgS + ph) + '"/>';
+      var perto = x94 > mgE + pw - 74;
+      s += '<text class="txt" x="' + (perto ? x94 - 4 : x94 + 4).toFixed(1) + '" y="' + (mgS - 7) + '" text-anchor="' + (perto ? 'end' : 'start') + '">4 t½ = ' + formatarHoras(m.t94) + ' h</text>';
+    }
+
+    // linhas de equilíbrio
+    if (!p.unica) {
+      var refs = [
+        { c: m.cmax, cls: 'ref', nome: 'C', sub: 'max,ss' },
+        { c: m.cmed, cls: 'ref-media', nome: 'C', sub: 'méd,ss' },
+        { c: m.cmin, cls: 'ref', nome: 'C', sub: 'min,ss' }
+      ];
+      refs.forEach(function (r) {
+        var yr = Y(r.c).toFixed(1);
+        s += '<line class="' + r.cls + '" x1="' + mgE + '" x2="' + (mgE + pw) + '" y1="' + yr + '" y2="' + yr + '"/>';
+        r.y = Y(r.c);
+      });
+      // evita sobreposição dos rótulos à direita
+      var minGap = 13;
+      for (var i = 1; i < refs.length; i++) {
+        if (refs[i].y - refs[i - 1].y < minGap) refs[i].y = refs[i - 1].y + minGap;
+      }
+      // recentra o grupo de rótulos em torno das linhas e mantém dentro da área do gráfico
+      var somaOrig = 0, somaNova = 0;
+      refs.forEach(function (r) { somaOrig += Y(r.c); somaNova += r.y; });
+      var ajuste = (somaOrig - somaNova) / refs.length;
+      refs.forEach(function (r) { r.y += ajuste; });
+      var desloc = 0;
+      if (refs[0].y < mgS + 4) desloc = mgS + 4 - refs[0].y;
+      if (refs[2].y + desloc > mgS + ph) desloc = mgS + ph - refs[2].y;
+      refs.forEach(function (r) { r.y += desloc; });
+      refs.forEach(function (r) {
+        s += '<text class="txt-ref" x="' + (mgE + pw + 6) + '" y="' + (r.y + 4).toFixed(1) + '">' + r.nome +
+          '<tspan font-size="9" dy="3">' + r.sub + '</tspan></text>';
+      });
+    }
+
+    // curva
+    var d = '';
+    pts.forEach(function (q, i) {
+      d += (i === 0 ? 'M' : 'L') + X(q.t).toFixed(2) + ' ' + Y(q.c).toFixed(2);
+    });
+    s += '<path class="curva" d="' + d + '"/>';
+
+    // eixos
+    s += '<line class="eixo" x1="' + mgE + '" x2="' + (mgE + pw) + '" y1="' + (mgS + ph) + '" y2="' + (mgS + ph) + '"/>';
+    s += '<line class="eixo" x1="' + mgE + '" x2="' + mgE + '" y1="' + mgS + '" y2="' + (mgS + ph) + '"/>';
+
+    // cursor de leitura
+    var lt = leitura(cursorT, p);
+    var xc = X(cursorT), yc = Y(lt.c);
+    s += '<line class="cursor" x1="' + xc.toFixed(1) + '" x2="' + xc.toFixed(1) + '" y1="' + mgS + '" y2="' + (mgS + ph) + '"/>';
+    s += '<circle class="ponto" cx="' + xc.toFixed(1) + '" cy="' + yc.toFixed(1) + '" r="5"/>';
+    var rot = formatarHoras(cursorT) + ' h · ' + mg(lt.c);
+    var lw = rot.length * 6.6 + 14, lh = 22;
+    var lx = xc + 10; if (lx + lw > mgE + pw) lx = xc - 10 - lw;
+    var ly = yc - lh - 8; if (ly < mgS) ly = yc + 10;
+    if (ly + lh > mgS + ph) ly = mgS + ph - lh;
+    s += '<rect class="rotulo-fundo" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + lw.toFixed(1) + '" height="' + lh + '" rx="4"/>';
+    s += '<text class="rotulo-txt" x="' + (lx + 7).toFixed(1) + '" y="' + (ly + 15).toFixed(1) + '">' + esc(rot) + '</text>';
+
+    svg.setAttribute('viewBox', '0 0 ' + larg + ' ' + alt);
+    svg.setAttribute('width', larg);
+    svg.setAttribute('height', alt);
+    svg.innerHTML = s;
+
+    var desc = 'Gráfico de concentração (mg/L) por tempo (0 a 96 h). ';
+    if (p.unica) desc += 'Dose única: pico de ' + mg(m.c0) + '.';
+    else desc += 'No equilíbrio, pico ' + mg(m.cmax) + ', vale ' + mg(m.cmin) + ', média ' + mg(m.cmed) + '. Faixa terapêutica de 8 a 24 mg/L.';
+    svg.setAttribute('aria-label', desc);
+  }
+
+  function tempoDoPonteiro(ev) {
+    if (!geo) return cursorT;
+    var r = svg.getBoundingClientRect();
+    var x = (ev.clientX - r.left) * (geo.larg / r.width);
+    var t = (x - geo.mgE) / geo.pw * T_FIM;
+    t = Math.round(t * 2) / 2;
+    return Math.min(T_FIM, Math.max(0, t));
+  }
+  function moverCursor(ev) {
+    var t = tempoDoPonteiro(ev);
+    if (t === cursorT) return;
+    cursorT = t;
+    inCursor.value = String(t);
+    desenhar();
+    atualizarLeitura();
+  }
+  svg.addEventListener('pointerdown', function (ev) {
+    arrastando = true;
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* opcional */ }
+    moverCursor(ev);
+  });
+  svg.addEventListener('pointermove', function (ev) {
+    if (arrastando || ev.pointerType === 'mouse') moverCursor(ev);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (tipo) {
+    svg.addEventListener(tipo, function () { arrastando = false; });
+  });
+
+  /* ---------- atualização da interface ---------- */
+  function atualizarLeitura() {
+    var p = estado;
+    var lt = leitura(cursorT, p);
+    var html = 't = <strong>' + formatarHoras(cursorT) + ' h</strong>: C = <strong>' + esc(mg(lt.c)) + '</strong>';
+    if (lt.antes !== null && cursorT > 0) html += ' (logo antes da dose: ' + esc(mg(lt.antes)) + ')';
+    if (p.unica) {
+      html += ' · restam ' + formatar(lt.restanteDoseUnica * 100, 1) + '% de C<sub>0</sub>';
+    } else if (!p.ataque) {
+      html += ' · equilíbrio atingido: ' + formatar(lt.fracaoEquilibrio * 100, 1) + '% (1 − 0,5<sup>t/t½</sup>)';
+    } else {
+      html += ' · com dose de ataque, já em equilíbrio';
+    }
+    $('leitura-valor').innerHTML = html;
+    inCursor.setAttribute('aria-valuetext', formatarHoras(cursorT) + ' horas, ' + mg(lt.c));
+  }
+
+  function atualizarFeedback() {
+    var p = estado, m = calcular(p);
+    var av = avaliarFaixa(p, m);
+    var fb = $('feedback');
+    fb.dataset.estado = av.codigo;
+    var html = '<span class="rotulo-fb">' + (p.unica ? 'Dose única' : 'No estado de equilíbrio') + '</span>';
+    av.itens.forEach(function (it, i) {
+      var det = '';
+      if (it.chave === 'pico') det = p.unica ? 'C0 = ' + mg(m.c0) + ', acima de 24 mg/L' : 'Cmax,ss = ' + mg(m.cmax) + ', acima de 24 mg/L';
+      else if (it.chave === 'vale') det = 'Cmin,ss = ' + mg(m.cmin) + ', abaixo de 8 mg/L';
+      else if (it.chave === 'dentro') det = 'vale ' + mg(m.cmin) + ', pico ' + mg(m.cmax);
+      else if (it.chave === 'picoDentro') det = 'C0 = ' + mg(m.c0);
+      else if (it.chave === 'picoBaixo' && p.unica) det = 'C0 = ' + mg(m.c0);
+      var principal = (it.chave === 'pico' || it.chave === 'vale' || it.chave === 'dentro' || (p.unica && i === 0));
+      html += '<p' + (principal ? ' class="frase-principal"' : '') + '>' + esc(cap(it.texto)) +
+        (det ? ' <span class="det">(' + esc(det) + ')</span>' : '') + '.</p>';
+    });
+    fb.innerHTML = html;
+  }
+
+  function atualizarPainel() {
+    var p = estado, m = calcular(p);
+    $('v-k').textContent = formatar(m.k, 3) + ' h⁻¹';
+    $('v-c0').textContent = mg(m.c0);
+    $('v-cl').textContent = formatar(m.cl, 1) + ' L/h';
+    $('v-t94').innerHTML = formatarHoras(m.t94) + ' h <small>4 × t½; 5 × t½ = ' + formatarHoras(m.t97) + ' h (≈ 96,9%)' +
+      (p.ataque && !p.unica ? '; com a dose de ataque, já na 1ª dose' : '') + '</small>';
+    if (p.unica) {
+      ['v-r', 'v-cmax', 'v-cmin', 'v-cmed', 'v-ataque'].forEach(function (id) {
+        $(id).innerHTML = '— <small>só com doses repetidas</small>';
+      });
+    } else {
+      $('v-r').textContent = formatar(m.R, 2);
+      $('v-cmax').textContent = mg(m.cmax);
+      $('v-cmin').textContent = mg(m.cmin);
+      $('v-cmed').innerHTML = esc(mg(m.cmed)) + ' <small>dose diária: ' + formatar(m.doseDiaria, 0) + ' mg</small>';
+      $('v-ataque').innerHTML = formatar(m.doseAtaque, 0) + ' mg <small>' + (p.ataque ? 'em uso na 1ª dose' : 'desligada') + '</small>';
+    }
+  }
+
+  function atualizarTabela() {
+    var linhas = picosEVales(estado);
+    var html = '';
+    linhas.forEach(function (l) {
+      html += '<tr><td>' + l.n + 'ª</td><td>' + formatarHoras(l.t) + '</td><td>' + esc(tab(l.pico)) + '</td><td>' + esc(tab(l.vale)) + '</td></tr>';
+    });
+    $('tabela-corpo').innerHTML = html;
+    $('col-vale').textContent = estado.unica ? 'Em 96 h (mg/L)' : 'Vale antes da próxima (mg/L)';
+  }
+
+  function atualizarExplicacao() {
+    var linhas = linhasExplicacao(estado);
+    $('explicacao-lista').innerHTML = linhas.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
+  }
+
+  function atualizarControles() {
+    var p = estado;
+    inDose.value = String(p.dose); $('dose-saida').textContent = p.dose + ' mg';
+    inMeia.value = String(p.meiaVida); $('meia-vida-saida').textContent = p.meiaVida + ' h';
+    inVd.value = String(p.vd); $('vd-saida').textContent = p.vd + ' L';
+    inCursor.value = String(cursorT);
+    Array.prototype.forEach.call(intervalosBox.children, function (b) {
+      b.setAttribute('aria-pressed', String(!p.unica && Number(b.dataset.tau) === p.tau));
+    });
+    var ativo = cenarioAtivo(p);
+    Array.prototype.forEach.call(cenariosBox.children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.cenario === ativo));
+    });
+    btnAtaque.setAttribute('aria-pressed', String(p.ataque && !p.unica));
+    btnAtaque.disabled = p.unica;
+    btnUnica.setAttribute('aria-pressed', String(p.unica));
+  }
+
+  function atualizar() {
+    atualizarControles();
+    desenhar();
+    atualizarFeedback();
+    atualizarLeitura();
+    atualizarPainel();
+    atualizarTabela();
+    if (!caixaExplicacao.hidden) atualizarExplicacao();
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    var ultimaLarg = 0;
+    new ResizeObserver(function () {
+      var w = Math.floor(caixa.clientWidth);
+      if (w !== ultimaLarg) { ultimaLarg = w; desenhar(); }
+    }).observe(caixa);
+  } else {
+    window.addEventListener('resize', desenhar);
+  }
+
+  atualizar();
+})();
+</script>
+</body>
+</html>

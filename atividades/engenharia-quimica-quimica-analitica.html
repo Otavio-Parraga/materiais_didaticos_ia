@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curva de titulação ácido-base</title>
+<meta name="description" content="Simulação de titulação de HCl e de ácido acético com NaOH: curva de pH, ponto de equivalência e escolha do indicador.">
+<style>
+/* Identidade: vidraria de laboratório. Branco nítido, magenta da fenolftaleína, laranja do alaranjado de metila, rótulos em ladrilhos de tabela periódica. */
+:root {
+  --f-sci: "Helvetica Neue", Helvetica, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --f-num: "SF Mono", ui-monospace, Menlo, Consolas, "Roboto Mono", monospace;
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --ink: #15202a;
+  --muted: #52606b;
+  --line: #d6dde2;
+  --grid: #eaeef1;
+  --tile: #ffffff;
+  --tile-border: #2b3843;
+  --sel: #eef2f5;
+  --controle: #7d8a94;
+  --magenta: #a8126a;
+  --magenta-soft: #fbe9f3;
+  --laranja: #c25700;
+  --laranja-texto: #9c4400;
+  --accent: #a8126a;
+  --accent-soft: #fbe9f3;
+  --on-accent: #ffffff;
+  --btn: #a8126a;
+  --on-btn: #ffffff;
+  --curva: #1f2b38;
+  --ok: #1f7340;
+  --warn: #9a4a17;
+  --glass: #7a8c99;
+  --glass-fill: rgba(232, 242, 248, 0.6);
+  --water: rgba(150, 196, 226, 0.32);
+  --band-neutral: rgba(90, 110, 125, 0.07);
+  --stand: #9aa4ab;
+  --radius: 4px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1316;
+    --surface: #171c20;
+    --ink: #e9eef1;
+    --muted: #a3afb8;
+    --line: #2c353c;
+    --grid: #232b31;
+    --tile: #1b2126;
+    --tile-border: #aab6bf;
+    --sel: #222a30;
+    --controle: #76838d;
+    --magenta: #ff85c8;
+    --magenta-soft: #33202b;
+    --laranja: #ff9a45;
+    --laranja-texto: #ffad66;
+    --accent: #ff85c8;
+    --accent-soft: #33202b;
+    --on-accent: #2b0719;
+    --btn: #c02a84;
+    --on-btn: #ffffff;
+    --curva: #e9eef1;
+    --ok: #79cc98;
+    --warn: #f0a774;
+    --glass: #8d9ca7;
+    --glass-fill: rgba(255, 255, 255, 0.04);
+    --water: rgba(150, 196, 230, 0.2);
+    --band-neutral: rgba(200, 210, 220, 0.06);
+    --stand: #4d565d;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-sci);
+  font-size: 16px;
+  line-height: 1.6;
+}
+nav.voltar { max-width: 980px; margin: 0 auto; padding: 12px 16px 0; font-size: 0.875rem; }
+nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+nav.voltar a:hover { color: var(--magenta); text-decoration: underline; text-underline-offset: 3px; }
+main { max-width: 980px; margin: 0 auto; padding: 4px 16px 40px; }
+main > header { position: relative; margin-bottom: 22px; }
+h1 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.15rem); line-height: 1.15; margin: 8px 0 10px; letter-spacing: -0.02em; font-weight: 700; }
+/* linha da disciplina como etiqueta de reagente */
+.disciplina {
+  display: inline-block; margin: 0 0 14px; padding: 2px 10px 2px 8px;
+  border: 1.5px solid var(--tile-border); border-radius: 3px;
+  color: var(--ink); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+  box-shadow: inset 4px 0 0 var(--magenta);
+  padding-left: 14px;
+}
+.intro { margin: 0; max-width: 68ch; }
+/* faixa de cores de indicador, como tira de pH: alaranjado de metila e fenolftaleína */
+main > header::after {
+  content: ""; display: block; height: 10px; margin-top: 18px; max-width: 440px;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(90deg,
+    rgb(204, 38, 46) 0 10%, rgb(214, 70, 42) 10% 20%, rgb(228, 110, 36) 20% 30%, rgb(242, 164, 28) 30% 40%, rgb(246, 196, 120) 40% 50%,
+    rgb(255, 255, 255) 50% 60%, rgb(246, 208, 228) 60% 70%, rgb(236, 150, 196) 70% 80%, rgb(224, 86, 160) 80% 90%, rgb(214, 36, 134) 90% 100%);
+}
+.frasco-deco { display: none; }
+@media (min-width: 820px) {
+  main > header { padding-right: 150px; }
+  .frasco-deco { display: block; position: absolute; right: 8px; top: 6px; width: 112px; height: auto; }
+}
+.frasco-deco .fd-vidro { fill: var(--glass-fill); stroke: var(--glass); stroke-width: 1.6; stroke-linejoin: round; }
+.frasco-deco .fd-liquido { fill: rgb(214, 36, 134); opacity: 0.55; }
+.frasco-deco .fd-grad { stroke: var(--glass); stroke-width: 1; }
+.frasco-deco .fd-gota { fill: rgb(214, 36, 134); opacity: 0.7; }
+
+h2 { font-size: 1.12rem; margin: 0 0 12px; line-height: 1.3; font-weight: 700; letter-spacing: -0.005em; display: flex; align-items: center; gap: 10px; }
+/* marcador de menisco antes de cada título */
+h2::before { content: ""; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--tile-border); border-top: 0; border-radius: 0 0 8px 8px; background: linear-gradient(to top, var(--magenta) 0 45%, transparent 45%); }
+h3 { font-size: 1rem; margin: 0 0 6px; line-height: 1.35; }
+a { color: var(--magenta); }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.cartao {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-width: 0;
+  box-shadow: inset 0 1px 0 var(--surface), 0 1px 0 var(--line);
+}
+
+/* ---------- configuração ---------- */
+.config-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 760px) { .config-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; } }
+fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+fieldset:last-child { margin-bottom: 0; }
+legend { font-weight: 700; font-size: 0.78rem; padding: 0; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.opcoes { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.opcoes.duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* opções como ladrilhos de tabela periódica */
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1.5px solid var(--controle);
+  border-radius: 3px;
+  cursor: pointer;
+  background: var(--tile);
+  line-height: 1.3;
+}
+.opcao:hover { border-color: var(--tile-border); }
+.opcao:has(input:checked) { border-color: var(--tile-border); background: var(--sel); box-shadow: inset 0 0 0 1px var(--tile-border); }
+.opcao:has(input:focus-visible) { outline: 3px solid var(--magenta); outline-offset: 2px; }
+.opcao input { accent-color: var(--magenta); width: 18px; height: 18px; margin: 0; flex: none; }
+.opcao input:focus-visible { outline: none; }
+.opcao .txt { display: flex; flex-direction: column; min-width: 0; font-weight: 700; }
+.opcao small { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+.amostra { width: 40px; height: 18px; border-radius: 2px; border: 1px solid var(--tile-border); margin-left: auto; flex: none; }
+.amostra.fenol { background: linear-gradient(90deg, #ffffff, rgb(214, 36, 134)); }
+.amostra.btb { background: linear-gradient(90deg, rgb(222, 190, 30), rgb(66, 150, 78), rgb(36, 90, 190)); }
+.amostra.mo { background: linear-gradient(90deg, rgb(204, 38, 46), rgb(242, 164, 28)); }
+
+.controle { margin: 0 0 8px; }
+.controle-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.controle-topo label { font-size: 0.95rem; font-weight: 600; }
+.controle-topo output { font-family: var(--f-num); font-size: 0.92rem; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; color: var(--magenta); }
+/* deslizadores: tubo de vidro fino com registro */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--grid); border: 1px solid var(--controle); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--surface); border: 3px solid var(--magenta); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--grid); border: 1px solid var(--controle); }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--magenta); }
+/* escala como graduação de bureta */
+.escala {
+  display: flex; justify-content: space-between; font-family: var(--f-num); font-size: 0.72rem; color: var(--muted); margin-top: -4px; padding-top: 6px;
+  background: repeating-linear-gradient(90deg, var(--controle) 0 1px, transparent 1px 10%) top left / 100% 5px no-repeat;
+}
+
+/* ---------- bancada ---------- */
+.bancada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+@media (min-width: 860px) { .bancada { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
+.lab-grid { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 420px) { .lab-grid { grid-template-columns: 130px minmax(0, 1fr); } }
+#aparelho { display: block; width: 100%; height: auto; }
+#aparelho .vidro { fill: var(--glass-fill); stroke: var(--glass); stroke-width: 1.2; stroke-linejoin: round; }
+#aparelho .contorno { fill: none; stroke: var(--glass); stroke-width: 1.4; stroke-linejoin: round; }
+#aparelho .grad { stroke: var(--glass); stroke-width: 0.7; }
+#aparelho .svg-txt { fill: var(--muted); font-size: 8px; font-family: var(--f-num); }
+#aparelho .svg-rot { fill: var(--ink); font-size: 9px; font-family: var(--f-sci); font-weight: 700; }
+#aparelho .liq-naoh { fill: var(--water); }
+#aparelho .agua { fill: var(--water); }
+#aparelho .suporte { fill: var(--stand); }
+#aparelho .haste { stroke: var(--stand); stroke-width: 3; stroke-linecap: round; }
+#aparelho .garra { fill: none; stroke: var(--stand); stroke-width: 2; }
+#aparelho .torneira { fill: var(--glass); }
+#aparelho .gota { fill: var(--water); stroke: var(--glass); stroke-width: 0.5; opacity: 0; }
+#aparelho .superficie { stroke: var(--glass); stroke-width: 0.8; opacity: 0.7; }
+#sol-indicador { transition: fill 0.35s ease; }
+@media (prefers-reduced-motion: reduce) { #sol-indicador { transition: none; } }
+
+/* valores calculados como ladrilhos de tabela periódica */
+.painel { margin: 0; display: grid; gap: 6px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) and (max-width: 859px) { .painel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .painel .ph, .painel .regiao { grid-column: 1 / -1; } }
+.painel > div { border: 1.5px solid var(--tile-border); border-radius: 3px; padding: 4px 8px 5px; background: var(--tile); min-width: 0; }
+.painel dt { color: var(--muted); font-size: 0.7rem; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.painel dd { margin: 0; font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.95rem; line-height: 1.35; overflow-wrap: anywhere; }
+.painel .ph { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.painel .ph dt { font-size: 1.05rem; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 700; }
+.painel .ph dd { font-size: 1.9rem; line-height: 1.15; }
+.painel .regiao dd { font-family: var(--f-sci); font-weight: 400; font-size: 0.88rem; }
+.painel .nota-bureta { display: block; font-family: var(--f-sci); font-weight: 400; font-size: 0.76rem; color: var(--muted); }
+
+.adicao { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.adicao-titulo { font-weight: 700; font-size: 0.78rem; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.botoes-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+button { font: inherit; }
+.btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  border: 1.5px solid var(--btn);
+  background: var(--btn);
+  color: var(--on-btn);
+  font-weight: 700;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn.sec { background: transparent; color: var(--accent); border-color: var(--accent); }
+.btn.sec:hover { background: var(--accent-soft); filter: none; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; filter: none; }
+.vb-controle { margin-top: 12px; }
+.vb-linha { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+.vb-linha label { color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+#vb-texto {
+  width: 6.2em;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--controle);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.95rem/1.3 var(--f-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.acoes-lab { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+.grafico-cartao h2 { margin-bottom: 8px; }
+#grafico-caixa { width: 100%; min-width: 0; }
+#grafico { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+#grafico .grade { stroke: var(--grid); stroke-width: 1; }
+#grafico .eixo { stroke: var(--ink); stroke-width: 1; }
+#grafico .txt { fill: var(--muted); font-size: 11px; font-family: var(--f-num); }
+#grafico .txt-eixo { fill: var(--muted); font-size: 12px; font-family: var(--f-sci); }
+#grafico .txt-forte { fill: var(--ink); font-size: 11px; font-family: var(--f-sci); font-weight: 700; }
+#grafico .faixa-base { fill: var(--band-neutral); }
+#grafico .faixa-borda { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 3; opacity: 0.8; }
+#grafico .veq { stroke: var(--laranja); stroke-width: 1.4; stroke-dasharray: 6 4; }
+#grafico .curva { fill: none; stroke: var(--curva); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+#grafico .ponto { fill: var(--magenta); stroke: var(--surface); stroke-width: 2; }
+#grafico .ponto-final { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+.legenda { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--muted); }
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda svg { flex: none; }
+.leg-curva { stroke: var(--curva); stroke-width: 2.2; }
+.leg-veq { stroke: var(--laranja); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.leg-faixa { fill: var(--band-neutral); stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.leg-pf { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+
+/* ---------- retorno ---------- */
+.retorno-cartao { margin-top: 18px; }
+.resultado { margin: 0 0 4px; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); }
+.resultado[data-estado="adequado"] { border-left-color: var(--ok); }
+.resultado[data-estado="inadequado"] { border-left-color: var(--warn); }
+.resultado .rotulo { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
+.resultado[data-estado="adequado"] .rotulo { color: var(--ok); }
+.resultado[data-estado="inadequado"] .rotulo { color: var(--warn); }
+.resultado .principal { margin: 2px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.resultado .det { margin: 2px 0; color: var(--muted); }
+.porque { margin-top: 18px; }
+.porque p { margin: 0 0 8px; max-width: 75ch; }
+.porque .num { font-variant-numeric: tabular-nums; }
+.explicar-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+#explicacao { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+#explicacao ol { margin: 0; padding-left: 1.4em; }
+#explicacao li { margin: 0 0 6px; max-width: 75ch; }
+#explicacao li::marker { color: var(--magenta); font-weight: 700; }
+
+/* ---------- desafio ---------- */
+.desafio { margin-top: 32px; }
+.desafio > p { margin: 0 0 10px; max-width: 72ch; }
+.questao { border-top: 1px solid var(--line); padding: 16px 0 6px; margin: 0; }
+.questao legend { font-size: 1rem; margin-bottom: 10px; line-height: 1.45; max-width: 75ch; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 600; }
+.alternativas { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .alternativas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.alt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--controle);
+  border-left-width: 5px;
+  border-radius: 3px;
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.35;
+}
+.alt:hover { border-color: var(--tile-border); }
+.alt[aria-disabled="true"] { cursor: default; }
+.alt[aria-disabled="true"]:hover { border-color: var(--controle); }
+.alt.certa, .alt.certa:hover { border-left-color: var(--ok); }
+.alt.errada, .alt.errada:hover { border-left-color: var(--warn); }
+.alt .marca { font-size: 0.76rem; font-weight: 700; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.04em; }
+.alt.certa .marca { color: var(--ok); }
+.alt.errada .marca { color: var(--warn); }
+.retorno-q { margin: 10px 0 4px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); }
+.retorno-q[data-estado="certo"] { border-left-color: var(--ok); }
+.retorno-q[data-estado="errado"] { border-left-color: var(--warn); }
+.retorno-q p { margin: 0 0 4px; max-width: 75ch; }
+.retorno-q .rot { font-weight: 700; }
+.retorno-q[data-estado="certo"] .rot { color: var(--ok); }
+.retorno-q[data-estado="errado"] .rot { color: var(--warn); }
+.placar-linha { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 8px; }
+#placar { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+footer { max-width: 980px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+footer p { margin: 0; }
+
+@media (max-width: 420px) {
+  .cartao { padding: 13px; }
+  .painel .ph dd { font-size: 1.5rem; }
+  .opcao { padding: 6px 8px; gap: 8px; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <svg class="frasco-deco" aria-hidden="true" focusable="false" viewBox="0 0 112 124" width="112" height="124">
+      <path class="fd-liquido" d="M 23 92 L 89 92 L 103 112 Q 105 117 99 117 L 13 117 Q 7 117 9 112 Z"></path>
+      <path class="fd-vidro" d="M 44 10 L 44 46 L 9 112 Q 7 117 13 117 L 99 117 Q 105 117 103 112 L 68 46 L 68 10"></path>
+      <line class="fd-vidro" x1="40" y1="10" x2="72" y2="10"></line>
+      <line class="fd-grad" x1="30" y1="76" x2="38" y2="76"></line>
+      <line class="fd-grad" x1="25" y1="86" x2="31" y2="86"></line>
+      <line class="fd-grad" x1="35" y1="66" x2="41" y2="66"></line>
+      <circle class="fd-gota" cx="56" cy="2" r="2"></circle>
+    </svg>
+    <h1>Titulação ácido-base: curva, equivalência e indicador</h1>
+    <p class="disciplina">Química Analítica Aplicada · Engenharia Química</p>
+    <p class="intro">Escolha o ácido e o indicador, adicione NaOH aos poucos e acompanhe a cor da solução e a curva de pH. O ponto final é o volume em que a solução atinge a cor final do indicador; compare-o com o ponto de equivalência.</p>
+  </header>
+
+  <section class="cartao config" aria-labelledby="config-titulo">
+    <h2 id="config-titulo">Montagem</h2>
+    <div class="config-grid">
+      <div>
+        <fieldset>
+          <legend>Ácido no erlenmeyer</legend>
+          <div class="opcoes duas">
+            <label class="opcao"><input type="radio" name="acido" value="hcl" checked><span class="txt">HCl <small>ácido forte</small></span></label>
+            <label class="opcao"><input type="radio" name="acido" value="acetico"><span class="txt">Ácido acético <small>fraco, Ka = 1,8 × 10⁻⁵</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Indicador</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="indicador" value="fenolftaleina" checked><span class="txt">Fenolftaleína <small>pH 8,2–10,0 · incolor → rosa</small></span><span class="amostra fenol" aria-hidden="true"></span></label>
+            <label class="opcao"><input type="radio" name="indicador" value="bromotimol"><span class="txt">Azul de bromotimol <small>pH 6,0–7,6 · amarelo → verde → azul</small></span><span class="amostra btb" aria-hidden="true"></span></label>
+            <label class="opcao"><input type="radio" name="indicador" value="metila"><span class="txt">Alaranjado de metila <small>pH 3,1–4,4 · vermelho → amarelo-alaranjado</small></span><span class="amostra mo" aria-hidden="true"></span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div>
+        <div class="controle">
+          <div class="controle-topo"><label for="va">Volume do ácido, Va</label><output id="va-saida" for="va">25,00 mL</output></div>
+          <input type="range" id="va" min="10" max="50" step="0.5" value="25">
+          <div class="escala" aria-hidden="true"><span>10 mL</span><span>50 mL</span></div>
+        </div>
+        <div class="controle">
+          <div class="controle-topo"><label for="ca">Concentração do ácido, Ca</label><output id="ca-saida" for="ca">0,100 mol/L</output></div>
+          <input type="range" id="ca" min="0.01" max="0.2" step="0.005" value="0.1">
+          <div class="escala" aria-hidden="true"><span>0,010</span><span>0,200 mol/L</span></div>
+        </div>
+        <div class="controle">
+          <div class="controle-topo"><label for="cb">Concentração do NaOH, Cb</label><output id="cb-saida" for="cb">0,100 mol/L</output></div>
+          <input type="range" id="cb" min="0.01" max="0.2" step="0.005" value="0.1">
+          <div class="escala" aria-hidden="true"><span>0,010</span><span>0,200 mol/L</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bancada">
+    <section class="cartao lab" aria-labelledby="lab-titulo">
+      <h2 id="lab-titulo">Bancada</h2>
+      <div class="lab-grid">
+        <svg id="aparelho" viewBox="0 0 130 304" role="img" aria-labelledby="aparelho-titulo">
+          <title id="aparelho-titulo">Bureta com NaOH sobre o erlenmeyer</title>
+          <defs>
+            <clipPath id="clip-frasco"><path d="M56,213 L56,240 L17,288.5 Q14.5,293 20,293 L110,293 Q115.5,293 113,288.5 L74,240 L74,213 Z"/></clipPath>
+          </defs>
+          <rect class="suporte" x="4" y="295" width="122" height="6" rx="1.5"/>
+          <line class="haste" x1="118" y1="6" x2="118" y2="295"/>
+          <line class="haste" x1="77" y1="62" x2="118" y2="62"/>
+          <rect class="garra" x="54" y="57" width="22" height="10" rx="2"/>
+          <!-- bureta -->
+          <rect class="vidro" x="56" y="6" width="18" height="166"/>
+          <rect id="bureta-liquido" class="liq-naoh" x="57.4" y="14" width="15.2" height="158"/>
+          <line id="bureta-menisco" class="superficie" x1="57.4" y1="14" x2="72.6" y2="14"/>
+          <polygon class="liq-naoh" points="57.4,172 72.6,172 66.6,181 63.4,181"/>
+          <polygon class="contorno" points="56,172 74,172 67,182 63,182"/>
+          <g id="bureta-graduacao"></g>
+          <rect class="torneira" x="61" y="182" width="8" height="10" rx="1"/>
+          <rect class="torneira" x="51" y="185" width="28" height="4" rx="2"/>
+          <path class="vidro" d="M63,192 L67,192 L65.8,206 L64.2,206 Z"/>
+          <text class="svg-rot" x="79" y="22">NaOH</text>
+          <circle id="gota" class="gota" cx="65" cy="208" r="2.4"/>
+          <!-- erlenmeyer -->
+          <g clip-path="url(#clip-frasco)">
+            <rect id="sol-agua" class="agua" x="0" y="250" width="130" height="60"/>
+            <rect id="sol-indicador" x="0" y="250" width="130" height="60" fill="rgba(255,255,255,0)"/>
+            <line id="sol-superficie" class="superficie" x1="0" y1="250" x2="130" y2="250"/>
+          </g>
+          <path class="contorno" d="M56,213 L56,240 L17,288.5 Q14.5,293 20,293 L110,293 Q115.5,293 113,288.5 L74,240 L74,213"/>
+          <line class="contorno" x1="52.5" y1="213" x2="77.5" y2="213"/>
+        </svg>
+        <dl class="painel" aria-label="Valores calculados">
+          <div><dt>Ácido inicial</dt><dd id="v-mmol-acido">2,500 mmol</dd></div>
+          <div><dt>Base adicionada</dt><dd id="v-mmol-base">0,000 mmol</dd></div>
+          <div><dt>Volume total</dt><dd id="v-vt">25,00 mL</dd></div>
+          <div><dt>Veq = Ca·Va/Cb</dt><dd id="v-veq">25,00 mL</dd></div>
+          <div class="ph"><dt>pH</dt><dd id="v-ph">1,00</dd></div>
+          <div><dt>Cor da solução</dt><dd id="v-cor">incolor</dd></div>
+          <div class="regiao"><dt>Situação</dt><dd id="v-regiao">só o ácido, antes de adicionar base</dd></div>
+        </dl>
+      </div>
+
+      <div class="adicao">
+        <p class="adicao-titulo" id="adicao-titulo">Adicionar NaOH</p>
+        <div class="botoes-add" role="group" aria-labelledby="adicao-titulo">
+          <button type="button" class="btn" data-add="0.1">+0,1 mL</button>
+          <button type="button" class="btn" data-add="1">+1 mL</button>
+          <button type="button" class="btn" data-add="5">+5 mL</button>
+        </div>
+        <div class="vb-controle">
+          <div class="vb-linha">
+            <label for="vb-texto">NaOH adicionado, Vb</label>
+            <input type="text" id="vb-texto" inputmode="decimal" autocomplete="off" value="0,00" aria-describedby="vb-faixa">
+            <span>mL</span>
+          </div>
+          <input type="range" id="vb" min="0" max="50" step="0.01" value="0" aria-label="Volume de NaOH adicionado (controle deslizante)">
+          <div class="escala" id="vb-faixa"><span>0 mL</span><span id="vb-max-rot">2 × Veq = 50,00 mL</span></div>
+        </div>
+        <div class="acoes-lab">
+          <button type="button" class="btn sec" id="reiniciar">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao grafico-cartao" aria-labelledby="grafico-titulo">
+      <h2 id="grafico-titulo">Curva de titulação</h2>
+      <div id="grafico-caixa">
+        <svg id="grafico" viewBox="0 0 600 400" role="img" aria-label="Gráfico de pH em função do volume de NaOH"></svg>
+      </div>
+      <ul class="legenda">
+        <li><svg width="26" height="10" aria-hidden="true"><line class="leg-curva" x1="1" y1="5" x2="25" y2="5"/></svg>pH até o volume atual</li>
+        <li><svg width="26" height="10" aria-hidden="true"><line class="leg-veq" x1="1" y1="5" x2="25" y2="5"/></svg>Veq</li>
+        <li><svg width="22" height="12" aria-hidden="true"><rect class="leg-faixa" x="1" y="1" width="20" height="10"/></svg>faixa de viragem do indicador</li>
+        <li><svg width="14" height="14" aria-hidden="true"><circle class="leg-pf" cx="7" cy="7" r="4.5"/></svg>ponto final</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="cartao retorno-cartao" aria-labelledby="retorno-titulo">
+    <h2 id="retorno-titulo">Ponto final e equivalência</h2>
+    <div id="resultado" class="resultado" data-estado="aguardando" role="status">
+      <span class="rotulo" id="resultado-rotulo">Ponto final ainda não atingido</span>
+      <p class="principal" id="resultado-principal"></p>
+      <p class="det" id="resultado-det"></p>
+    </div>
+
+    <div class="porque">
+      <h3>Por que o pH quase não muda longe da equivalência e salta perto dela?</h3>
+      <p>Longe da equivalência ainda há muito ácido no frasco. No HCl, [H⁺] é o próprio ácido que sobra: para o pH subir uma unidade, essa quantidade precisa cair a um décimo. No ácido acético, HA e A⁻ formam um tampão e o pH segue pKa + log([A⁻]/[HA]), uma razão que muda devagar. Perto de Veq quase todo o ácido já reagiu: uma pequena porção de base consome o pouco que resta e logo passa a sobrar OH⁻. A concentração de H⁺ cai várias ordens de grandeza em frações de mililitro, e o pH salta.</p>
+      <p class="num" id="salto-texto"></p>
+      <p class="num" id="sensibilidade-texto"></p>
+    </div>
+
+    <div class="explicar-linha">
+      <button type="button" class="btn sec" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+    </div>
+    <div id="explicacao" hidden>
+      <ol>
+        <li id="resumo-1"></li>
+        <li id="resumo-2"></li>
+        <li id="resumo-3"></li>
+        <li id="resumo-4"></li>
+        <li id="resumo-5"></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="desafio" aria-labelledby="desafio-titulo">
+    <h2 id="desafio-titulo">Desafio final</h2>
+    <p>Três perguntas. Escolha uma alternativa em cada; a correção aparece logo abaixo. Se quiser, confira na simulação antes de responder.</p>
+    <div id="questoes"></div>
+    <div class="placar-linha">
+      <p id="placar" aria-live="polite">Respondidas: 0 de 3</p>
+      <button type="button" class="btn sec" id="refazer-desafio">Refazer o desafio</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>pH calculado pelo balanço de cargas, resolvido por bisseção, com Kw = 1,0 × 10⁻¹⁴ e concentrações no lugar de atividades.</p>
+</footer>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+var KW = 1.0e-14;
+var KA_ACETICO = 1.8e-5;
+var PKA_ACETICO = -Math.log10(KA_ACETICO); /* 4,7447 */
+var TOLERANCIA_ERRO = 0.10; /* mL */
+var CAPACIDADE_BURETA = 50; /* mL */
+
+var ACIDOS = {
+  hcl: { id: "hcl", nome: "HCl", tipo: "forte", forte: true, Ka: null },
+  acetico: { id: "acetico", nome: "ácido acético", tipo: "fraco", forte: false, Ka: KA_ACETICO }
+};
+
+/* paradas de cor: [t, r, g, b, alfa], t = 0 no início e t = 1 no fim da faixa de viragem */
+var INDICADORES = {
+  fenolftaleina: {
+    id: "fenolftaleina", nome: "fenolftaleína", min: 8.2, max: 10.0,
+    corAcida: "incolor", corFinal: "rosa",
+    paradas: [[0, 255, 255, 255, 0], [1, 214, 36, 134, 0.80]]
+  },
+  bromotimol: {
+    id: "bromotimol", nome: "azul de bromotimol", min: 6.0, max: 7.6,
+    corAcida: "amarelo", corFinal: "azul",
+    paradas: [[0, 222, 190, 30, 0.82], [0.5, 66, 150, 78, 0.82], [1, 36, 90, 190, 0.82]]
+  },
+  metila: {
+    id: "metila", nome: "alaranjado de metila", min: 3.1, max: 4.4,
+    corAcida: "vermelho", corFinal: "amarelo-alaranjado",
+    paradas: [[0, 204, 38, 46, 0.82], [1, 242, 164, 28, 0.82]]
+  }
+};
+
+var PADRAO = { acido: "hcl", indicador: "fenolftaleina", Va: 25.00, Ca: 0.100, Cb: 0.100, Vb: 0 };
+var LIMITES = { VaMin: 10, VaMax: 50, CMin: 0.010, CMax: 0.200 };
+var INCREMENTOS = [0.1, 1, 5];
+
+function volumeEquivalencia(Ca, Va, Cb) {
+  return Ca * Va / Cb;
+}
+
+function mmolAcido(Ca, Va) { return Ca * Va; }
+function mmolBase(Cb, Vb) { return Cb * Vb; }
+
+/* Balanço de cargas: [H+] + [Na+] - [A-] - [OH-]; positivo quando o pH testado está baixo demais. */
+function balancoCargas(pH, acidoId, Ca, Va, Cb, Vb) {
+  var acido = ACIDOS[acidoId];
+  var Vt = Va + Vb;
+  var CT = Ca * Va / Vt;
+  var Na = Cb * Vb / Vt;
+  var H = Math.pow(10, -pH);
+  var OH = KW / H;
+  var A = acido.forte ? CT : CT * acido.Ka / (acido.Ka + H);
+  return H + Na - A - OH;
+}
+
+/* Bisseção em pH entre 0 e 14 (sem fórmulas por trechos). */
+function calcularPH(acidoId, Ca, Va, Cb, Vb) {
+  var lo = 0, hi = 14;
+  for (var i = 0; i < 100; i++) {
+    var meio = (lo + hi) / 2;
+    if (balancoCargas(meio, acidoId, Ca, Va, Cb, Vb) > 0) lo = meio; else hi = meio;
+  }
+  return (lo + hi) / 2;
+}
+
+/* Ponto final: volume em que o pH chega ao limite superior da faixa de viragem (cor final). */
+function pontoFinal(acidoId, indicadorId, Ca, Va, Cb) {
+  var ind = INDICADORES[indicadorId];
+  var Veq = volumeEquivalencia(Ca, Va, Cb);
+  var vmax = 2 * Veq;
+  var alvo = ind.max;
+  var V;
+  if (calcularPH(acidoId, Ca, Va, Cb, 0) >= alvo) {
+    V = 0;
+  } else if (calcularPH(acidoId, Ca, Va, Cb, vmax) < alvo) {
+    return null;
+  } else {
+    var lo = 0, hi = vmax;
+    for (var i = 0; i < 80; i++) {
+      var meio = (lo + hi) / 2;
+      if (calcularPH(acidoId, Ca, Va, Cb, meio) < alvo) lo = meio; else hi = meio;
+    }
+    V = hi;
+  }
+  return { V: V, Veq: Veq, erro: V - Veq };
+}
+
+function arredondar(x, casas) {
+  var f = Math.pow(10, casas);
+  return Math.round(x * f) / f;
+}
+
+function avaliarErro(erro) {
+  var e = arredondar(erro, 2);
+  var adequado = Math.abs(e) <= TOLERANCIA_ERRO + 1e-9;
+  return { erroArred: e, adequado: adequado, sentido: adequado ? "ok" : (e < 0 ? "antes" : "depois") };
+}
+
+/* Formatação brasileira: vírgula decimal e sinal de menos tipográfico. */
+function formatar(x, casas) {
+  var s = Math.abs(x).toFixed(casas);
+  var negativo = x < 0 && Number(s) !== 0;
+  return (negativo ? "−" : "") + s.replace(".", ",");
+}
+function formatarSinal(x, casas) {
+  var s = formatar(x, casas);
+  if (x > 0 && Number(Math.abs(x).toFixed(casas)) !== 0) return "+" + s;
+  return s;
+}
+function lerNumero(texto) {
+  if (typeof texto !== "string") return NaN;
+  var t = texto.trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^[+]?\d*\.?\d+$/.test(t) && !/^[+]?\d+\.$/.test(t)) return NaN;
+  return Number(t);
+}
+
+/* Volume adicionado: arredondado a 0,01 mL e limitado a [0, 2·Veq]. */
+function limitarVolume(Vb, vmax) {
+  var v = arredondar(Vb, 2);
+  if (!(v > 0)) return 0;
+  return v > vmax ? vmax : v;
+}
+function somarVolume(Vb, delta, vmax) {
+  return limitarVolume(Vb + delta, vmax);
+}
+function volumeMaximo(Ca, Va, Cb) {
+  return arredondar(2 * volumeEquivalencia(Ca, Va, Cb), 2);
+}
+
+/* Fração da viragem (0 = cor ácida, 1 = cor final) e cor RGBA da solução. */
+function fracaoViragem(indicadorId, pH) {
+  var ind = INDICADORES[indicadorId];
+  if (pH <= ind.min) return 0;
+  if (pH >= ind.max) return 1;
+  return (pH - ind.min) / (ind.max - ind.min);
+}
+function corIndicador(indicadorId, pH) {
+  var p = INDICADORES[indicadorId].paradas;
+  var t = fracaoViragem(indicadorId, pH);
+  var k = 0;
+  while (k < p.length - 2 && t > p[k + 1][0]) k++;
+  var a = p[k], b = p[k + 1];
+  var u = (b[0] === a[0]) ? 0 : (t - a[0]) / (b[0] - a[0]);
+  function mix(i) { return a[i] + (b[i] - a[i]) * u; }
+  return { r: Math.round(mix(1)), g: Math.round(mix(2)), b: Math.round(mix(3)), a: arredondar(mix(4), 3), t: t };
+}
+function corCSS(c) {
+  return "rgba(" + c.r + "," + c.g + "," + c.b + "," + c.a + ")";
+}
+function nomeCor(indicadorId, pH) {
+  var ind = INDICADORES[indicadorId];
+  if (pH < ind.min) return ind.corAcida;
+  if (pH >= ind.max) return ind.corFinal;
+  var t = fracaoViragem(indicadorId, pH);
+  if (indicadorId === "fenolftaleina") return "rosa-claro (em viragem)";
+  if (indicadorId === "bromotimol") {
+    if (t < 1 / 3) return "amarelo-esverdeado (em viragem)";
+    if (t <= 2 / 3) return "verde (em viragem)";
+    return "verde-azulado (em viragem)";
+  }
+  return "laranja (em viragem)";
+}
+
+function situacao(acidoId, Vb, Veq) {
+  if (Vb <= 0) return "só o ácido, antes de adicionar base";
+  if (Math.abs(Vb - Veq) <= 0.005) return "ponto de equivalência";
+  if (Vb > Veq) return "após a equivalência: excesso de NaOH";
+  if (ACIDOS[acidoId].forte) return "antes da equivalência: ainda sobra HCl";
+  if (Math.abs(Vb - Veq / 2) <= 0.005) return "meia-equivalência: [HA] = [A⁻], pH ≈ pKa";
+  var r = Vb / Veq;
+  if (r >= 0.1 && r <= 0.9) return "região tampão: HA e A⁻ juntos";
+  return "antes da equivalência: HA e A⁻ juntos";
+}
+
+/* Comparação numérica: variação de pH longe e perto da equivalência. */
+function contrasteSalto(acidoId, Ca, Va, Cb) {
+  var Veq = volumeEquivalencia(Ca, Va, Cb);
+  function trecho(v1, v2) {
+    var p1 = calcularPH(acidoId, Ca, Va, Cb, v1), p2 = calcularPH(acidoId, Ca, Va, Cb, v2);
+    return { de: v1, ate: v2, pHde: p1, pHate: p2, dV: v2 - v1, dpH: p2 - p1 };
+  }
+  return { Veq: Veq, longe: trecho(0.1 * Veq, 0.9 * Veq), perto: trecho(Math.max(0, Veq - 0.1), Veq + 0.1) };
+}
+function variacaoProxima(acidoId, Ca, Va, Cb, Vb, dV) {
+  return calcularPH(acidoId, Ca, Va, Cb, Vb + dV) - calcularPH(acidoId, Ca, Va, Cb, Vb);
+}
+
+/* Pontos da curva entre 0 e 2·Veq, mais densos perto de Veq. */
+function amostrarCurva(acidoId, Ca, Va, Cb, n) {
+  var Veq = volumeEquivalencia(Ca, Va, Cb);
+  var vmax = 2 * Veq;
+  var vols = [];
+  var i;
+  for (i = 0; i <= n; i++) vols.push(vmax * i / n);
+  for (i = -80; i <= 80; i++) vols.push(Veq * (1 + 0.04 * i / 80));
+  vols.sort(function (a, b) { return a - b; });
+  var pts = [];
+  var ultimo = -1;
+  for (i = 0; i < vols.length; i++) {
+    var v = vols[i];
+    if (v < 0 || v > vmax || v - ultimo < 1e-9) continue;
+    pts.push([v, calcularPH(acidoId, Ca, Va, Cb, v)]);
+    ultimo = v;
+  }
+  return pts;
+}
+
+function passoBonito(amplitude, alvo) {
+  var bruto = amplitude / alvo;
+  var mag = Math.pow(10, Math.floor(Math.log10(bruto)));
+  var n = bruto / mag;
+  var p = n < 1.5 ? 1 : (n < 3 ? 2 : (n < 7 ? 5 : 10));
+  return p * mag;
+}
+function marcasEixo(max, alvo) {
+  var passo = passoBonito(max, alvo);
+  var marcas = [];
+  for (var k = 0; k * passo <= max * (1 + 1e-9); k++) marcas.push(arredondar(k * passo, 6));
+  return { passo: passo, marcas: marcas };
+}
+
+function nivelBureta(Vb) {
+  if (Vb <= 0) return { usado: 0, recargas: 0 };
+  var recargas = Math.ceil(Vb / CAPACIDADE_BURETA - 1e-9) - 1;
+  return { usado: Vb - CAPACIDADE_BURETA * recargas, recargas: recargas };
+}
+
+/* Altura relativa (0 a 1) da solução no erlenmeyer, proporcional ao volume total. */
+function fracaoEnchimento(Va, Vb, Veq) {
+  var ref = Va + 2 * Veq;
+  return 0.18 + 0.72 * Math.min(1, (Va + Vb) / ref);
+}
+
+function unidadePH(d) {
+  return Math.abs(d) < 2 ? "unidade" : "unidades";
+}
+
+var RESUMO = [
+  "Ácido forte × fraco (0,100 mol/L): o HCl está todo ionizado e começa em pH 1,00; o ácido acético (Ka = 1,8 × 10⁻⁵) ioniza pouco e começa em pH ≈ 2,88.",
+  "Antes da equivalência, no HCl o pH vem do H⁺ que sobra; no ácido acético o NaOH forma acetato e o frasco passa a ter HA e A⁻ juntos.",
+  "Tampão: com HA e A⁻ juntos, pH = pKa + log([A⁻]/[HA]) muda pouco; na meia-equivalência [HA] = [A⁻] e pH = pKa ≈ 4,74.",
+  "Equivalência (Veq = Ca·Va/Cb): com HCl sobra NaCl e o pH é 7,00; com ácido acético sobra acetato, uma base fraca, e o pH é básico, ≈ 8,72.",
+  "Indicador: a faixa de viragem precisa cair dentro do salto, perto do pH de equivalência; para ácido acético, a fenolftaleína serve e o alaranjado de metila, não."
+];
+
+var QUESTOES = [
+  {
+    enunciado: "Qual é o pH no ponto de equivalência da titulação de HCl 0,100 mol/L com NaOH 0,100 mol/L?",
+    opcoes: ["4,74", "7,00", "8,72", "11,29"],
+    correta: 1,
+    explicacao: "Na equivalência todo o HCl virou NaCl e água. Na⁺ e Cl⁻ não reagem com a água, então [H⁺] = [OH⁻] = √Kw = 1,0 × 10⁻⁷ mol/L e o pH é 7,00. O valor 8,72 é o da equivalência do ácido acético; 11,29 corresponde a 1 mL de NaOH em excesso."
+  },
+  {
+    enunciado: "Na titulação de ácido acético (Ka = 1,8 × 10⁻⁵) com NaOH, qual é o pH na meia-equivalência (Vb = Veq/2)?",
+    opcoes: ["≈ 2,88", "≈ 4,74, igual ao pKa", "7,00", "≈ 8,72"],
+    correta: 1,
+    explicacao: "Na meia-equivalência metade do HA virou A⁻, então [HA] = [A⁻]. Pela equação de Henderson-Hasselbalch, pH = pKa + log([A⁻]/[HA]) = pKa + log 1 = pKa = −log(1,8 × 10⁻⁵) ≈ 4,74. É o centro da região tampão. O valor 2,88 é o pH antes de adicionar base."
+  },
+  {
+    enunciado: "Qual indicador é adequado para titular ácido acético com NaOH?",
+    opcoes: ["Fenolftaleína", "Alaranjado de metila", "Qualquer um serve"],
+    correta: 0,
+    explicacao: "Fenolftaleína, porque sua faixa de viragem (pH 8,2–10,0) contém o pH de equivalência ≈ 8,7 e fica dentro do salto: com 0,100 mol/L o erro é menor que 0,1 mL. O alaranjado de metila (3,1–4,4) muda de cor ainda na região tampão, por volta de 7,8 mL, cerca de 17 mL antes da equivalência. Por isso não é verdade que qualquer um serve: com ácido fraco o salto é menor e fica em pH básico."
+  }
+];
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var estado = Object.assign({}, PADRAO);
+  var cache = { chave: "", curva: null, pf: null, salto: null };
+  var respostas = QUESTOES.map(function () { return null; });
+  var movimentoReduzido = false;
+  try { movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { movimentoReduzido = false; }
+
+  var elVa = $("va"), elCa = $("ca"), elCb = $("cb"), elVb = $("vb"), elVbTexto = $("vb-texto");
+  var botoesAdd = Array.prototype.slice.call(document.querySelectorAll("button[data-add]"));
+
+  function chaveMontagem() {
+    return [estado.acido, estado.indicador, estado.Va, estado.Ca, estado.Cb].join("|");
+  }
+
+  function atualizarCache() {
+    var chave = chaveMontagem();
+    if (chave === cache.chave) return;
+    var chaveCurva = [estado.acido, estado.Va, estado.Ca, estado.Cb].join("|");
+    if (!cache.curva || cache.chaveCurva !== chaveCurva) {
+      cache.curva = amostrarCurva(estado.acido, estado.Ca, estado.Va, estado.Cb, 500);
+      cache.salto = contrasteSalto(estado.acido, estado.Ca, estado.Va, estado.Cb);
+      cache.chaveCurva = chaveCurva;
+    }
+    cache.pf = pontoFinal(estado.acido, estado.indicador, estado.Ca, estado.Va, estado.Cb);
+    cache.chave = chave;
+  }
+
+  /* ---------- graduação da bureta (estática) ---------- */
+  (function desenharGraduacao() {
+    var g = $("bureta-graduacao");
+    var partes = [];
+    for (var ml = 0; ml <= CAPACIDADE_BURETA; ml += 5) {
+      var y = 14 + 3 * ml;
+      var longo = ml % 10 === 0;
+      partes.push('<line class="grad" x1="56" y1="' + y + '" x2="' + (longo ? 63 : 60) + '" y2="' + y + '"/>');
+      if (longo) partes.push('<text class="svg-txt" x="52" y="' + (y + 2.8) + '" text-anchor="end">' + ml + '</text>');
+    }
+    g.innerHTML = partes.join("");
+  })();
+
+  function atualizarAparelho(pH, Veq) {
+    var nb = nivelBureta(estado.Vb);
+    var yNivel = 14 + 3 * nb.usado;
+    var liq = $("bureta-liquido");
+    liq.setAttribute("y", yNivel.toFixed(2));
+    liq.setAttribute("height", Math.max(0, 172 - yNivel).toFixed(2));
+    var men = $("bureta-menisco");
+    men.setAttribute("y1", yNivel.toFixed(2));
+    men.setAttribute("y2", yNivel.toFixed(2));
+
+    var f = fracaoEnchimento(estado.Va, estado.Vb, Veq);
+    var ySol = 293 - f * (293 - 243);
+    ["sol-agua", "sol-indicador"].forEach(function (id) {
+      var r = $(id);
+      r.setAttribute("y", ySol.toFixed(2));
+      r.setAttribute("height", (300 - ySol).toFixed(2));
+    });
+    var sup = $("sol-superficie");
+    sup.setAttribute("y1", ySol.toFixed(2));
+    sup.setAttribute("y2", ySol.toFixed(2));
+    var cor = corIndicador(estado.indicador, pH);
+    $("sol-indicador").style.fill = corCSS(cor);
+    $("aparelho-titulo").textContent = "Bureta com NaOH sobre o erlenmeyer; solução " + nomeCor(estado.indicador, pH) + " em pH " + formatar(pH, 2);
+    return ySol;
+  }
+
+  function animarGota(ySol) {
+    if (movimentoReduzido) return;
+    var gota = $("gota");
+    if (!gota || typeof gota.animate !== "function") return;
+    var queda = Math.max(4, ySol - 208);
+    try {
+      gota.animate([
+        { transform: "translateY(0px)", opacity: 1 },
+        { transform: "translateY(" + queda.toFixed(1) + "px)", opacity: 0.9 },
+        { transform: "translateY(" + queda.toFixed(1) + "px)", opacity: 0 }
+      ], { duration: 420, easing: "ease-in" });
+    } catch (e) { /* sem animação */ }
+  }
+
+  /* ---------- gráfico ---------- */
+  function desenharGrafico(pH, Veq) {
+    var caixa = $("grafico-caixa");
+    var svg = $("grafico");
+    var W = Math.max(280, Math.round(caixa.clientWidth || 600));
+    var H = Math.round(Math.min(420, Math.max(260, W * 0.66)));
+    var m = { l: 40, r: 12, t: 26, b: 46 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var vmax = 2 * Veq;
+    var X = function (v) { return m.l + (v / vmax) * pw; };
+    var Y = function (p) { return m.t + ((14 - p) / 14) * ph; };
+    var ind = INDICADORES[estado.indicador];
+    var s = [];
+
+    var stops = ind.paradas.map(function (p) {
+      return '<stop offset="' + p[0] + '" stop-color="rgb(' + p[1] + ',' + p[2] + ',' + p[3] + ')" stop-opacity="' + (p[4] * 0.6).toFixed(3) + '"/>';
+    }).join("");
+    s.push('<defs><linearGradient id="grad-viragem" x1="0" y1="1" x2="0" y2="0">' + stops + '</linearGradient></defs>');
+
+    var p;
+    for (p = 0; p <= 14; p += 2) {
+      s.push('<line class="grade" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + Y(p).toFixed(1) + '" y2="' + Y(p).toFixed(1) + '"/>');
+      s.push('<text class="txt" x="' + (m.l - 6) + '" y="' + (Y(p) + 4).toFixed(1) + '" text-anchor="end">' + p + '</text>');
+    }
+    var eixoX = marcasEixo(vmax, W < 420 ? 4 : 6);
+    var casasX = eixoX.passo >= 1 ? 0 : (eixoX.passo >= 0.1 ? 1 : 2);
+    eixoX.marcas.forEach(function (v) {
+      var x = X(v).toFixed(1);
+      s.push('<line class="grade" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>');
+      s.push('<text class="txt" x="' + x + '" y="' + (m.t + ph + 16) + '" text-anchor="middle">' + formatar(v, casasX) + '</text>');
+    });
+
+    /* faixa de viragem */
+    var yMax = Y(ind.max), yMin = Y(ind.min);
+    s.push('<rect class="faixa-base" x="' + m.l + '" y="' + yMax.toFixed(1) + '" width="' + pw + '" height="' + (yMin - yMax).toFixed(1) + '"/>');
+    s.push('<rect fill="url(#grad-viragem)" x="' + m.l + '" y="' + yMax.toFixed(1) + '" width="' + pw + '" height="' + (yMin - yMax).toFixed(1) + '"/>');
+    s.push('<line class="faixa-borda" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yMax.toFixed(1) + '" y2="' + yMax.toFixed(1) + '"/>');
+    s.push('<line class="faixa-borda" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yMin.toFixed(1) + '" y2="' + yMin.toFixed(1) + '"/>');
+    s.push('<text class="txt-forte" x="' + (m.l + pw - 6) + '" y="' + ((yMax + yMin) / 2 + 4).toFixed(1) + '" text-anchor="end">viragem ' + formatar(ind.min, 1) + '–' + formatar(ind.max, 1) + '</text>');
+
+    /* eixos */
+    s.push('<line class="eixo" x1="' + m.l + '" x2="' + m.l + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>');
+    s.push('<line class="eixo" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph) + '"/>');
+    s.push('<text class="txt-eixo" x="' + (m.l + pw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">Volume de NaOH adicionado (mL)</text>');
+    s.push('<text class="txt-eixo" transform="translate(12,' + (m.t + ph / 2).toFixed(1) + ') rotate(-90)" text-anchor="middle">pH</text>');
+
+    /* Veq */
+    var xEq = X(Veq).toFixed(1);
+    s.push('<line class="veq" x1="' + xEq + '" x2="' + xEq + '" y1="' + (m.t - 4) + '" y2="' + (m.t + ph) + '"/>');
+    s.push('<text class="txt-forte" x="' + xEq + '" y="' + (m.t - 9) + '" text-anchor="middle">Veq = ' + formatar(Veq, 2) + ' mL</text>');
+
+    /* curva traçada até o volume atual */
+    if (estado.Vb > 0) {
+      var d = [];
+      var curva = cache.curva;
+      for (var i = 0; i < curva.length && curva[i][0] < estado.Vb; i++) {
+        d.push((d.length ? "L" : "M") + X(curva[i][0]).toFixed(1) + " " + Y(curva[i][1]).toFixed(1));
+      }
+      d.push((d.length ? "L" : "M") + X(estado.Vb).toFixed(1) + " " + Y(pH).toFixed(1));
+      s.push('<path class="curva" d="' + d.join(" ") + '"/>');
+    }
+
+    var pf = cache.pf;
+    if (pf && estado.Vb >= pf.V - 1e-7) {
+      s.push('<circle class="ponto-final" cx="' + X(pf.V).toFixed(1) + '" cy="' + Y(INDICADORES[estado.indicador].max).toFixed(1) + '" r="5.5"/>');
+    }
+    s.push('<circle class="ponto" cx="' + X(estado.Vb).toFixed(1) + '" cy="' + Y(pH).toFixed(1) + '" r="5"/>');
+
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = s.join("");
+    svg.setAttribute("aria-label", "Curva de pH em função do volume de NaOH, de 0 a " + formatar(vmax, 2) + " mL. Traçada até " + formatar(estado.Vb, 2) + " mL, pH " + formatar(pH, 2) + ". Veq = " + formatar(Veq, 2) + " mL; faixa de viragem da " + ind.nome + " entre pH " + formatar(ind.min, 1) + " e " + formatar(ind.max, 1) + ".");
+  }
+
+  /* ---------- retorno ---------- */
+  function atualizarRetorno() {
+    var ind = INDICADORES[estado.indicador];
+    var pf = cache.pf;
+    var caixa = $("resultado");
+    var rot = $("resultado-rotulo"), principal = $("resultado-principal"), det = $("resultado-det");
+    var faixa = formatar(ind.min, 1) + "–" + formatar(ind.max, 1);
+    if (!pf || estado.Vb < pf.V - 1e-7) {
+      caixa.setAttribute("data-estado", "aguardando");
+      rot.textContent = "Ponto final ainda não atingido";
+      principal.textContent = "A solução fica " + ind.corFinal + " (cor final da " + ind.nome + ") quando o pH passar de " + formatar(ind.max, 1) + ".";
+      det.textContent = "Continue adicionando NaOH. Ao atingir a cor final, o volume do ponto final será comparado com Veq.";
+      return;
+    }
+    var av = avaliarErro(pf.erro);
+    caixa.setAttribute("data-estado", av.adequado ? "adequado" : "inadequado");
+    rot.textContent = av.adequado ? "Adequado" : "Inadequado";
+    principal.textContent = "Ponto final em V = " + formatar(pf.V, 2) + " mL; Veq = " + formatar(pf.Veq, 2) + " mL; erro = " + formatarSinal(av.erroArred, 2) + " mL.";
+    if (av.adequado) {
+      det.textContent = "|erro| ≤ 0,10 mL: a faixa de viragem (" + faixa + ") cai dentro do salto de pH, então a cor final aparece praticamente junto com a equivalência.";
+    } else if (av.sentido === "antes") {
+      det.textContent = "|erro| > 0,10 mL: a cor final aparece antes da equivalência. A faixa de viragem (" + faixa + ") fica abaixo do salto, numa região em que o pH ainda sobe devagar.";
+    } else {
+      det.textContent = "|erro| > 0,10 mL: a cor final só aparece depois da equivalência. A faixa de viragem (" + faixa + ") fica acima da parte mais íngreme do salto, e é preciso excesso de base para alcançá-la.";
+    }
+  }
+
+  function atualizarPorque(pH) {
+    var sl = cache.salto;
+    $("salto-texto").textContent = "Com a montagem atual: de " + formatar(sl.longe.de, 2) + " a " + formatar(sl.longe.ate, 2) + " mL (10 % a 90 % de Veq, " + formatar(sl.longe.dV, 2) + " mL de base) o pH vai de " + formatar(sl.longe.pHde, 2) + " a " + formatar(sl.longe.pHate, 2) + ". De " + formatar(sl.perto.de, 2) + " a " + formatar(sl.perto.ate, 2) + " mL (só " + formatar(sl.perto.dV, 2) + " mL em torno de Veq) ele vai de " + formatar(sl.perto.pHde, 2) + " a " + formatar(sl.perto.pHate, 2) + ".";
+    var dp = variacaoProxima(estado.acido, estado.Ca, estado.Va, estado.Cb, estado.Vb, 0.1);
+    $("sensibilidade-texto").textContent = "No ponto atual (" + formatar(estado.Vb, 2) + " mL, pH " + formatar(pH, 2) + "), mais 0,10 mL de NaOH mudaria o pH em " + formatar(dp, 2) + " " + unidadePH(dp) + ".";
+  }
+
+  /* ---------- renderização geral ---------- */
+  function render(opcoes) {
+    atualizarCache();
+    var Veq = volumeEquivalencia(estado.Ca, estado.Va, estado.Cb);
+    var vmax = volumeMaximo(estado.Ca, estado.Va, estado.Cb);
+    estado.Vb = limitarVolume(estado.Vb, vmax);
+    var pH = calcularPH(estado.acido, estado.Ca, estado.Va, estado.Cb, estado.Vb);
+
+    $("va-saida").textContent = formatar(estado.Va, 2) + " mL";
+    $("ca-saida").textContent = formatar(estado.Ca, 3) + " mol/L";
+    $("cb-saida").textContent = formatar(estado.Cb, 3) + " mol/L";
+
+    elVb.max = String(vmax);
+    elVb.value = String(estado.Vb);
+    $("vb-max-rot").textContent = "2 × Veq = " + formatar(vmax, 2) + " mL";
+    if (document.activeElement !== elVbTexto) elVbTexto.value = formatar(estado.Vb, 2);
+    botoesAdd.forEach(function (b) { b.setAttribute("aria-disabled", estado.Vb >= vmax ? "true" : "false"); });
+
+    $("v-mmol-acido").textContent = formatar(mmolAcido(estado.Ca, estado.Va), 3) + " mmol";
+    $("v-mmol-base").textContent = formatar(mmolBase(estado.Cb, estado.Vb), 3) + " mmol";
+    $("v-vt").textContent = formatar(estado.Va + estado.Vb, 2) + " mL";
+    $("v-veq").textContent = formatar(Veq, 2) + " mL";
+    $("v-ph").textContent = formatar(pH, 2);
+    $("v-cor").textContent = nomeCor(estado.indicador, pH);
+    var nb = nivelBureta(estado.Vb);
+    var sit = situacao(estado.acido, estado.Vb, Veq);
+    $("v-regiao").textContent = sit + (nb.recargas > 0 ? " · bureta de 50 mL reabastecida " + nb.recargas + "×" : "");
+
+    var ySol = atualizarAparelho(pH, Veq);
+    desenharGrafico(pH, Veq);
+    atualizarRetorno();
+    atualizarPorque(pH);
+    if (opcoes && opcoes.gota) animarGota(ySol);
+  }
+
+  /* ---------- eventos da simulação ---------- */
+  document.querySelectorAll('input[name="acido"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (r.checked) { estado.acido = r.value; render(); } });
+  });
+  document.querySelectorAll('input[name="indicador"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (r.checked) { estado.indicador = r.value; render(); } });
+  });
+  elVa.addEventListener("input", function () { estado.Va = arredondar(Number(elVa.value), 2); render(); });
+  elCa.addEventListener("input", function () { estado.Ca = arredondar(Number(elCa.value), 3); render(); });
+  elCb.addEventListener("input", function () { estado.Cb = arredondar(Number(elCb.value), 3); render(); });
+  elVb.addEventListener("input", function () { estado.Vb = arredondar(Number(elVb.value), 2); render(); });
+  botoesAdd.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var vmax = volumeMaximo(estado.Ca, estado.Va, estado.Cb);
+      if (estado.Vb >= vmax) return;
+      estado.Vb = somarVolume(estado.Vb, Number(b.getAttribute("data-add")), vmax);
+      render({ gota: true });
+    });
+  });
+  function aplicarTexto() {
+    var v = lerNumero(elVbTexto.value);
+    if (isFinite(v)) {
+      estado.Vb = limitarVolume(v, volumeMaximo(estado.Ca, estado.Va, estado.Cb));
+    }
+    elVbTexto.value = formatar(estado.Vb, 2);
+    render();
+  }
+  elVbTexto.addEventListener("change", aplicarTexto);
+  elVbTexto.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); aplicarTexto(); }
+  });
+
+  $("reiniciar").addEventListener("click", function () {
+    estado = Object.assign({}, PADRAO);
+    document.querySelectorAll('input[name="acido"]').forEach(function (r) { r.checked = r.value === PADRAO.acido; });
+    document.querySelectorAll('input[name="indicador"]').forEach(function (r) { r.checked = r.value === PADRAO.indicador; });
+    elVa.value = String(PADRAO.Va);
+    elCa.value = String(PADRAO.Ca);
+    elCb.value = String(PADRAO.Cb);
+    $("explicacao").hidden = true;
+    $("btn-explicar").setAttribute("aria-expanded", "false");
+    render();
+  });
+
+  /* ---------- Explicar ---------- */
+  RESUMO.forEach(function (linha, i) { $("resumo-" + (i + 1)).textContent = linha; });
+  $("btn-explicar").addEventListener("click", function () {
+    var aberto = $("btn-explicar").getAttribute("aria-expanded") === "true";
+    $("explicacao").hidden = aberto;
+    $("btn-explicar").setAttribute("aria-expanded", aberto ? "false" : "true");
+  });
+
+  /* ---------- desafio ---------- */
+  function montarDesafio() {
+    var cont = $("questoes");
+    cont.innerHTML = "";
+    QUESTOES.forEach(function (q, qi) {
+      var fs = document.createElement("fieldset");
+      fs.className = "questao";
+      var lg = document.createElement("legend");
+      lg.textContent = (qi + 1) + ". " + q.enunciado;
+      fs.appendChild(lg);
+      var lista = document.createElement("div");
+      lista.className = "alternativas";
+      q.opcoes.forEach(function (op, oi) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "alt";
+        var t = document.createElement("span");
+        t.textContent = op;
+        var mk = document.createElement("span");
+        mk.className = "marca";
+        b.appendChild(t);
+        b.appendChild(mk);
+        b.addEventListener("click", function () { responder(qi, oi); });
+        lista.appendChild(b);
+      });
+      fs.appendChild(lista);
+      var fb = document.createElement("div");
+      fb.className = "retorno-q";
+      fb.hidden = true;
+      fb.setAttribute("aria-live", "polite");
+      fs.appendChild(fb);
+      cont.appendChild(fs);
+    });
+    atualizarPlacar();
+  }
+
+  function responder(qi, oi) {
+    if (respostas[qi] !== null) return;
+    respostas[qi] = oi;
+    var q = QUESTOES[qi];
+    var fs = $("questoes").children[qi];
+    var botoes = fs.querySelectorAll(".alt");
+    var acertou = oi === q.correta;
+    Array.prototype.forEach.call(botoes, function (b, i) {
+      b.setAttribute("aria-disabled", "true");
+      var mk = b.querySelector(".marca");
+      if (i === q.correta) {
+        b.classList.add("certa");
+        mk.textContent = i === oi ? "Sua resposta · Correto" : "Resposta correta";
+      } else if (i === oi) {
+        b.classList.add("errada");
+        mk.textContent = "Sua resposta · Ainda não";
+      }
+    });
+    var fb = fs.querySelector(".retorno-q");
+    fb.hidden = false;
+    fb.setAttribute("data-estado", acertou ? "certo" : "errado");
+    fb.innerHTML = "";
+    var p1 = document.createElement("p");
+    var rot = document.createElement("span");
+    rot.className = "rot";
+    rot.textContent = acertou ? "Correto. " : "Ainda não. ";
+    p1.appendChild(rot);
+    p1.appendChild(document.createTextNode(acertou ? "" : "A resposta é: " + q.opcoes[q.correta] + "."));
+    var p2 = document.createElement("p");
+    p2.textContent = q.explicacao;
+    fb.appendChild(p1);
+    fb.appendChild(p2);
+    atualizarPlacar();
+  }
+
+  function atualizarPlacar() {
+    var feitas = respostas.filter(function (r) { return r !== null; }).length;
+    var acertos = respostas.filter(function (r, i) { return r === QUESTOES[i].correta; }).length;
+    $("placar").textContent = feitas < QUESTOES.length
+      ? "Respondidas: " + feitas + " de " + QUESTOES.length + (feitas ? " · acertos: " + acertos : "")
+      : "Resultado: " + acertos + " de " + QUESTOES.length + " acertos.";
+  }
+
+  $("refazer-desafio").addEventListener("click", function () {
+    respostas = QUESTOES.map(function () { return null; });
+    montarDesafio();
+    var primeiro = $("questoes").querySelector(".alt");
+    if (primeiro) primeiro.focus();
+  });
+
+  /* ---------- redimensionamento ---------- */
+  var agendado = false;
+  function aoRedimensionar() {
+    if (agendado) return;
+    agendado = true;
+    window.requestAnimationFrame(function () { agendado = false; render(); });
+  }
+  if (typeof ResizeObserver === "function") {
+    var larguraAnterior = 0;
+    new ResizeObserver(function (entradas) {
+      var w = Math.round(entradas[0].contentRect.width);
+      if (w !== larguraAnterior) { larguraAnterior = w; aoRedimensionar(); }
+    }).observe($("grafico-caixa"));
+  } else {
+    window.addEventListener("resize", aoRedimensionar);
+  }
+
+  montarDesafio();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Objetiva, distância e escala do plano</title>
+<meta name="description" content="Simulação com dois controles, distância focal e distância até o personagem, que mostra o ângulo de visão, a altura enquadrada e o nome do plano numa câmera full frame.">
+<style>
+/* Identidade: corpo de câmera em grafite, gravações de objetiva (branco, amarelo,
+   índice laranja-vermelho), numerais monoespaçados e linhas de enquadramento no visor.
+   O tema é escuro nos dois esquemas de cor, como o próprio visor. */
+:root {
+  color-scheme: dark;
+  --bg: #141517;
+  --bg-ponto: #1a1b1e;
+  --surface: #1e2023;
+  --surface-alto: #26292d;
+  --soft: #2a2d31;
+  --ocular: #0f1012;
+  --text: #eeece6;
+  --muted: #a9acb1;
+  --border: #34373c;
+  --borda-controle: #7a7f86;
+  --trilho: #6a6f76;
+  --accent: #f3c234;
+  --accent-text: #141517;
+  --indice: #ff7a4d;
+  --ok: #7fd88f;
+  --linha-quadro: #ffffff;
+  --parede: #c9ccce;
+  --grade1: #a2a6aa;
+  --grade2: #b9bcbf;
+  --chao: #7f7c76;
+  --rodape-cena: #4e4b46;
+  --rotulo: #1f2124;
+  --pessoa-planta: #8fa3ba;
+  --pessoa-cabeca: #dbe3ec;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Liberation Mono", "Droid Sans Mono", monospace;
+  --gravado: "DIN Alternate", "DIN Condensed", Bahnschrift, "D-DIN", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /* textura de couro sintético do corpo da câmera */
+  background-image: radial-gradient(var(--bg-ponto) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .875rem; }
+.voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 9px 0; letter-spacing: .02em; }
+.voltar a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); }
+
+.cabecalho, main, .rodape { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+/* anel de foco emborrachado (serrilhado) acima do título */
+.cabecalho::before {
+  content: "";
+  display: block;
+  height: 16px;
+  margin: 10px 0 18px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.07), transparent 40%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(90deg, #0b0c0d 0 3px, #2c2f33 3px 4px, #1a1c1f 4px 7px);
+  box-shadow: inset 0 0 0 1px #000;
+}
+/* escala gravada sob o texto de abertura: traços brancos, marcas amarelas e o índice */
+.cabecalho::after {
+  content: "";
+  display: block;
+  height: 24px;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  background:
+    linear-gradient(var(--indice), var(--indice)) 50% 0 / 3px 24px no-repeat,
+    repeating-linear-gradient(90deg, var(--accent) 0 2px, transparent 2px 96px) 0 0 / 100% 14px no-repeat,
+    repeating-linear-gradient(90deg, rgba(238,236,230,.75) 0 1px, transparent 1px 12px) 0 0 / 100% 7px no-repeat;
+}
+
+h1 {
+  font-family: var(--gravado);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  line-height: 1.1;
+  margin: 0 0 8px;
+  letter-spacing: .005em;
+}
+.disciplina {
+  margin: 0 0 16px;
+  font-family: var(--mono);
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lead { margin: 0; max-width: 46em; color: #d9d7d1; }
+main { padding-bottom: 40px; }
+
+/* rótulos dos painéis como gravação em baixo-relevo, com fio até a borda */
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--gravado);
+  font-size: .86rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+h2::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--border); }
+h3 {
+  font-family: var(--gravado);
+  font-size: .82rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 20px 0 8px;
+}
+.nota { font-size: .875rem; color: var(--muted); margin: 8px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* placas do corpo: grafite fosco, aresta usinada no alto, cantos quase retos */
+.painel {
+  background: var(--surface);
+  border: 1px solid #0b0c0d;
+  border-top-color: #3d4146;
+  border-radius: 4px;
+  padding: 16px;
+  min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 3px;
+  border: 1px solid var(--borda-controle);
+  background: var(--surface-alto);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+button:hover { background: #33373c; border-color: #9a9fa6; }
+button:active { transform: translateY(1px); }
+button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+button.primario:hover { background: #ffd456; border-color: #ffd456; }
+
+/* ---------- Disposição ---------- */
+.sim { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+.col-vis, .col-ctl { display: contents; }
+.b-visor { order: 1; }
+.b-controles { order: 2; }
+.b-leitura { order: 3; }
+.b-explicacao { order: 4; }
+.b-planta { order: 5; }
+@media (min-width: 820px) {
+  .sim { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+  .col-vis, .col-ctl { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+}
+@media (min-width: 820px) and (min-height: 760px) {
+  .col-vis { position: sticky; top: 12px; }
+}
+
+/* ---------- Visor ---------- */
+.b-visor { background: var(--ocular); border-top-color: #2e3135; }
+.visor-caixa {
+  position: relative;
+  background: var(--parede);
+  border: 12px solid #050506;
+  border-bottom-width: 18px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #3a3d42;
+}
+/* linhas de enquadramento: cantos do quadro gravados na máscara preta do visor
+   (as bordas de 12 px são >= ao raio, então a imagem já fica com cantos retos) */
+.visor-caixa::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) left top / 20px 2px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) left top / 2px 20px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) right top / 20px 2px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) right top / 2px 20px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) left bottom / 20px 2px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) left bottom / 2px 20px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) right bottom / 20px 2px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) right bottom / 2px 20px no-repeat;
+}
+/* marca de centro do quadro, como nos monitores de câmera */
+.visor-caixa::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 16px; height: 16px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) center / 16px 1.5px no-repeat,
+    linear-gradient(var(--linha-quadro), var(--linha-quadro)) center / 1.5px 16px no-repeat;
+  filter: drop-shadow(0 0 1px rgba(0,0,0,.9));
+  opacity: .9;
+}
+.visor-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.v-parede { fill: var(--parede); }
+.v-chao { fill: var(--chao); }
+.v-rodape { stroke: var(--rodape-cena); stroke-width: 2; }
+.v-g1 { stroke: var(--grade1); stroke-width: 1; }
+.v-g2 { stroke: var(--grade2); stroke-width: 1; }
+.v-rotulo { font-family: var(--mono); font-size: 10.5px; fill: var(--rotulo); paint-order: stroke; stroke: var(--parede); stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.p-pele { fill: #c8916c; }
+.p-cabelo { fill: #2f2521; }
+.p-olho { fill: #2f2521; }
+.p-camisa { fill: #a2553a; }
+.p-calca { fill: #2f3d52; }
+.p-sapato { fill: #1d1d21; }
+.p-cinto { fill: #2b2420; }
+.p-boca { fill: none; stroke: #7b4636; stroke-width: 0.004; stroke-linecap: round; }
+
+/* ---------- Vista de cima ---------- */
+.planta-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.pl-grade { stroke: #2d3034; stroke-width: 1; }
+.pl-grade5 { stroke: var(--borda-controle); stroke-width: 1; stroke-dasharray: 2 3; }
+.pl-cone { fill: var(--accent); fill-opacity: .13; }
+.pl-borda { stroke: var(--accent); stroke-width: 1.5; }
+.pl-eixo { stroke: var(--indice); stroke-width: 1; stroke-dasharray: 4 4; }
+.pl-arco { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.pl-largura { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.pl-pessoa { fill: var(--pessoa-planta); }
+.pl-cabeca { fill: var(--pessoa-cabeca); }
+.pl-camera { fill: var(--text); }
+.pl-cota { stroke: var(--text); stroke-width: 1; }
+.pl-texto { font-family: var(--mono); font-size: 11.5px; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.pl-texto.forte { font-weight: 700; fill: var(--accent); }
+.pl-texto.leve { fill: var(--muted); }
+
+/* ---------- Controles: anéis de zoom e de foco ---------- */
+.controle + .controle { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.controle-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.controle-topo label { font-weight: 600; }
+.ajuste { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.passo { width: 44px; padding: 0; font-size: 1.25rem; line-height: 1; border-radius: 50%; font-family: var(--mono); }
+.valor {
+  min-width: 5.4em;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 6px;
+  background: #0b0c0d;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+#valor-focal { color: var(--accent); }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 6px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 0; background: var(--trilho); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px; height: 30px; margin-top: -13px;
+  border-radius: 2px;
+  background: var(--indice);
+  border: 2px solid var(--ocular);
+  box-shadow: 0 0 0 1px var(--indice);
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 0; background: var(--trilho); }
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px; height: 30px;
+  border-radius: 2px;
+  background: var(--indice);
+  border: 2px solid var(--ocular);
+  box-shadow: 0 0 0 1px var(--indice);
+}
+input[type="range"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+.marcas { position: relative; height: 40px; }
+.marca {
+  position: absolute; top: 0;
+  left: calc(7px + (100% - 14px) * var(--p));
+  transform: translateX(-50%);
+  min-width: 40px; min-height: 40px; height: 40px;
+  padding: 10px 2px 0;
+  border: 0; border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+/* zoom em amarelo, escala de distância em branco, como gravado no barril */
+#marcas-focal .marca { color: var(--accent); }
+.marca::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 7px; background: currentColor; opacity: .8; }
+.marca[aria-pressed="true"] { font-weight: 700; }
+.marca[aria-pressed="true"]::before { width: 3px; height: 10px; margin-left: -1px; background: var(--indice); opacity: 1; }
+.marca:hover { background: var(--soft); }
+.classe { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
+.classe strong { color: var(--text); font-weight: 600; }
+
+/* ---------- Resultado ---------- */
+.plano-atual { margin: 0; font-family: var(--gravado); font-size: 1.6rem; font-weight: 700; line-height: 1.15; letter-spacing: .01em; }
+.plano-desc { margin: 4px 0 14px; color: var(--muted); }
+.valores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.valores div { min-width: 0; padding: 6px 10px 8px; background: var(--ocular); border-left: 2px solid var(--accent); }
+.valores dt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.valores dd { margin: 0; font-family: var(--mono); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.frase { margin: 0; padding-left: 12px; border-left: 3px solid var(--text); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* ---------- Explicação ---------- */
+.passos { margin: 0; padding-left: 1.6em; }
+.passos li { margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.passos li::marker { font-family: var(--mono); color: var(--accent); }
+.regras { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.regras li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--border); }
+.regras li > span:first-child { font-family: var(--mono); font-size: .85rem; }
+.regras li[aria-current="true"] { font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+.regras .atual { font-weight: 400; color: var(--muted); }
+.angulos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.angulos li { padding: 4px 8px; border-left: 2px solid var(--border); font-size: .88rem; line-height: 1.35; }
+.angulos li span { display: block; color: var(--accent); font-size: .76rem; }
+.angulos li[aria-current="true"] { border-left: 3px solid var(--accent); font-weight: 700; }
+
+/* ---------- Desafio ---------- */
+.desafio { margin-top: 26px; }
+.desafio > p { margin: 0 0 12px; }
+.metas { list-style: none; margin: 0 0 12px; padding: 0; }
+.metas li { margin: 0 0 8px; padding: 6px 0 6px 12px; border-left: 3px solid var(--border); }
+.metas li[data-ok="true"] { border-left-color: var(--ok); }
+.metas .estado { font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.metas li[data-ok="true"] .estado { color: var(--ok); }
+.conclusao { margin: 0 0 12px; }
+.resposta { margin-top: 12px; }
+.resposta p { margin: 0 0 10px; }
+
+.rodape { padding-top: 16px; padding-bottom: 32px; }
+.rodape p { margin: 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  button:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header class="cabecalho">
+  <h1>Objetiva, distância e escala do plano</h1>
+  <p class="disciplina">Imagem: Câmeras e Objetivas · Produção Audiovisual</p>
+  <p class="lead">Mude a distância focal da objetiva e a distância da câmera até o personagem. O visor mostra o que entra no quadro, a vista de cima mostra o ângulo de visão e o resultado dá o nome do plano.</p>
+</header>
+
+<main>
+  <div class="sim">
+    <div class="col-vis">
+      <section class="painel b-visor" aria-labelledby="t-visor">
+        <h2 id="t-visor">Visor</h2>
+        <div class="visor-caixa" id="visor-caixa">
+          <svg id="visor-svg" class="visor-svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Visor da câmera">
+            <rect id="visor-parede" class="v-parede" x="0" y="0" width="600" height="400"/>
+            <g id="visor-grade"></g>
+            <rect id="visor-chao" class="v-chao" x="0" y="400" width="600" height="0"/>
+            <line id="visor-rodape" class="v-rodape" x1="0" y1="400" x2="600" y2="400"/>
+            <g id="visor-rotulos"></g>
+            <g id="visor-pessoa">
+              <path class="p-sapato" d="M-0.135 0 H-0.02 V0.07 Q-0.02 0.09 -0.04 0.09 H-0.115 Q-0.135 0.09 -0.135 0.07 Z"/>
+              <path class="p-sapato" d="M0.02 0 H0.135 V0.07 Q0.135 0.09 0.115 0.09 H0.04 Q0.02 0.09 0.02 0.07 Z"/>
+              <path class="p-calca" d="M-0.18 0.98 L-0.172 0.72 L-0.138 0.5 L-0.122 0.08 L-0.032 0.08 L-0.036 0.5 L-0.012 0.8 L0.012 0.8 L0.036 0.5 L0.032 0.08 L0.122 0.08 L0.138 0.5 L0.172 0.72 L0.18 0.98 Z"/>
+              <path class="p-camisa" d="M-0.178 0.95 L-0.166 1.12 L-0.176 1.3 Q-0.2 1.4 -0.168 1.435 Q-0.12 1.462 -0.058 1.47 L0.058 1.47 Q0.12 1.462 0.168 1.435 Q0.2 1.4 0.176 1.3 L0.166 1.12 L0.178 0.95 Z"/>
+              <path class="p-camisa" d="M-0.168 1.435 Q-0.228 1.425 -0.236 1.34 L-0.246 1.08 L-0.234 0.845 L-0.182 0.845 L-0.188 1.08 L-0.18 1.28 Z"/>
+              <path class="p-camisa" d="M0.168 1.435 Q0.228 1.425 0.236 1.34 L0.246 1.08 L0.234 0.845 L0.182 0.845 L0.188 1.08 L0.18 1.28 Z"/>
+              <ellipse class="p-pele" cx="-0.208" cy="0.775" rx="0.03" ry="0.075"/>
+              <ellipse class="p-pele" cx="0.208" cy="0.775" rx="0.03" ry="0.075"/>
+              <rect class="p-cinto" x="-0.181" y="0.94" width="0.362" height="0.045"/>
+              <rect class="p-pele" x="-0.05" y="1.465" width="0.1" height="0.085"/>
+              <path class="p-pele" d="M-0.058 1.471 L0 1.395 L0.058 1.471 Z"/>
+              <ellipse class="p-pele" cx="-0.079" cy="1.625" rx="0.015" ry="0.028"/>
+              <ellipse class="p-pele" cx="0.079" cy="1.625" rx="0.015" ry="0.028"/>
+              <ellipse class="p-pele" cx="0" cy="1.632" rx="0.079" ry="0.113"/>
+              <path class="p-cabelo" d="M-0.082 1.62 C-0.088 1.71 -0.05 1.75 0 1.75 C0.05 1.75 0.088 1.71 0.082 1.62 C0.074 1.665 0.05 1.692 0 1.696 C-0.05 1.692 -0.074 1.665 -0.082 1.62 Z"/>
+              <ellipse class="p-olho" cx="-0.029" cy="1.638" rx="0.0105" ry="0.0065"/>
+              <ellipse class="p-olho" cx="0.029" cy="1.638" rx="0.0105" ry="0.0065"/>
+              <path class="p-boca" d="M-0.022 1.578 Q0 1.571 0.022 1.578"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="painel b-planta" aria-labelledby="t-planta">
+        <h2 id="t-planta">Vista de cima</h2>
+        <div id="planta-caixa">
+          <svg id="planta-svg" class="planta-svg" viewBox="0 0 600 252" width="600" height="252" role="img" aria-label="Vista de cima da câmera, do cone do ângulo de visão e do personagem"></svg>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-ctl">
+      <section class="painel b-controles" aria-labelledby="t-controles">
+        <h2 id="t-controles">Objetiva e distância</h2>
+
+        <div class="controle">
+          <div class="controle-topo">
+            <label for="focal">Distância focal</label>
+            <div class="ajuste">
+              <button type="button" class="passo" id="btn-f-menos" aria-label="Diminuir a distância focal em 1 mm">−</button>
+              <output class="valor" id="valor-focal" for="focal">50 mm</output>
+              <button type="button" class="passo" id="btn-f-mais" aria-label="Aumentar a distância focal em 1 mm">+</button>
+            </div>
+          </div>
+          <input type="range" id="focal" min="0" max="600" step="1" value="300" aria-valuetext="50 mm">
+          <div class="marcas" id="marcas-focal" role="group" aria-label="Marcas de distância focal"></div>
+          <p class="classe" id="classe-focal"><strong>Normal</strong> · ~40–60 mm</p>
+        </div>
+
+        <div class="controle">
+          <div class="controle-topo">
+            <label for="dist">Distância até o personagem</label>
+            <div class="ajuste">
+              <button type="button" class="passo" id="btn-d-menos" aria-label="Diminuir a distância em 10 cm">−</button>
+              <output class="valor" id="valor-dist" for="dist">3,0 m</output>
+              <button type="button" class="passo" id="btn-d-mais" aria-label="Aumentar a distância em 10 cm">+</button>
+            </div>
+          </div>
+          <input type="range" id="dist" min="0" max="600" step="1" value="300" aria-valuetext="3,0 m">
+          <div class="marcas" id="marcas-dist" role="group" aria-label="Marcas de distância"></div>
+        </div>
+      </section>
+
+      <section class="painel b-leitura" aria-labelledby="t-leitura">
+        <h2 id="t-leitura">Resultado</h2>
+        <p class="plano-atual" id="res-plano">Plano americano</p>
+        <p class="plano-desc" id="res-plano-desc">corta perto dos joelhos</p>
+        <dl class="valores">
+          <div><dt>Ângulo horizontal</dt><dd id="res-ah">39,6°</dd></div>
+          <div><dt>Ângulo vertical</dt><dd id="res-av">27,0°</dd></div>
+          <div><dt>Altura enquadrada</dt><dd id="res-altura">1,44 m</dd></div>
+          <div><dt>Largura enquadrada</dt><dd id="res-largura">2,16 m</dd></div>
+        </dl>
+        <p class="frase" id="frase">Com 50 mm a 3 m, o quadro tem 1,44 m de altura: o corte fica perto dos joelhos, plano americano.</p>
+        <p class="nota">Os limites entre planos são uma convenção didática e variam entre autores.</p>
+        <p class="sr-only" id="anuncio" aria-live="polite"></p>
+        <div class="acoes">
+          <button type="button" class="primario" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+          <button type="button" id="btn-reiniciar">Reiniciar</button>
+        </div>
+      </section>
+
+      <section class="painel b-explicacao" id="explicacao" aria-labelledby="t-explicacao" hidden>
+        <h2 id="t-explicacao">As contas com os valores atuais</h2>
+        <ol class="passos" id="exp-passos"></ol>
+        <h3>Regras para nomear o plano, nesta ordem</h3>
+        <ul class="regras" id="exp-regras"></ul>
+        <p class="nota" id="exp-nota" hidden></p>
+        <h3>Ângulo de visão horizontal nas marcas do controle</h3>
+        <ul class="angulos" id="exp-angulos"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="painel desafio" aria-labelledby="t-desafio">
+    <h2 id="t-desafio">Desafio</h2>
+    <p>Faça um plano médio de dois jeitos: com 50 mm e com 200 mm.</p>
+    <ul class="metas">
+      <li id="meta-50" data-ok="false"><strong>Com 50 mm:</strong> <span class="estado" id="meta-50-estado">Ainda não</span><span id="meta-50-detalhe">.</span></li>
+      <li id="meta-200" data-ok="false"><strong>Com 200 mm:</strong> <span class="estado" id="meta-200-estado">Ainda não</span><span id="meta-200-detalhe">.</span></li>
+    </ul>
+    <p class="conclusao" id="desafio-conclusao" hidden></p>
+    <button type="button" id="btn-resposta" aria-expanded="false" aria-controls="desafio-resposta">Mostrar resposta</button>
+    <div class="resposta" id="desafio-resposta" hidden>
+      <p>Cerca de 2 m com 50 mm e cerca de 8 m com 200 mm. Nos dois casos a altura enquadrada é a mesma, 0,96 m (2 × 24 ÷ 50 = 8 × 24 ÷ 200 = 0,96), e o plano é médio. A escala do plano é igual; o ângulo de visão é que muda: 39,6° com 50 mm e 10,3° com 200 mm.</p>
+      <div class="acoes">
+        <button type="button" id="btn-ir-50">Ver 50 mm a 2 m</button>
+        <button type="button" id="btn-ir-200">Ver 200 mm a 8 m</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>Modelo: câmera full frame (sensor de 36 × 24 mm, quadro 3:2) e personagem de pé com 1,75 m. Para nomear o plano, o topo do quadro fica 10 cm acima da cabeça.</p>
+</footer>
+
+<script>
+/* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+const SENSOR_LARGURA_MM = 36;
+const SENSOR_ALTURA_MM = 24;
+const ALTURA_PERSONAGEM_M = 1.75;
+const FOLGA_CABECA_M = 0.10;
+const TOPO_QUADRO_M = 1.85; // 1,75 m + 10 cm acima da cabeça
+const FOCAL_MIN_MM = 16;
+const FOCAL_MAX_MM = 200;
+const DIST_MIN_M = 0.5;
+const DIST_MAX_M = 15;
+const MARCAS_FOCAL = [16, 24, 35, 50, 85, 135, 200];
+const MARCAS_DIST = [0.5, 1, 2, 3, 5, 8, 15];
+const PASSOS_POR_TRECHO = 100; // cada trecho entre duas marcas ocupa 100 posições do controle
+const CASAS_FOCAL = 0; // distância focal em mm inteiros
+const CASAS_DIST = 1;  // distância em passos de 10 cm
+const VALORES_INICIAIS = { f: 50, d: 3 };
+
+const PLANOS = {
+  geral:         { titulo: 'Plano geral',         nome: 'plano geral',         desc: 'corpo inteiro, com o ambiente dominando o quadro', mostra: 'o personagem ocupa menos da metade da altura do quadro e o ambiente domina', regra: 'Borda ≤ 0 e altura enquadrada > 4 m' },
+  inteiro:       { titulo: 'Plano inteiro',       nome: 'plano inteiro',       desc: 'corpo todo, dos pés à cabeça', mostra: 'o corpo todo cabe, dos pés à cabeça', regra: 'Borda ≤ 0' },
+  americano:     { titulo: 'Plano americano',     nome: 'plano americano',     desc: 'corta perto dos joelhos', mostra: 'o corte fica perto dos joelhos', regra: 'Borda até 0,60 m' },
+  medio:         { titulo: 'Plano médio',         nome: 'plano médio',         desc: 'da cintura para cima', mostra: 'aparece da cintura para cima', regra: 'Borda até 1,10 m' },
+  primeiro:      { titulo: 'Primeiro plano',      nome: 'primeiro plano',      desc: 'do peito para cima', mostra: 'aparece do peito para cima', regra: 'Borda até 1,40 m' },
+  primeirissimo: { titulo: 'Primeiríssimo plano', nome: 'primeiríssimo plano', desc: 'rosto', mostra: 'só cabe o rosto', regra: 'Borda até 1,65 m' },
+  detalhe:       { titulo: 'Plano detalhe',       nome: 'plano detalhe',       desc: 'um detalhe do rosto', mostra: 'só cabe um detalhe do rosto', regra: 'Borda acima de 1,65 m' }
+};
+const ORDEM_PLANOS = ['geral', 'inteiro', 'americano', 'medio', 'primeiro', 'primeirissimo', 'detalhe'];
+
+const CLASSES_OBJETIVA = {
+  grande:  { nome: 'Grande-angular', faixa: 'abaixo de ~35 mm' },
+  trans1:  { nome: 'Entre grande-angular e normal', faixa: 'faixa de ~35 a ~40 mm' },
+  normal:  { nome: 'Normal', faixa: '~40–60 mm' },
+  trans2:  { nome: 'Entre normal e teleobjetiva', faixa: 'faixa de ~60 a ~70 mm' },
+  tele:    { nome: 'Teleobjetiva', faixa: 'acima de ~70 mm' }
+};
+const CONVENCAO_OBJETIVAS = 'Convenção usual em full frame: abaixo de ~35 mm, grande-angular; ~40–60 mm, normal; acima de ~70 mm, teleobjetiva.';
+
+const DESAFIO_FOCAIS = [50, 200];
+const RESPOSTA_DESAFIO = [{ f: 50, d: 2 }, { f: 200, d: 8 }];
+
+/* --- números e formatação (vírgula decimal) --- */
+function arredondar(x, casas) {
+  const m = Math.pow(10, casas);
+  const s = x < 0 ? -1 : 1;
+  return s * Math.round(Math.abs(x) * m + 1e-9) / m;
+}
+function fmtNum(x, casas) {
+  const r = arredondar(x, casas);
+  const s = Math.abs(r).toFixed(casas).replace('.', ',');
+  return r < 0 ? '−' + s : s;
+}
+function fmtNatural(x, maxCasas) {
+  const r = arredondar(x, maxCasas);
+  let s = Math.abs(r).toFixed(maxCasas);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  s = s.replace('.', ',');
+  return r < 0 ? '−' + s : s;
+}
+function fmtGraus(a) { return fmtNum(a, 1) + '°'; }
+function fmtMetros(x) { return fmtNum(x, 2) + ' m'; }
+function fmtDistancia(d) { return fmtNum(d, 1) + ' m'; }
+function fmtDistanciaFrase(d) { return fmtNatural(d, 1) + ' m'; }
+function fmtAlturaFrase(h) {
+  const cm = arredondar(h * 100, 0);
+  if (cm < 100) return cm + ' cm';
+  return fmtNatural(h, 2) + ' m';
+}
+function exato(x, casas) {
+  const m = Math.pow(10, casas);
+  return Math.abs(x * m - Math.round(x * m)) < 1e-6;
+}
+
+/* --- óptica --- */
+function radParaGraus(r) { return r * 180 / Math.PI; }
+function anguloHorizontal(f) { return 2 * radParaGraus(Math.atan(SENSOR_LARGURA_MM / (2 * f))); }
+function anguloVertical(f) { return 2 * radParaGraus(Math.atan(SENSOR_ALTURA_MM / (2 * f))); }
+function alturaEnquadrada(d, f) { return d * SENSOR_ALTURA_MM / f; }
+function larguraEnquadrada(d, f) { return d * SENSOR_LARGURA_MM / f; }
+// valores mostrados e usados na classificação: arredondados ao centímetro
+function alturaArredondada(d, f) { return arredondar(alturaEnquadrada(d, f), 2); }
+function larguraArredondada(d, f) { return arredondar(larguraEnquadrada(d, f), 2); }
+function bordaInferior(h) { return arredondar(TOPO_QUADRO_M - h, 6); }
+
+function classificarPlano(h) {
+  const b = bordaInferior(h);
+  if (b <= 0 && h > 4) return 'geral';
+  if (b <= 0) return 'inteiro';
+  if (b <= 0.60) return 'americano';
+  if (b <= 1.10) return 'medio';
+  if (b <= 1.40) return 'primeiro';
+  if (b <= 1.65) return 'primeirissimo';
+  return 'detalhe';
+}
+function planoPara(d, f) { return classificarPlano(alturaArredondada(d, f)); }
+
+function classeObjetiva(f) {
+  if (f < 35) return 'grande';
+  if (f < 40) return 'trans1';
+  if (f <= 60) return 'normal';
+  if (f <= 70) return 'trans2';
+  return 'tele';
+}
+
+/* --- controles deslizantes: marcas igualmente espaçadas, linear dentro de cada trecho --- */
+function limitar(v, min, max) { return Math.min(max, Math.max(min, v)); }
+function valorDaPosicao(pos, marcas, casas) {
+  const n = marcas.length - 1;
+  const p = limitar(pos, 0, n * PASSOS_POR_TRECHO);
+  let i = Math.floor(p / PASSOS_POR_TRECHO);
+  if (i >= n) i = n - 1;
+  const t = (p - i * PASSOS_POR_TRECHO) / PASSOS_POR_TRECHO;
+  return arredondar(marcas[i] + t * (marcas[i + 1] - marcas[i]), casas);
+}
+function posicaoDoValor(v, marcas) {
+  const n = marcas.length - 1;
+  if (v <= marcas[0]) return 0;
+  if (v >= marcas[n]) return n * PASSOS_POR_TRECHO;
+  let i = 0;
+  while (i < n - 1 && v > marcas[i + 1]) i++;
+  const t = (v - marcas[i]) / (marcas[i + 1] - marcas[i]);
+  return (i + t) * PASSOS_POR_TRECHO;
+}
+function passoFocal(f, dir) { return limitar(arredondar(f + dir, CASAS_FOCAL), FOCAL_MIN_MM, FOCAL_MAX_MM); }
+function passoDist(d, dir) { return limitar(arredondar(d + dir * 0.1, CASAS_DIST), DIST_MIN_M, DIST_MAX_M); }
+function marcaVizinha(v, marcas, dir) {
+  if (dir > 0) {
+    for (let i = 0; i < marcas.length; i++) if (marcas[i] > v + 1e-9) return marcas[i];
+    return marcas[marcas.length - 1];
+  }
+  for (let i = marcas.length - 1; i >= 0; i--) if (marcas[i] < v - 1e-9) return marcas[i];
+  return marcas[0];
+}
+
+/* --- textos --- */
+function fraseFeedback(f, d) {
+  const h = alturaArredondada(d, f);
+  const p = PLANOS[classificarPlano(h)];
+  return 'Com ' + f + ' mm a ' + fmtDistanciaFrase(d) + ', o quadro tem ' + fmtAlturaFrase(h) + ' de altura: ' + p.mostra + ', ' + p.nome + '.';
+}
+
+function razaoDaRegra(id, b, h) {
+  const bt = fmtNum(b, 2) + ' m';
+  switch (id) {
+    case 'geral': return 'a borda está em ' + bt + ' (≤ 0) e a altura enquadrada, ' + fmtMetros(h) + ', passa de 4 m';
+    case 'inteiro': return 'a borda está em ' + bt + ' (≤ 0) e a altura enquadrada, ' + fmtMetros(h) + ', não passa de 4 m';
+    case 'americano': return 'a borda, ' + bt + ', está acima de 0 e até 0,60 m';
+    case 'medio': return 'a borda, ' + bt + ', está acima de 0,60 m e até 1,10 m';
+    case 'primeiro': return 'a borda, ' + bt + ', está acima de 1,10 m e até 1,40 m';
+    case 'primeirissimo': return 'a borda, ' + bt + ', está acima de 1,40 m e até 1,65 m';
+    default: return 'a borda, ' + bt + ', está acima de 1,65 m';
+  }
+}
+
+function explicacao(f, d) {
+  const ah = anguloHorizontal(f);
+  const av = anguloVertical(f);
+  const hEx = alturaEnquadrada(d, f);
+  const h = arredondar(hEx, 2);
+  const wEx = larguraEnquadrada(d, f);
+  const w = arredondar(wEx, 2);
+  const b = bordaInferior(h);
+  const id = classificarPlano(h);
+  const classe = CLASSES_OBJETIVA[classeObjetiva(f)];
+  const dTxt = fmtNatural(d, 1);
+  const argH = SENSOR_LARGURA_MM / (2 * f);
+  const argV = SENSOR_ALTURA_MM / (2 * f);
+  const passos = [];
+
+  passos.push('Ângulo de visão horizontal = 2 × arctan(36 ÷ (2 × ' + f + ')) ' + (exato(argH, 4) ? '=' : '≈') +
+    ' 2 × arctan(' + fmtNatural(argH, 4) + ') ≈ 2 × ' + fmtNum(ah / 2, 2) + '° ≈ ' + fmtGraus(ah) + '.');
+  passos.push('Ângulo de visão vertical = 2 × arctan(24 ÷ (2 × ' + f + ')) ' + (exato(argV, 4) ? '=' : '≈') +
+    ' 2 × arctan(' + fmtNatural(argV, 4) + ') ≈ 2 × ' + fmtNum(av / 2, 2) + '° ≈ ' + fmtGraus(av) + '.');
+  passos.push('Altura enquadrada = distância × 24 ÷ f = ' + dTxt + ' × 24 ÷ ' + f + ' = ' + fmtNatural(d * 24, 1) + ' ÷ ' + f + ' ' +
+    (exato(hEx, 2) ? '= ' + fmtMetros(h) + '.' : '≈ ' + fmtMetros(h) + ' (arredondada ao centímetro).'));
+  passos.push('Largura enquadrada = distância × 36 ÷ f = ' + dTxt + ' × 36 ÷ ' + f + ' = ' + fmtNatural(d * 36, 1) + ' ÷ ' + f + ' ' +
+    (exato(wEx, 2) ? '= ' : '≈ ') + fmtMetros(w) + ' (o quadro é 3:2).');
+  passos.push('Para dar nome ao plano, o topo do quadro fica 10 cm acima da cabeça: 1,75 + 0,10 = 1,85 m. A borda de baixo fica em 1,85 − ' +
+    fmtNum(h, 2) + ' = ' + fmtNum(b, 2) + ' m' + (b <= 0 ? ': no chão ou abaixo dele, então o corpo todo cabe.' : ' do chão.'));
+  passos.push('Aplicando as regras na ordem: ' + razaoDaRegra(id, b, h) + ' → ' + PLANOS[id].nome + '.');
+  passos.push('Objetiva de ' + f + ' mm: ' + classe.nome.toLowerCase() + ' (' + classe.faixa + '). ' + CONVENCAO_OBJETIVAS);
+
+  const regras = ORDEM_PLANOS.map(function (k) {
+    return { id: k, condicao: PLANOS[k].regra, nome: PLANOS[k].titulo, atual: k === id };
+  });
+
+  const q = enquadramentoVisor(hEx);
+  let notaVisor = '';
+  if (id === 'detalhe') notaVisor = 'No visor, o plano detalhe aparece centrado na altura dos olhos; a regra do topo a 1,85 m serve só para dar nome ao plano.';
+  else if (q.topo > TOPO_QUADRO_M + 1e-9) notaVisor = 'No visor, o quadro foi deslocado para cima para mostrar o personagem inteiro com um pouco de chão; a regra do topo a 1,85 m serve só para dar nome ao plano.';
+
+  return { passos: passos, regras: regras, plano: id, notaVisor: notaVisor };
+}
+
+// ângulo horizontal em cada marca do controle (16 mm ≈ 96,7°; 24 mm ≈ 73,7°; 50 mm ≈ 39,6°; 85 mm ≈ 23,9°; 200 mm ≈ 10,3°)
+function angulosDasMarcas() {
+  return MARCAS_FOCAL.map(function (f) { return { f: f, ah: anguloHorizontal(f), texto: fmtGraus(anguloHorizontal(f)) }; });
+}
+
+/* --- desafio --- */
+function desafioVazio() { return { 50: null, 200: null }; }
+function avaliarDesafio(estado, f, d) {
+  const novo = { 50: estado[50], 200: estado[200] };
+  if (DESAFIO_FOCAIS.indexOf(f) >= 0 && planoPara(d, f) === 'medio') {
+    novo[f] = { d: d, h: alturaArredondada(d, f) };
+  }
+  return novo;
+}
+function desafioCompleto(e) { return !!(e[50] && e[200]); }
+function textoMeta(registro) {
+  if (!registro) return '. Ajuste a distância até chegar ao plano médio.';
+  return ' (a ' + fmtDistanciaFrase(registro.d) + ', altura enquadrada de ' + fmtMetros(registro.h) + ', plano médio).';
+}
+function textoConclusao(e) {
+  return 'Os dois quadros são plano médio: com 50 mm a ' + fmtDistanciaFrase(e[50].d) + ' (altura de ' + fmtMetros(e[50].h) +
+    ') e com 200 mm a ' + fmtDistanciaFrase(e[200].d) + ' (altura de ' + fmtMetros(e[200].h) + '). ' +
+    'Como a altura enquadrada é distância × 24 ÷ f, quadruplicar a distância focal (de 50 para 200 mm) pede quatro vezes a distância para manter o quadro: ' +
+    'cerca de 2 m com 50 mm e cerca de 8 m com 200 mm dão a mesma altura, ' + fmtMetros(alturaArredondada(2, 50)) + '. ' +
+    'A escala do plano é a mesma; o que muda é o ângulo de visão, ' + fmtGraus(anguloHorizontal(50)) + ' contra ' + fmtGraus(anguloHorizontal(200)) +
+    ' na horizontal. Compare o cone na vista de cima nos dois casos.';
+}
+
+/* --- geometria dos desenhos --- */
+// Visor: retângulo 3:2 com a parede no plano do personagem.
+function enquadramentoVisor(h) {
+  if (h < 0.20) { // plano detalhe: aproxima o centro do quadro da altura dos olhos (1,64 m)
+    const c = 1.64 + 0.11 * Math.pow(h / 0.20, 2);
+    return { topo: c + h / 2, base: c - h / 2 };
+  }
+  if (h <= TOPO_QUADRO_M / 0.75) return { topo: TOPO_QUADRO_M, base: TOPO_QUADRO_M - h };
+  return { topo: 0.75 * h, base: -0.25 * h }; // planos abertos: chão ocupa o quarto de baixo
+}
+function multiplosEntre(min, max, passo) {
+  const out = [];
+  const i0 = Math.ceil(min / passo - 1e-9);
+  const i1 = Math.floor(max / passo + 1e-9);
+  for (let i = i0; i <= i1; i++) out.push({ i: i, v: arredondar(i * passo, 6) });
+  return out;
+}
+function passoRotulo(k) {
+  const passos = [0.1, 0.5, 1, 2, 5, 10];
+  for (let i = 0; i < passos.length; i++) if (passos[i] * k >= 26) return passos[i];
+  return 10;
+}
+// k = pixels por metro no visor
+function gradeVisor(q, h, k) {
+  const meiaLargura = h * 1.5 / 2;
+  const passoMaior = 0.5 * k >= 6 ? 0.5 : 1;
+  const passoMenor = 0.1 * k >= 8 ? 0.1 : 0;
+  const yMin = Math.max(0, q.base);
+  const yMax = q.topo;
+  const g = {
+    passoMaior: passoMaior, passoMenor: passoMenor,
+    horizMaior: multiplosEntre(yMin, yMax, passoMaior).map(function (o) { return o.v; }),
+    vertMaior: multiplosEntre(-meiaLargura, meiaLargura, passoMaior).map(function (o) { return o.v; }),
+    horizMenor: [], vertMenor: [], rotulos: []
+  };
+  if (passoMenor) {
+    const r = Math.round(passoMaior / passoMenor);
+    const fora = function (o) { return o.i % r !== 0; };
+    g.horizMenor = multiplosEntre(yMin, yMax, passoMenor).filter(fora).map(function (o) { return o.v; });
+    g.vertMenor = multiplosEntre(-meiaLargura, meiaLargura, passoMenor).filter(fora).map(function (o) { return o.v; });
+  }
+  const pr = passoRotulo(k);
+  g.rotulos = multiplosEntre(yMin, yMax, pr).filter(function (o) { return o.v > 0; })
+    .map(function (o) { return { v: o.v, texto: fmtNatural(o.v, 2) + ' m' }; });
+  return g;
+}
+// Vista de cima: câmera fixa à esquerda, personagem a d metros, escala fixa de 0 a 15 m.
+function alturaPlanta(W) { return Math.round(Math.min(260, Math.max(190, W * 0.42))); }
+function geometriaPlanta(f, d, W, H) {
+  const xc = 40;
+  const k = (W - xc - 26) / DIST_MAX_M;
+  const cy = H / 2;
+  const t = SENSOR_LARGURA_MM / (2 * f); // tangente do meio ângulo horizontal
+  const xp = xc + d * k;
+  const meiaNaBorda = (W - xc) * t;
+  return {
+    xc: xc, cy: cy, k: k, t: t, xp: xp,
+    meiaNoPersonagem: d * k * t,
+    cone: [[xc, cy], [W, cy - meiaNaBorda], [W, cy + meiaNaBorda]]
+  };
+}
+/* ===== FIM: LÓGICA PURA ===== */
+
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+
+  const el = {
+    focal: $('focal'), dist: $('dist'),
+    valorFocal: $('valor-focal'), valorDist: $('valor-dist'), classeFocal: $('classe-focal'),
+    marcasFocal: $('marcas-focal'), marcasDist: $('marcas-dist'),
+    fMenos: $('btn-f-menos'), fMais: $('btn-f-mais'), dMenos: $('btn-d-menos'), dMais: $('btn-d-mais'),
+    visorCaixa: $('visor-caixa'), visor: $('visor-svg'), visorParede: $('visor-parede'), visorGrade: $('visor-grade'),
+    visorChao: $('visor-chao'), visorRodape: $('visor-rodape'), visorRotulos: $('visor-rotulos'), visorPessoa: $('visor-pessoa'),
+    plantaCaixa: $('planta-caixa'), planta: $('planta-svg'),
+    resPlano: $('res-plano'), resPlanoDesc: $('res-plano-desc'), resAh: $('res-ah'), resAv: $('res-av'),
+    resAltura: $('res-altura'), resLargura: $('res-largura'), frase: $('frase'), anuncio: $('anuncio'),
+    btnExplicar: $('btn-explicar'), btnReiniciar: $('btn-reiniciar'),
+    explicacao: $('explicacao'), expPassos: $('exp-passos'), expRegras: $('exp-regras'), expNota: $('exp-nota'), expAngulos: $('exp-angulos'),
+    meta50: $('meta-50'), meta50Estado: $('meta-50-estado'), meta50Detalhe: $('meta-50-detalhe'),
+    meta200: $('meta-200'), meta200Estado: $('meta-200-estado'), meta200Detalhe: $('meta-200-detalhe'),
+    conclusao: $('desafio-conclusao'), btnResposta: $('btn-resposta'), resposta: $('desafio-resposta'),
+    ir50: $('btn-ir-50'), ir200: $('btn-ir-200')
+  };
+
+  const estado = { f: VALORES_INICIAIS.f, d: VALORES_INICIAIS.d, desafio: desafioVazio(), planoAnunciado: '' };
+
+  const controles = {
+    f: { input: el.focal, marcas: MARCAS_FOCAL, casas: CASAS_FOCAL, caixa: el.marcasFocal, passo: passoFocal,
+         rotulo: function (v) { return String(v); }, nome: function (v) { return v + ' mm'; }, botoes: [] },
+    d: { input: el.dist, marcas: MARCAS_DIST, casas: CASAS_DIST, caixa: el.marcasDist, passo: passoDist,
+         rotulo: function (v) { return fmtNatural(v, 1); }, nome: function (v) { return fmtNatural(v, 1) + ' m'; }, botoes: [] }
+  };
+
+  function n2(x) { return Math.round(x * 100) / 100; }
+
+  function sincronizarControles() {
+    el.focal.value = String(Math.round(posicaoDoValor(estado.f, MARCAS_FOCAL)));
+    el.dist.value = String(Math.round(posicaoDoValor(estado.d, MARCAS_DIST)));
+  }
+
+  function definir(chave, valor, confirmar) {
+    estado[chave] = valor;
+    sincronizarControles();
+    atualizar(confirmar);
+  }
+
+  /* ---------- desenho do visor ---------- */
+  function desenharVisor() {
+    const VW = Math.max(200, Math.round(el.visorCaixa.clientWidth || 600));
+    const VH = VW / 1.5;
+    const hEx = alturaEnquadrada(estado.d, estado.f);
+    const q = enquadramentoVisor(hEx);
+    const k = VH / hEx;
+    const Y = function (y) { return (q.topo - y) * k; };
+    const X = function (x) { return VW / 2 + x * k; };
+    const g = gradeVisor(q, hEx, k);
+    const yChao = Y(0);
+    const baseParede = Math.min(VH, yChao);
+    let s = '';
+
+    g.vertMenor.forEach(function (x) { s += '<line class="v-g2" x1="' + n2(X(x)) + '" y1="0" x2="' + n2(X(x)) + '" y2="' + n2(baseParede) + '"/>'; });
+    g.horizMenor.forEach(function (y) { s += '<line class="v-g2" x1="0" y1="' + n2(Y(y)) + '" x2="' + VW + '" y2="' + n2(Y(y)) + '"/>'; });
+    g.vertMaior.forEach(function (x) { s += '<line class="v-g1" x1="' + n2(X(x)) + '" y1="0" x2="' + n2(X(x)) + '" y2="' + n2(baseParede) + '"/>'; });
+    g.horizMaior.forEach(function (y) { s += '<line class="v-g1" x1="0" y1="' + n2(Y(y)) + '" x2="' + VW + '" y2="' + n2(Y(y)) + '"/>'; });
+
+    let r = '';
+    g.rotulos.forEach(function (o) {
+      const y = Y(o.v);
+      if (y >= 14 && y <= VH - 4) r += '<text class="v-rotulo" x="6" y="' + n2(y - 3) + '">' + o.texto + '</text>';
+    });
+
+    el.visor.setAttribute('viewBox', '0 0 ' + VW + ' ' + n2(VH));
+    el.visor.setAttribute('width', String(VW));
+    el.visor.setAttribute('height', String(n2(VH)));
+    el.visorParede.setAttribute('width', String(VW));
+    el.visorParede.setAttribute('height', String(n2(VH)));
+    if (yChao < VH) {
+      el.visorChao.setAttribute('y', String(n2(yChao)));
+      el.visorChao.setAttribute('width', String(VW));
+      el.visorChao.setAttribute('height', String(n2(VH - yChao)));
+      el.visorRodape.setAttribute('x2', String(VW));
+      el.visorRodape.setAttribute('y1', String(n2(yChao)));
+      el.visorRodape.setAttribute('y2', String(n2(yChao)));
+      el.visorRodape.removeAttribute('visibility');
+    } else {
+      el.visorChao.setAttribute('height', '0');
+      el.visorRodape.setAttribute('visibility', 'hidden');
+    }
+    el.visorGrade.innerHTML = s;
+    el.visorRotulos.innerHTML = r;
+    el.visorPessoa.setAttribute('transform', 'translate(' + n2(VW / 2) + ' ' + n2(q.topo * k) + ') scale(' + k + ' ' + (-k) + ')');
+
+    const id = classificarPlano(arredondar(hEx, 2));
+    el.visor.setAttribute('aria-label', 'Visor: quadro de ' + fmtMetros(hEx) + ' de altura por ' + fmtMetros(larguraEnquadrada(estado.d, estado.f)) +
+      ' de largura, ' + PLANOS[id].nome + ' (' + PLANOS[id].desc + ').');
+  }
+
+  /* ---------- desenho da vista de cima ---------- */
+  function desenharPlanta() {
+    const W = Math.max(260, Math.round(el.plantaCaixa.clientWidth || 600));
+    const H = alturaPlanta(W);
+    const g = geometriaPlanta(estado.f, estado.d, W, H);
+    const ah = anguloHorizontal(estado.f);
+    let s = '';
+
+    for (let m = 1; m <= DIST_MAX_M; m++) {
+      const x = n2(g.xc + m * g.k);
+      s += '<line class="' + (m % 5 === 0 ? 'pl-grade5' : 'pl-grade') + '" x1="' + x + '" y1="30" x2="' + x + '" y2="' + (H - 20) + '"/>';
+    }
+    s += '<polygon class="pl-cone" points="' + g.cone.map(function (p) { return n2(p[0]) + ',' + n2(p[1]); }).join(' ') + '"/>';
+    s += '<line class="pl-borda" x1="' + g.xc + '" y1="' + n2(g.cy) + '" x2="' + n2(g.cone[1][0]) + '" y2="' + n2(g.cone[1][1]) + '"/>';
+    s += '<line class="pl-borda" x1="' + g.xc + '" y1="' + n2(g.cy) + '" x2="' + n2(g.cone[2][0]) + '" y2="' + n2(g.cone[2][1]) + '"/>';
+    s += '<line class="pl-eixo" x1="' + g.xc + '" y1="' + n2(g.cy) + '" x2="' + W + '" y2="' + n2(g.cy) + '"/>';
+
+    const raio = 46;
+    const meio = ah * Math.PI / 360;
+    const ax = g.xc + raio * Math.cos(meio);
+    const ay1 = g.cy - raio * Math.sin(meio);
+    const ay2 = g.cy + raio * Math.sin(meio);
+    s += '<path class="pl-arco" d="M' + n2(ax) + ' ' + n2(ay1) + ' A' + raio + ' ' + raio + ' 0 0 1 ' + n2(ax) + ' ' + n2(ay2) + '"/>';
+
+    const y1 = Math.max(2, g.cy - g.meiaNoPersonagem);
+    const y2 = Math.min(H - 2, g.cy + g.meiaNoPersonagem);
+    const rx = Math.max(0.13 * g.k, 4);
+    const ry = Math.max(0.23 * g.k, 7);
+    const rc = Math.max(0.1 * g.k, 3.5);
+    s += '<ellipse class="pl-pessoa" cx="' + n2(g.xp) + '" cy="' + n2(g.cy) + '" rx="' + n2(rx) + '" ry="' + n2(ry) + '"/>';
+    s += '<circle class="pl-cabeca" cx="' + n2(g.xp) + '" cy="' + n2(g.cy) + '" r="' + n2(rc) + '"/>';
+    s += '<line class="pl-largura" x1="' + n2(g.xp) + '" y1="' + n2(y1) + '" x2="' + n2(g.xp) + '" y2="' + n2(y2) + '"/>';
+
+    s += '<rect class="pl-camera" x="' + (g.xc - 26) + '" y="' + n2(g.cy - 9) + '" width="19" height="18" rx="2"/>';
+    s += '<rect class="pl-camera" x="' + (g.xc - 8) + '" y="' + n2(g.cy - 6) + '" width="8" height="12" rx="1"/>';
+
+    // cota da distância câmera–personagem (faixa de cima)
+    s += '<line class="pl-cota" x1="' + g.xc + '" y1="22" x2="' + n2(g.xp) + '" y2="22"/>';
+    s += '<line class="pl-cota" x1="' + g.xc + '" y1="18" x2="' + g.xc + '" y2="26"/>';
+    s += '<line class="pl-cota" x1="' + n2(g.xp) + '" y1="18" x2="' + n2(g.xp) + '" y2="26"/>';
+    const distTxt = fmtDistancia(estado.d);
+    if (g.xp - g.xc >= 64) s += '<text class="pl-texto" x="' + n2((g.xc + g.xp) / 2) + '" y="16" text-anchor="middle">' + distTxt + '</text>';
+    else s += '<text class="pl-texto" x="' + n2(g.xp + 6) + '" y="26">' + distTxt + '</text>';
+
+    // ângulo
+    s += '<text class="pl-texto forte" x="' + n2(ax + 4) + '" y="' + n2(Math.max(ay1 - 6, 42)) + '">' + fmtGraus(ah) + '</text>';
+
+    // largura enquadrada na altura do personagem
+    const larguraTxt = 'largura ' + fmtMetros(larguraEnquadrada(estado.d, estado.f));
+    const yl = n2(Math.min(g.cy + g.meiaNoPersonagem + 16, H - 24));
+    if (g.xp + 120 > W) s += '<text class="pl-texto" x="' + n2(g.xp - 8) + '" y="' + yl + '" text-anchor="end">' + larguraTxt + '</text>';
+    else s += '<text class="pl-texto" x="' + n2(g.xp + 8) + '" y="' + yl + '">' + larguraTxt + '</text>';
+
+    // escala
+    [5, 10, 15].forEach(function (m) {
+      s += '<text class="pl-texto leve" x="' + n2(g.xc + m * g.k) + '" y="' + (H - 5) + '" text-anchor="middle">' + m + ' m</text>';
+    });
+
+    el.planta.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    el.planta.setAttribute('width', String(W));
+    el.planta.setAttribute('height', String(H));
+    el.planta.innerHTML = s;
+    el.planta.setAttribute('aria-label', 'Vista de cima: câmera a ' + fmtDistancia(estado.d) + ' do personagem, ângulo de visão horizontal de ' +
+      fmtGraus(ah) + ', largura enquadrada de ' + fmtMetros(larguraEnquadrada(estado.d, estado.f)) + '.');
+  }
+
+  /* ---------- explicação ---------- */
+  function preencherExplicacao() {
+    const ex = explicacao(estado.f, estado.d);
+    el.expPassos.textContent = '';
+    ex.passos.forEach(function (t) {
+      const li = document.createElement('li');
+      li.textContent = t;
+      el.expPassos.appendChild(li);
+    });
+    el.expRegras.textContent = '';
+    ex.regras.forEach(function (r) {
+      const li = document.createElement('li');
+      const a = document.createElement('span');
+      a.textContent = r.condicao;
+      const b = document.createElement('span');
+      b.textContent = r.nome;
+      if (r.atual) {
+        li.setAttribute('aria-current', 'true');
+        const c = document.createElement('span');
+        c.className = 'atual';
+        c.textContent = ' (valores atuais)';
+        b.appendChild(c);
+      }
+      li.appendChild(a);
+      li.appendChild(b);
+      el.expRegras.appendChild(li);
+    });
+    el.expNota.textContent = ex.notaVisor;
+    el.expNota.hidden = !ex.notaVisor;
+    el.expAngulos.textContent = '';
+    angulosDasMarcas().forEach(function (a) {
+      const li = document.createElement('li');
+      const rot = document.createElement('span');
+      rot.textContent = a.f + ' mm';
+      li.appendChild(rot);
+      li.appendChild(document.createTextNode(a.texto));
+      if (a.f === estado.f) li.setAttribute('aria-current', 'true');
+      el.expAngulos.appendChild(li);
+    });
+  }
+
+  /* ---------- desafio ---------- */
+  function mostrarDesafio() {
+    [[50, el.meta50, el.meta50Estado, el.meta50Detalhe], [200, el.meta200, el.meta200Estado, el.meta200Detalhe]].forEach(function (m) {
+      const reg = estado.desafio[m[0]];
+      m[1].setAttribute('data-ok', reg ? 'true' : 'false');
+      m[2].textContent = reg ? 'Feito' : 'Ainda não';
+      m[3].textContent = textoMeta(reg);
+    });
+    const ok = desafioCompleto(estado.desafio);
+    el.conclusao.hidden = !ok;
+    el.conclusao.textContent = ok ? textoConclusao(estado.desafio) : '';
+  }
+
+  /* ---------- atualização geral ---------- */
+  function atualizar(confirmar) {
+    const f = estado.f;
+    const d = estado.d;
+    const h = alturaArredondada(d, f);
+    const id = classificarPlano(h);
+    const p = PLANOS[id];
+    const classe = CLASSES_OBJETIVA[classeObjetiva(f)];
+
+    el.valorFocal.textContent = f + ' mm';
+    el.valorDist.textContent = fmtDistancia(d);
+    el.focal.setAttribute('aria-valuetext', f + ' mm, ' + classe.nome.toLowerCase());
+    el.dist.setAttribute('aria-valuetext', fmtDistancia(d));
+    el.classeFocal.textContent = '';
+    const forte = document.createElement('strong');
+    forte.textContent = classe.nome;
+    el.classeFocal.appendChild(forte);
+    el.classeFocal.appendChild(document.createTextNode(' · ' + classe.faixa));
+
+    controles.f.botoes.forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-valor')) === f ? 'true' : 'false'); });
+    controles.d.botoes.forEach(function (b) { b.setAttribute('aria-pressed', Math.abs(Number(b.getAttribute('data-valor')) - d) < 1e-9 ? 'true' : 'false'); });
+
+    el.resPlano.textContent = p.titulo;
+    el.resPlanoDesc.textContent = p.desc;
+    el.resAh.textContent = fmtGraus(anguloHorizontal(f));
+    el.resAv.textContent = fmtGraus(anguloVertical(f));
+    el.resAltura.textContent = fmtMetros(h);
+    el.resLargura.textContent = fmtMetros(larguraArredondada(d, f));
+    el.frase.textContent = fraseFeedback(f, d);
+    if (id !== estado.planoAnunciado) {
+      el.anuncio.textContent = p.titulo;
+      estado.planoAnunciado = id;
+    }
+
+    desenharVisor();
+    desenharPlanta();
+    if (!el.explicacao.hidden) preencherExplicacao();
+    if (confirmar) estado.desafio = avaliarDesafio(estado.desafio, f, d);
+    mostrarDesafio();
+  }
+
+  /* ---------- montagem dos controles ---------- */
+  Object.keys(controles).forEach(function (chave) {
+    const c = controles[chave];
+    c.marcas.forEach(function (v, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'marca';
+      b.style.setProperty('--p', String(i / (c.marcas.length - 1)));
+      b.textContent = c.rotulo(v);
+      b.setAttribute('aria-label', c.nome(v));
+      b.setAttribute('data-valor', String(v));
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { definir(chave, v, true); });
+      c.caixa.appendChild(b);
+      c.botoes.push(b);
+    });
+    c.input.addEventListener('input', function () {
+      estado[chave] = valorDaPosicao(Number(c.input.value), c.marcas, c.casas);
+      atualizar(false);
+    });
+    c.input.addEventListener('change', function () {
+      estado[chave] = valorDaPosicao(Number(c.input.value), c.marcas, c.casas);
+      atualizar(true);
+    });
+    c.input.addEventListener('keydown', function (e) {
+      const v = estado[chave];
+      let novo;
+      switch (e.key) {
+        case 'ArrowRight': case 'ArrowUp': novo = c.passo(v, 1); break;
+        case 'ArrowLeft': case 'ArrowDown': novo = c.passo(v, -1); break;
+        case 'PageUp': novo = marcaVizinha(v, c.marcas, 1); break;
+        case 'PageDown': novo = marcaVizinha(v, c.marcas, -1); break;
+        case 'Home': novo = c.marcas[0]; break;
+        case 'End': novo = c.marcas[c.marcas.length - 1]; break;
+        default: return;
+      }
+      e.preventDefault();
+      definir(chave, novo, true);
+    });
+  });
+
+  el.fMenos.addEventListener('click', function () { definir('f', passoFocal(estado.f, -1), true); });
+  el.fMais.addEventListener('click', function () { definir('f', passoFocal(estado.f, 1), true); });
+  el.dMenos.addEventListener('click', function () { definir('d', passoDist(estado.d, -1), true); });
+  el.dMais.addEventListener('click', function () { definir('d', passoDist(estado.d, 1), true); });
+
+  el.btnExplicar.addEventListener('click', function () {
+    const abrir = el.explicacao.hidden;
+    el.explicacao.hidden = !abrir;
+    el.btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    el.btnExplicar.textContent = abrir ? 'Ocultar explicação' : 'Explicar';
+    if (abrir) {
+      preencherExplicacao();
+      try { el.explicacao.scrollIntoView({ block: 'nearest' }); } catch (err) { /* opcional */ }
+    }
+  });
+
+  el.btnReiniciar.addEventListener('click', function () {
+    estado.f = VALORES_INICIAIS.f;
+    estado.d = VALORES_INICIAIS.d;
+    estado.desafio = desafioVazio();
+    el.explicacao.hidden = true;
+    el.btnExplicar.setAttribute('aria-expanded', 'false');
+    el.btnExplicar.textContent = 'Explicar';
+    el.resposta.hidden = true;
+    el.btnResposta.setAttribute('aria-expanded', 'false');
+    el.btnResposta.textContent = 'Mostrar resposta';
+    sincronizarControles();
+    atualizar(false);
+  });
+
+  el.btnResposta.addEventListener('click', function () {
+    const abrir = el.resposta.hidden;
+    el.resposta.hidden = !abrir;
+    el.btnResposta.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    el.btnResposta.textContent = abrir ? 'Ocultar resposta' : 'Mostrar resposta';
+  });
+
+  function irPara(alvo) {
+    estado.f = alvo.f;
+    estado.d = alvo.d;
+    sincronizarControles();
+    atualizar(true);
+  }
+  el.ir50.addEventListener('click', function () { irPara(RESPOSTA_DESAFIO[0]); });
+  el.ir200.addEventListener('click', function () { irPara(RESPOSTA_DESAFIO[1]); });
+
+  /* ---------- redesenho quando o tamanho muda ---------- */
+  let larguras = { v: -1, p: -1 };
+  function redesenharSeMudou() {
+    const v = el.visorCaixa.clientWidth;
+    const p = el.plantaCaixa.clientWidth;
+    if (v !== larguras.v || p !== larguras.p) {
+      larguras = { v: v, p: p };
+      desenharVisor();
+      desenharPlanta();
+    }
+  }
+  if (typeof window.ResizeObserver === 'function') {
+    const ro = new window.ResizeObserver(redesenharSeMudou);
+    ro.observe(el.visorCaixa);
+    ro.observe(el.plantaCaixa);
+  }
+  window.addEventListener('resize', redesenharSeMudou);
+
+  sincronizarControles();
+  atualizar(false);
+  larguras = { v: el.visorCaixa.clientWidth, p: el.plantaCaixa.clientWidth };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do tempo da psicologia</title>
+<meta name="description" content="Linha do tempo clicável com 12 marcos da psicologia científica e da regulamentação da profissão no Brasil, com filtro por abordagem, desafio de ordenação e perguntas.">
+<style>
+/* Identidade: exposição de museu.
+   Faixa berinjela no cabeçalho, painéis cinza-marfim, serifa clássica; eventos como placas de exposição. */
+:root {
+  color-scheme: light;
+  --bg: #f5f4f2;
+  --sup: #ebeae6;
+  --sup-2: #e1dfda;
+  --tinta: #1f1a1f;
+  --tinta-2: #433d44;
+  --tinta-3: #5f5860;
+  --linha: #d9d6d0;
+  --linha-forte: #8c8590;
+  --placa-borda: #8f8893;
+  --eixo: #5a2756;
+  --acento: #5a2756;
+  --acento-tinta: #ffffff;
+  --acento-suave: #ece2eb;
+  --ok: #1c6a37;
+  --nao: #8a4600;
+  --banda: #3b1838;
+  --banda-2: #4c2148;
+  --banda-tinta: #f5f0f4;
+  --banda-tinta-2: #d9c9d6;
+  --sombra-placa: 0 1px 0 rgba(40, 20, 40, 0.10), 0 3px 8px -4px rgba(40, 20, 40, 0.25);
+  --c-experimental: #2f5f9e;
+  --c-funcionalismo: #b3521c;
+  --c-psicanalise: #17765a;
+  --c-avaliacao: #8a6500;
+  --c-gestalt: #b03a6c;
+  --c-behaviorismo: #3f7a1c;
+  --c-humanismo: #5a45b5;
+  --c-cognitivismo: #b33430;
+  --c-profissao: #4c4748;
+  --serif: Baskerville, "Libre Baskerville", "Baskerville Old Face", "Hoefler Text", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141016;
+    --sup: #221d24;
+    --sup-2: #2d2630;
+    --tinta: #efeaee;
+    --tinta-2: #d3cad2;
+    --tinta-3: #ada2ac;
+    --linha: #362f38;
+    --linha-forte: #6f6572;
+    --placa-borda: #6f6572;
+    --eixo: #b98bb4;
+    --acento: #dcaad6;
+    --acento-tinta: #241024;
+    --acento-suave: #2f2232;
+    --ok: #82cf97;
+    --nao: #e9ab63;
+    --banda: #2a1128;
+    --banda-2: #3a1a37;
+    --banda-tinta: #f3edf2;
+    --banda-tinta-2: #d4c1d0;
+    --sombra-placa: 0 1px 0 rgba(0, 0, 0, 0.5), 0 3px 8px -4px rgba(0, 0, 0, 0.6);
+    --c-experimental: #6f9fe0;
+    --c-funcionalismo: #e5864d;
+    --c-psicanalise: #3fbf91;
+    --c-avaliacao: #d3a72e;
+    --c-gestalt: #e57aa5;
+    --c-behaviorismo: #7dbd4e;
+    --c-humanismo: #9d8cec;
+    --c-cognitivismo: #ee716b;
+    --c-profissao: #c2bcbf;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141016;
+  --sup: #221d24;
+  --sup-2: #2d2630;
+  --tinta: #efeaee;
+  --tinta-2: #d3cad2;
+  --tinta-3: #ada2ac;
+  --linha: #362f38;
+  --linha-forte: #6f6572;
+  --placa-borda: #6f6572;
+  --eixo: #b98bb4;
+  --acento: #dcaad6;
+  --acento-tinta: #241024;
+  --acento-suave: #2f2232;
+  --ok: #82cf97;
+  --nao: #e9ab63;
+  --banda: #2a1128;
+  --banda-2: #3a1a37;
+  --banda-tinta: #f3edf2;
+  --banda-tinta-2: #d4c1d0;
+  --sombra-placa: 0 1px 0 rgba(0, 0, 0, 0.5), 0 3px 8px -4px rgba(0, 0, 0, 0.6);
+  --c-experimental: #6f9fe0;
+  --c-funcionalismo: #e5864d;
+  --c-psicanalise: #3fbf91;
+  --c-avaliacao: #d3a72e;
+  --c-gestalt: #e57aa5;
+  --c-behaviorismo: #7dbd4e;
+  --c-humanismo: #9d8cec;
+  --c-cognitivismo: #ee716b;
+  --c-profissao: #c2bcbf;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.65;
+}
+a { color: var(--acento); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* faixa berinjela de borda a borda: nav + título da exposição */
+nav.voltar {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 16px 2px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  background: var(--banda);
+  box-shadow: 0 0 0 100vmax var(--banda);
+  clip-path: inset(0 -100vmax -1px);
+}
+nav.voltar a { color: var(--banda-tinta-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; letter-spacing: 0.02em; }
+nav.voltar a:hover { color: var(--banda-tinta); text-decoration: underline; }
+nav.voltar a:focus-visible { outline-color: var(--banda-tinta); }
+
+.pagina { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+
+.cabecalho {
+  padding: 26px 0 40px;
+  background: var(--banda);
+  color: var(--banda-tinta);
+  box-shadow: 0 0 0 100vmax var(--banda);
+  clip-path: inset(0 -100vmax);
+}
+h1 {
+  font-size: clamp(2.2rem, 1.4rem + 3.6vw, 3.6rem);
+  line-height: 1.04;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  max-width: 16ch;
+}
+.disciplina {
+  margin: 16px 0 0;
+  font-size: 1.05rem;
+  color: var(--banda-tinta-2);
+  font-variant: small-caps;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+.intro { margin: 18px 0 0; color: var(--banda-tinta-2); max-width: 62ch; font-size: 1.05rem; }
+
+.bloco { padding: 36px 0 8px; border-top: 1px solid var(--linha); margin-top: 28px; }
+.bloco:first-of-type { border-top: 0; margin-top: 4px; }
+h2 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 16px; font-weight: 400; letter-spacing: -0.005em; }
+h3 { font-size: 1.15rem; line-height: 1.35; margin: 0 0 8px; font-weight: 700; }
+p { margin: 0 0 12px; }
+
+.botao {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--linha-forte);
+  background: transparent;
+  color: var(--tinta);
+  border-radius: 1px;
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.botao:hover { background: var(--sup); border-color: var(--acento); }
+.botao[aria-expanded="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.botao.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); font-weight: 600; }
+.botao.primario:hover { filter: brightness(1.12); }
+.botao:disabled, .botao[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+/* ---------- barra superior ---------- */
+.barra-ferramentas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 20px; margin-bottom: 8px;
+}
+.progresso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.contador { margin: 0; font-family: var(--sans); font-size: 0.92rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.trilho { width: 140px; height: 4px; border-radius: 0; background: var(--linha); overflow: hidden; }
+.trilho span { display: block; height: 100%; width: 0; background: var(--acento); transition: width .25s ease; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.explicar { margin: 14px 0 18px; padding: 16px 20px; background: var(--sup); border-top: 3px solid var(--acento); max-width: 75ch; }
+.explicar h3 { font-style: italic; font-weight: 400; font-size: 1.2rem; }
+.explicar p { color: var(--tinta-2); margin: 0; }
+
+.link-desafio { display: inline-block; margin: 4px 0 8px; padding: 8px 0; font-family: var(--sans); font-weight: 600; }
+
+/* ---------- legenda e filtros ---------- */
+.legenda { margin: 18px 0 4px; }
+.legenda-titulo { font-family: var(--sans); font-size: 0.82rem; color: var(--tinta-3); margin: 0 0 8px; letter-spacing: 0.02em; }
+.filtros { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.filtro {
+  min-height: 40px; padding: 6px 12px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--placa-borda); border-radius: 1px;
+  background: var(--sup); color: var(--tinta);
+  font: inherit; font-family: var(--sans); font-size: 0.85rem; cursor: pointer;
+}
+.filtro:hover { background: var(--sup-2); }
+.filtro[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); background: var(--acento-suave); font-weight: 600; }
+.filtro .qtd { color: var(--tinta-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.sw {
+  display: inline-block; flex: none;
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--cor); background: var(--cor);
+}
+.sw.quadrado { border-radius: 1px; }
+
+/* ---------- linha do tempo: vertical (celular, padrão) ---------- */
+.tl { position: relative; margin: 22px 0 24px; --pad: 28px; height: calc(770px + 2 * var(--pad)); }
+.tl-eixo { position: absolute; top: var(--pad); bottom: var(--pad); left: calc(50% + 19px); width: 2px; background: var(--eixo); border-radius: 0; }
+.tl-decada { position: absolute; left: 0; right: 0; height: 0; top: calc(var(--pad) + var(--p) * (100% - 2 * var(--pad))); }
+.tl-decada::before { content: ""; position: absolute; left: 42px; right: 0; top: 0; border-top: 1px dotted var(--linha-forte); opacity: 0.55; }
+.tl-decada-rotulo {
+  position: absolute; left: 0; top: -0.75em; width: 38px;
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.8rem; line-height: 1.5; color: var(--tinta-3); font-variant-numeric: tabular-nums;
+}
+.tl-marcadores { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.tl-item { position: absolute; left: 0; right: 0; height: 0; top: calc(var(--pad) + var(--p) * (100% - 2 * var(--pad))); transition: opacity .2s ease; }
+.tl-item.apagado { opacity: 0.2; }
+.tl-ponto {
+  position: absolute; left: calc(50% + 20px); top: 0;
+  width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  border-radius: 50%; background: var(--cor); box-shadow: 0 0 0 2px var(--bg); z-index: 2;
+}
+.tl-item[data-grupo="profissao"] .tl-ponto { border-radius: 1px; }
+.tl-haste { position: absolute; top: -1px; height: 2px; width: 14px; background: var(--cor); z-index: 1; }
+.tl-item[data-lado="e"] .tl-haste { left: calc(50% + 6px); }
+.tl-item[data-lado="d"] .tl-haste { left: calc(50% + 20px); }
+
+/* marcador como placa de exposição */
+.marcador {
+  position: absolute; top: 0; transform: translateY(-50%); z-index: 3;
+  width: calc(50% - 36px); min-height: 46px;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 4px 10px; gap: 1px;
+  border: 1px solid var(--placa-borda); border-radius: 1px;
+  background: var(--sup); color: var(--tinta);
+  box-shadow: var(--sombra-placa);
+  font: inherit; line-height: 1.2; text-align: left; cursor: pointer;
+  white-space: nowrap; overflow: hidden;
+}
+.tl-item[data-lado="e"] .marcador { left: 42px; }
+.tl-item[data-lado="d"] .marcador { left: calc(50% + 34px); }
+.marcador:hover:not(:disabled) { background: var(--sup-2); }
+.marcador[aria-pressed="true"] { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento), var(--sombra-placa); background: var(--acento-suave); }
+.marcador:disabled { cursor: default; }
+.m-linha1 { display: inline-flex; align-items: center; gap: 6px; }
+.m-ano { font-family: var(--serif); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums lining-nums; }
+.m-nome { font-family: var(--sans); font-size: 0.74rem; color: var(--tinta-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.01em; }
+.marcador .sw { width: 11px; height: 11px; background: transparent; }
+.marcador.visto .sw { background: var(--cor); }
+
+/* ---------- linha do tempo: horizontal (computador) ---------- */
+@media (min-width: 860px) {
+  .tl { --pad: 24px; --eixo-y: 142px; height: 308px; }
+  .tl .tl-eixo { top: calc(var(--eixo-y) - 1px); bottom: auto; left: var(--pad); right: var(--pad); width: auto; height: 2px; }
+  .tl .tl-decada { top: 0; bottom: 0; height: auto; right: auto; width: 0; left: calc(var(--pad) + var(--p) * (100% - 2 * var(--pad))); }
+  .tl .tl-decada::before { left: 0; right: auto; top: 0; bottom: 26px; border-top: 0; border-left: 1px dotted var(--linha-forte); }
+  .tl .tl-decada-rotulo { top: auto; bottom: 0; left: 0; width: auto; transform: translateX(-50%); }
+  .tl .tl-item { top: 0; bottom: 0; height: auto; right: auto; width: 0; left: calc(var(--pad) + var(--p) * (100% - 2 * var(--pad))); }
+  .tl .tl-item .tl-ponto { left: 0; top: var(--eixo-y); }
+  .tl .tl-item .tl-haste { left: -1px; width: 2px; }
+  .tl .tl-item[data-faixa="u2"] .tl-haste { top: 58px; height: 84px; }
+  .tl .tl-item[data-faixa="u1"] .tl-haste { top: 120px; height: 22px; }
+  .tl .tl-item[data-faixa="d1"] .tl-haste { top: 142px; height: 22px; }
+  .tl .tl-item[data-faixa="d2"] .tl-haste { top: 142px; height: 84px; }
+  .tl .tl-item .marcador { left: 0; width: auto; transform: translateX(-50%); align-items: center; text-align: center; }
+  .tl .tl-item[data-faixa="u2"] .marcador { top: 12px; }
+  .tl .tl-item[data-faixa="u1"] .marcador { top: 74px; }
+  .tl .tl-item[data-faixa="d1"] .marcador { top: 164px; }
+  .tl .tl-item[data-faixa="d2"] .marcador { top: 226px; }
+}
+
+/* ---------- cartão do evento: etiqueta de parede ---------- */
+.cartao {
+  background: var(--sup); border: 1px solid var(--placa-borda); border-top: 4px solid var(--acento); border-radius: 1px;
+  padding: 22px 26px 16px; max-width: 760px;
+  box-shadow: var(--sombra-placa);
+}
+.cartao-vazio { color: var(--tinta-3); margin: 0 0 8px; font-style: italic; }
+.cartao-ano { font-size: 2.8rem; font-weight: 400; line-height: 1; margin: 0 0 16px; font-variant-numeric: lining-nums; letter-spacing: -0.01em; }
+.cartao-abordagem { display: flex; align-items: center; gap: 8px; }
+.cartao-dados { margin: 0 0 16px; display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; }
+.cartao-dados dt { color: var(--tinta-3); font-family: var(--sans); font-size: 0.8rem; padding-top: 3px; letter-spacing: 0.02em; }
+.cartao-dados dd { margin: 0; }
+.cartao h4 { font-size: 1rem; font-style: italic; font-weight: 400; margin: 0 0 4px; color: var(--tinta-2); }
+.cartao-importa { margin: 0 0 16px; color: var(--tinta); max-width: 64ch; }
+.cartao-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--placa-borda); padding-top: 14px; }
+.cartao-nav .link-linha { margin-left: auto; font-family: var(--sans); font-size: 0.9rem; padding: 10px 0; }
+@media (min-width: 860px) { .cartao-nav .link-linha { display: none; } }
+@media (max-width: 480px) {
+  .cartao { padding: 18px 14px 12px; }
+  .cartao-dados { grid-template-columns: 1fr; gap: 0; }
+  .cartao-dados dd { margin-bottom: 8px; }
+}
+
+/* ---------- desafio de ordenação ---------- */
+.bloqueio { color: var(--tinta-3); font-style: italic; }
+.instrucao { color: var(--tinta-2); max-width: 70ch; }
+.extremo { font-family: var(--sans); font-size: 0.8rem; color: var(--tinta-3); margin: 0 0 6px; letter-spacing: 0.02em; }
+.lista-ordem { list-style: none; margin: 0 0 6px; padding: 0; max-width: 720px; }
+.ordem-item {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: stretch; gap: 0 6px;
+  background: var(--sup); border: 1px solid var(--placa-borda); border-radius: 1px;
+  box-shadow: var(--sombra-placa);
+  margin-bottom: 10px; padding: 4px 4px 4px 0; position: relative;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.ordem-item.arrastando { z-index: 5; box-shadow: 0 10px 24px -6px rgba(40, 20, 40, .35); border-color: var(--acento); }
+.ordem-item.selecionado { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+.ordem-item.ok { border-left: 4px solid var(--ok); }
+.ordem-item.nao { border-left: 4px solid var(--nao); }
+.alca {
+  touch-action: none; cursor: grab; align-self: stretch; min-height: 44px; margin: 0;
+  padding: 10px 8px 10px 12px; background-clip: content-box; background-origin: content-box;
+  background-image: radial-gradient(circle, var(--tinta-3) 1.4px, transparent 1.6px);
+  background-size: 7px 7px; background-position: center; background-repeat: repeat;
+  opacity: .75;
+}
+.arrastando .alca { cursor: grabbing; }
+.ordem-corpo {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%;
+  border: 0; background: transparent; color: var(--tinta); font: inherit; text-align: left;
+  padding: 6px 4px; cursor: pointer; border-radius: 1px;
+}
+.ordem-corpo:hover { background: var(--sup-2); }
+.ordem-pos { flex: none; font-weight: 700; color: var(--acento); font-variant-numeric: tabular-nums lining-nums; min-width: 1.2em; }
+.ordem-setas { display: flex; gap: 4px; align-items: center; }
+.seta {
+  width: 40px; height: 40px; border: 1px solid var(--linha-forte); border-radius: 1px;
+  background: transparent; color: var(--tinta); font: inherit; font-family: var(--sans); font-size: 1.05rem; cursor: pointer;
+}
+.seta:hover:not(:disabled) { background: var(--sup-2); border-color: var(--acento); }
+.seta:disabled { opacity: .35; cursor: default; }
+.ordem-status { grid-column: 2 / 4; margin: 0 4px 6px 4px; font-size: 0.92rem; }
+.ordem-status .rotulo { font-weight: 700; }
+.ordem-item.ok .rotulo { color: var(--ok); }
+.ordem-item.nao .rotulo { color: var(--nao); }
+.resumo { margin-top: 10px; font-weight: 700; }
+
+/* ---------- perguntas ---------- */
+.pergunta { border: 0; margin: 0 0 28px; padding: 0; max-width: 760px; }
+.pergunta legend { font-weight: 700; padding: 0; margin-bottom: 12px; font-size: 1.05rem; }
+.opcoes { display: grid; gap: 8px; }
+.opcao {
+  min-height: 44px; padding: 10px 16px; text-align: left;
+  border: 1px solid var(--placa-borda); border-radius: 1px; background: var(--sup); color: var(--tinta);
+  font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.opcao:hover:not([aria-disabled="true"]) { background: var(--sup-2); border-color: var(--acento); }
+.opcao[aria-disabled="true"] { cursor: default; }
+.opcao.escolhida { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
+.opcao.certa { border-left: 4px solid var(--ok); }
+.opcao.errada { border-left: 4px solid var(--nao); }
+.opcao .marca { font-family: var(--sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.01em; }
+.opcao.certa .marca { color: var(--ok); }
+.opcao.errada .marca { color: var(--nao); }
+.retorno { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--acento); }
+.retorno .rotulo { font-weight: 700; margin: 0 0 4px; }
+.retorno .rotulo.ok { color: var(--ok); }
+.retorno .rotulo.nao { color: var(--nao); }
+.retorno p { color: var(--tinta-2); margin: 0 0 6px; }
+.placar { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main class="pagina">
+
+<header class="cabecalho">
+  <h1>Linha do tempo da psicologia</h1>
+  <p class="disciplina">História da Psicologia · Psicologia</p>
+  <p class="intro">Clique ou toque nos marcadores para abrir cada marco da psicologia científica e da regulamentação da profissão no Brasil. Os botões de abordagem servem de legenda e de filtro. Ao explorar os 12 eventos, você libera um desafio de ordenação e três perguntas.</p>
+</header>
+
+<section class="bloco" aria-labelledby="t-linha">
+  <h2 id="t-linha">Marcos de 1870 a 1980</h2>
+
+  <div class="barra-ferramentas">
+    <div class="progresso">
+      <p id="contador" class="contador" aria-live="polite">Eventos explorados: 0 de 12</p>
+      <div class="trilho" aria-hidden="true"><span id="barra"></span></div>
+    </div>
+    <div class="acoes">
+      <button type="button" class="botao" id="btn-explicar" aria-expanded="false" aria-controls="painel-explicar">Explicar</button>
+      <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+    </div>
+  </div>
+
+  <div id="painel-explicar" class="explicar" hidden>
+    <h3>Por que 1879 é um marco convencional</h3>
+    <p id="texto-explicar"></p>
+  </div>
+
+  <a href="#desafio" id="link-desafio" class="link-desafio" hidden>Desafio liberado: ir para a ordenação</a>
+
+  <div class="legenda" role="group" aria-labelledby="legenda-titulo">
+    <p id="legenda-titulo" class="legenda-titulo">Abordagens (legenda e filtro)</p>
+    <div id="filtros" class="filtros"></div>
+  </div>
+
+  <div id="linha" class="tl"></div>
+
+  <article id="cartao" class="cartao" aria-label="Cartão do evento selecionado">
+    <div id="cartao-conteudo" aria-live="polite"></div>
+    <div class="cartao-nav">
+      <button type="button" class="botao" id="btn-anterior">← Anterior</button>
+      <button type="button" class="botao" id="btn-proximo">Próximo →</button>
+      <a href="#linha" class="link-linha">Voltar à linha do tempo</a>
+    </div>
+  </article>
+</section>
+
+<section class="bloco" id="desafio" aria-labelledby="t-desafio" tabindex="-1">
+  <h2 id="t-desafio">Desafio: ordem cronológica</h2>
+  <p id="desafio-bloqueio" class="bloqueio">Explore os 12 eventos da linha do tempo para liberar este desafio.</p>
+  <div id="desafio-conteudo" hidden>
+    <p class="instrucao">Arraste os 5 cartões sorteados até ficarem do mais antigo (no alto) para o mais recente (embaixo). No celular, arraste pela alça pontilhada, ou toque em um cartão e depois em outro para trocá-los de lugar. Pelo teclado, use os botões ↑ e ↓. Depois, toque em Corrigir.</p>
+    <p class="extremo">Mais antigo</p>
+    <ol id="lista-ordem" class="lista-ordem" aria-label="Cartões para ordenar"></ol>
+    <p class="extremo">Mais recente</p>
+    <div class="acoes">
+      <button type="button" class="botao primario" id="btn-corrigir">Corrigir</button>
+      <button type="button" class="botao" id="btn-revelar" hidden>Mostrar ordem correta</button>
+      <button type="button" class="botao" id="btn-sortear">Sortear outros 5</button>
+    </div>
+    <p id="desafio-resumo" class="resumo" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="bloco" id="perguntas" aria-labelledby="t-perguntas">
+  <h2 id="t-perguntas">Perguntas</h2>
+  <p id="perguntas-bloqueio" class="bloqueio">Coloque os 5 cartões do desafio na ordem certa (ou peça para ver a ordem correta) para liberar as três perguntas.</p>
+  <div id="perguntas-conteudo" hidden>
+    <div id="lista-perguntas"></div>
+    <p id="placar" class="placar" aria-live="polite"></p>
+    <button type="button" class="botao" id="btn-refazer">Refazer perguntas</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ======================================================================
+// <<<PURO-INICIO>>>  Bloco puro: dados e lógica, sem acesso ao DOM.
+// ======================================================================
+var ANO_INICIO = 1870;
+var ANO_FIM = 1980;
+
+// Abordagens na ordem em que aparecem na linha do tempo.
+// As cores são atribuídas no CSS (--c-<id>); "profissao" usa cor neutra e forma quadrada.
+var GRUPOS = [
+  { id: 'experimental',  nome: 'Psicologia experimental', forma: 'circulo' },
+  { id: 'funcionalismo', nome: 'Funcionalismo',           forma: 'circulo' },
+  { id: 'psicanalise',   nome: 'Psicanálise',             forma: 'circulo' },
+  { id: 'avaliacao',     nome: 'Avaliação psicológica',   forma: 'circulo' },
+  { id: 'gestalt',       nome: 'Gestalt',                 forma: 'circulo' },
+  { id: 'behaviorismo',  nome: 'Behaviorismo',            forma: 'circulo' },
+  { id: 'humanismo',     nome: 'Humanismo',               forma: 'circulo' },
+  { id: 'profissao',     nome: 'Profissão no Brasil',     forma: 'quadrado' },
+  { id: 'cognitivismo',  nome: 'Cognitivismo',            forma: 'circulo' }
+];
+
+// Os 12 eventos do prompt (somente estes).
+// faixaH: faixa no modo horizontal (u2/u1 acima do eixo, d1/d2 abaixo).
+// ladoV: lado no modo vertical (e = esquerda, d = direita).
+var EVENTOS = [
+  {
+    id: 'wundt', ano: 1879, data: null,
+    pessoa: 'Wilhelm Wundt', curto: 'Wundt',
+    evento: 'Funda o laboratório de psicologia experimental em Leipzig',
+    nota: 'Marco convencional da psicologia científica.',
+    rotulo: 'Abordagem', abordagem: 'Psicologia experimental', grupo: 'experimental',
+    desafio: 'Wundt funda o laboratório de psicologia experimental em Leipzig',
+    importa: [
+      'Ao reunir em um laboratório o estudo experimental da sensação, da percepção, da atenção e do tempo de reação, Wundt deu à psicologia métodos e um lugar próprios, distintos da filosofia.',
+      'Pesquisadores de vários países se formaram ali e levaram o modelo de laboratório para outras universidades, o que espalhou a psicologia experimental.'
+    ],
+    faixaH: 'u2', ladoV: 'e'
+  },
+  {
+    id: 'ebbinghaus', ano: 1885, data: null,
+    pessoa: 'Hermann Ebbinghaus', curto: 'Ebbinghaus',
+    evento: 'Publica “Sobre a memória”',
+    nota: 'Obra que apresenta a curva do esquecimento.',
+    rotulo: 'Abordagem', abordagem: 'Psicologia experimental', grupo: 'experimental',
+    desafio: 'Ebbinghaus publica “Sobre a memória” (curva do esquecimento)',
+    importa: [
+      'Ebbinghaus mostrou que a memória, um processo mental superior, podia ser medida experimentalmente, usando listas de sílabas sem sentido e a si mesmo como participante.',
+      'A curva do esquecimento, que mostra uma perda rápida logo após a aprendizagem e mais lenta depois, ainda é referência em pesquisas sobre estudo e retenção.'
+    ],
+    faixaH: 'd1', ladoV: 'd'
+  },
+  {
+    id: 'james', ano: 1890, data: null,
+    pessoa: 'William James', curto: 'James',
+    evento: 'Publica “Princípios de Psicologia”',
+    nota: null,
+    rotulo: 'Abordagem', abordagem: 'Funcionalismo (precursor)', grupo: 'funcionalismo',
+    desafio: 'William James publica “Princípios de Psicologia”',
+    importa: [
+      'James descreveu a consciência como um fluxo contínuo e perguntou para que servem os processos mentais na adaptação do organismo ao ambiente.',
+      'Essa ênfase na função da mente, mais do que na sua estrutura, fez da obra uma precursora do funcionalismo norte-americano.'
+    ],
+    faixaH: 'u1', ladoV: 'e'
+  },
+  {
+    id: 'freud', ano: 1900, data: null,
+    pessoa: 'Sigmund Freud', curto: 'Freud',
+    evento: 'Publica “A interpretação dos sonhos”',
+    nota: 'O livro foi lançado no fim de 1899, com data de 1900.',
+    rotulo: 'Abordagem', abordagem: 'Psicanálise', grupo: 'psicanalise',
+    desafio: 'Freud publica “A interpretação dos sonhos”',
+    importa: [
+      'Freud propôs que os sonhos têm sentido e podem ser interpretados como realização disfarçada de desejos, o que colocou o inconsciente no centro da explicação psicológica.',
+      'O livro é considerado a obra fundadora da psicanálise, uma abordagem que nasceu da clínica, e não do laboratório.'
+    ],
+    faixaH: 'd2', ladoV: 'd'
+  },
+  {
+    id: 'binet', ano: 1905, data: null,
+    pessoa: 'Alfred Binet e Théodore Simon', curto: 'Binet e Simon',
+    evento: 'Publicam a primeira escala de inteligência',
+    nota: null,
+    rotulo: 'Abordagem', abordagem: 'Avaliação psicológica', grupo: 'avaliacao',
+    desafio: 'Binet e Simon publicam a primeira escala de inteligência',
+    importa: [
+      'A escala foi criada para identificar crianças das escolas francesas que precisavam de apoio educacional, por meio de tarefas de dificuldade crescente.',
+      'Ela inaugurou a testagem de inteligência e está na origem dos instrumentos usados até hoje na avaliação psicológica.'
+    ],
+    faixaH: 'u2', ladoV: 'e'
+  },
+  {
+    id: 'wertheimer', ano: 1912, data: null,
+    pessoa: 'Max Wertheimer', curto: 'Wertheimer',
+    evento: 'Publica o estudo do movimento aparente (fenômeno phi)',
+    nota: 'Marco da Gestalt.',
+    rotulo: 'Abordagem', abordagem: 'Gestalt', grupo: 'gestalt',
+    desafio: 'Wertheimer publica o estudo do movimento aparente (fenômeno phi)',
+    importa: [
+      'No fenômeno phi, duas luzes acesas em rápida sucessão são vistas como um único movimento, embora nada se mova: a percepção do todo não se reduz à soma das sensações.',
+      'Essa ideia contestou a decomposição da experiência em elementos simples e tornou-se o ponto de partida da psicologia da Gestalt.'
+    ],
+    faixaH: 'd1', ladoV: 'd'
+  },
+  {
+    id: 'watson', ano: 1913, data: null,
+    pessoa: 'John B. Watson', curto: 'Watson',
+    evento: 'Publica “A psicologia como o behaviorista a vê”',
+    nota: 'Artigo conhecido como manifesto behaviorista.',
+    rotulo: 'Abordagem', abordagem: 'Behaviorismo', grupo: 'behaviorismo',
+    desafio: 'Watson publica “A psicologia como o behaviorista a vê”',
+    importa: [
+      'No artigo, Watson defendeu que a psicologia deveria estudar o comportamento observável, com o objetivo de prevê-lo e controlá-lo.',
+      'Ao rejeitar a introspecção como método, ele se opôs diretamente à psicologia da consciência que predominava até então.'
+    ],
+    faixaH: 'u1', ladoV: 'e'
+  },
+  {
+    id: 'skinner', ano: 1938, data: null,
+    pessoa: 'B. F. Skinner', curto: 'Skinner',
+    evento: 'Publica “O comportamento dos organismos”',
+    nota: null,
+    rotulo: 'Abordagem', abordagem: 'Behaviorismo radical / análise do comportamento', grupo: 'behaviorismo',
+    desafio: 'Skinner publica “O comportamento dos organismos”',
+    importa: [
+      'Skinner apresentou de forma sistemática o comportamento operante, que é selecionado e mantido por suas consequências, como o reforço.',
+      'A obra fundamentou a análise experimental do comportamento, base de uma tradição que depois se estendeu à educação e à clínica.'
+    ],
+    faixaH: 'd2', ladoV: 'd'
+  },
+  {
+    id: 'rogers', ano: 1951, data: null,
+    pessoa: 'Carl Rogers', curto: 'Rogers',
+    evento: 'Publica “Terapia centrada no cliente”',
+    nota: null,
+    rotulo: 'Abordagem', abordagem: 'Humanismo', grupo: 'humanismo',
+    desafio: 'Rogers publica “Terapia centrada no cliente”',
+    importa: [
+      'Rogers sistematizou uma terapia em que o cliente, e não o terapeuta, conduz o processo, apoiada em uma atitude de aceitação e de compreensão empática.',
+      'Com outros autores, ele ajudou a fundar a psicologia humanista, apresentada como alternativa tanto à psicanálise quanto ao behaviorismo.'
+    ],
+    faixaH: 'u1', ladoV: 'e'
+  },
+  {
+    id: 'lei4119', ano: 1962, data: '27/08/1962',
+    pessoa: null, titulo: 'Lei nº 4.119', curto: 'Lei 4.119',
+    evento: 'A Lei nº 4.119, de 27 de agosto, regulamenta a profissão de psicólogo no Brasil',
+    nota: '27 de agosto é o Dia do Psicólogo.',
+    rotulo: 'Categoria', abordagem: 'Profissão no Brasil', grupo: 'profissao',
+    desafio: 'A Lei nº 4.119 regulamenta a profissão de psicólogo no Brasil',
+    importa: [
+      'A lei reconheceu a psicologia como profissão no Brasil, definiu a formação em cursos superiores de psicologia e estabeleceu funções privativas do psicólogo.',
+      'Como a lei é de 27 de agosto, essa data é comemorada como o Dia do Psicólogo.'
+    ],
+    faixaH: 'd1', ladoV: 'd'
+  },
+  {
+    id: 'neisser', ano: 1967, data: null,
+    pessoa: 'Ulric Neisser', curto: 'Neisser',
+    evento: 'Publica “Psicologia Cognitiva”',
+    nota: null,
+    rotulo: 'Abordagem', abordagem: 'Cognitivismo', grupo: 'cognitivismo',
+    desafio: 'Neisser publica “Psicologia Cognitiva”',
+    importa: [
+      'Neisser reuniu pesquisas sobre percepção, atenção, memória e pensamento e definiu a cognição como os processos pelos quais a informação dos sentidos é transformada, armazenada, recuperada e usada.',
+      'O livro deu nome à área e marcou a consolidação do cognitivismo, que voltou a estudar os processos mentais deixados em segundo plano pelo behaviorismo.'
+    ],
+    faixaH: 'u2', ladoV: 'e'
+  },
+  {
+    id: 'lei5766', ano: 1971, data: null,
+    pessoa: null, titulo: 'Lei nº 5.766', curto: 'Lei 5.766',
+    evento: 'A Lei nº 5.766 cria o Conselho Federal e os Conselhos Regionais de Psicologia',
+    nota: null,
+    rotulo: 'Categoria', abordagem: 'Profissão no Brasil', grupo: 'profissao',
+    desafio: 'A Lei nº 5.766 cria o Conselho Federal e os Conselhos Regionais de Psicologia',
+    importa: [
+      'A lei criou o Conselho Federal e os Conselhos Regionais de Psicologia, encarregados de orientar, disciplinar e fiscalizar o exercício da profissão.',
+      'Com eles, a categoria passou a ter registro profissional obrigatório e órgãos próprios para zelar pela ética da profissão.'
+    ],
+    faixaH: 'd2', ladoV: 'd'
+  }
+];
+
+var TEXTO_EXPLICAR = 'A data é uma convenção dos historiadores, e não o momento em que alguém começou a pensar sobre a mente: 1879 é o ano associado ao início das pesquisas no laboratório de Wilhelm Wundt em Leipzig, o primeiro dedicado de forma sistemática à psicologia experimental, e por isso marca a institucionalização da psicologia como ciência de laboratório. Antes dele havia antecedentes na filosofia, que desde a Antiguidade discutia a alma, a percepção e a memória (de Aristóteles a Descartes, Locke e os associacionistas britânicos), e na fisiologia do século XIX, com estudos sobre o sistema nervoso e os órgãos dos sentidos, como os de Helmholtz, e com a psicofísica de Weber e Fechner, que mediu relações entre estímulos físicos e sensações. Por isso, 1879 funciona como um ponto de referência útil, e não como a data exata de nascimento da psicologia.';
+
+var PERGUNTAS = [
+  {
+    enunciado: 'Qual destes marcos aconteceu antes do artigo de Watson, “A psicologia como o behaviorista a vê” (1913)?',
+    opcoes: [
+      { texto: 'Carl Rogers publica “Terapia centrada no cliente”.', evento: 'rogers' },
+      { texto: 'Max Wertheimer publica o estudo do movimento aparente (fenômeno phi).', evento: 'wertheimer' },
+      { texto: 'B. F. Skinner publica “O comportamento dos organismos”.', evento: 'skinner' },
+      { texto: 'Ulric Neisser publica “Psicologia Cognitiva”.', evento: 'neisser' }
+    ],
+    correta: 1,
+    explicacao: 'O estudo de Wertheimer sobre o fenômeno phi é de 1912, um ano antes do artigo de Watson (1913). A Gestalt e o behaviorismo surgiram quase ao mesmo tempo e ambos reagiram à psicologia de base introspectiva da época, por caminhos diferentes: a Gestalt criticou a decomposição da experiência em elementos, e o behaviorismo rejeitou a própria introspecção. Skinner (1938), Rogers (1951) e Neisser (1967) vieram depois.'
+  },
+  {
+    enunciado: 'Por que 27 de agosto é o Dia do Psicólogo no Brasil?',
+    opcoes: [
+      { texto: 'É a data da Lei nº 5.766, que criou o Conselho Federal e os Conselhos Regionais de Psicologia.', evento: 'lei5766' },
+      { texto: 'É o aniversário da fundação do laboratório de Wundt em Leipzig.', evento: 'wundt' },
+      { texto: 'É a data da Lei nº 4.119, de 1962, que regulamentou a profissão de psicólogo no Brasil.', evento: 'lei4119' },
+      { texto: 'É a data de lançamento de “A interpretação dos sonhos”, de Freud.', evento: 'freud' }
+    ],
+    correta: 2,
+    explicacao: 'A Lei nº 4.119, de 27/08/1962, regulamentou a profissão de psicólogo no Brasil, e por isso 27 de agosto é o Dia do Psicólogo. A Lei nº 5.766, de 1971, veio depois e criou o Conselho Federal e os Conselhos Regionais de Psicologia.'
+  },
+  {
+    enunciado: 'Qual par liga corretamente o marco à sua abordagem?',
+    opcoes: [
+      { texto: 'Ulric Neisser, “Psicologia Cognitiva” (1967): cognitivismo.', evento: 'neisser', grupoAfirmado: 'cognitivismo' },
+      { texto: 'Carl Rogers, “Terapia centrada no cliente” (1951): behaviorismo.', evento: 'rogers', grupoAfirmado: 'behaviorismo' },
+      { texto: 'Hermann Ebbinghaus, “Sobre a memória” (1885): psicanálise.', evento: 'ebbinghaus', grupoAfirmado: 'psicanalise' },
+      { texto: 'Alfred Binet e Théodore Simon, primeira escala de inteligência (1905): Gestalt.', evento: 'binet', grupoAfirmado: 'gestalt' }
+    ],
+    correta: 0,
+    explicacao: 'O livro de Neisser deu nome à psicologia cognitiva e marcou a consolidação do cognitivismo. Rogers pertence ao humanismo, Ebbinghaus à psicologia experimental, e a escala de Binet e Simon à avaliação psicológica.'
+  }
+];
+
+var TAMANHO_DESAFIO = 5;
+
+function posicao(ano) {
+  return (ano - ANO_INICIO) / (ANO_FIM - ANO_INICIO);
+}
+
+function decadas() {
+  var r = [];
+  for (var a = ANO_INICIO; a <= ANO_FIM; a += 10) r.push(a);
+  return r;
+}
+
+function eventoPorId(id) {
+  for (var i = 0; i < EVENTOS.length; i++) if (EVENTOS[i].id === id) return EVENTOS[i];
+  return null;
+}
+
+function grupoPorId(id) {
+  for (var i = 0; i < GRUPOS.length; i++) if (GRUPOS[i].id === id) return GRUPOS[i];
+  return null;
+}
+
+function eventosCronologicos() {
+  return EVENTOS.slice().sort(function (a, b) { return a.ano - b.ano; });
+}
+
+function contarPorGrupo(grupo) {
+  return EVENTOS.filter(function (e) { return e.grupo === grupo; }).length;
+}
+
+function textoContador(n) {
+  return 'Eventos explorados: ' + n + ' de ' + EVENTOS.length;
+}
+
+function contarExplorados(mapa) {
+  return EVENTOS.filter(function (e) { return !!mapa[e.id]; }).length;
+}
+
+function desafioLiberado(mapa) {
+  return contarExplorados(mapa) === EVENTOS.length;
+}
+
+function alternarFiltro(filtros, grupo) {
+  if (filtros.indexOf(grupo) >= 0) return filtros.filter(function (g) { return g !== grupo; });
+  return filtros.concat([grupo]);
+}
+
+function eventoVisivel(ev, filtros) {
+  return filtros.length === 0 || filtros.indexOf(ev.grupo) >= 0;
+}
+
+function idsVisiveis(filtros) {
+  return eventosCronologicos().filter(function (e) { return eventoVisivel(e, filtros); })
+    .map(function (e) { return e.id; });
+}
+
+// Próximo (passo = +1) ou anterior (passo = -1) entre os eventos visíveis.
+function vizinho(idAtual, passo, filtros) {
+  var lista = idsVisiveis(filtros);
+  if (lista.length === 0) return null;
+  var i = lista.indexOf(idAtual);
+  if (i < 0) {
+    // evento atual oculto pelo filtro: procura o visível mais próximo na direção pedida
+    var atual = eventoPorId(idAtual);
+    if (!atual) return passo > 0 ? lista[0] : lista[lista.length - 1];
+    var candidatos = lista.filter(function (id) {
+      var a = eventoPorId(id).ano;
+      return passo > 0 ? a > atual.ano : a < atual.ano;
+    });
+    if (!candidatos.length) return null;
+    return passo > 0 ? candidatos[0] : candidatos[candidatos.length - 1];
+  }
+  var j = i + passo;
+  return (j >= 0 && j < lista.length) ? lista[j] : null;
+}
+
+function criarRng(semente) {
+  var s = semente >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function embaralhar(lista, rng) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function ordemCorreta(ids) {
+  return ids.slice().sort(function (a, b) { return eventoPorId(a).ano - eventoPorId(b).ano; });
+}
+
+function estaEmOrdem(ids) {
+  for (var i = 1; i < ids.length; i++) {
+    if (eventoPorId(ids[i - 1]).ano > eventoPorId(ids[i]).ano) return false;
+  }
+  return true;
+}
+
+// Sorteia n eventos entre os 12 e devolve-os embaralhados (nunca já em ordem).
+function sortearDesafio(rng, n) {
+  n = n || TAMANHO_DESAFIO;
+  var ids = embaralhar(EVENTOS.map(function (e) { return e.id; }), rng).slice(0, n);
+  var ordem = embaralhar(ids, rng);
+  var guarda = 0;
+  while (estaEmOrdem(ordem) && guarda < 100) { ordem = embaralhar(ids, rng); guarda++; }
+  if (estaEmOrdem(ordem)) ordem = ordem.slice().reverse();
+  return ordem;
+}
+
+// Correção item a item: compara cada posição com a posição correta.
+function corrigirOrdem(ids) {
+  var certa = ordemCorreta(ids);
+  return ids.map(function (id, i) {
+    var k = certa.indexOf(id);
+    return {
+      id: id,
+      ano: eventoPorId(id).ano,
+      posicao: i,
+      posicaoCorreta: k,
+      correto: k === i,
+      direcao: k < i ? 'subir' : (k > i ? 'descer' : 'ok')
+    };
+  });
+}
+
+function resumoCorrecao(resultado) {
+  var certos = resultado.filter(function (r) { return r.correto; }).length;
+  return { certos: certos, total: resultado.length, todos: certos === resultado.length };
+}
+
+function textoStatus(item) {
+  if (item.correto) return { rotulo: 'Correto', texto: ' · ' + item.ano };
+  if (item.direcao === 'subir') return { rotulo: 'Ainda não', texto: ': fora do lugar. Este evento é mais antigo; suba o cartão.' };
+  return { rotulo: 'Ainda não', texto: ': fora do lugar. Este evento é mais recente; desça o cartão.' };
+}
+
+function moverItem(lista, de, para) {
+  var a = lista.slice();
+  var item = a.splice(de, 1)[0];
+  a.splice(para, 0, item);
+  return a;
+}
+
+function trocarItens(lista, i, j) {
+  var a = lista.slice();
+  var t = a[i]; a[i] = a[j]; a[j] = t;
+  return a;
+}
+
+function avaliarResposta(pergunta, indice) {
+  return { correta: indice === pergunta.correta, indiceCorreto: pergunta.correta };
+}
+
+function contarAcertos(respostas) {
+  var n = 0;
+  for (var i = 0; i < PERGUNTAS.length; i++) {
+    if (respostas[i] !== null && respostas[i] !== undefined && respostas[i] === PERGUNTAS[i].correta) n++;
+  }
+  return n;
+}
+// ======================================================================
+// <<<PURO-FIM>>>
+// ======================================================================
+
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function swHtml(grupo) {
+    var g = grupoPorId(grupo);
+    return '<span class="sw' + (g && g.forma === 'quadrado' ? ' quadrado' : '') + '" aria-hidden="true" style="--cor: var(--c-' + grupo + ')"></span>';
+  }
+  var reduzMovimento = false;
+  try { reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduzMovimento = false; }
+
+  var estado;
+  function estadoInicial() {
+    return {
+      explorados: {},
+      selecionado: null,
+      filtros: [],
+      explicar: false,
+      desafio: { ordem: sortearDesafio(Math.random, TAMANHO_DESAFIO), corrigido: false, revelado: false, tap: null },
+      perguntasLiberadas: false,
+      respostas: PERGUNTAS.map(function () { return null; })
+    };
+  }
+
+  /* ---------------- construção ---------------- */
+  function construirFiltros() {
+    var cont = $('filtros');
+    var html = '<button type="button" class="filtro" data-grupo="">Todas</button>';
+    GRUPOS.forEach(function (g) {
+      html += '<button type="button" class="filtro" data-grupo="' + g.id + '">' + swHtml(g.id) +
+        esc(g.nome) + ' <span class="qtd">(' + contarPorGrupo(g.id) + ')</span></button>';
+    });
+    cont.innerHTML = html;
+  }
+
+  function construirLinha() {
+    var html = '<div class="tl-eixo" aria-hidden="true"></div>';
+    decadas().forEach(function (a) {
+      html += '<div class="tl-decada" aria-hidden="true" style="--p:' + posicao(a) + '"><span class="tl-decada-rotulo">' + a + '</span></div>';
+    });
+    html += '<ol class="tl-marcadores" aria-label="Eventos em ordem cronológica, de 1870 a 1980">';
+    eventosCronologicos().forEach(function (ev) {
+      html += '<li class="tl-item" data-id="' + ev.id + '" data-grupo="' + ev.grupo + '" data-faixa="' + ev.faixaH +
+        '" data-lado="' + ev.ladoV + '" style="--p:' + posicao(ev.ano) + '; --cor: var(--c-' + ev.grupo + ')">' +
+        '<span class="tl-ponto" aria-hidden="true"></span><span class="tl-haste" aria-hidden="true"></span>' +
+        '<button type="button" class="marcador" data-id="' + ev.id + '" aria-pressed="false">' +
+        '<span class="m-linha1">' + swHtml(ev.grupo) + '<span class="m-ano">' + ev.ano + '</span></span>' +
+        '<span class="m-nome">' + esc(ev.curto) + '</span></button></li>';
+    });
+    html += '</ol>';
+    $('linha').innerHTML = html;
+  }
+
+  /* ---------------- renderização ---------------- */
+  function renderContador() {
+    var n = contarExplorados(estado.explorados);
+    $('contador').textContent = textoContador(n);
+    $('barra').style.width = (100 * n / EVENTOS.length) + '%';
+    $('link-desafio').hidden = !desafioLiberado(estado.explorados);
+  }
+
+  function renderFiltros() {
+    var botoes = $('filtros').querySelectorAll('.filtro');
+    Array.prototype.forEach.call(botoes, function (b) {
+      var g = b.getAttribute('data-grupo');
+      var ativo = g === '' ? estado.filtros.length === 0 : estado.filtros.indexOf(g) >= 0;
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+  }
+
+  function renderLinha() {
+    var itens = $('linha').querySelectorAll('.tl-item');
+    Array.prototype.forEach.call(itens, function (li) {
+      var id = li.getAttribute('data-id');
+      var ev = eventoPorId(id);
+      var visivel = eventoVisivel(ev, estado.filtros);
+      var b = li.querySelector('.marcador');
+      li.classList.toggle('apagado', !visivel);
+      b.disabled = !visivel;
+      b.classList.toggle('visto', !!estado.explorados[id]);
+      b.setAttribute('aria-pressed', estado.selecionado === id ? 'true' : 'false');
+      b.setAttribute('aria-label', ev.ano + ', ' + (ev.pessoa || ev.titulo) + ', ' + ev.abordagem +
+        (estado.explorados[id] ? ', já explorado' : '') + (visivel ? '' : ', oculto pelo filtro'));
+    });
+  }
+
+  function renderCartao() {
+    var c = $('cartao-conteudo');
+    var id = estado.selecionado;
+    if (!id) {
+      c.innerHTML = '<p class="cartao-vazio">Escolha um marcador na linha do tempo para abrir o cartão do evento.</p>';
+    } else {
+      var ev = eventoPorId(id);
+      var html = '<h3 class="cartao-ano">' + ev.ano + '</h3>';
+      html += '<dl class="cartao-dados">';
+      if (ev.data) html += '<dt>Data</dt><dd>' + esc(ev.data) + '</dd>';
+      html += '<dt>Pessoa</dt><dd>' + esc(ev.pessoa ? ev.pessoa : 'Não se aplica: é uma lei federal brasileira') + '</dd>';
+      html += '<dt>Obra ou evento</dt><dd>' + esc(ev.evento) + '.' + (ev.nota ? ' ' + esc(ev.nota) : '') + '</dd>';
+      html += '<dt>' + esc(ev.rotulo) + '</dt><dd class="cartao-abordagem">' + swHtml(ev.grupo) + '<span>' + esc(ev.abordagem) + '</span></dd>';
+      html += '</dl>';
+      html += '<h4>Por que importa</h4><p class="cartao-importa">' + esc(ev.importa.join(' ')) + '</p>';
+      c.innerHTML = html;
+    }
+    var ant = id ? vizinho(id, -1, estado.filtros) : null;
+    var prox = id ? vizinho(id, 1, estado.filtros) : idsVisiveis(estado.filtros)[0] || null;
+    $('btn-anterior').disabled = !ant;
+    $('btn-proximo').disabled = !prox;
+    $('btn-proximo').textContent = id ? 'Próximo →' : 'Começar pelo primeiro →';
+  }
+
+  function renderExplicar() {
+    $('painel-explicar').hidden = !estado.explicar;
+    $('btn-explicar').setAttribute('aria-expanded', estado.explicar ? 'true' : 'false');
+    $('btn-explicar').textContent = estado.explicar ? 'Fechar explicação' : 'Explicar';
+  }
+
+  function renderDesafio(focoSel) {
+    var liberado = desafioLiberado(estado.explorados);
+    var faltam = EVENTOS.length - contarExplorados(estado.explorados);
+    $('desafio-bloqueio').hidden = liberado;
+    $('desafio-bloqueio').textContent = 'Explore os 12 eventos da linha do tempo para liberar este desafio. ' +
+      (faltam === 1 ? 'Falta 1 evento.' : 'Faltam ' + faltam + ' eventos.');
+    $('desafio-conteudo').hidden = !liberado;
+    if (!liberado) return;
+
+    var d = estado.desafio;
+    var resultado = d.corrigido ? corrigirOrdem(d.ordem) : null;
+    var html = '';
+    d.ordem.forEach(function (id, i) {
+      var ev = eventoPorId(id);
+      var r = resultado ? resultado[i] : null;
+      var classes = 'ordem-item' + (d.tap === id ? ' selecionado' : '') + (r ? (r.correto ? ' ok' : ' nao') : '');
+      html += '<li class="' + classes + '" data-id="' + id + '">';
+      html += '<span class="alca" aria-hidden="true" title="Arraste para mudar a posição"></span>';
+      html += '<button type="button" class="ordem-corpo" data-id="' + id + '" aria-pressed="' + (d.tap === id ? 'true' : 'false') + '">' +
+        '<span class="ordem-pos">' + (i + 1) + '</span><span class="ordem-texto">' + esc(ev.desafio) + '</span></button>';
+      html += '<span class="ordem-setas">' +
+        '<button type="button" class="seta" data-acao="subir" data-id="' + id + '" aria-label="Subir: ' + esc(ev.desafio) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="seta" data-acao="descer" data-id="' + id + '" aria-label="Descer: ' + esc(ev.desafio) + '"' + (i === d.ordem.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '</span>';
+      if (r) {
+        var st = d.revelado ? { rotulo: 'Ordem correta', texto: ' · ' + r.ano } : textoStatus(r);
+        html += '<p class="ordem-status"><span class="rotulo">' + esc(st.rotulo) + '</span>' + esc(st.texto) + '</p>';
+      }
+      html += '</li>';
+    });
+    var lista = $('lista-ordem');
+    lista.innerHTML = html;
+
+    var resumo = '';
+    if (resultado) {
+      var s = resumoCorrecao(resultado);
+      if (d.revelado) resumo = 'Esta é a ordem correta, do mais antigo para o mais recente. As perguntas foram liberadas abaixo.';
+      else if (s.todos) resumo = 'Os 5 cartões estão na ordem certa. As perguntas foram liberadas abaixo.';
+      else resumo = s.certos + ' de ' + s.total + ' cartões na posição certa. Os marcados com “Ainda não” estão fora do lugar.';
+    }
+    $('desafio-resumo').textContent = resumo;
+    $('btn-revelar').hidden = !(resultado && !resumoCorrecao(resultado).todos && !d.revelado);
+
+    if (focoSel) {
+      var alvo = lista.querySelector(focoSel);
+      if (alvo && !alvo.disabled) alvo.focus();
+      else {
+        var alt = lista.querySelector('.ordem-corpo[data-id="' + (focoSel.match(/data-id="([^"]+)"/) || [])[1] + '"]');
+        if (alt) alt.focus();
+      }
+    }
+  }
+
+  function renderPerguntas() {
+    var liberado = estado.perguntasLiberadas;
+    $('perguntas-bloqueio').hidden = liberado;
+    $('perguntas-conteudo').hidden = !liberado;
+    if (!liberado) return;
+    var html = '';
+    PERGUNTAS.forEach(function (p, qi) {
+      var resp = estado.respostas[qi];
+      var respondida = resp !== null;
+      html += '<fieldset class="pergunta"><legend>' + (qi + 1) + '. ' + esc(p.enunciado) + '</legend><div class="opcoes">';
+      p.opcoes.forEach(function (o, oi) {
+        var cls = 'opcao';
+        var marca = '';
+        if (respondida) {
+          if (oi === resp) cls += ' escolhida';
+          if (oi === p.correta) { cls += ' certa'; marca = oi === resp ? 'Sua resposta · Correto' : 'Resposta correta'; }
+          else if (oi === resp) { cls += ' errada'; marca = 'Sua resposta · Ainda não'; }
+        }
+        html += '<button type="button" class="' + cls + '" data-q="' + qi + '" data-o="' + oi + '"' +
+          (respondida ? ' aria-disabled="true"' : '') + '>' +
+          (marca ? '<span class="marca">' + marca + '</span>' : '') + '<span>' + esc(o.texto) + '</span></button>';
+      });
+      html += '</div>';
+      if (respondida) {
+        var av = avaliarResposta(p, resp);
+        html += '<div class="retorno" aria-live="polite"><p class="rotulo ' + (av.correta ? 'ok' : 'nao') + '">' +
+          (av.correta ? 'Correto' : 'Ainda não') + '</p><p>' + esc(p.explicacao) + '</p></div>';
+      }
+      html += '</fieldset>';
+    });
+    $('lista-perguntas').innerHTML = html;
+    var respondidas = estado.respostas.filter(function (r) { return r !== null; }).length;
+    $('placar').textContent = respondidas === 0 ? '' :
+      'Respondidas: ' + respondidas + ' de ' + PERGUNTAS.length + ' · Acertos: ' + contarAcertos(estado.respostas) + ' de ' + PERGUNTAS.length;
+  }
+
+  function renderTudo() {
+    renderContador();
+    renderFiltros();
+    renderLinha();
+    renderCartao();
+    renderExplicar();
+    renderDesafio();
+    renderPerguntas();
+  }
+
+  /* ---------------- ações ---------------- */
+  function selecionar(id, rolar) {
+    var antes = desafioLiberado(estado.explorados);
+    estado.selecionado = id;
+    estado.explorados[id] = true;
+    renderContador();
+    renderLinha();
+    renderCartao();
+    if (!antes && desafioLiberado(estado.explorados)) { renderDesafio(); renderPerguntas(); }
+    else if (!antes) renderDesafio();
+    if (rolar) {
+      var cartao = $('cartao');
+      var r = cartao.getBoundingClientRect();
+      var alto = window.innerHeight || document.documentElement.clientHeight;
+      if (r.top < 0 || r.top > alto - 120) {
+        cartao.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  $('linha').addEventListener('click', function (e) {
+    var b = e.target.closest('.marcador');
+    if (!b || b.disabled) return;
+    selecionar(b.getAttribute('data-id'), e.detail > 0);
+  });
+
+  $('filtros').addEventListener('click', function (e) {
+    var b = e.target.closest('.filtro');
+    if (!b) return;
+    var g = b.getAttribute('data-grupo');
+    estado.filtros = g === '' ? [] : alternarFiltro(estado.filtros, g);
+    renderFiltros();
+    renderLinha();
+    renderCartao();
+  });
+
+  $('btn-anterior').addEventListener('click', function () {
+    var id = vizinho(estado.selecionado, -1, estado.filtros);
+    if (id) selecionar(id, false);
+  });
+  $('btn-proximo').addEventListener('click', function () {
+    var id = estado.selecionado ? vizinho(estado.selecionado, 1, estado.filtros) : idsVisiveis(estado.filtros)[0];
+    if (id) selecionar(id, false);
+  });
+
+  $('btn-explicar').addEventListener('click', function () {
+    estado.explicar = !estado.explicar;
+    renderExplicar();
+  });
+
+  $('btn-reiniciar').addEventListener('click', function () {
+    estado = estadoInicial();
+    renderTudo();
+    $('btn-reiniciar').focus();
+  });
+
+  /* ---- desafio: corrigir, revelar, sortear ---- */
+  function limparCorrecao() {
+    estado.desafio.corrigido = false;
+  }
+
+  $('btn-corrigir').addEventListener('click', function () {
+    var d = estado.desafio;
+    d.corrigido = true;
+    d.tap = null;
+    d.revelado = false;
+    if (resumoCorrecao(corrigirOrdem(d.ordem)).todos) estado.perguntasLiberadas = true;
+    renderDesafio();
+    renderPerguntas();
+  });
+
+  $('btn-revelar').addEventListener('click', function () {
+    var d = estado.desafio;
+    d.ordem = ordemCorreta(d.ordem);
+    d.corrigido = true;
+    d.revelado = true;
+    d.tap = null;
+    estado.perguntasLiberadas = true;
+    renderDesafio();
+    renderPerguntas();
+    $('btn-sortear').focus();
+  });
+
+  $('btn-sortear').addEventListener('click', function () {
+    var d = estado.desafio;
+    d.ordem = sortearDesafio(Math.random, TAMANHO_DESAFIO);
+    d.corrigido = false;
+    d.revelado = false;
+    d.tap = null;
+    renderDesafio();
+  });
+
+  /* ---- desafio: toque/teclado ---- */
+  var ultimoArrasto = 0;
+  var lista = $('lista-ordem');
+
+  lista.addEventListener('click', function (e) {
+    var d = estado.desafio;
+    var seta = e.target.closest('.seta');
+    if (seta) {
+      if (seta.disabled) return;
+      var id = seta.getAttribute('data-id');
+      var i = d.ordem.indexOf(id);
+      var j = seta.getAttribute('data-acao') === 'subir' ? i - 1 : i + 1;
+      if (j < 0 || j >= d.ordem.length) return;
+      d.ordem = moverItem(d.ordem, i, j);
+      d.tap = null;
+      limparCorrecao();
+      renderDesafio('.seta[data-acao="' + seta.getAttribute('data-acao') + '"][data-id="' + id + '"]');
+      return;
+    }
+    var corpo = e.target.closest('.ordem-corpo');
+    if (!corpo) return;
+    if (Date.now() - ultimoArrasto < 400) return;
+    var cid = corpo.getAttribute('data-id');
+    if (d.tap === null) {
+      d.tap = cid;
+    } else if (d.tap === cid) {
+      d.tap = null;
+    } else {
+      d.ordem = trocarItens(d.ordem, d.ordem.indexOf(d.tap), d.ordem.indexOf(cid));
+      d.tap = null;
+      limparCorrecao();
+    }
+    renderDesafio('.ordem-corpo[data-id="' + cid + '"]');
+  });
+
+  /* ---- desafio: arrastar com Pointer Events (mouse, toque e caneta) ---- */
+  var arr = null;
+
+  lista.addEventListener('pointerdown', function (e) {
+    var alca = e.target.closest('.alca');
+    var corpo = e.target.closest('.ordem-corpo');
+    if (!alca && !(corpo && e.pointerType === 'mouse')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var li = e.target.closest('.ordem-item');
+    if (!li) return;
+    var r = li.getBoundingClientRect();
+    arr = { li: li, id: li.getAttribute('data-id'), pid: e.pointerId, y0: e.clientY, offset: e.clientY - r.top, ativo: false };
+    if (alca) e.preventDefault();
+  });
+
+  function moverDurante(e) {
+    if (!arr || e.pointerId !== arr.pid) return;
+    if (!arr.ativo) {
+      if (Math.abs(e.clientY - arr.y0) < 6) return;
+      arr.ativo = true;
+      arr.li.classList.add('arrastando');
+      try { arr.li.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
+      if (estado.desafio.corrigido) {
+        limparCorrecao();
+        Array.prototype.forEach.call(lista.querySelectorAll('.ordem-item'), function (it) {
+          it.classList.remove('ok', 'nao');
+          var st = it.querySelector('.ordem-status');
+          if (st) st.parentNode.removeChild(st);
+        });
+        $('desafio-resumo').textContent = '';
+        $('btn-revelar').hidden = true;
+      }
+    }
+    e.preventDefault();
+    var itens = Array.prototype.slice.call(lista.children);
+    var atual = itens.indexOf(arr.li);
+    var novo = 0;
+    itens.forEach(function (it) {
+      if (it === arr.li) return;
+      var rr = it.getBoundingClientRect();
+      if (e.clientY > rr.top + rr.height / 2) novo++;
+    });
+    if (novo !== atual) {
+      estado.desafio.ordem = moverItem(estado.desafio.ordem, atual, novo);
+      // move os vizinhos (e não o item arrastado) para não perder a captura do ponteiro
+      var k;
+      if (novo > atual) {
+        for (k = atual; k < novo; k++) {
+          var prox = arr.li.nextElementSibling;
+          if (prox) lista.insertBefore(prox, arr.li);
+        }
+      } else {
+        for (k = atual; k > novo; k--) {
+          var ant = arr.li.previousElementSibling;
+          if (ant) lista.insertBefore(ant, arr.li.nextElementSibling);
+        }
+      }
+      Array.prototype.forEach.call(lista.querySelectorAll('.ordem-pos'), function (p, idx) { p.textContent = idx + 1; });
+    }
+    arr.li.style.transform = '';
+    var topo = arr.li.getBoundingClientRect().top;
+    arr.li.style.transform = 'translateY(' + (e.clientY - arr.offset - topo) + 'px)';
+  }
+
+  function fimArrasto(e) {
+    if (!arr || e.pointerId !== arr.pid) return;
+    var foi = arr.ativo;
+    var id = arr.id;
+    arr.li.classList.remove('arrastando');
+    arr.li.style.transform = '';
+    arr = null;
+    if (foi) {
+      ultimoArrasto = Date.now();
+      estado.desafio.tap = null;
+      renderDesafio();
+      var b = lista.querySelector('.ordem-corpo[data-id="' + id + '"]');
+      if (b && e.pointerType === 'mouse') b.focus();
+    }
+  }
+
+  window.addEventListener('pointermove', moverDurante, { passive: false });
+  window.addEventListener('pointerup', fimArrasto);
+  window.addEventListener('pointercancel', fimArrasto);
+
+  /* ---- perguntas ---- */
+  $('lista-perguntas').addEventListener('click', function (e) {
+    var b = e.target.closest('.opcao');
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    var q = parseInt(b.getAttribute('data-q'), 10);
+    var o = parseInt(b.getAttribute('data-o'), 10);
+    if (estado.respostas[q] !== null) return;
+    estado.respostas[q] = o;
+    renderPerguntas();
+    var mesmo = $('lista-perguntas').querySelector('.opcao[data-q="' + q + '"][data-o="' + o + '"]');
+    if (mesmo) mesmo.focus();
+  });
+
+  $('btn-refazer').addEventListener('click', function () {
+    estado.respostas = PERGUNTAS.map(function () { return null; });
+    renderPerguntas();
+    var primeira = $('lista-perguntas').querySelector('.opcao');
+    if (primeira) primeira.focus();
+  });
+
+  /* ---------------- início ---------------- */
+  $('texto-explicar').textContent = TEXTO_EXPLICAR;
+  construirFiltros();
+  construirLinha();
+  estado = estadoInicial();
+  renderTudo();
+})();
+</script>
+</body>
+</html>

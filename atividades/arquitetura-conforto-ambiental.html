@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Altura do sol e beiral na fachada norte</title>
+<meta name="description" content="Ferramenta de Conforto Ambiental: altura do sol ao meio-dia ao longo do ano, corte da fachada norte com beiral, cálculo do beiral mínimo e desafio final.">
+<style>
+/* Identidade: estudo solar de arquiteto. Céu, sol e concreto; traço fino de croqui. */
+:root {
+  --f-arq: "Gill Sans", "Gill Sans MT", "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-corpo: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --bg: #eff1f1;
+  --surface: #ffffff;
+  --soft: #eaeeef;
+  --text: #1e2427;
+  --muted: #525b61;
+  --border: #d3d8da;
+  --borda-controle: #7a848a;
+  --accent: #1b6595;
+  --accent-text: #ffffff;
+  --accent-tint: #e3eff7;
+  --ok: #1d6838;
+  --bad: #9f3b1f;
+  --aviso: #7d5300;
+  --sol: #c25e00;
+  --sol-disco: #f6b51e;
+  --sol-texto: #8f4400;
+  --sol-luz: rgba(246, 181, 30, 0.3);
+  --sol-janela: rgba(242, 160, 18, 0.62);
+  --sombra-fundo: rgba(60, 70, 78, 0.1);
+  --sombra-linha: #5f6a71;
+  --sombra-cunha: rgba(60, 70, 78, 0.13);
+  --parede: #9ba2a6;
+  --parede-borda: #4b555b;
+  --beiral: #37434a;
+  --terreno: #d6d2c6;
+  --grade: #e2e6e8;
+  --vidro: #2a7db0;
+  --ceu-topo: #cfe4f2;
+  --ceu-meio: #e2eef6;
+  --ceu-horizonte: #f5f9fb;
+  --ceu-halo: #e4f0f7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13171a;
+    --surface: #1b2125;
+    --soft: #252c31;
+    --text: #e8ecee;
+    --muted: #a7b1b7;
+    --border: #323b41;
+    --borda-controle: #7c878e;
+    --accent: #84c7ee;
+    --accent-text: #0b1c27;
+    --accent-tint: #20323e;
+    --ok: #7fcb98;
+    --bad: #f2a08b;
+    --aviso: #e7c07a;
+    --sol: #ffa53d;
+    --sol-disco: #ffc845;
+    --sol-texto: #ffc46a;
+    --sol-luz: rgba(255, 200, 69, 0.15);
+    --sol-janela: rgba(255, 190, 69, 0.52);
+    --sombra-fundo: rgba(0, 0, 0, 0.3);
+    --sombra-linha: #8f9aa2;
+    --sombra-cunha: rgba(0, 0, 0, 0.26);
+    --parede: #59636a;
+    --parede-borda: #a9b3b9;
+    --beiral: #c5ced3;
+    --terreno: #2b2e2c;
+    --grade: #2b3439;
+    --vidro: #8fcaf0;
+    --ceu-topo: #1e3547;
+    --ceu-meio: #1d2c37;
+    --ceu-horizonte: #1c2429;
+    --ceu-halo: #1d2d38;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-corpo);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.voltar { max-width: 980px; margin: 0 auto; padding: 12px 16px 0; font: 500 .8rem/1.4 var(--f-arq); letter-spacing: .1em; text-transform: uppercase; }
+.voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 11px 0; }
+.voltar a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+main { max-width: 980px; margin: 0 auto; padding: 0 16px 64px; }
+main > header { position: relative; padding: 10px 0 22px; border-bottom: 1px solid var(--text); }
+h1 {
+  font-family: var(--f-arq); font-weight: 400;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.6rem); line-height: 1.1;
+  margin: 10px 0 10px; letter-spacing: -0.005em;
+}
+.disciplina { margin: 0 0 18px; font: 500 .76rem/1.5 var(--f-arq); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.lead { margin: 0; max-width: 44em; }
+/* carta solar decorativa no cabeçalho (só em telas largas) */
+.carta-solar { display: none; }
+@media (min-width: 780px) {
+  main > header { padding-right: 230px; }
+  .carta-solar { display: block; position: absolute; right: 0; top: 18px; width: 210px; height: auto; }
+}
+.carta-solar .cs-horizonte { stroke: var(--text); stroke-width: 1; }
+.carta-solar .cs-arco { fill: none; stroke: var(--muted); stroke-width: .8; stroke-dasharray: 2 3; }
+.carta-solar .cs-arco-forte { fill: none; stroke: var(--sol); stroke-width: 1.2; }
+.carta-solar .cs-sol { fill: var(--sol-disco); stroke: var(--sol); stroke-width: 1; }
+.carta-solar .cs-raio { stroke: var(--sol); stroke-width: .8; }
+.carta-solar .cs-concreto { fill: var(--parede); stroke: var(--parede-borda); stroke-width: .8; }
+.carta-solar .cs-beiral { fill: var(--beiral); }
+
+h2 {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--f-arq); font-weight: 400; font-size: 1.45rem; line-height: 1.25;
+  margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+/* marca de corte / sol no horizonte */
+h2::before {
+  content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid var(--text);
+  background: linear-gradient(to bottom, var(--sol-disco) 0 50%, transparent 50%);
+}
+h3 { font-family: var(--f-arq); font-weight: 600; font-size: 1.08rem; line-height: 1.35; margin: 0 0 8px; letter-spacing: .01em; }
+.nota { font-size: .875rem; color: var(--muted); margin: 10px 0 0; }
+
+.painel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px;
+  min-width: 0;
+}
+
+button {
+  font: 600 .84rem/1.3 var(--f-arq);
+  letter-spacing: .1em; text-transform: uppercase;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 2px;
+  border: 1px solid var(--borda-controle);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover { background: var(--soft); border-color: var(--text); }
+button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button.primario:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+button[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* ---------- Ferramenta ---------- */
+.ferramenta {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "figura" "controles" "resultados";
+}
+@media (min-width: 860px) {
+  .ferramenta {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas: "figura controles" "resultados controles";
+    align-items: start;
+  }
+}
+.figura { grid-area: figura; margin: 0; padding: 10px; }
+.controles { grid-area: controles; }
+.resultados { grid-area: resultados; min-width: 0; }
+
+.figura > svg, .grafico-wrap > svg { display: block; width: 100%; height: auto; }
+.legenda svg { display: block; }
+/* o corte fica sobre um céu em degradê, mais claro no horizonte */
+#corte { background: linear-gradient(to bottom, var(--ceu-topo) 0%, var(--ceu-meio) 45%, var(--ceu-horizonte) 92%); }
+.svg-txt { font-family: var(--f-arq); font-size: 12px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; letter-spacing: .01em; }
+#corte .svg-txt { stroke: var(--ceu-halo); }
+.svg-txt.forte { fill: var(--text); font-weight: 600; }
+.svg-txt.sol-txt { fill: var(--sol-texto); font-weight: 600; }
+.terreno { fill: var(--terreno); }
+.linha-chao { stroke: var(--text); stroke-width: 1.6; }
+.parede { fill: var(--parede); stroke: var(--parede-borda); stroke-width: .9; }
+.vidro { stroke: var(--vidro); stroke-width: 1.4; }
+.caixilho { stroke: var(--parede-borda); stroke-width: 1.2; }
+.beiral { fill: var(--beiral); }
+.luz { fill: var(--sol-luz); }
+.cunha { fill: var(--sombra-cunha); }
+.janela-sombra { fill: url(#hachura); stroke: var(--sombra-linha); stroke-width: .9; }
+.janela-sol { fill: var(--sol-janela); }
+.raio { stroke: var(--sol); stroke-width: 2; fill: none; stroke-linecap: round; }
+.raio-fino { stroke: var(--sol); stroke-width: 1; fill: none; opacity: .8; }
+.sol-disco { fill: var(--sol-disco); stroke: var(--sol); stroke-width: 1.5; }
+.ref { stroke: var(--muted); stroke-width: .9; stroke-dasharray: 4 3; fill: none; }
+.arco { stroke: var(--text); stroke-width: 1; fill: none; }
+.cota { stroke: var(--muted); stroke-width: .9; fill: none; }
+.hachura-fundo { fill: var(--sombra-fundo); }
+.hachura-linha { stroke: var(--sombra-linha); stroke-width: 1; }
+
+.legenda { list-style: none; margin: 12px 2px 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .82rem; color: var(--muted); }
+.legenda li { display: flex; align-items: center; gap: 7px; }
+.legenda svg { flex: none; }
+.legenda li[hidden] { display: none; }
+
+/* Controles */
+.grupo { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+.grupo:last-child { margin-bottom: 0; }
+.grupo legend, .rotulo { font: 600 .78rem/1.4 var(--f-arq); letter-spacing: .14em; text-transform: uppercase; padding: 0; margin: 0 0 8px; display: block; }
+.linha-rotulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.linha-rotulo output { font-family: var(--f-arq); font-size: 1.02rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opcao { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 50px; padding: 6px 10px; border: 1px solid var(--borda-controle); border-radius: 2px; cursor: pointer; line-height: 1.25; background: var(--surface); }
+.opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.opcao:hover { background: var(--soft); }
+.opcao:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-tint); }
+.opcao.marcada { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-tint); }
+.opcao:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opcao-nome { font-family: var(--f-arq); font-weight: 600; font-size: 1rem; }
+.opcao-lat { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--borda-controle); border-radius: 2px; overflow: hidden; }
+.modos button { border: 0; border-radius: 0; min-height: 46px; padding: 8px 6px; font-size: .76rem; }
+.modos button + button { border-left: 1px solid var(--borda-controle); }
+.modos button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+/* deslizadores: linha fina de croqui, cursor em forma de sol */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; cursor: pointer; background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--borda-controle); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: -11px; border-radius: 50%; background: var(--sol-disco); border: 2px solid var(--sol); box-shadow: 0 0 0 3px var(--surface); }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--borda-controle); }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; background: var(--sol-disco); border: 2px solid var(--sol); box-shadow: 0 0 0 3px var(--surface); }
+.atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.atalhos button { min-width: 72px; padding: 8px 12px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.calc-nota { margin: 0; font-size: .9rem; color: var(--muted); }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Resultados: quadro de áreas, só com réguas */
+.numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; }
+@media (min-width: 560px) { .numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.numero { background: transparent; border: 0; border-top: 2px solid var(--text); border-radius: 0; padding: 8px 0 0; min-width: 0; }
+.numero dt { font: 600 .72rem/1.3 var(--f-arq); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.numero dd { margin: 4px 0 0; font-family: var(--f-arq); font-size: 1.55rem; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.numero .sub { display: block; font-family: var(--f-corpo); font-size: .78rem; font-weight: 400; color: var(--muted); line-height: 1.3; margin-top: 3px; }
+.frase { margin: 18px 0 0; font-size: 1.04rem; }
+.aviso { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--aviso); color: var(--text); }
+.aviso strong { color: var(--aviso); }
+.calc { margin-top: 16px; }
+.calc ol { margin: 6px 0 10px; padding-left: 1.4em; }
+.calc li { margin: 4px 0; overflow-wrap: anywhere; }
+.calc .resultado-calc { font-weight: 700; margin: 0 0 6px; }
+.calc .extra { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+.formula { font-variant-numeric: tabular-nums; }
+
+/* Gráfico */
+.grafico-wrap { touch-action: pan-y; }
+.eixo { stroke: var(--parede-borda); stroke-width: 1; }
+.grade { stroke: var(--grade); stroke-width: 1; }
+.curva { stroke: var(--accent); stroke-width: 2.2; fill: none; stroke-linejoin: round; }
+.curva.sul { stroke-dasharray: 5 4; stroke-width: 1.8; }
+.corte-linha { stroke: var(--sombra-linha); stroke-width: 1.3; stroke-dasharray: 2 3; }
+.marcador { fill: var(--sol-disco); stroke: var(--sol); stroke-width: 2; }
+.guia { stroke: var(--sol); stroke-width: 1; stroke-dasharray: 3 3; }
+.svg-eixo { font-family: var(--f-arq); font-size: 11px; fill: var(--muted); letter-spacing: .02em; }
+
+/* Explicar */
+.explicacao { margin-top: 12px; }
+.explicacao ol { margin: 0; padding-left: 1.4em; }
+.explicacao li { margin: 6px 0; }
+.explicacao li::marker { font-family: var(--f-arq); color: var(--sol-texto); }
+.explicar-topo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Desafio */
+.questoes { list-style: none; margin: 0; padding: 0; counter-reset: q; }
+.questao { padding: 16px 0; border-top: 1px solid var(--border); }
+.questao:first-child { border-top: 0; padding-top: 0; }
+.questao label { display: block; margin-bottom: 8px; }
+.questao label b { margin-right: 4px; font-family: var(--f-arq); }
+.campo { display: flex; align-items: center; gap: 8px; }
+.campo input {
+  font: inherit; width: 9em; max-width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 1px solid var(--borda-controle); border-radius: 2px; background: var(--surface); color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.unidade { color: var(--muted); }
+.retorno { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid transparent; }
+.retorno:empty { display: none; }
+.retorno.certo { border-left-color: var(--ok); }
+.retorno.certo .selo { color: var(--ok); }
+.retorno.errado { border-left-color: var(--bad); }
+.retorno.errado .selo { color: var(--bad); }
+.retorno.neutro { border-left-color: var(--border); color: var(--muted); }
+.selo { font-weight: 700; }
+.resolucao { margin: 6px 0 0; font-size: .92rem; color: var(--muted); }
+.placar { margin: 14px 0 0; font: 600 1.05rem/1.4 var(--f-arq); }
+.placar:empty { display: none; }
+.tolerancia { font-size: .875rem; color: var(--muted); margin: 0 0 14px; }
+
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hachura" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" class="hachura-fundo"></rect>
+      <line x1="0" y1="0" x2="0" y2="6" class="hachura-linha"></line>
+    </pattern>
+  </defs>
+</svg>
+
+<main>
+  <header>
+    <svg class="carta-solar" aria-hidden="true" focusable="false" viewBox="0 0 210 120" width="210" height="120">
+      <path class="cs-arco" d="M 18 104 Q 105 -26 192 104"></path>
+      <path class="cs-arco-forte" d="M 30 104 Q 105 6 180 104"></path>
+      <path class="cs-arco" d="M 46 104 Q 105 40 164 104"></path>
+      <line class="cs-raio" x1="105" y1="55" x2="140" y2="96"></line>
+      <circle class="cs-sol" cx="105" cy="39" r="5"></circle>
+      <circle class="cs-sol" cx="105" cy="55" r="7"></circle>
+      <circle class="cs-sol" cx="105" cy="72" r="5"></circle>
+      <rect class="cs-concreto" x="140" y="78" width="5" height="26"></rect>
+      <rect class="cs-beiral" x="126" y="76" width="19" height="2.5"></rect>
+      <line class="cs-horizonte" x1="0" y1="104.5" x2="210" y2="104.5"></line>
+    </svg>
+    <h1>Altura do sol e beiral na fachada norte</h1>
+    <p class="disciplina">Conforto Ambiental e Eficiência Energética · Arquitetura e Urbanismo</p>
+    <p class="lead">Escolha a cidade e a data e veja no corte como o sol do meio-dia passa pelo beiral de uma janela voltada para o norte. O mesmo beiral que barra o sol alto do verão pode deixar entrar o sol baixo do inverno. No modo calculadora, a ferramenta dimensiona o beiral mínimo para a data escolhida.</p>
+  </header>
+
+  <section aria-labelledby="h-corte">
+    <h2 id="h-corte">Corte da fachada norte ao meio-dia solar</h2>
+    <div class="ferramenta">
+      <figure class="figura painel" id="figura-corte">
+        <svg id="corte" role="img" aria-labelledby="corte-desc" viewBox="0 0 600 560"></svg>
+        <p id="corte-desc" class="visualmente-oculto"></p>
+        <ul class="legenda" aria-hidden="true">
+          <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" class="janela-sombra"></rect></svg>parte sombreada da janela</li>
+          <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" class="janela-sol"></rect></svg>parte ao sol</li>
+          <li><svg width="26" height="14"><line x1="1" y1="12" x2="25" y2="2" class="raio"></line></svg>raio de sol do meio-dia</li>
+          <li><svg width="22" height="14"><rect x="1" y="5" width="20" height="5" class="beiral"></rect></svg>beiral</li>
+        </ul>
+      </figure>
+
+      <div class="controles painel">
+        <fieldset class="grupo">
+          <legend>Modo</legend>
+          <div class="modos" role="group" aria-label="Modo da ferramenta">
+            <button type="button" id="modo-explorar" aria-pressed="true">Explorar beiral</button>
+            <button type="button" id="modo-calc" aria-pressed="false">Modo calculadora</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+          <legend>Cidade</legend>
+          <div class="opcoes" id="cidades"></div>
+        </fieldset>
+
+        <div class="grupo">
+          <div class="linha-rotulo">
+            <label class="rotulo" for="data">Data</label>
+            <output id="data-saida" for="data"></output>
+          </div>
+          <input type="range" id="data" min="1" max="365" step="1" value="172">
+          <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos de data"></div>
+        </div>
+
+        <div class="grupo">
+          <div class="linha-rotulo">
+            <label class="rotulo" for="altura-janela">Altura da janela H</label>
+            <output id="altura-saida" for="altura-janela"></output>
+          </div>
+          <input type="range" id="altura-janela" min="0.5" max="2.5" step="0.1" value="1.5">
+        </div>
+
+        <div class="grupo" id="grupo-beiral">
+          <div class="linha-rotulo">
+            <label class="rotulo" for="beiral">Profundidade do beiral d</label>
+            <output id="beiral-saida" for="beiral"></output>
+          </div>
+          <input type="range" id="beiral" min="0" max="2" step="0.05" value="0.6">
+        </div>
+        <div class="grupo" id="grupo-beiral-calc" hidden>
+          <span class="rotulo">Profundidade do beiral d</span>
+          <p class="calc-nota">Calculada: d = H / tan(h), o menor beiral que sombreia 100% da janela ao meio-dia da data escolhida.</p>
+        </div>
+
+        <div class="grupo acoes">
+          <button type="button" id="btn-reiniciar">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="resultados">
+        <dl class="numeros">
+          <div class="numero"><dt>Declinação δ</dt><dd><span id="v-dec"></span></dd></div>
+          <div class="numero"><dt>Altura solar h</dt><dd><span id="v-h"></span><span class="sub" id="v-h-sub"></span></dd></div>
+          <div class="numero"><dt>Sombra na parede</dt><dd><span id="v-sombra"></span><span class="sub" id="v-sombra-sub"></span></dd></div>
+          <div class="numero"><dt>Janela sombreada</dt><dd><span id="v-pct"></span><span class="sub" id="v-pct-sub"></span></dd></div>
+        </dl>
+        <p class="frase" id="frase" aria-live="polite"></p>
+        <p class="aviso" id="aviso-inverno" hidden></p>
+
+        <div class="calc painel" id="painel-calc" hidden>
+          <h3 id="calc-titulo"></h3>
+          <ol id="calc-passos" class="formula"></ol>
+          <p class="resultado-calc" id="calc-resultado"></p>
+          <p class="extra" id="calc-extra"></p>
+          <button type="button" id="btn-aplicar"></button>
+        </div>
+
+        <p class="nota">O cálculo vale só para o meio-dia solar. Nos outros horários o sol fica mais baixo e mais de lado, e por isso também se usam brises verticais.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-grafico">
+    <h2 id="h-grafico">Altura do sol ao meio-dia ao longo do ano</h2>
+    <div class="painel">
+      <div class="grafico-wrap" id="grafico-wrap">
+        <svg id="grafico" role="img" aria-labelledby="grafico-desc" viewBox="0 0 640 220"></svg>
+        <p id="grafico-desc" class="visualmente-oculto"></p>
+      </div>
+      <ul class="legenda" aria-hidden="true">
+        <li><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" class="curva"></line></svg><span id="leg-cidade">h ao meio-dia</span></li>
+        <li id="leg-sul"><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" class="curva sul"></line></svg>sol ao sul: fachada norte sem sol direto</li>
+        <li id="leg-corte"><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" class="corte-linha"></line></svg>acima desta altura, o beiral sombreia 100% da janela</li>
+        <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" class="marcador"></circle></svg>data escolhida</li>
+      </ul>
+      <p class="nota">Toque ou clique no gráfico para escolher a data.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-explicar">
+    <h2 id="h-explicar">Por que o beiral funciona na fachada norte</h2>
+    <div class="explicar-topo">
+      <button type="button" class="primario" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+    </div>
+    <div class="explicacao painel" id="explicacao" hidden>
+      <ol id="explicacao-lista"></ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-desafio">
+    <h2 id="h-desafio">Desafio final</h2>
+    <form class="painel" id="form-desafio" novalidate>
+      <p class="tolerancia">Porto Alegre (φ = −30,0°). Use vírgula ou ponto nos decimais. Tolerância: ±0,02 m nas perguntas 1 e 2 e ±3 pontos percentuais na pergunta 3.</p>
+      <ol class="questoes" id="questoes"></ol>
+      <div class="acoes">
+        <button type="submit" class="primario" id="btn-corrigir">Corrigir</button>
+        <button type="button" id="btn-resolucao" aria-expanded="false">Mostrar resolução</button>
+      </div>
+      <p class="placar" id="placar" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<script>
+/* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+var RAD = Math.PI / 180;
+var DEC_MAX = 23.45; // amplitude da fórmula de Cooper, em graus
+
+var CIDADES = [
+  { id: 'poa', nome: 'Porto Alegre', lat: -30.0 },
+  { id: 'cwb', nome: 'Curitiba', lat: -25.4 },
+  { id: 'sp', nome: 'São Paulo', lat: -23.5 },
+  { id: 'bsb', nome: 'Brasília', lat: -15.8 }
+];
+function cidadePorId(id) {
+  for (var i = 0; i < CIDADES.length; i++) if (CIDADES[i].id === id) return CIDADES[i];
+  return CIDADES[0];
+}
+
+var LIMITES = { diaMin: 1, diaMax: 365, HMin: 0.5, HMax: 2.5, HPasso: 0.1, dMin: 0, dMax: 2.0, dPasso: 0.05 };
+
+var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+var MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+var DIAS_NO_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; // ano não bissexto (n de 1 a 365)
+
+function diaDoAno(dia, mes) {
+  var n = dia;
+  for (var i = 0; i < mes - 1; i++) n += DIAS_NO_MES[i];
+  return n;
+}
+function dataDoDia(n) {
+  var m = 0;
+  while (m < 11 && n > DIAS_NO_MES[m]) { n -= DIAS_NO_MES[m]; m++; }
+  return { dia: n, mes: m + 1 };
+}
+function nomeData(n) { var d = dataDoDia(n); return d.dia + ' de ' + MESES[d.mes - 1]; }
+function dataCurta(n) { var d = dataDoDia(n); return d.dia + '/' + MESES_CURTOS[d.mes - 1]; }
+
+var DIA_21_JUN = diaDoAno(21, 6);
+var DIA_21_MAR = diaDoAno(21, 3);
+var DIA_21_DEZ = diaDoAno(21, 12);
+var ATALHOS = [
+  { rotulo: '21/jun', dia: DIA_21_JUN },
+  { rotulo: '21/mar', dia: DIA_21_MAR },
+  { rotulo: '21/dez', dia: DIA_21_DEZ }
+];
+
+var PADRAO = { cidade: 'poa', dia: DIA_21_JUN, H: 1.5, d: 0.6, modo: 'explorar' };
+
+/* Declinação solar (Cooper): δ = 23,45° · sen[360° · (284 + n) / 365] */
+function argumentoCooper(n) { return 360 * (284 + n) / 365; }
+function declinacao(n) { return DEC_MAX * Math.sin(argumentoCooper(n) * RAD); }
+/* Altura solar ao meio-dia solar: h = 90° − |φ − δ| */
+function alturaSolar(lat, dec) { return 90 - Math.abs(lat - dec); }
+
+var EPS_PINO = 1e-6;
+var LIMIAR_QUASE_PINO = 85;
+function solMeioDia(lat, n) {
+  var dec = declinacao(n);
+  var h = alturaSolar(lat, dec);
+  var pino = Math.abs(lat - dec) < EPS_PINO;      // h = 90°: evita dividir por tan(90°)
+  var sul = !pino && dec < lat;                    // δ < φ: sol ao sul, fachada norte sem sol direto
+  return { lat: lat, n: n, dec: dec, h: h, pino: pino, sul: sul, norte: !pino && !sul,
+           quasePino: !pino && !sul && h >= LIMIAR_QUASE_PINO };
+}
+
+/* Altura sombreada na parede abaixo do beiral = d · tan(h) */
+function alturaSombra(d, sol) {
+  if (sol.sul || sol.pino) return Infinity;
+  if (d <= 0) return 0;
+  return d * Math.tan(sol.h * RAD);
+}
+/* Fração sombreada = mín(1; d · tan(h) / H) */
+function fracaoSombreada(d, H, sol) {
+  if (sol.sul || sol.pino) return 1;
+  return Math.min(1, alturaSombra(d, sol) / H);
+}
+function pctSombra(d, H, sol) { return Math.round(100 * fracaoSombreada(d, H, sol)); }
+/* Beiral mínimo para 100% de sombra: d = H / tan(h) */
+function beiralMinimo(H, sol) {
+  if (sol.sul || sol.pino) return 0;
+  return H / Math.tan(sol.h * RAD);
+}
+/* Altura solar acima da qual a janela fica 100% sombreada */
+function anguloCorte(H, d) {
+  if (d <= 0) return null;
+  return Math.atan(H / d) / RAD;
+}
+function arredondarParaControle(dMin) {
+  var passos = Math.ceil(dMin / LIMITES.dPasso - 1e-9);
+  var v = Math.round(passos * LIMITES.dPasso * 100) / 100;
+  return Math.min(LIMITES.dMax, Math.max(LIMITES.dMin, v));
+}
+
+/* Estações do hemisfério sul (datas aproximadas) */
+function estacao(n) {
+  if (n >= DIA_21_DEZ || n < DIA_21_MAR) return 'verao';
+  if (n < DIA_21_JUN) return 'outono';
+  if (n < diaDoAno(23, 9)) return 'inverno';
+  return 'primavera';
+}
+var PREFIXO_ESTACAO = { verao: 'No verão', outono: 'No outono', inverno: 'No inverno', primavera: 'Na primavera' };
+
+/* Sol baixo, a meia altura ou alto, em relação à faixa anual de h ao norte nessa cidade */
+function classeAltura(sol) {
+  var hInv = alturaSolar(sol.lat, DEC_MAX);
+  var hTopo = alturaSolar(sol.lat, Math.max(sol.lat, -DEC_MAX));
+  var faixa = hTopo - hInv;
+  if (faixa <= 0) return 'medio';
+  var r = (sol.h - hInv) / faixa;
+  if (r < 1 / 3) return 'baixo';
+  if (r > 2 / 3) return 'alto';
+  return 'medio';
+}
+
+/* Formatação brasileira */
+function fmt(x, casas) {
+  var s = Math.abs(x).toFixed(casas);
+  var neg = x < 0 && Number(s) !== 0;
+  return (neg ? '−' : '') + s.replace('.', ',');
+}
+function fmtSinal(x, casas) {
+  var s = fmt(x, casas);
+  if (x > 0 && Number(Math.abs(x).toFixed(casas)) !== 0) return '+' + s;
+  return s;
+}
+function fmtMetros(x) {
+  if (x > 0 && x < 0.01) return fmt(x, 3) + ' m';
+  return fmt(x, 2) + ' m';
+}
+function fmtTan(t) { return t >= 100 ? fmt(t, 1) : fmt(t, 3); }
+function grauParenteses(x, casas) {
+  var s = fmt(x, casas) + '°';
+  return s.charAt(0) === '−' ? '(' + s + ')' : s;
+}
+
+function resumoNumeros(sol, H, d) {
+  var r = { dec: fmtSinal(sol.dec, 1) + '°', h: fmt(sol.h, 1) + '°' };
+  r.hSub = sol.sul ? 'sol ao sul' : (sol.pino ? 'sol a pino' : 'sol ao norte');
+  if (sol.sul) { r.sombra = '—'; r.sombraSub = 'fachada sem sol direto'; }
+  else if (sol.pino) { r.sombra = '—'; r.sombraSub = 'sol a pino, sem sol direto'; }
+  else {
+    var s = alturaSombra(d, sol);
+    r.sombra = s > 100 ? '> 100 m' : fmtMetros(s);
+    r.sombraSub = d <= 0 ? 'sem beiral' : (s >= H ? 'cobre toda a janela' : 'abaixo do beiral');
+  }
+  var p = pctSombra(d, H, sol);
+  r.pct = p + '%';
+  r.pctSub = (sol.sul || sol.pino) ? 'sem sol direto' : 'ao sol: ' + (100 - p) + '%';
+  return r;
+}
+
+/* Frase de retorno conforme o resultado */
+function fraseFeedback(sol, n, H, d) {
+  var hTxt = 'h = ' + fmt(sol.h, 1) + '°';
+  if (sol.sul) {
+    return 'Nesta data o sol do meio-dia passa ao sul (δ < φ, ' + hTxt + '): a fachada norte não recebe sol direto ao meio-dia, com ou sem beiral.';
+  }
+  if (sol.pino) {
+    return 'O sol do meio-dia está a pino (h = 90°): os raios descem paralelos à fachada e a janela não recebe sol direto.';
+  }
+  var pSol = 100 - pctSombra(d, H, sol);
+  var dMin = beiralMinimo(H, sol);
+  if (sol.quasePino) {
+    if (pSol === 0) return 'O sol do meio-dia está quase a pino (' + hTxt + '): os raios descem quase paralelos à fachada e o beiral sombreia 100% da janela.';
+    return 'O sol do meio-dia está quase a pino (' + hTxt + '): os raios descem quase paralelos à fachada, e um beiral de ' + fmtMetros(dMin) + ' já sombrearia toda a janela.';
+  }
+  var pref = PREFIXO_ESTACAO[estacao(n)];
+  var classe = classeAltura(sol);
+  if (classe === 'alto') {
+    if (pSol === 0) return pref + ' o sol do meio-dia está alto (' + hTxt + '): o beiral sombreia 100% da janela e barra o calor do sol direto.';
+    return pref + ' o sol do meio-dia está alto (' + hTxt + '), mas ' + pSol + '% da janela ainda recebe sol direto: para sombrear toda a janela, o beiral precisa ter pelo menos ' + fmtMetros(dMin) + '.';
+  }
+  if (classe === 'baixo') {
+    if (pSol === 0) return pref + ' o sol está baixo (' + hTxt + '), mas o beiral sombreia 100% da janela: o sol que ajudaria a aquecer o ambiente não entra.';
+    return pref + ' o sol está baixo (' + hTxt + '): ' + pSol + '% da janela recebe sol direto, o que ajuda no aquecimento passivo.';
+  }
+  if (pSol === 0) return pref + ' o sol está a meia altura (' + hTxt + ') e o beiral sombreia 100% da janela ao meio-dia.';
+  return pref + ' o sol está a meia altura (' + hTxt + '): ' + pSol + '% da janela recebe sol direto ao meio-dia.';
+}
+
+/* Aviso: beiral tão grande que a janela fica 100% sombreada também em 21/jun */
+function perdeSolDeInverno(lat, H, d) {
+  return pctSombra(d, H, solMeioDia(lat, DIA_21_JUN)) === 100;
+}
+function textoAvisoInverno(H, d) {
+  return 'Com d = ' + fmtMetros(d) + ' e H = ' + fmt(H, 1) + ' m, a janela fica 100% sombreada também ao meio-dia de 21/jun: o ganho de sol desejado no inverno se perdeu.';
+}
+
+/* Modo calculadora: beiral mínimo com a conta passo a passo */
+function contaBeiralMinimo(cidade, n, H) {
+  var sol = solMeioDia(cidade.lat, n);
+  var arg = argumentoCooper(n);
+  var seno = Math.sin(arg * RAD);
+  var dif = Math.abs(cidade.lat - sol.dec);
+  var passos = [];
+  passos.push('Dia do ano: ' + nomeData(n) + ' → n = ' + n + '.');
+  passos.push('Declinação: δ = 23,45° · sen[360° · (284 + ' + n + ') / 365] = 23,45° · sen(' + fmt(arg, 2) + '°) = 23,45° · ' +
+    (seno < 0 ? '(' + fmt(seno, 4) + ')' : fmt(seno, 4)) + ' = ' + fmt(sol.dec, 2) + '°.');
+  passos.push('Altura solar: h = 90° − |φ − δ| = 90° − |' + fmt(cidade.lat, 1) + '° − ' + grauParenteses(sol.dec, 2) + '| = 90° − ' +
+    fmt(dif, 2) + '° = ' + fmt(sol.h, 2) + '°.');
+  var r = { sol: sol, passos: passos, d: 0, dControle: 0, acimaDoLimite: false, resultado: '', precisaBeiral: false };
+  if (sol.sul) {
+    passos.push('Como δ < φ (' + fmt(sol.dec, 2) + '° < ' + fmt(cidade.lat, 1) + '°), o sol do meio-dia está ao sul e a fachada norte não recebe sol direto ao meio-dia.');
+    r.resultado = 'Nesta data não é preciso beiral na fachada norte ao meio-dia.';
+    return r;
+  }
+  if (sol.pino) {
+    passos.push('Como δ = φ, o sol está a pino (h = 90°): tan(90°) não existe e o beiral mínimo tende a zero.');
+    r.resultado = 'Beiral mínimo ≈ 0 m.';
+    return r;
+  }
+  passos.push('Como δ > φ (' + fmt(sol.dec, 2) + '° > ' + fmt(cidade.lat, 1) + '°), o sol do meio-dia está ao norte e bate na fachada norte.');
+  var t = Math.tan(sol.h * RAD);
+  var d = H / t;
+  passos.push('Beiral mínimo: d = H / tan(h) = ' + fmt(H, 1) + ' / tan(' + fmt(sol.h, 2) + '°) = ' + fmt(H, 1) + ' / ' + fmtTan(t) + ' = ' + fmtMetros(d) + '.');
+  r.d = d;
+  r.precisaBeiral = true;
+  r.dControle = arredondarParaControle(d);
+  r.acimaDoLimite = d > LIMITES.dMax + 1e-9;
+  r.resultado = 'Beiral mínimo: d ≈ ' + fmtMetros(d) + ' para sombrear 100% da janela ao meio-dia de ' + nomeData(n) + ' em ' + cidade.nome + '.';
+  return r;
+}
+function textoSolEm21Jun(lat, H, d) {
+  var p = 100 - pctSombra(d, H, solMeioDia(lat, DIA_21_JUN));
+  return 'Com esse beiral, ao meio-dia de 21/jun, ' + p + '% da janela recebe sol direto.';
+}
+
+/* Explicar: 5 linhas */
+var EXPLICACAO = [
+  'Ao sul do Trópico de Capricórnio, como em Porto Alegre e Curitiba, o sol do meio-dia passa sempre ao norte do zênite, então a fachada norte recebe sol direto o ano todo.',
+  'No verão esse sol está alto (em Porto Alegre, cerca de 83° ao meio-dia de 21/dez), e um beiral curto já projeta sombra sobre toda a janela.',
+  'No inverno ele está baixo (cerca de 37° em 21/jun), passa por baixo do mesmo beiral e entra no ambiente.',
+  'Como o Sul do Brasil tem verões quentes e invernos frios, o beiral barra o sol quando o calor sobra e deixa o sol entrar quando ele aquece (aquecimento passivo).',
+  'Nas fachadas leste e oeste o sol chega baixo e de lado, e o beiral pouco protege; por isso ali também se usam brises verticais.'
+];
+
+/* Desafio final (Porto Alegre) */
+var LAT_POA = -30.0;
+var SOL_DEZ = solMeioDia(LAT_POA, DIA_21_DEZ);
+var SOL_MAR = solMeioDia(LAT_POA, DIA_21_MAR);
+var SOL_JUN = solMeioDia(LAT_POA, DIA_21_JUN);
+var DESAFIO = [
+  {
+    id: 'q1',
+    texto: 'Qual é o beiral mínimo para sombrear 100% de uma janela de 1,5 m ao meio-dia de 21/dez em Porto Alegre?',
+    unidade: 'm',
+    resposta: beiralMinimo(1.5, SOL_DEZ),
+    tolerancia: 0.02,
+    dica: 'Use d = H / tan(h), com a altura solar de 21/dez em Porto Alegre.',
+    resolucao: 'Em 21/dez, h = ' + fmt(SOL_DEZ.h, 2) + '°. d = 1,5 / tan(' + fmt(SOL_DEZ.h, 2) + '°) = 1,5 / ' + fmtTan(Math.tan(SOL_DEZ.h * RAD)) + ' ≈ ' + fmt(beiralMinimo(1.5, SOL_DEZ), 2) + ' m.'
+  },
+  {
+    id: 'q2',
+    texto: 'Qual é o beiral mínimo para sombrear 100% da mesma janela (1,5 m) ao meio-dia de 21/mar em Porto Alegre?',
+    unidade: 'm',
+    resposta: beiralMinimo(1.5, SOL_MAR),
+    tolerancia: 0.02,
+    dica: 'Use d = H / tan(h), agora com a altura solar de 21/mar.',
+    resolucao: 'Em 21/mar, h = ' + fmt(SOL_MAR.h, 2) + '°. d = 1,5 / tan(' + fmt(SOL_MAR.h, 2) + '°) = 1,5 / ' + fmtTan(Math.tan(SOL_MAR.h * RAD)) + ' ≈ ' + fmt(beiralMinimo(1.5, SOL_MAR), 2) + ' m.'
+  },
+  {
+    id: 'q3',
+    texto: 'Com d = 0,60 m e H = 1,5 m, que porcentagem da janela fica ao sol ao meio-dia de 21/jun em Porto Alegre?',
+    unidade: '%',
+    resposta: 100 * (1 - fracaoSombreada(0.6, 1.5, SOL_JUN)),
+    tolerancia: 3,
+    dica: 'A sombra desce d · tan(h) abaixo do beiral; a parte ao sol é o que sobra da janela.',
+    resolucao: 'Em 21/jun, h = ' + fmt(SOL_JUN.h, 2) + '°. Sombra = 0,60 · tan(' + fmt(SOL_JUN.h, 2) + '°) = 0,60 · ' + fmtTan(Math.tan(SOL_JUN.h * RAD)) + ' = ' +
+      fmt(alturaSombra(0.6, SOL_JUN), 3) + ' m. Sombreada: ' + fmt(alturaSombra(0.6, SOL_JUN), 3) + ' / 1,5 = ' + fmt(100 * fracaoSombreada(0.6, 1.5, SOL_JUN), 1) +
+      '%. Ao sol: 100% − ' + fmt(100 * fracaoSombreada(0.6, 1.5, SOL_JUN), 1) + '% = ' + fmt(100 * (1 - fracaoSombreada(0.6, 1.5, SOL_JUN)), 1) + '% (≈ 70%).'
+  }
+];
+
+function parseNumero(txt) {
+  if (txt === null || txt === undefined) return NaN;
+  var s = String(txt).trim().replace(/−/g, '-').replace(/\s+/g, '');
+  s = s.replace(/(metros|metro|m|%)$/i, '');
+  if (!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s)) return NaN;
+  return parseFloat(s.replace(',', '.'));
+}
+function corrigirResposta(q, texto) {
+  if (texto === null || texto === undefined || String(texto).trim() === '') {
+    return { estado: 'vazio', mensagem: 'Escreva uma resposta antes de corrigir.' };
+  }
+  var v = parseNumero(texto);
+  if (isNaN(v)) return { estado: 'invalido', mensagem: 'Não entendi o número. Escreva só o valor, por exemplo 0,25.' };
+  if (Math.abs(v - q.resposta) <= q.tolerancia + 1e-9) return { estado: 'certo', valor: v, mensagem: q.resolucao };
+  var msg = q.dica;
+  if (q.unidade === 'm' && v > 5) msg = 'Responda em metros (por exemplo, 0,25).';
+  if (q.unidade === '%' && v > 0 && v <= 1) msg = 'Responda em porcentagem (por exemplo, 45).';
+  if (q.unidade === '%' && Math.abs(v - (100 - q.resposta)) <= q.tolerancia) msg = 'Esse valor é a parte sombreada; a pergunta pede a parte da janela que fica ao sol.';
+  return { estado: 'errado', valor: v, mensagem: msg };
+}
+
+/* Geometria do corte (em metros; y = 0 no chão, x = 0 na face externa da parede norte, exterior para x < 0) */
+var CENA = { topo: 2.8, espParede: 0.2, espBeiral: 0.08, baseLaje: 3.1, topoLaje: 3.3, interior: 1.7, ceu: 4.3, margemSol: 0.3 };
+function geometriaCorte(H, d, sol) {
+  var topo = CENA.topo, peitoril = topo - H;
+  var g = { xmin: -Math.max(3.0, d + 1.0), xmax: CENA.interior, ymin: -0.2, ymax: CENA.ceu,
+            topo: topo, peitoril: peitoril, d: d, sul: sol.sul, raiosExtras: [] };
+  var c = Math.cos(sol.h * RAD), s = Math.sin(sol.h * RAD);
+  if (sol.pino) { c = 0; s = 1; }
+  var yMaxSol = CENA.ceu - CENA.margemSol;
+  if (sol.sul) {
+    // raio principal: vem do sul e bate na cobertura
+    var yr = CENA.topoLaje;
+    var V = { x: CENA.espParede, y: yr };
+    var Ls = (yMaxSol - yr) / s;
+    g.sol = { x: V.x + Ls * c, y: yr + Ls * s };
+    g.vertice = V;
+    g.fim = V;
+    g.arco = { cx: V.x, cy: yr, de: 0, ate: sol.h };
+    // raio-limite: passa pelo obstáculo mais externo (ponta do beiral ou canto da cobertura)
+    var yTopoBeiral = topo + CENA.espBeiral;
+    var P = (d > 0 && d * s / c > yr - yTopoBeiral) ? { x: -d, y: yTopoBeiral } : { x: 0, y: yr };
+    var solo = { x: P.x - P.y * c / s, y: 0 };
+    var Lt = (CENA.ceu - P.y) / s;
+    g.limite = P;
+    g.raiosExtras.push([{ x: P.x + Lt * c, y: P.y + Lt * s }, P, solo]);
+    g.sombraExterna = P.y === yr ? [P, { x: 0, y: 0 }, solo] : [P, { x: 0, y: yTopoBeiral }, { x: 0, y: 0 }, solo];
+    g.janelaSombra = { de: topo, ate: peitoril };
+    g.janelaSol = null;
+    g.luzInterna = null;
+    g.yLimite = peitoril;
+    return g;
+  }
+  var tip = { x: -d, y: topo };
+  var Ln = Math.min((yMaxSol - topo) / s, c > 1e-9 ? (tip.x - (g.xmin + CENA.margemSol)) / c : Infinity);
+  g.sol = { x: tip.x - Ln * c, y: topo + Ln * s };
+  g.vertice = tip;
+  var somb = alturaSombra(d, sol);
+  var yParede = topo - somb;
+  g.fim = yParede >= 0 ? { x: 0, y: yParede } : { x: tip.x + topo * c / s, y: 0 };
+  if (d > 0) {
+    g.sombraExterna = yParede >= 0 ? [tip, { x: 0, y: topo }, { x: 0, y: yParede }]
+                                   : [tip, { x: 0, y: topo }, { x: 0, y: 0 }, g.fim];
+  } else {
+    g.sombraExterna = null;
+  }
+  var yLim = Math.max(peitoril, topo - Math.min(somb, H));
+  g.yLimite = yLim;
+  g.janelaSombra = yLim < topo - 1e-9 ? { de: topo, ate: yLim } : null;
+  g.janelaSol = yLim > peitoril + 1e-9 ? { de: yLim, ate: peitoril } : null;
+  g.arco = { cx: tip.x, cy: topo, de: 180 - sol.h, ate: 180 };
+  if (g.janelaSol) {
+    var L = 20;
+    g.luzInterna = [{ x: 0, y: yLim }, { x: L * c, y: yLim - L * s }, { x: L * c, y: peitoril - L * s }, { x: 0, y: peitoril }];
+    var p = { x: 0, y: (yLim + peitoril) / 2 };
+    var Le = Math.min((yMaxSol - p.y) / s, c > 1e-9 ? (p.x - (g.xmin + CENA.margemSol)) / c : Infinity);
+    g.raiosExtras.push([{ x: p.x - Le * c, y: p.y + Le * s }, p]);
+  } else {
+    g.luzInterna = null;
+  }
+  return g;
+}
+
+function serieAnual(lat) {
+  var out = [];
+  for (var n = 1; n <= 365; n++) out.push(solMeioDia(lat, n));
+  return out;
+}
+
+function descricaoCorte(cidade, n, H, d, sol) {
+  var base = 'Corte da parede norte em ' + cidade.nome + ', ' + nomeData(n) + ', meio-dia solar. Janela de ' + fmt(H, 1) + ' m, beiral de ' + fmtMetros(d) + '. ';
+  if (sol.sul) return base + 'O sol está ao sul, a ' + fmt(sol.h, 1) + '°, e a fachada norte fica toda à sombra.';
+  return base + 'Raio de sol a ' + fmt(sol.h, 1) + '° do horizonte; ' + pctSombra(d, H, sol) + '% da janela sombreada.';
+}
+/* ===== FIM: LÓGICA PURA ===== */
+
+(function () {
+  'use strict';
+  function porId(id) { return document.getElementById(id); }
+  var el = {
+    corte: porId('corte'), corteDesc: porId('corte-desc'), figura: porId('figura-corte'),
+    grafico: porId('grafico'), graficoDesc: porId('grafico-desc'), graficoWrap: porId('grafico-wrap'),
+    cidades: porId('cidades'), data: porId('data'), dataSaida: porId('data-saida'), atalhos: porId('atalhos'),
+    H: porId('altura-janela'), HSaida: porId('altura-saida'), d: porId('beiral'), dSaida: porId('beiral-saida'),
+    grupoBeiral: porId('grupo-beiral'), grupoBeiralCalc: porId('grupo-beiral-calc'),
+    modoExplorar: porId('modo-explorar'), modoCalc: porId('modo-calc'), reiniciar: porId('btn-reiniciar'),
+    vDec: porId('v-dec'), vH: porId('v-h'), vHSub: porId('v-h-sub'), vSombra: porId('v-sombra'), vSombraSub: porId('v-sombra-sub'),
+    vPct: porId('v-pct'), vPctSub: porId('v-pct-sub'), frase: porId('frase'), aviso: porId('aviso-inverno'),
+    painelCalc: porId('painel-calc'), calcTitulo: porId('calc-titulo'), calcPassos: porId('calc-passos'),
+    calcResultado: porId('calc-resultado'), calcExtra: porId('calc-extra'), aplicar: porId('btn-aplicar'),
+    legSul: porId('leg-sul'), legCorte: porId('leg-corte'), legCidade: porId('leg-cidade'),
+    btnExplicar: porId('btn-explicar'), explicacao: porId('explicacao'), explicacaoLista: porId('explicacao-lista'),
+    form: porId('form-desafio'), questoes: porId('questoes'), btnResolucao: porId('btn-resolucao'), placar: porId('placar')
+  };
+
+  var estado = { cidade: PADRAO.cidade, dia: PADRAO.dia, H: PADRAO.H, d: PADRAO.d, modo: PADRAO.modo };
+  var radiosCidade = [];
+  var itensDesafio = [];
+  var mostrarResolucao = false;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function metroExtenso(v) { return fmt(v, v < 0.01 && v > 0 ? 3 : 2) + (v < 2 ? ' metro' : ' metros'); }
+
+  /* ---------- Montagem dos controles ---------- */
+  CIDADES.forEach(function (c) {
+    var lab = document.createElement('label');
+    lab.className = 'opcao';
+    var inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = 'cidade'; inp.value = c.id;
+    inp.addEventListener('change', function () {
+      if (inp.checked) { estado.cidade = c.id; render(); }
+    });
+    var nome = document.createElement('span'); nome.className = 'opcao-nome'; nome.textContent = c.nome;
+    var lat = document.createElement('span'); lat.className = 'opcao-lat'; lat.textContent = 'φ = ' + fmt(c.lat, 1) + '°';
+    lab.appendChild(inp); lab.appendChild(nome); lab.appendChild(lat);
+    el.cidades.appendChild(lab);
+    radiosCidade.push(inp);
+  });
+
+  ATALHOS.forEach(function (a) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.rotulo;
+    b.setAttribute('aria-label', 'Ir para ' + nomeData(a.dia));
+    b.addEventListener('click', function () { estado.dia = a.dia; render(); });
+    el.atalhos.appendChild(b);
+  });
+
+  EXPLICACAO.forEach(function (linha) {
+    var li = document.createElement('li');
+    li.textContent = linha;
+    el.explicacaoLista.appendChild(li);
+  });
+
+  DESAFIO.forEach(function (q, i) {
+    var li = document.createElement('li');
+    li.className = 'questao';
+    var idInput = 'resp-' + q.id;
+    var lab = document.createElement('label');
+    lab.setAttribute('for', idInput);
+    var b = document.createElement('b'); b.textContent = (i + 1) + '.';
+    lab.appendChild(b);
+    lab.appendChild(document.createTextNode(' ' + q.texto));
+    var campo = document.createElement('div'); campo.className = 'campo';
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.id = idInput; inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('spellcheck', 'false');
+    var un = document.createElement('span'); un.className = 'unidade'; un.textContent = q.unidade;
+    campo.appendChild(inp); campo.appendChild(un);
+    var ret = document.createElement('p'); ret.className = 'retorno'; ret.setAttribute('aria-live', 'polite');
+    var res = document.createElement('p'); res.className = 'resolucao'; res.hidden = true; res.textContent = 'Resolução: ' + q.resolucao;
+    li.appendChild(lab); li.appendChild(campo); li.appendChild(ret); li.appendChild(res);
+    el.questoes.appendChild(li);
+    itensDesafio.push({ q: q, input: inp, retorno: ret, resolucao: res });
+  });
+
+  /* ---------- Desenho do corte ---------- */
+  function desenharCorte(cidade, sol, H, d) {
+    var g = geometriaCorte(H, d, sol);
+    var cw = el.figura.clientWidth;
+    var W = Math.max(260, Math.round(cw > 0 ? cw - 24 : 600));
+    var s = W / (g.xmax - g.xmin);
+    var Hpx = Math.round((g.ymax - g.ymin) * s);
+    function X(m) { return ((m - g.xmin) * s).toFixed(1); }
+    function Y(m) { return ((g.ymax - m) * s).toFixed(1); }
+    function pts(lista) { return lista.map(function (p) { return X(p.x) + ',' + Y(p.y); }).join(' '); }
+    function ret(x0, y0, x1, y1, cls, extra) {
+      var xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.max(y0, y1), yb = Math.min(y0, y1);
+      return '<rect class="' + cls + '" x="' + X(xa) + '" y="' + Y(ya) + '" width="' + ((xb - xa) * s).toFixed(1) +
+        '" height="' + ((ya - yb) * s).toFixed(1) + '"' + (extra || '') + '></rect>';
+    }
+    function txt(x, y, t, cls, anchor, extra) {
+      return '<text class="svg-txt ' + (cls || '') + '" x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'start') + '"' + (extra || '') + '>' + esc(t) + '</text>';
+    }
+    function larguraTexto(t, forte) { return t.length * (forte ? 7.2 : 6.6); }
+    function cabe(x, anchor, w) {
+      var esq = anchor === 'end' ? x - w : (anchor === 'middle' ? x - w / 2 : x);
+      return esq >= 4 && esq + w <= W - 4;
+    }
+    var o = [];
+    o.push('<defs><clipPath id="clip-interior"><rect x="' + X(0) + '" y="' + Y(CENA.baseLaje) + '" width="' + ((g.xmax) * s).toFixed(1) +
+      '" height="' + (CENA.baseLaje * s).toFixed(1) + '"></rect></clipPath></defs>');
+    // terreno
+    o.push(ret(g.xmin, 0, g.xmax, g.ymin, 'terreno'));
+    // luz que entra pela janela
+    if (g.luzInterna) o.push('<polygon class="luz" clip-path="url(#clip-interior)" points="' + pts(g.luzInterna) + '"></polygon>');
+    // sombra externa sob o beiral (ou do edifício, com sol ao sul)
+    if (g.sombraExterna) o.push('<polygon class="cunha" points="' + pts(g.sombraExterna) + '"></polygon>');
+    o.push('<line class="linha-chao" x1="' + X(g.xmin) + '" y1="' + Y(0) + '" x2="' + X(g.xmax) + '" y2="' + Y(0) + '"></line>');
+    // parede e laje
+    if (g.peitoril > 0) o.push(ret(0, 0, CENA.espParede, g.peitoril, 'parede'));
+    o.push(ret(0, g.topo, CENA.espParede, CENA.baseLaje, 'parede'));
+    o.push(ret(0, CENA.baseLaje, g.xmax, CENA.topoLaje, 'parede'));
+    // janela: partes sombreada e ao sol
+    if (g.janelaSombra) o.push(ret(0, g.janelaSombra.de, CENA.espParede, g.janelaSombra.ate, 'janela-sombra'));
+    if (g.janelaSol) o.push(ret(0, g.janelaSol.de, CENA.espParede, g.janelaSol.ate, 'janela-sol'));
+    o.push('<line class="vidro" x1="' + X(0.08) + '" y1="' + Y(g.topo) + '" x2="' + X(0.08) + '" y2="' + Y(g.peitoril) + '"></line>');
+    o.push('<line class="vidro" x1="' + X(0.12) + '" y1="' + Y(g.topo) + '" x2="' + X(0.12) + '" y2="' + Y(g.peitoril) + '"></line>');
+    o.push('<line class="caixilho" x1="' + X(0) + '" y1="' + Y(g.peitoril) + '" x2="' + X(CENA.espParede) + '" y2="' + Y(g.peitoril) + '"></line>');
+    // beiral
+    if (d > 0) o.push(ret(-d, g.topo, 0, g.topo + CENA.espBeiral, 'beiral'));
+    // raios
+    g.raiosExtras.forEach(function (lista) {
+      o.push('<polyline class="raio-fino" points="' + pts(lista) + '"></polyline>');
+    });
+    o.push('<polyline class="raio" points="' + pts([g.sol, g.vertice, g.fim]) + '"></polyline>');
+    // ângulo h
+    var vx = parseFloat(X(g.vertice.x)), vy = parseFloat(Y(g.vertice.y));
+    var r = 34;
+    var refDir = g.sul ? 1 : -1;
+    o.push('<line class="ref" x1="' + vx + '" y1="' + vy + '" x2="' + (vx + refDir * (r + 22)) + '" y2="' + vy + '"></line>');
+    var arcPts = [];
+    for (var k = 0; k <= 24; k++) {
+      var a = (g.arco.de + (g.arco.ate - g.arco.de) * k / 24) * RAD;
+      arcPts.push((vx + r * Math.cos(a)).toFixed(1) + ',' + (vy - r * Math.sin(a)).toFixed(1));
+    }
+    o.push('<polyline class="arco" points="' + arcPts.join(' ') + '"></polyline>');
+    var meio = ((g.arco.de + g.arco.ate) / 2) * RAD;
+    var lx = vx + (r + 8) * Math.cos(meio), ly = vy - (r + 8) * Math.sin(meio);
+    var hRot = 'h = ' + fmt(sol.h, 1) + '°';
+    var candH = [{ x: lx, y: ly + 4, a: g.sul ? 'start' : 'end' },
+                 g.sul ? { x: vx - 6, y: vy - r - 6, a: 'end' } : { x: vx + 6, y: vy - r - 12, a: 'start' }];
+    var posH = cabe(candH[0].x, candH[0].a, larguraTexto(hRot, true)) ? candH[0] : candH[1];
+    o.push(txt(posH.x.toFixed(1), posH.y.toFixed(1), hRot, 'forte', posH.a));
+    // sol
+    var sx = parseFloat(X(g.sol.x)), sy = parseFloat(Y(g.sol.y));
+    o.push('<circle class="sol-disco" cx="' + sx + '" cy="' + sy + '" r="10"></circle>');
+    var solRot = g.sul ? 'Sol (ao sul)' : 'Sol';
+    if (cabe(sx + 15, 'start', larguraTexto(solRot, true))) o.push(txt((sx + 15).toFixed(1), (sy + 4).toFixed(1), solRot, 'sol-txt', 'start'));
+    else o.push(txt((sx - 15).toFixed(1), (sy + 4).toFixed(1), solRot, 'sol-txt', 'end'));
+    // cota de d
+    if (d > 0) {
+      var yc = parseFloat(Y(g.topo + CENA.espBeiral)) - 12;
+      var x0 = parseFloat(X(-d)), x1 = parseFloat(X(0));
+      o.push('<path class="cota" d="M' + x0 + ' ' + (yc - 4) + 'V' + (yc + 4) + 'M' + x0 + ' ' + yc + 'H' + x1 + 'M' + x1 + ' ' + (yc - 4) + 'V' + (yc + 4) + '"></path>');
+      var largura = x1 - x0;
+      var rot = largura >= 66 ? 'd = ' + fmtMetros(d) : (largura >= 12 ? 'd' : '');
+      if (rot) o.push(txt(((x0 + x1) / 2).toFixed(1), (yc - 7).toFixed(1), rot, 'forte', 'middle'));
+    }
+    // cota de H
+    var xh = parseFloat(X(CENA.espParede + 0.16));
+    var yt = parseFloat(Y(g.topo)), yp = parseFloat(Y(g.peitoril));
+    o.push('<path class="cota" d="M' + (xh - 4) + ' ' + yt + 'H' + (xh + 4) + 'M' + xh + ' ' + yt + 'V' + yp + 'M' + (xh - 4) + ' ' + yp + 'H' + (xh + 4) + '"></path>');
+    var HRot = 'H = ' + fmt(H, 1) + ' m';
+    if (!cabe(xh + 7, 'start', larguraTexto(HRot, true))) HRot = 'H';
+    o.push(txt((xh + 7).toFixed(1), ((yt + yp) / 2 + 4).toFixed(1), HRot, 'forte', 'start'));
+    // rótulos
+    o.push(txt((parseFloat(X(g.xmin)) + 8).toFixed(1), (parseFloat(Y(0)) - 8).toFixed(1), 'Norte (exterior)', '', 'start'));
+    o.push(txt((parseFloat(X(g.xmax)) - 8).toFixed(1), (parseFloat(Y(0)) - 8).toFixed(1), 'Interior', '', 'end'));
+    if (g.sul) {
+      var yAviso = parseFloat(Y(3.8));
+      o.push(txt((parseFloat(X(g.xmin)) + 8).toFixed(1), yAviso.toFixed(1), 'Fachada norte sem', 'forte', 'start'));
+      o.push(txt((parseFloat(X(g.xmin)) + 8).toFixed(1), (yAviso + 15).toFixed(1), 'sol direto ao meio-dia', 'forte', 'start'));
+    }
+    el.corte.setAttribute('viewBox', '0 0 ' + W + ' ' + Hpx);
+    el.corte.innerHTML = o.join('');
+    el.corteDesc.textContent = descricaoCorte(cidade, estado.dia, H, d, sol);
+  }
+
+  /* ---------- Gráfico anual ---------- */
+  var geomGrafico = null;
+  function desenharGrafico(cidade, sol, H, d) {
+    var W = Math.max(260, Math.round(el.graficoWrap.clientWidth || 640));
+    var estreito = W < 520;
+    var Hpx = estreito ? 200 : 230;
+    var m = { l: 38, r: 12, t: 14, b: 26 };
+    var pw = W - m.l - m.r, ph = Hpx - m.t - m.b;
+    function X(n) { return m.l + (n - 1) / 364 * pw; }
+    function Y(h) { return m.t + (1 - h / 90) * ph; }
+    geomGrafico = { W: W, m: m, pw: pw };
+    var o = [];
+    [0, 30, 60, 90].forEach(function (v) {
+      o.push('<line class="grade" x1="' + m.l + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - m.r) + '" y2="' + Y(v).toFixed(1) + '"></line>');
+      o.push('<text class="svg-eixo" x="' + (m.l - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + v + '°</text>');
+    });
+    for (var mes = 1; mes <= 12; mes++) {
+      var ini = X(diaDoAno(1, mes));
+      o.push('<line class="eixo" x1="' + ini.toFixed(1) + '" y1="' + (m.t + ph) + '" x2="' + ini.toFixed(1) + '" y2="' + (m.t + ph + 4) + '"></line>');
+      var rot = estreito ? MESES_CURTOS[mes - 1].charAt(0).toUpperCase() : MESES_CURTOS[mes - 1];
+      o.push('<text class="svg-eixo" x="' + X(diaDoAno(15, mes)).toFixed(1) + '" y="' + (Hpx - 8) + '" text-anchor="middle">' + rot + '</text>');
+    }
+    o.push('<line class="eixo" x1="' + m.l + '" y1="' + (m.t + ph) + '" x2="' + (W - m.r) + '" y2="' + (m.t + ph) + '"></line>');
+    // ângulo acima do qual a janela fica 100% sombreada
+    var hc = anguloCorte(H, d);
+    if (hc !== null) {
+      var yc = Y(hc);
+      o.push('<line class="corte-linha" x1="' + m.l + '" y1="' + yc.toFixed(1) + '" x2="' + (W - m.r) + '" y2="' + yc.toFixed(1) + '"></line>');
+      var yl = hc > 78 ? yc + 14 : yc - 5;
+      o.push('<text class="svg-txt" x="' + (W - m.r - 2) + '" y="' + yl.toFixed(1) + '" text-anchor="end">100% sombra acima de ' + fmt(hc, 1) + '°</text>');
+    }
+    // curva, contínua (sol ao norte) e tracejada (sol ao sul)
+    var serie = serieAnual(cidade.lat);
+    var trechos = [], atual = null;
+    serie.forEach(function (p) {
+      var sul = p.sul;
+      if (!atual || atual.sul !== sul) {
+        var novo = { sul: sul, pts: [] };
+        if (atual) novo.pts.push(atual.pts[atual.pts.length - 1]);
+        trechos.push(novo); atual = novo;
+      }
+      atual.pts.push(X(p.n).toFixed(1) + ',' + Y(p.h).toFixed(1));
+    });
+    trechos.forEach(function (t) {
+      o.push('<polyline class="curva' + (t.sul ? ' sul' : '') + '" points="' + t.pts.join(' ') + '"></polyline>');
+    });
+    // marcador da data
+    var mx = X(estado.dia), my = Y(sol.h);
+    o.push('<line class="guia" x1="' + mx.toFixed(1) + '" y1="' + (m.t + ph) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '"></line>');
+    o.push('<circle class="marcador" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="6"></circle>');
+    var direita = mx < W - 120;
+    var tly = my < m.t + 20 ? my + 20 : my - 10;
+    o.push('<text class="svg-txt forte" x="' + (direita ? mx + 10 : mx - 10).toFixed(1) + '" y="' + tly.toFixed(1) + '" text-anchor="' + (direita ? 'start' : 'end') + '">' +
+      esc(dataCurta(estado.dia) + ' · ' + fmt(sol.h, 1) + '°') + '</text>');
+    el.grafico.setAttribute('viewBox', '0 0 ' + W + ' ' + Hpx);
+    el.grafico.innerHTML = o.join('');
+    var temSul = serie.some(function (p) { return p.sul; });
+    el.legSul.hidden = !temSul;
+    el.legCorte.hidden = hc === null;
+    el.legCidade.textContent = 'h ao meio-dia em ' + cidade.nome + (temSul ? ' (sol ao norte)' : '');
+    var hs = serie.map(function (p) { return p.h; });
+    el.graficoDesc.textContent = 'Altura solar ao meio-dia em ' + cidade.nome + ' ao longo do ano, de ' + fmt(Math.min.apply(null, hs), 1) + '° a ' +
+      fmt(Math.max.apply(null, hs), 1) + '°. Em ' + nomeData(estado.dia) + ', h = ' + fmt(sol.h, 1) + '°.';
+  }
+
+  function diaPeloPonteiro(ev) {
+    if (!geomGrafico) return;
+    var rect = el.grafico.getBoundingClientRect();
+    if (!rect.width) return;
+    var x = (ev.clientX - rect.left) * (geomGrafico.W / rect.width);
+    var n = Math.round((x - geomGrafico.m.l) / geomGrafico.pw * 364) + 1;
+    n = Math.max(LIMITES.diaMin, Math.min(LIMITES.diaMax, n));
+    if (n !== estado.dia) { estado.dia = n; render(); }
+  }
+  var arrastando = false;
+  el.grafico.addEventListener('pointerdown', function (ev) {
+    arrastando = true;
+    try { el.grafico.setPointerCapture(ev.pointerId); } catch (e) { /* opcional */ }
+    diaPeloPonteiro(ev);
+  });
+  el.grafico.addEventListener('pointermove', function (ev) { if (arrastando) diaPeloPonteiro(ev); });
+  function soltar() { arrastando = false; }
+  el.grafico.addEventListener('pointerup', soltar);
+  el.grafico.addEventListener('pointercancel', soltar);
+
+  /* ---------- Renderização geral ---------- */
+  function render() {
+    var cidade = cidadePorId(estado.cidade);
+    var sol = solMeioDia(cidade.lat, estado.dia);
+    var conta = contaBeiralMinimo(cidade, estado.dia, estado.H);
+    var calc = estado.modo === 'calc';
+    var dEf = calc ? conta.d : estado.d;
+
+    radiosCidade.forEach(function (r) {
+      r.checked = r.value === estado.cidade;
+      r.parentNode.classList.toggle('marcada', r.checked);
+    });
+    el.data.value = String(estado.dia);
+    el.dataSaida.textContent = nomeData(estado.dia) + ' · dia ' + estado.dia;
+    el.data.setAttribute('aria-valuetext', nomeData(estado.dia) + ', dia ' + estado.dia);
+    el.H.value = String(estado.H);
+    el.HSaida.textContent = fmt(estado.H, 1) + ' m';
+    el.H.setAttribute('aria-valuetext', fmt(estado.H, 1) + (estado.H < 2 ? ' metro' : ' metros'));
+    el.d.value = String(estado.d);
+    el.dSaida.textContent = fmtMetros(estado.d);
+    el.d.setAttribute('aria-valuetext', metroExtenso(estado.d));
+
+    el.modoExplorar.setAttribute('aria-pressed', String(!calc));
+    el.modoCalc.setAttribute('aria-pressed', String(calc));
+    el.grupoBeiral.hidden = calc;
+    el.grupoBeiralCalc.hidden = !calc;
+
+    var r = resumoNumeros(sol, estado.H, dEf);
+    el.vDec.textContent = r.dec;
+    el.vH.textContent = r.h; el.vHSub.textContent = r.hSub;
+    el.vSombra.textContent = r.sombra; el.vSombraSub.textContent = r.sombraSub;
+    el.vPct.textContent = r.pct; el.vPctSub.textContent = r.pctSub;
+    el.frase.textContent = fraseFeedback(sol, estado.dia, estado.H, dEf);
+
+    var perde = dEf > 0 && perdeSolDeInverno(cidade.lat, estado.H, dEf);
+    el.aviso.hidden = !perde;
+    if (perde) el.aviso.innerHTML = '<strong>Aviso:</strong> ' + esc(textoAvisoInverno(estado.H, dEf));
+
+    el.painelCalc.hidden = !calc;
+    if (calc) {
+      el.calcTitulo.textContent = 'Beiral mínimo em ' + nomeData(estado.dia) + ' · ' + cidade.nome + ' · H = ' + fmt(estado.H, 1) + ' m';
+      el.calcPassos.innerHTML = conta.passos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
+      el.calcResultado.textContent = conta.resultado;
+      if (conta.precisaBeiral) {
+        el.calcExtra.hidden = false;
+        el.calcExtra.textContent = textoSolEm21Jun(cidade.lat, estado.H, conta.d);
+        el.aplicar.hidden = false;
+        el.aplicar.textContent = 'Explorar com d = ' + fmtMetros(conta.dControle) + (conta.acimaDoLimite ? ' (limite do controle)' : ' (múltiplo de 0,05 m)');
+      } else {
+        el.calcExtra.hidden = true;
+        el.aplicar.hidden = true;
+      }
+    }
+
+    desenharCorte(cidade, sol, estado.H, dEf);
+    desenharGrafico(cidade, sol, estado.H, dEf);
+  }
+
+  /* ---------- Eventos ---------- */
+  el.data.addEventListener('input', function () {
+    var v = parseInt(el.data.value, 10);
+    if (!isNaN(v)) { estado.dia = Math.max(LIMITES.diaMin, Math.min(LIMITES.diaMax, v)); render(); }
+  });
+  el.H.addEventListener('input', function () {
+    var v = parseFloat(el.H.value);
+    if (!isNaN(v)) { estado.H = Math.round(Math.max(LIMITES.HMin, Math.min(LIMITES.HMax, v)) * 10) / 10; render(); }
+  });
+  el.d.addEventListener('input', function () {
+    var v = parseFloat(el.d.value);
+    if (!isNaN(v)) { estado.d = Math.round(Math.max(LIMITES.dMin, Math.min(LIMITES.dMax, v)) * 100) / 100; render(); }
+  });
+  el.modoExplorar.addEventListener('click', function () { estado.modo = 'explorar'; render(); });
+  el.modoCalc.addEventListener('click', function () { estado.modo = 'calc'; render(); });
+  el.aplicar.addEventListener('click', function () {
+    var conta = contaBeiralMinimo(cidadePorId(estado.cidade), estado.dia, estado.H);
+    if (!conta.precisaBeiral) return;
+    estado.d = conta.dControle;
+    estado.modo = 'explorar';
+    render();
+    el.d.focus();
+  });
+
+  el.btnExplicar.addEventListener('click', function () {
+    var aberto = el.explicacao.hidden;
+    el.explicacao.hidden = !aberto;
+    el.btnExplicar.setAttribute('aria-expanded', String(aberto));
+    el.btnExplicar.textContent = aberto ? 'Ocultar explicação' : 'Explicar';
+  });
+
+  function limparDesafio() {
+    itensDesafio.forEach(function (it) {
+      it.input.value = '';
+      it.retorno.className = 'retorno';
+      it.retorno.textContent = '';
+      it.resolucao.hidden = true;
+    });
+    mostrarResolucao = false;
+    el.btnResolucao.setAttribute('aria-expanded', 'false');
+    el.btnResolucao.textContent = 'Mostrar resolução';
+    el.placar.textContent = '';
+  }
+
+  el.form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var acertos = 0, respondidas = 0;
+    itensDesafio.forEach(function (it) {
+      var c = corrigirResposta(it.q, it.input.value);
+      it.retorno.textContent = '';
+      var selo = document.createElement('span'); selo.className = 'selo';
+      if (c.estado === 'certo') {
+        acertos++; respondidas++;
+        it.retorno.className = 'retorno certo';
+        selo.textContent = 'Correto. ';
+      } else if (c.estado === 'errado') {
+        respondidas++;
+        it.retorno.className = 'retorno errado';
+        selo.textContent = 'Ainda não. ';
+      } else {
+        it.retorno.className = 'retorno neutro';
+        selo.textContent = '';
+      }
+      it.retorno.appendChild(selo);
+      it.retorno.appendChild(document.createTextNode(c.mensagem));
+    });
+    el.placar.textContent = 'Acertos: ' + acertos + ' de ' + DESAFIO.length + '.' + (respondidas < DESAFIO.length ? ' Há pergunta sem resposta válida.' : '');
+  });
+
+  el.btnResolucao.addEventListener('click', function () {
+    mostrarResolucao = !mostrarResolucao;
+    itensDesafio.forEach(function (it) { it.resolucao.hidden = !mostrarResolucao; });
+    el.btnResolucao.setAttribute('aria-expanded', String(mostrarResolucao));
+    el.btnResolucao.textContent = mostrarResolucao ? 'Ocultar resolução' : 'Mostrar resolução';
+  });
+
+  el.reiniciar.addEventListener('click', function () {
+    estado.cidade = PADRAO.cidade; estado.dia = PADRAO.dia; estado.H = PADRAO.H; estado.d = PADRAO.d; estado.modo = PADRAO.modo;
+    el.explicacao.hidden = true;
+    el.btnExplicar.setAttribute('aria-expanded', 'false');
+    el.btnExplicar.textContent = 'Explicar';
+    limparDesafio();
+    render();
+  });
+
+  /* Redesenha quando a largura muda */
+  var larguraAnterior = 0;
+  function aoRedimensionar() {
+    var w = el.figura.clientWidth + el.graficoWrap.clientWidth;
+    if (w !== larguraAnterior) { larguraAnterior = w; render(); }
+  }
+  if (typeof ResizeObserver === 'function') {
+    var ro = new ResizeObserver(function () { aoRedimensionar(); });
+    ro.observe(el.figura); ro.observe(el.graficoWrap);
+  } else {
+    window.addEventListener('resize', aoRedimensionar);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Legítima defesa e os três portões do crime</title>
+<meta name="description" content="Caso ramificado de Teoria do Crime: o aluno analisa o caso de Ana passando pelos portões da tipicidade, da ilicitude e da culpabilidade, e explora três variações (excesso, vingança e autor de 16 anos).">
+<style>
+/* Identidade: biblioteca jurídica. Fundo de couro verde-garrafa com filetes dourados
+   (latão), páginas cor de marfim como as de um código anotado, serifa Palatino e
+   dispositivos legais compostos como trechos de código impresso. */
+:root {
+  --serifa: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "P052", Georgia, "Noto Serif", "Droid Serif", serif;
+  --feltro: #123c2f;
+  --feltro-escuro: #0d3024;
+  --sobre-feltro: #f1ecdc;
+  --sobre-feltro-muted: #c5c9b8;
+  --latao: #d6b25a;
+  --latao-filete: #9c7a2c;
+  --latao-texto: #7d611f;
+  --bg: var(--feltro);
+  --surface: #fcfaf4;
+  --soft: #f2eee2;
+  --text: #1d2420;
+  --muted: #57605a;
+  --line: #ddd5c3;
+  --line-strong: #868a84;
+  --accent: #1b5a43;
+  --accent-soft: rgba(27, 90, 67, 0.08);
+  --on-accent: #f7f3e6;
+  --lei-ref: #1b5a43;
+  --verde: #2e7a4c;
+  --verde-txt: #23653d;
+  --verde-soft: transparent;
+  --vermelho: #a8352b;
+  --vermelho-txt: #962d24;
+  --vermelho-soft: transparent;
+  --cinza: #858a8f;
+  --cinza-txt: #5e636a;
+  --cinza-soft: transparent;
+  --on-gate: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --feltro: #0b2219;
+    --feltro-escuro: #08190f;
+    --sobre-feltro: #ece6d3;
+    --sobre-feltro-muted: #b9bfae;
+    --latao: #d6b464;
+    --latao-filete: #7f6a33;
+    --latao-texto: #d6b464;
+    --surface: #16231d;
+    --soft: #1d2c25;
+    --text: #e9e5d8;
+    --muted: #a9b0a8;
+    --line: #2e3d35;
+    --line-strong: #6f7d74;
+    --accent: #8fcfaf;
+    --accent-soft: rgba(143, 207, 175, 0.12);
+    --on-accent: #0b2219;
+    --lei-ref: #9fd8bb;
+    --verde: #62b582;
+    --verde-txt: #84cf9f;
+    --vermelho: #df7a66;
+    --vermelho-txt: #f09b8b;
+    --cinza: #737a80;
+    --cinza-txt: #a4aab1;
+    --on-gate: #0f1a14;
+  }
+}
+:root[data-theme="dark"] {
+  --feltro: #0b2219;
+  --feltro-escuro: #08190f;
+  --sobre-feltro: #ece6d3;
+  --sobre-feltro-muted: #b9bfae;
+  --latao: #d6b464;
+  --latao-filete: #7f6a33;
+  --latao-texto: #d6b464;
+  --surface: #16231d;
+  --soft: #1d2c25;
+  --text: #e9e5d8;
+  --muted: #a9b0a8;
+  --line: #2e3d35;
+  --line-strong: #6f7d74;
+  --accent: #8fcfaf;
+  --accent-soft: rgba(143, 207, 175, 0.12);
+  --on-accent: #0b2219;
+  --lei-ref: #9fd8bb;
+  --verde: #62b582;
+  --verde-txt: #84cf9f;
+  --vermelho: #df7a66;
+  --vermelho-txt: #f09b8b;
+  --cinza: #737a80;
+  --cinza-txt: #a4aab1;
+  --on-gate: #0f1a14;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  /* grão leve de couro */
+  background-image: radial-gradient(rgba(255, 255, 255, .025) 1px, transparent 1.5px);
+  background-size: 4px 4px;
+  color: var(--sobre-feltro);
+  font-family: var(--serifa);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+a { color: var(--latao); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.largura { max-width: 960px; margin-inline: auto; padding-inline: 16px; }
+
+nav.voltar { max-width: 960px; margin-inline: auto; padding: 8px 16px 0; font-size: .9rem; }
+nav.voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--sobre-feltro-muted); text-decoration: none; letter-spacing: .02em; }
+nav.voltar a:hover { color: var(--sobre-feltro); text-decoration: underline; text-decoration-color: var(--latao); }
+nav.voltar a:focus-visible { outline-color: var(--latao); }
+
+/* cabeçalho como lombada: título em marfim, filete dourado duplo embaixo */
+header.cabecalho { padding-top: 6px; }
+header.cabecalho::after {
+  content: "";
+  display: block;
+  height: 7px;
+  margin-top: 22px;
+  border-top: 1px solid var(--latao);
+  border-bottom: 3px double var(--latao);
+}
+h1 {
+  font-size: clamp(1.65rem, 4.8vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: .005em;
+  margin: 6px 0 8px;
+  text-wrap: balance;
+  color: var(--sobre-feltro);
+}
+.disciplina {
+  margin: 0;
+  font-size: .95rem;
+  font-variant: small-caps;
+  letter-spacing: .08em;
+  color: var(--latao);
+}
+.lead { margin: 14px 0 0; max-width: 66ch; color: var(--sobre-feltro); }
+
+.ferramentas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+button {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+}
+button:hover { border-color: var(--accent); }
+button.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; letter-spacing: .01em; }
+button.primario:hover { background: var(--accent); filter: brightness(1.12); }
+button[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+
+/* botões sobre o couro: contorno de latão */
+.ferramentas button { background: transparent; color: var(--sobre-feltro); border: 1.5px solid var(--latao); }
+.ferramentas button:hover { background: rgba(214, 178, 90, .14); border-color: var(--latao); }
+.ferramentas button[aria-expanded="true"] { background: var(--latao); color: var(--feltro-escuro); border-color: var(--latao); font-weight: 700; }
+.ferramentas button:focus-visible { outline-color: var(--sobre-feltro); outline-offset: 3px; }
+
+.explicacao {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--latao-filete);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--line);
+  max-width: 760px;
+}
+.explicacao h2 { font-size: 1.05rem; margin: 0 0 8px; font-variant: small-caps; letter-spacing: .05em; color: var(--lei-ref); }
+.explicacao ol { margin: 0; padding-left: 1.5em; }
+.explicacao li { margin: 3px 0; }
+.explicacao li::marker { color: var(--latao-texto); font-weight: 700; }
+.explicacao li strong { font-weight: 700; }
+
+main { padding-top: 22px; padding-bottom: 32px; }
+
+/* Portões */
+.em-analise { margin: 0 0 8px; font-size: .95rem; color: var(--sobre-feltro-muted); }
+.em-analise strong { color: var(--sobre-feltro); font-weight: 700; }
+.faixa-portoes { background: var(--bg); padding: 8px 0 10px; z-index: 3; }
+@media (min-height: 560px) {
+  .faixa-portoes { position: sticky; top: 0; }
+}
+.portoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+/* cada portão como um arco de porta */
+.portao {
+  --cor: var(--cinza);
+  --cor-txt: var(--cinza-txt);
+  --cor-soft: var(--cinza-soft);
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--latao-filete);
+  border-top: 6px solid var(--cor);
+  border-radius: 40px 40px 2px 2px;
+  background: var(--surface);
+  background-image: linear-gradient(var(--cor-soft), var(--cor-soft));
+  color: var(--text);
+  padding: 10px 10px 8px;
+  text-align: center;
+  line-height: 1.25;
+  transition: border-color .25s ease;
+}
+.portao[data-estado="presente"] { --cor: var(--verde); --cor-txt: var(--verde-txt); --cor-soft: var(--verde-soft); }
+.portao[data-estado="afastado"] { --cor: var(--vermelho); --cor-txt: var(--vermelho-txt); --cor-soft: var(--vermelho-soft); }
+.portao:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -18px;
+  width: 0;
+  height: 0;
+  margin-top: -6px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 9px solid var(--latao);
+}
+.p-topo { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.p-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cor);
+  color: var(--on-gate);
+  font-size: .8rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  transition: background-color .25s ease;
+}
+.portao[data-estado="nao_analisado"] .p-num { background: transparent; border: 2px solid var(--cinza); color: var(--cinza-txt); }
+.p-nome { font-weight: 700; font-size: 1rem; font-variant: small-caps; letter-spacing: .03em; hyphens: manual; overflow-wrap: anywhere; }
+.p-estado { display: block; margin-top: 3px; font-size: .88rem; font-weight: 700; font-style: italic; color: var(--cor-txt); }
+.p-nota { display: block; font-size: .78rem; color: var(--muted); }
+.legenda { margin: 8px 0 0; font-size: .85rem; color: var(--sobre-feltro-muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.legenda span { display: inline-flex; align-items: center; gap: 7px; }
+.amostra { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1.5px var(--sobre-feltro); }
+.amostra.verde { background: var(--verde); }
+.amostra.vermelho { background: var(--vermelho); }
+.amostra.cinza { background: var(--cinza); }
+
+@media (max-width: 560px) {
+  .portoes { gap: 14px; }
+  .portao { border-radius: 26px 26px 2px 2px; padding: 8px 3px 6px; }
+  .portao:not(:last-child)::after { right: -12px; border-left-width: 7px; }
+  .p-num { display: none; }
+  .p-nome { font-size: .84rem; letter-spacing: 0; }
+  .p-estado { font-size: .8rem; }
+  .p-nota { display: none; }
+}
+
+/* Cartão do nó: página de código anotado, com moldura dupla impressa */
+.cartao {
+  margin-top: 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--latao-filete);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 6px var(--line);
+  padding: 18px 16px 22px;
+}
+@media (min-width: 640px) { .cartao { padding: 24px 30px 28px; } }
+/* cabeço da página */
+.etapa {
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+  font-variant: small-caps;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.etapa strong { color: var(--lei-ref); font-weight: 700; }
+
+.fato { margin: 0 0 14px; padding: 2px 0 2px 16px; border-left: 2px solid var(--latao-filete); max-width: 70ch; }
+.fato p { margin: 0; }
+.fato p + p { margin-top: 8px; }
+.fato .rotulo { display: block; font-size: .85rem; font-variant: small-caps; letter-spacing: .08em; color: var(--latao-texto); font-weight: 700; }
+
+/* dispositivo legal como trecho de código impresso */
+.lei {
+  margin: 0 0 16px;
+  max-width: 70ch;
+  padding: 10px 16px 12px;
+  background: var(--soft);
+  border-top: 3px double var(--latao-filete);
+  border-bottom: 1px solid var(--latao-filete);
+}
+.lei figcaption { font-size: .98rem; font-weight: 700; font-variant: small-caps; letter-spacing: .05em; color: var(--lei-ref); margin-bottom: 4px; }
+.lei blockquote { margin: 0; padding: 0; font-size: .97rem; line-height: 1.55; hyphens: auto; }
+.lei blockquote span { display: block; }
+.lei blockquote span + span { padding-left: 1.2em; }
+@media (min-width: 640px) { .lei blockquote { text-align: justify; } }
+
+h2.pergunta { font-size: 1.3rem; line-height: 1.32; font-weight: 700; margin: 8px 0 14px; max-width: 62ch; }
+h2:focus { outline: none; }
+h2[tabindex], .feedback { scroll-margin-top: 130px; }
+h2:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+.opcoes { display: grid; gap: 8px; max-width: 720px; }
+.opcao {
+  text-align: left;
+  width: 100%;
+  padding: 10px 16px;
+  border-color: var(--line-strong);
+  border-left-width: 3px;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+.opcao:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opcao:disabled { cursor: default; color: var(--muted); border-color: var(--line); border-left-width: 3px; }
+.opcao.escolhida { color: var(--text); border-color: var(--text); border-width: 2px; border-left-width: 5px; padding: 9px 15px 9px 14px; }
+.opcao .tentada { display: block; font-size: .85rem; font-style: italic; color: var(--muted); margin-top: 2px; }
+
+.feedback {
+  margin-top: 16px;
+  max-width: 720px;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--line-strong);
+}
+.feedback:focus { outline: none; }
+.feedback:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.feedback[data-tipo="certo"] { border-left-color: var(--verde); }
+.feedback[data-tipo="errado"] { border-left-color: var(--vermelho); }
+.fb-rotulo { margin: 0; font-weight: 700; font-size: 1rem; font-variant: small-caps; letter-spacing: .05em; }
+.feedback[data-tipo="certo"] .fb-rotulo { color: var(--verde-txt); }
+.feedback[data-tipo="errado"] .fb-rotulo { color: var(--vermelho-txt); }
+.fb-texto { margin: 2px 0 12px; }
+
+/* Veredito */
+.veredito-rotulo { margin: 0; font-size: .9rem; font-variant: small-caps; letter-spacing: .12em; color: var(--latao-texto); font-weight: 700; }
+h2.veredito { font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.18; margin: 2px 0 10px; color: var(--lei-ref); }
+.resumo { margin: 0 0 16px; max-width: 70ch; }
+h3 { font-size: 1.05rem; margin: 22px 0 10px; font-variant: small-caps; letter-spacing: .06em; padding-bottom: 4px; border-bottom: 1px solid var(--line); max-width: 760px; }
+.artigos { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 760px; }
+.artigos li { padding: 2px 0 2px 16px; border-left: 2px solid var(--latao-filete); }
+.artigos .a-ref { font-weight: 700; font-variant: small-caps; letter-spacing: .04em; color: var(--lei-ref); }
+.artigos .a-cit { font-style: italic; }
+.artigos .a-nota { display: block; color: var(--muted); font-size: .95rem; }
+
+/* Mapa */
+.mapa, .m-filhos { list-style: none; margin: 0; padding: 0; }
+.m-caixa {
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  padding: 8px 14px 10px;
+  background: var(--surface);
+  max-width: 560px;
+}
+.m-caixa.pendente { border-style: dashed; color: var(--muted); background: transparent; }
+.m-caixa.atual { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.m-titulo { display: block; font-weight: 700; }
+.m-fato { display: block; font-size: .92rem; color: var(--muted); }
+.m-veredito { display: block; margin-top: 4px; font-weight: 700; font-style: italic; }
+.m-caixa.pendente .m-veredito { font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .8rem; line-height: 1.2;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--text);
+}
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cinza); flex: none; }
+.chip[data-estado="presente"]::before { background: var(--verde); }
+.chip[data-estado="afastado"]::before { background: var(--vermelho); }
+.m-filhos { margin-left: 14px; padding-left: 22px; }
+.m-filhos > li { position: relative; padding-top: 10px; }
+.m-filhos > li::before {
+  content: ""; position: absolute; left: -22px; top: 0; bottom: 0;
+  border-left: 2px solid var(--latao-filete);
+}
+.m-filhos > li:last-child::before { bottom: auto; height: 32px; }
+.m-filhos > li::after {
+  content: ""; position: absolute; left: -22px; top: 32px; width: 20px;
+  border-top: 2px solid var(--latao-filete);
+}
+
+.ramos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ramo {
+  text-align: left;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 16px 12px;
+  border-color: var(--line-strong);
+  border-top: 3px solid var(--latao-filete);
+}
+.ramo:hover { border-color: var(--accent); background: var(--accent-soft); }
+.r-nome { font-weight: 700; font-variant: small-caps; letter-spacing: .03em; }
+.r-fato { font-size: .94rem; color: var(--muted); }
+.r-status { font-size: .86rem; margin-top: 4px; color: var(--muted); font-style: italic; }
+.r-status strong { color: var(--text); font-weight: 700; font-style: normal; }
+.concluido { margin: 20px 0 0; font-weight: 700; }
+
+footer.rodape { padding-bottom: 36px; font-size: .88rem; color: var(--sobre-feltro-muted); }
+footer.rodape p { margin: 0; padding-top: 14px; border-top: 1px solid var(--latao-filete); max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .portao, .p-num { transition: none; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header class="largura cabecalho">
+  <h1>Legítima defesa e os três portões do crime</h1>
+  <p class="disciplina">Teoria do Crime · Direito</p>
+  <p class="lead">Analise o caso de Ana na ordem do conceito analítico de crime, pela teoria tripartida, majoritária na doutrina: fato típico, ilícito e culpável. A análise para no primeiro portão afastado. Depois do veredito do caso-base, escolha uma variação e veja em que portão o resultado muda.</p>
+  <div class="ferramentas">
+    <button type="button" id="btnExplicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+    <button type="button" id="btnReiniciar">Reiniciar</button>
+  </div>
+  <section class="explicacao" id="explicacao" hidden aria-labelledby="explicacaoTitulo">
+    <h2 id="explicacaoTitulo">Conceito analítico de crime (teoria tripartida)</h2>
+    <ol id="explicacaoLista"></ol>
+  </section>
+</header>
+
+<main class="largura">
+  <p class="em-analise" id="emAnalise"></p>
+  <div class="faixa-portoes">
+    <ol class="portoes" id="portoes" aria-label="Portões da análise"></ol>
+  </div>
+  <p class="legenda" aria-hidden="true">
+    <span><i class="amostra verde"></i>verde: presente</span>
+    <span><i class="amostra vermelho"></i>vermelho: afastado</span>
+    <span><i class="amostra cinza"></i>cinza: não analisado</span>
+  </p>
+  <section class="cartao" id="cartao" aria-label="Caso">
+    <noscript><p>Esta atividade precisa de JavaScript para funcionar.</p></noscript>
+  </section>
+  <div class="sr" id="anuncio" aria-live="polite"></div>
+</main>
+
+<footer class="largura rodape">
+  <p>Dispositivos citados: arts. 23, 24, 25, 27 e 129 do Código Penal (CP) e art. 228 da Constituição Federal (CF).</p>
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+/* ==== INÍCIO DA LÓGICA PURA (sem DOM) ==== */
+/* Dados do caso, textos legais, nós, ramos e máquina de estados.
+   Nada aqui acessa a página: tudo é testável fora do navegador. */
+
+var PORTOES = [
+  { id: 'tipicidade', nome: 'Tipicidade', numero: 1 },
+  { id: 'ilicitude', nome: 'Ilicitude', numero: 2 },
+  { id: 'culpabilidade', nome: 'Culpabilidade', numero: 3 }
+];
+
+/* verde = presente, vermelho = afastado, cinza = não analisado */
+var ESTADOS = {
+  presente: { rotulo: 'presente', cor: 'verde' },
+  afastado: { rotulo: 'afastada', cor: 'vermelho' },
+  nao_analisado: { rotulo: 'não analisada', cor: 'cinza' }
+};
+
+/* Textos legais: somente estes dispositivos são citados. */
+var LEI = {
+  art129: { ref: 'Art. 129 do CP', texto: 'Ofender a integridade corporal ou a saúde de outrem' },
+  art23: { ref: 'Art. 23 do CP', texto: 'Não há crime quando o agente pratica o fato: I - em estado de necessidade; II - em legítima defesa; III - em estrito cumprimento de dever legal ou no exercício regular de direito.' },
+  art23pu: { ref: 'Art. 23, parágrafo único, do CP', texto: 'O agente, em qualquer das hipóteses deste artigo, responderá pelo excesso doloso ou culposo.' },
+  art24: { ref: 'Art. 24 do CP', trecho: 'perigo atual' },
+  art25: { ref: 'Art. 25 do CP', texto: 'Entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem.' },
+  art27: { ref: 'Art. 27 do CP', texto: 'Os menores de 18 (dezoito) anos são penalmente inimputáveis, ficando sujeitos às normas estabelecidas na legislação especial' }
+};
+
+function aspas(t) { return '“' + t + '”'; }
+
+/* Divide o art. 23 em caput e incisos, só para exibição. */
+function linhasDoTexto(t) {
+  return t.replace(/([:;]) (I{1,3} - )/g, '$1\n$2').split('\n');
+}
+
+/* Estado dos três portões: P([estado, nota], [estado, nota], [estado, nota]); null = não analisado. */
+function P(t, i, c) {
+  function um(x) { return x ? { estado: x[0], nota: x[1] || '' } : { estado: 'nao_analisado', nota: '' }; }
+  return { tipicidade: um(t), ilicitude: um(i), culpabilidade: um(c) };
+}
+
+var CASO_BASE = 'À noite, um homem tenta esfaquear Ana; ela o empurra com força, ele cai e sofre um corte na cabeça.';
+
+var EXPLICACAO = [
+  { termo: 'Fato típico', texto: 'a conduta se encaixa na descrição legal de um crime, como a lesão corporal do art. 129.' },
+  { termo: 'Ilícito', texto: 'o fato típico contraria o direito, salvo se ocorrer uma das hipóteses do art. 23, como a legítima defesa (art. 25).' },
+  { termo: 'Culpável', texto: 'o autor pode ser reprovado; isso exige, entre outros requisitos, imputabilidade (art. 27) e consciência, ao menos potencial, da proibição.' }
+];
+
+var RAMOS = {
+  base: {
+    id: 'base', nome: 'Caso-base', fato: CASO_BASE,
+    resumoMapa: 'Ana empurra quem tenta esfaqueá-la.',
+    emAnalise: 'o empurrão de Ana', inicio: 'base1', fim: 'baseV'
+  },
+  A: {
+    id: 'A', nome: 'Ramo A · Excesso',
+    fato: 'Depois que o agressor cai desacordado, Ana continua a chutá-lo.',
+    resumoMapa: 'Ana chuta o agressor já desacordado.',
+    emAnalise: 'os chutes de Ana depois da queda', inicio: 'A1', fim: 'AV'
+  },
+  B: {
+    id: 'B', nome: 'Ramo B · Vingança',
+    fato: 'O agressor fugiu; no dia seguinte, Ana o encontra na rua e o golpeia.',
+    resumoMapa: 'Ana golpeia o agressor no dia seguinte.',
+    emAnalise: 'o golpe de Ana no dia seguinte', inicio: 'B1', fim: 'BV'
+  },
+  C: {
+    id: 'C', nome: 'Ramo C · Culpabilidade',
+    fato: 'Igual ao Ramo B, mas quem golpeia é João, de 16 anos: o agressor fugiu e, no dia seguinte, João o encontra na rua e o golpeia.',
+    resumoMapa: 'João, de 16 anos, golpeia o agressor no dia seguinte.',
+    emAnalise: 'o golpe de João, de 16 anos', inicio: 'C1', fim: 'CV'
+  }
+};
+var ORDEM_RAMOS = ['A', 'B', 'C'];
+
+var T_OK = ['presente', 'art. 129'];
+
+var NOS = {
+  /* ---------- Caso-base ---------- */
+  base1: {
+    tipo: 'pergunta', ramo: 'base', portao: 'tipicidade',
+    pergunta: 'A conduta de Ana se enquadra em lesão corporal?',
+    opcoes: [
+      { id: 'base1-sim', correta: true,
+        texto: 'Sim: empurrar o agressor e causar um corte na cabeça ofende a integridade corporal (art. 129 do CP).',
+        explicacao: 'O art. 129 do CP descreve a lesão corporal: ' + aspas(LEI.art129.texto) + '. O empurrão que causou o corte se encaixa nessa descrição, então o fato é típico; se houve defesa, isso se analisa no portão seguinte.' },
+      { id: 'base1-defesa', correta: false,
+        texto: 'Não, porque ela se defendeu.',
+        explicacao: 'Essa resposta confunde tipicidade com ilicitude. A tipicidade só pergunta se a conduta se encaixa na descrição do art. 129, e o corte se encaixa; a defesa é analisada no portão seguinte, o da ilicitude (art. 23).' },
+      { id: 'base1-ordem', correta: false,
+        texto: 'Ainda não dá para dizer: antes é preciso saber se houve legítima defesa.',
+        explicacao: 'A ordem é a inversa. Primeiro se verifica se a conduta se encaixa no tipo (art. 129); só depois, no portão da ilicitude, entram as hipóteses do art. 23, como a legítima defesa.' }
+    ],
+    seguinte: 'base2',
+    portoesApos: P(T_OK, null, null)
+  },
+  base2: {
+    tipo: 'pergunta', ramo: 'base', portao: 'ilicitude', lei: 'art23',
+    pergunta: 'O fato é típico. Alguma hipótese do art. 23 do CP afasta a ilicitude?',
+    opcoes: [
+      { id: 'base2-ld', correta: true,
+        texto: 'Sim: legítima defesa (art. 23, II, e art. 25 do CP).',
+        explicacao: 'Art. 25 do CP: ' + aspas(LEI.art25.texto) + ' A tentativa de esfaqueamento é agressão injusta e atual contra Ana, e o empurrão foi uso moderado do meio necessário para repeli-la.' },
+      { id: 'base2-en', correta: false,
+        texto: 'Sim: estado de necessidade (art. 23, I, do CP).',
+        explicacao: 'O estado de necessidade não se aplica: o art. 24 trata de ' + aspas(LEI.art24.trecho) + ' que o agente não provocou e não podia evitar de outro modo. Aqui há agressão humana injusta, que é o campo da legítima defesa (art. 25).' },
+      { id: 'base2-nao', correta: false,
+        texto: 'Não: se o fato é típico, ele também é ilícito.',
+        explicacao: 'Um fato típico pode deixar de ser ilícito: o art. 23 lista as hipóteses em que ' + aspas('não há crime') + '. Ana repeliu uma agressão injusta e atual com meio moderado, o que é legítima defesa (art. 25).' }
+    ],
+    seguinte: 'baseV',
+    portoesApos: P(T_OK, ['afastado', 'legítima defesa'], null)
+  },
+  baseV: {
+    tipo: 'veredito', ramo: 'base', veredito: 'Não há crime',
+    resumo: 'O fato é típico (art. 129), mas a legítima defesa afasta a ilicitude (art. 23, II, e art. 25). Ela não apaga a tipicidade: o fato continua típico, apenas deixa de ser ilícito. A análise para no segundo portão, e a culpabilidade nem chega a ser examinada.',
+    artigos: [
+      { ref: 'Art. 129 do CP', citacao: LEI.art129.texto, nota: 'O empurrão que causou o corte na cabeça é fato típico.' },
+      { ref: 'Art. 23, II, do CP', citacao: null, nota: 'Não há crime quando o agente pratica o fato em legítima defesa.' },
+      { ref: 'Art. 25 do CP', citacao: LEI.art25.texto, nota: 'Agressão injusta e atual, repelida com uso moderado do meio necessário.' }
+    ],
+    portoes: P(T_OK, ['afastado', 'legítima defesa'], null),
+    depois: 'escolha'
+  },
+  escolha: {
+    tipo: 'escolha', ramo: 'base',
+    opcoes: [
+      { ramo: 'A', destino: 'A1' },
+      { ramo: 'B', destino: 'B1' },
+      { ramo: 'C', destino: 'C1' }
+    ]
+  },
+
+  /* ---------- Ramo A: excesso ---------- */
+  A1: {
+    tipo: 'pergunta', ramo: 'A', portao: 'tipicidade',
+    pergunta: 'Os chutes dados depois da queda se enquadram em lesão corporal?',
+    opcoes: [
+      { id: 'A1-sim', correta: true,
+        texto: 'Sim: chutar uma pessoa ofende a integridade corporal (art. 129 do CP).',
+        explicacao: 'Os chutes se encaixam na descrição do art. 129: ' + aspas(LEI.art129.texto) + '. O fato é típico; se a defesa ainda cobre os chutes é a pergunta do portão seguinte.' },
+      { id: 'A1-nao', correta: false,
+        texto: 'Não: os chutes fazem parte da defesa, então não se enquadram no art. 129.',
+        explicacao: 'É o mesmo erro do primeiro nó do caso-base: confundir tipicidade com ilicitude. Os chutes se encaixam no art. 129; saber se a legítima defesa ainda os cobre é tarefa do portão da ilicitude (art. 23 e art. 25).' }
+    ],
+    seguinte: 'A2',
+    portoesApos: P(T_OK, null, null)
+  },
+  A2: {
+    tipo: 'pergunta', ramo: 'A', portao: 'ilicitude',
+    pergunta: 'A legítima defesa ainda cobre os chutes dados com o agressor desacordado?',
+    opcoes: [
+      { id: 'A2-nao', correta: true,
+        texto: 'Não: a agressão deixou de ser atual; os chutes são excesso, e Ana responde por ele (art. 23, parágrafo único, do CP).',
+        explicacao: 'O art. 25 exige agressão ' + aspas('atual ou iminente') + ', e um agressor desacordado já não agride. Art. 23, parágrafo único: ' + aspas(LEI.art23pu.texto) },
+      { id: 'A2-sim', correta: false,
+        texto: 'Sim: a reação começou em legítima defesa, então tudo o que vem depois também está coberto.',
+        explicacao: 'A legítima defesa dura enquanto dura a agressão: o art. 25 fala em repelir agressão ' + aspas('atual ou iminente') + '. Quando o agressor caiu desacordado, a agressão cessou; o empurrão continua lícito, mas os chutes não.' }
+    ],
+    seguinte: 'A3',
+    portoesApos: P(T_OK, ['presente', 'excesso'], null)
+  },
+  A3: {
+    tipo: 'pergunta', ramo: 'A', portao: 'culpabilidade',
+    pergunta: 'Os chutes são típicos e ilícitos. Ana é culpável por eles?',
+    opcoes: [
+      { id: 'A3-sim', correta: true,
+        texto: 'Sim: Ana é adulta, imputável e sabia que chutar alguém desacordado é proibido.',
+        explicacao: 'Nada afasta a culpabilidade: Ana não é menor de 18 anos (art. 27) e conhecia a proibição. Por isso responde pelo excesso, como determina o art. 23, parágrafo único.' },
+      { id: 'A3-nao', correta: false,
+        texto: 'Não: quem começou agindo em legítima defesa não pode ser reprovado pelo que fez depois.',
+        explicacao: 'A culpabilidade examina o autor: Ana é adulta, imputável (o art. 27 só exclui os menores de 18 anos) e sabia que a conduta era proibida. O início lícito da reação não se estende ao excesso (art. 23, parágrafo único).' }
+    ],
+    seguinte: 'AV',
+    portoesApos: P(T_OK, ['presente', 'excesso'], ['presente', 'imputável'])
+  },
+  AV: {
+    tipo: 'veredito', ramo: 'A', veredito: 'Responde pelo excesso',
+    resumo: 'O empurrão continua amparado pela legítima defesa (art. 23, II, e art. 25). Os chutes, dados quando a agressão já não era atual, ultrapassam a defesa: são fato típico, ilícito e culpável, e Ana responde pelo excesso (art. 23, parágrafo único).',
+    artigos: [
+      { ref: 'Art. 25 do CP', citacao: LEI.art25.texto, nota: 'Cobre o empurrão, mas não os chutes: com o agressor desacordado, a agressão deixou de ser atual.' },
+      { ref: 'Art. 23, parágrafo único, do CP', citacao: LEI.art23pu.texto, nota: 'Ana responde pelo excesso.' },
+      { ref: 'Art. 129 do CP', citacao: LEI.art129.texto, nota: 'Os chutes ofendem a integridade corporal do agressor.' }
+    ],
+    portoes: P(T_OK, ['presente', 'excesso'], ['presente', 'imputável'])
+  },
+
+  /* ---------- Ramo B: vingança ---------- */
+  B1: {
+    tipo: 'pergunta', ramo: 'B', portao: 'tipicidade',
+    pergunta: 'O golpe do dia seguinte se enquadra em lesão corporal?',
+    opcoes: [
+      { id: 'B1-sim', correta: true,
+        texto: 'Sim: golpear alguém ofende a integridade corporal (art. 129 do CP).',
+        explicacao: 'O golpe se encaixa na descrição do art. 129: ' + aspas(LEI.art129.texto) + '. Se a agressão da véspera justifica a reação é a pergunta do portão seguinte.' },
+      { id: 'B1-nao', correta: false,
+        texto: 'Não: Ana reagiu a uma agressão, então o golpe não se enquadra no art. 129.',
+        explicacao: 'De novo, a resposta confunde tipicidade com ilicitude. O golpe se encaixa no art. 129; se a agressão sofrida justifica a reação é analisado no portão da ilicitude (art. 23 e art. 25).' }
+    ],
+    seguinte: 'B2',
+    portoesApos: P(T_OK, null, null)
+  },
+  B2: {
+    tipo: 'pergunta', ramo: 'B', portao: 'ilicitude',
+    pergunta: 'Ana pode alegar legítima defesa pelo golpe do dia seguinte?',
+    opcoes: [
+      { id: 'B2-nao', correta: true,
+        texto: 'Não: não há agressão atual nem iminente, então não há legítima defesa. O fato é típico e ilícito.',
+        explicacao: 'O art. 25 exige repelir agressão ' + aspas('atual ou iminente') + '. A agressão terminou quando o agressor fugiu; golpeá-lo no dia seguinte não repele nada, e nenhuma outra hipótese do art. 23 se aplica.' },
+      { id: 'B2-sim', correta: false,
+        texto: 'Sim: ela está reagindo contra quem tentou esfaqueá-la.',
+        explicacao: 'A legítima defesa serve para repelir agressão ' + aspas('atual ou iminente') + ' (art. 25), isto é, em curso ou prestes a acontecer. Revidar no dia seguinte uma agressão já encerrada é vingança, não defesa.' },
+      { id: 'B2-direito', correta: false,
+        texto: 'Não é legítima defesa, mas é exercício regular de direito (art. 23, III, do CP).',
+        explicacao: 'Ninguém tem o direito de revidar por conta própria uma agressão já encerrada. O art. 23, III, cobre o exercício regular de um direito, e golpear o agressor no dia seguinte não é exercício de direito algum.' }
+    ],
+    seguinte: 'B3',
+    portoesApos: P(T_OK, ['presente', 'sem agressão atual'], null)
+  },
+  B3: {
+    tipo: 'pergunta', ramo: 'B', portao: 'culpabilidade',
+    pergunta: 'O fato é típico e ilícito. Ana é culpável?',
+    opcoes: [
+      { id: 'B3-sim', correta: true,
+        texto: 'Sim: Ana é adulta, imputável e sabia que a conduta era proibida.',
+        explicacao: 'Ana não é menor de 18 anos (art. 27), é imputável e conhecia a proibição de golpear alguém. Com os três portões presentes, há crime de lesão corporal (art. 129).' },
+      { id: 'B3-dispensa', correta: false,
+        texto: 'Nem é preciso analisar: se o fato é típico e ilícito, já há crime.',
+        explicacao: 'Na teoria tripartida, o crime exige também a culpabilidade. É neste portão que se examina, por exemplo, a menoridade do art. 27, como mostra o Ramo C.' }
+    ],
+    seguinte: 'BV',
+    portoesApos: P(T_OK, ['presente', 'sem agressão atual'], ['presente', 'imputável'])
+  },
+  BV: {
+    tipo: 'veredito', ramo: 'B', veredito: 'Há crime',
+    resumo: 'Sem agressão atual nem iminente, não há legítima defesa (art. 25): o fato é típico e ilícito. Ana é adulta, imputável e sabia que a conduta era proibida, então é culpável. Há crime de lesão corporal (art. 129).',
+    artigos: [
+      { ref: 'Art. 129 do CP', citacao: LEI.art129.texto, nota: 'Ana responde por lesão corporal.' },
+      { ref: 'Art. 25 do CP', citacao: LEI.art25.texto, nota: 'Não se aplica: no dia seguinte não havia agressão atual nem iminente a repelir.' }
+    ],
+    portoes: P(T_OK, ['presente', 'sem agressão atual'], ['presente', 'imputável'])
+  },
+
+  /* ---------- Ramo C: culpabilidade ---------- */
+  C1: {
+    tipo: 'pergunta', ramo: 'C', portao: 'tipicidade',
+    pergunta: 'O golpe de João se enquadra em lesão corporal?',
+    opcoes: [
+      { id: 'C1-sim', correta: true,
+        texto: 'Sim: golpear alguém ofende a integridade corporal (art. 129 do CP), qualquer que seja a idade de quem golpeia.',
+        explicacao: 'A tipicidade compara a conduta com a descrição do art. 129: ' + aspas(LEI.art129.texto) + '. A idade de João não muda essa descrição; ela será examinada no portão da culpabilidade (art. 27).' },
+      { id: 'C1-idade', correta: false,
+        texto: 'Não: com 16 anos, João não pratica a conduta descrita no art. 129.',
+        explicacao: 'A idade não interfere na tipicidade: o golpe de João ofende a integridade corporal do mesmo modo (art. 129). A menoridade é examinada só no terceiro portão, a culpabilidade (art. 27).' }
+    ],
+    seguinte: 'C2',
+    portoesApos: P(T_OK, null, null)
+  },
+  C2: {
+    tipo: 'pergunta', ramo: 'C', portao: 'ilicitude',
+    pergunta: 'João pode alegar legítima defesa?',
+    opcoes: [
+      { id: 'C2-nao', correta: true,
+        texto: 'Não: também aqui não há agressão atual nem iminente. O fato é típico e ilícito.',
+        explicacao: 'Como no Ramo B, a agressão terminou quando o agressor fugiu. Sem agressão ' + aspas('atual ou iminente') + ' não há legítima defesa (art. 25), e nenhuma outra hipótese do art. 23 se aplica.' },
+      { id: 'C2-terceiro', correta: false,
+        texto: 'Sim: o art. 25 também protege direito ' + aspas('de outrem') + ', então João pode revidar o ataque sofrido por Ana.',
+        explicacao: 'A defesa de terceiro existe, mas tem o mesmo requisito: agressão ' + aspas('atual ou iminente') + ' (art. 25). No dia seguinte, a agressão contra Ana já tinha terminado, e golpear o agressor não repele nada.' }
+    ],
+    seguinte: 'C3',
+    portoesApos: P(T_OK, ['presente', 'sem agressão atual'], null)
+  },
+  C3: {
+    tipo: 'pergunta', ramo: 'C', portao: 'culpabilidade',
+    pergunta: 'O fato é típico e ilícito. João, de 16 anos, é culpável?',
+    opcoes: [
+      { id: 'C3-nao', correta: true,
+        texto: 'Não: menores de 18 anos são penalmente inimputáveis (art. 27 do CP). Falta a culpabilidade.',
+        explicacao: 'Art. 27 do CP: ' + aspas(LEI.art27.texto) + '. No mesmo sentido, o art. 228 da CF. O fato continua típico e ilícito, mas sem culpabilidade não há crime para o CP.' },
+      { id: 'C3-sim', correta: false,
+        texto: 'Sim: aos 16 anos, João já sabe que golpear alguém é proibido.',
+        explicacao: 'O art. 27 adota um critério de idade: abaixo de 18 anos a pessoa é penalmente inimputável, mesmo que entenda a proibição. Sem imputabilidade, falta a culpabilidade.' }
+    ],
+    seguinte: 'CV',
+    portoesApos: P(T_OK, ['presente', 'sem agressão atual'], ['afastado', 'art. 27'])
+  },
+  CV: {
+    tipo: 'veredito', ramo: 'C', veredito: 'Não há crime',
+    resumo: 'O fato é típico (art. 129) e ilícito, pois não havia agressão atual nem iminente a repelir (art. 25). Falta a culpabilidade: João tem 16 anos e é penalmente inimputável (art. 27 do CP; no mesmo sentido, art. 228 da CF). Não há crime para o CP; a conduta é tratada como ato infracional pelo ECA.',
+    artigos: [
+      { ref: 'Art. 129 do CP', citacao: LEI.art129.texto, nota: 'O golpe de João é fato típico, como no Ramo B.' },
+      { ref: 'Art. 27 do CP', citacao: LEI.art27.texto, nota: 'João, com 16 anos, é penalmente inimputável: falta a culpabilidade.' },
+      { ref: 'Art. 228 da CF', citacao: null, nota: 'No mesmo sentido do art. 27 do CP.' },
+      { ref: 'Estatuto da Criança e do Adolescente (ECA)', citacao: null, nota: 'A conduta de João é tratada como ato infracional.' }
+    ],
+    portoes: P(T_OK, ['presente', 'sem agressão atual'], ['afastado', 'art. 27'])
+  }
+};
+
+function clonar(o) { return JSON.parse(JSON.stringify(o)); }
+function portoesVazios() { return P(null, null, null); }
+
+function estadoInicial() {
+  return { no: 'base1', ramo: 'base', portoes: portoesVazios(), resposta: null, tentadas: {}, percorridos: {} };
+}
+
+function opcaoDe(no, id) {
+  if (!no || !no.opcoes) return null;
+  for (var k = 0; k < no.opcoes.length; k++) if (no.opcoes[k].id === id) return no.opcoes[k];
+  return null;
+}
+
+/* O aluno escolhe uma opção do nó atual. */
+function responder(estado, idOpcao) {
+  var no = NOS[estado.no];
+  if (!no || no.tipo !== 'pergunta' || estado.resposta) return estado;
+  var op = opcaoDe(no, idOpcao);
+  if (!op) return estado;
+  var novo = clonar(estado);
+  novo.resposta = { opcao: op.id, correta: op.correta === true };
+  if (op.correta === true) {
+    novo.portoes = clonar(no.portoesApos);
+  } else {
+    var lista = novo.tentadas[estado.no] || [];
+    if (lista.indexOf(op.id) < 0) lista.push(op.id);
+    novo.tentadas[estado.no] = lista;
+  }
+  return novo;
+}
+
+/* Depois de uma escolha errada: volta ao mesmo nó, portões intactos. */
+function voltarAoNo(estado) {
+  if (!estado.resposta || estado.resposta.correta) return estado;
+  var novo = clonar(estado);
+  novo.resposta = null;
+  return novo;
+}
+
+/* Depois de uma escolha certa: segue para o próximo nó (ou para o veredito). */
+function continuar(estado) {
+  if (!estado.resposta || !estado.resposta.correta) return estado;
+  var no = NOS[estado.no];
+  var prox = NOS[no.seguinte];
+  var novo = clonar(estado);
+  novo.no = no.seguinte;
+  novo.resposta = null;
+  if (prox.tipo === 'veredito') {
+    novo.portoes = clonar(prox.portoes);
+    novo.percorridos[prox.ramo] = { veredito: prox.veredito, portoes: clonar(prox.portoes) };
+  }
+  return novo;
+}
+
+function podeEscolherRamo(estado) { return !!estado.percorridos.base; }
+
+function escolherRamo(estado, ramo) {
+  if (!podeEscolherRamo(estado) || ORDEM_RAMOS.indexOf(ramo) < 0) return estado;
+  var novo = clonar(estado);
+  novo.ramo = ramo;
+  novo.no = RAMOS[ramo].inicio;
+  novo.portoes = portoesVazios();
+  novo.resposta = null;
+  var ids = perguntasDoRamo(ramo);
+  for (var k = 0; k < ids.length; k++) delete novo.tentadas[ids[k]];
+  return novo;
+}
+
+function perguntasDoRamo(ramo) {
+  var ids = [];
+  var id = RAMOS[ramo].inicio;
+  var guarda = 0;
+  while (NOS[id] && NOS[id].tipo === 'pergunta' && guarda++ < 50) { ids.push(id); id = NOS[id].seguinte; }
+  return ids;
+}
+
+function posicao(idNo) {
+  var no = NOS[idNo];
+  var ids = perguntasDoRamo(no.ramo);
+  return { indice: ids.indexOf(idNo) + 1, total: ids.length };
+}
+
+function todosPercorridos(estado) {
+  for (var k = 0; k < ORDEM_RAMOS.length; k++) if (!estado.percorridos[ORDEM_RAMOS[k]]) return false;
+  return true;
+}
+
+function portoesComEstado(portoes, estadoPortao) {
+  var r = [];
+  for (var k = 0; k < PORTOES.length; k++) if (portoes[PORTOES[k].id].estado === estadoPortao) r.push(PORTOES[k].id);
+  return r;
+}
+
+/* Números de artigo citados num texto ("art. 23", "Art. 129 do CP"...). */
+function artigosCitados(texto) {
+  var re = /\barts?\.\s*(\d+)/gi;
+  var r = [];
+  var m;
+  while ((m = re.exec(texto)) !== null) r.push(Number(m[1]));
+  return r;
+}
+
+/* Todas as strings dos dados (para conferência). */
+function textosDosDados() {
+  var out = [];
+  function vai(x) {
+    if (typeof x === 'string') out.push(x);
+    else if (x && typeof x === 'object') for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) vai(x[k]);
+  }
+  vai(NOS); vai(RAMOS); vai(EXPLICACAO); vai(LEI); vai(CASO_BASE);
+  return out;
+}
+
+/* Arestas do grafo de nós. */
+function destinos(id) {
+  var no = NOS[id];
+  if (!no) return [];
+  if (no.tipo === 'pergunta') return [no.seguinte];
+  if (no.tipo === 'escolha') return no.opcoes.map(function (o) { return o.destino; });
+  if (no.tipo === 'veredito') return no.depois ? [no.depois] : [];
+  return [];
+}
+
+/* Confere o grafo: destinos existem, tudo é alcançável a partir de base1, não há ciclos e toda folha é veredito. */
+function validarGrafo() {
+  var erros = [];
+  var visit = {};
+  var pilha = {};
+  var folhas = [];
+  function dfs(id) {
+    if (!NOS[id]) { erros.push('destino inexistente: ' + id); return; }
+    if (pilha[id]) { erros.push('ciclo em: ' + id); return; }
+    if (visit[id]) return;
+    visit[id] = true; pilha[id] = true;
+    var d = destinos(id);
+    if (d.length === 0) folhas.push(id);
+    for (var k = 0; k < d.length; k++) dfs(d[k]);
+    pilha[id] = false;
+  }
+  dfs('base1');
+  for (var id in NOS) if (!visit[id]) erros.push('inalcançável: ' + id);
+  for (var f = 0; f < folhas.length; f++) if (NOS[folhas[f]].tipo !== 'veredito') erros.push('folha sem veredito: ' + folhas[f]);
+  return { erros: erros, folhas: folhas, alcancados: Object.keys(visit) };
+}
+
+/* Percorre um ramo só com respostas certas e devolve o estado final. */
+function percorrerCorreto(estado, ramo) {
+  var e = ramo === 'base' ? estado : escolherRamo(estado, ramo);
+  var guarda = 0;
+  while (NOS[e.no].tipo === 'pergunta' && guarda++ < 20) {
+    var no = NOS[e.no];
+    var certa = null;
+    for (var k = 0; k < no.opcoes.length; k++) if (no.opcoes[k].correta === true) certa = no.opcoes[k];
+    e = continuar(responder(e, certa.id));
+  }
+  return e;
+}
+/* ==== FIM DA LÓGICA PURA ==== */
+
+/* ---------------- Interface ---------------- */
+var NOME_HIFEN = { tipicidade: 'Tipici­dade', ilicitude: 'Ilici­tude', culpabilidade: 'Culpabi­lidade' };
+
+var estado = estadoInicial();
+
+var elPortoes = document.getElementById('portoes');
+var elEmAnalise = document.getElementById('emAnalise');
+var elCartao = document.getElementById('cartao');
+var elAnuncio = document.getElementById('anuncio');
+var btnExplicar = document.getElementById('btnExplicar');
+var btnReiniciar = document.getElementById('btnReiniciar');
+var painelExplicacao = document.getElementById('explicacao');
+var listaExplicacao = document.getElementById('explicacaoLista');
+
+function h(tag, attrs, filhos) {
+  var n = document.createElement(tag);
+  if (attrs) {
+    for (var k in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'onclick') n.addEventListener('click', v);
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  if (filhos) {
+    for (var i = 0; i < filhos.length; i++) {
+      var f = filhos[i];
+      if (f === null || f === undefined || f === false) continue;
+      n.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    }
+  }
+  return n;
+}
+
+function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+function nomePortao(id) {
+  for (var k = 0; k < PORTOES.length; k++) if (PORTOES[k].id === id) return PORTOES[k].nome;
+  return id;
+}
+
+function renderPortoes() {
+  limpar(elPortoes);
+  for (var k = 0; k < PORTOES.length; k++) {
+    var p = PORTOES[k];
+    var st = estado.portoes[p.id];
+    var rot = ESTADOS[st.estado].rotulo;
+    elPortoes.appendChild(h('li', { class: 'portao', 'data-estado': st.estado }, [
+      h('span', { class: 'p-topo' }, [
+        h('span', { class: 'p-num', 'aria-hidden': 'true', text: String(p.numero) }),
+        h('span', { class: 'p-nome', text: NOME_HIFEN[p.id] })
+      ]),
+      h('span', { class: 'p-estado' }, [h('span', { class: 'sr', text: ': ' }), rot]),
+      st.nota ? h('span', { class: 'p-nota', text: st.nota }) : null
+    ]));
+  }
+  limpar(elEmAnalise);
+  elEmAnalise.appendChild(document.createTextNode('Em análise: '));
+  elEmAnalise.appendChild(h('strong', { text: RAMOS[estado.ramo].emAnalise }));
+}
+
+function anunciarPortoes() {
+  var partes = [];
+  for (var k = 0; k < PORTOES.length; k++) {
+    var st = estado.portoes[PORTOES[k].id];
+    partes.push(PORTOES[k].nome + ': ' + ESTADOS[st.estado].rotulo);
+  }
+  elAnuncio.textContent = 'Portões. ' + partes.join('; ') + '.';
+}
+
+function blocoFato(ramo) {
+  var filhos = [h('p', null, [h('span', { class: 'rotulo', text: 'Caso-base' }), CASO_BASE])];
+  if (ramo !== 'base') {
+    filhos.push(h('p', null, [h('span', { class: 'rotulo', text: RAMOS[ramo].nome }), RAMOS[ramo].fato]));
+  }
+  return h('div', { class: 'fato' }, filhos);
+}
+
+function blocoLei(chave) {
+  var lei = LEI[chave];
+  var linhas = linhasDoTexto(lei.texto).map(function (l) { return h('span', { text: l }); });
+  return h('figure', { class: 'lei' }, [
+    h('figcaption', { text: lei.ref }),
+    h('blockquote', null, linhas)
+  ]);
+}
+
+function etapa(no) {
+  var r = RAMOS[no.ramo];
+  if (no.tipo === 'pergunta') {
+    var pos = posicao(estado.no);
+    return h('p', { class: 'etapa' }, [
+      h('strong', { text: r.nome }), ' · nó ' + pos.indice + ' de ' + pos.total + ' · portão: ' + nomePortao(no.portao)
+    ]);
+  }
+  return h('p', { class: 'etapa' }, [h('strong', { text: r.nome }), ' · veredito']);
+}
+
+var focoPendente = null;
+
+function renderPergunta(no) {
+  var tentadas = estado.tentadas[estado.no] || [];
+  var resp = estado.resposta;
+  var titulo = h('h2', { class: 'pergunta', id: 'pergunta-atual', tabindex: '-1', text: no.pergunta });
+  var botoes = [];
+  var primeiroLivre = null;
+  for (var k = 0; k < no.opcoes.length; k++) {
+    (function (op) {
+      var jaTentada = tentadas.indexOf(op.id) >= 0;
+      var escolhida = resp && resp.opcao === op.id;
+      var b = h('button', {
+        type: 'button',
+        class: 'opcao' + (escolhida ? ' escolhida' : ''),
+        disabled: !!resp,
+        onclick: function () {
+          estado = responder(estado, op.id);
+          render('feedback');
+        }
+      }, [
+        op.texto,
+        escolhida ? h('span', { class: 'sr', text: ' (sua escolha)' }) : null,
+        (jaTentada && !escolhida) ? h('span', { class: 'tentada', text: 'Já tentada: veja a explicação anterior.' }) : null
+      ]);
+      if (!resp && !jaTentada && !primeiroLivre) primeiroLivre = b;
+      botoes.push(b);
+    })(no.opcoes[k]);
+  }
+  var grupo = h('div', { class: 'opcoes', role: 'group', 'aria-labelledby': 'pergunta-atual' }, botoes);
+
+  var fb = null;
+  if (resp) {
+    var op = opcaoDe(no, resp.opcao);
+    var botaoFb = resp.correta
+      ? h('button', { type: 'button', class: 'primario', text: NOS[no.seguinte].tipo === 'veredito' ? 'Ver o veredito' : 'Continuar', onclick: function () {
+          estado = continuar(estado);
+          render('titulo');
+        } })
+      : h('button', { type: 'button', text: 'Voltar ao nó', onclick: function () {
+          estado = voltarAoNo(estado);
+          render('opcoes');
+        } });
+    fb = h('div', { class: 'feedback', 'data-tipo': resp.correta ? 'certo' : 'errado', tabindex: '-1' }, [
+      h('p', { class: 'fb-rotulo', text: resp.correta ? 'Correto' : 'Ainda não' }),
+      h('p', { class: 'fb-texto', text: op.explicacao }),
+      botaoFb
+    ]);
+  }
+
+  var filhos = [etapa(no), blocoFato(no.ramo)];
+  if (no.lei) filhos.push(blocoLei(no.lei));
+  filhos.push(titulo, grupo);
+  if (fb) filhos.push(fb);
+  filhos.forEach(function (f) { elCartao.appendChild(f); });
+
+  return { titulo: titulo, feedback: fb, opcoes: primeiroLivre || botoes[0] };
+}
+
+function chipsPortoes(portoes) {
+  return h('span', { class: 'chips' }, PORTOES.map(function (p) {
+    var st = portoes[p.id];
+    return h('span', { class: 'chip', 'data-estado': st.estado, text: p.nome + ' ' + ESTADOS[st.estado].rotulo });
+  }));
+}
+
+function caixaMapa(ramo) {
+  var r = RAMOS[ramo];
+  var feito = estado.percorridos[ramo];
+  var atual = estado.ramo === ramo;
+  return h('div', { class: 'm-caixa' + (feito ? '' : ' pendente') + (atual ? ' atual' : '') }, [
+    h('span', { class: 'm-titulo', text: r.nome + (atual ? ' (atual)' : '') }),
+    h('span', { class: 'm-fato', text: r.resumoMapa }),
+    h('span', { class: 'm-veredito', text: feito ? 'Veredito: ' + feito.veredito : 'Ainda não percorrido' }),
+    feito ? chipsPortoes(feito.portoes) : null
+  ]);
+}
+
+function blocoMapa() {
+  var filhos = ORDEM_RAMOS.map(function (r) { return h('li', null, [caixaMapa(r)]); });
+  return h('ol', { class: 'mapa', 'aria-label': 'Mapa dos ramos' }, [
+    h('li', null, [caixaMapa('base'), h('ol', { class: 'm-filhos' }, filhos)])
+  ]);
+}
+
+function blocoRamos() {
+  return h('div', { class: 'ramos' }, ORDEM_RAMOS.map(function (ramo) {
+    var r = RAMOS[ramo];
+    var feito = estado.percorridos[ramo];
+    return h('button', { type: 'button', class: 'ramo', onclick: function () {
+      estado = escolherRamo(estado, ramo);
+      render('titulo');
+    } }, [
+      h('span', { class: 'r-nome', text: r.nome }),
+      h('span', { class: 'r-fato', text: r.fato }),
+      h('span', { class: 'r-status' }, feito
+        ? ['Já percorrido: ', h('strong', { text: feito.veredito })]
+        : ['Ainda não percorrido'])
+    ]);
+  }));
+}
+
+function renderVeredito(no) {
+  var titulo = h('h2', { class: 'veredito', tabindex: '-1', text: no.veredito });
+  var artigos = h('ul', { class: 'artigos' }, no.artigos.map(function (a) {
+    return h('li', null, [
+      h('span', { class: 'a-ref', text: a.ref }),
+      a.citacao ? ': ' : '',
+      a.citacao ? h('span', { class: 'a-cit', text: aspas(a.citacao) }) : null,
+      h('span', { class: 'a-nota', text: a.nota })
+    ]);
+  }));
+  var concluiu = todosPercorridos(estado);
+  var filhos = [
+    etapa(no),
+    blocoFato(no.ramo),
+    h('p', { class: 'veredito-rotulo', text: 'Veredito' }),
+    titulo,
+    h('p', { class: 'resumo', text: no.resumo }),
+    h('h3', { text: 'Artigos aplicados' }),
+    artigos,
+    concluiu ? h('p', { class: 'concluido', text: 'Você percorreu o caso-base e os três ramos.' }) : null,
+    h('h3', { text: 'Mapa dos ramos percorridos' }),
+    blocoMapa(),
+    h('h3', { text: no.ramo === 'base' ? 'Escolha uma variação para explorar' : (concluiu ? 'Rever uma variação' : 'Explorar outra variação') }),
+    blocoRamos()
+  ];
+  filhos.forEach(function (f) { if (f) elCartao.appendChild(f); });
+  return { titulo: titulo };
+}
+
+function render(foco) {
+  renderPortoes();
+  limpar(elCartao);
+  var no = NOS[estado.no];
+  var alvos = no.tipo === 'veredito' ? renderVeredito(no) : renderPergunta(no);
+  if (foco === 'feedback' && estado.resposta && estado.resposta.correta) anunciarPortoes();
+  if (foco === 'titulo' && no.tipo === 'veredito') anunciarPortoes();
+  var alvo = foco ? alvos[foco] : null;
+  if (alvo && alvo.focus) alvo.focus();
+}
+
+/* Explicar: esquema tripartido em 3 linhas */
+EXPLICACAO.forEach(function (l) {
+  listaExplicacao.appendChild(h('li', null, [h('strong', { text: l.termo + ': ' }), l.texto]));
+});
+btnExplicar.addEventListener('click', function () {
+  var abrir = painelExplicacao.hidden;
+  painelExplicacao.hidden = !abrir;
+  btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+});
+
+btnReiniciar.addEventListener('click', function () {
+  estado = estadoInicial();
+  elAnuncio.textContent = 'Atividade reiniciada.';
+  render('titulo');
+});
+
+render(null);
+})();
+</script>
+</body>
+</html>

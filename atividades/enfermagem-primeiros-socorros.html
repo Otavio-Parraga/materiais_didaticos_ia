@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suporte básico de vida no adulto</title>
+<meta name="description" content="Caso ramificado em 7 etapas: reconhecer a parada cardiorrespiratória no adulto e aplicar a sequência do suporte básico de vida com RCP de alta qualidade e DEA.">
+<style>
+/* Identidade: serviço de emergência, alta visibilidade.
+   Grafite + amarelo-esverdeado refletivo, faixa xadrez Battenburg no cabeçalho, sans condensada em negrito.
+   Layout: uma coluna de leitura (máx. 960 px); o caso fica num único painel com placar no topo, cena em SVG e as opções logo abaixo. */
+:root {
+  --bg: #edf0ed;
+  --surface: #ffffff;
+  --text: #1a1e1d;
+  --muted: #535b58;
+  --line: #d0d6d2;
+  --line-strong: #7b8580;
+  --accent: #08733a;
+  --accent-mid: #8fbcb6;
+  --on-accent: #ffffff;
+  --ok: #1b6536;
+  --warn: #8a4c00;
+  --focus: #1a1e1d;
+
+  --band: #212527;
+  --band-2: #2c3134;
+  --band-ink: #f2f4f0;
+  --band-muted: #bcc4bf;
+  --hv: #d4ef00;
+  --hv-ink: #161a19;
+  --bb: #08733a;
+  --flash: #ffb547;
+  --seg-off: #41484b;
+
+  --wall: #e3e7e4;
+  --floor: #c6ccc7;
+  --baseboard: #a9b1ac;
+  --door: #d3d9d5;
+  --door-line: #a6b0ab;
+  --board: #f4f6f3;
+  --skin: #b49b86;
+  --shirt: #58748f;
+  --pants: #3b4656;
+  --shoe: #2a2f36;
+  --rescuer: #1c6e46;
+  --rescuer-dark: #134f32;
+  --bystander: #7a838c;
+  --phone: #22272b;
+  --aed: #2a3034;
+  --aed-screen: #d4ef00;
+  --aed-ink: #161a19;
+  --pad: #f7f7f4;
+  --pad-line: #8d968f;
+  --wire: #39413e;
+  --sign: #e2cf00;
+  --sign-ink: #2f2a05;
+  --sign-edge: #7d7000;
+  --water: #9cc3d2;
+  --marks: #535b58;
+
+  --font-ui: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif;
+  --font-cond: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif-condensed, "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+  --font-num: var(--font-cond);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141718;
+    --surface: #1c2022;
+    --text: #e9ece8;
+    --muted: #a5aeaa;
+    --line: #30373a;
+    --line-strong: #6b767a;
+    --accent: #d4ef00;
+    --accent-mid: #2f6660;
+    --on-accent: #161a19;
+    --ok: #7fd09a;
+    --warn: #eaa95c;
+    --focus: #d4ef00;
+    --band: #0c0e0f;
+    --band-2: #1f2427;
+    --band-ink: #eef1ec;
+    --band-muted: #b2bab5;
+    --hv: #d4ef00;
+    --hv-ink: #161a19;
+    --bb: #0f8644;
+    --flash: #ffb547;
+    --seg-off: #353c3f;
+    --wall: #22282a;
+    --floor: #2e3436;
+    --baseboard: #3b4245;
+    --door: #2a3133;
+    --door-line: #485256;
+    --board: #2a3033;
+    --skin: #a08a76;
+    --shirt: #6f8fae;
+    --pants: #56657a;
+    --shoe: #0f1215;
+    --rescuer: #3fa871;
+    --rescuer-dark: #2e8a5a;
+    --bystander: #77818b;
+    --phone: #0e1114;
+    --aed: #68747a;
+    --aed-screen: #d4ef00;
+    --aed-ink: #161a19;
+    --pad: #e9ebe6;
+    --pad-line: #6d756f;
+    --wire: #aab4b0;
+    --sign: #cdbd00;
+    --sign-ink: #221f04;
+    --sign-edge: #8a7f00;
+    --water: #4f7d8f;
+    --marks: #b7c3c0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141718;
+  --surface: #1c2022;
+  --text: #e9ece8;
+  --muted: #a5aeaa;
+  --line: #30373a;
+  --line-strong: #6b767a;
+  --accent: #d4ef00;
+  --accent-mid: #2f6660;
+  --on-accent: #161a19;
+  --ok: #7fd09a;
+  --warn: #eaa95c;
+  --focus: #d4ef00;
+  --band: #0c0e0f;
+  --band-2: #1f2427;
+  --band-ink: #eef1ec;
+  --band-muted: #b2bab5;
+  --hv: #d4ef00;
+  --hv-ink: #161a19;
+  --bb: #0f8644;
+  --flash: #ffb547;
+  --seg-off: #353c3f;
+  --wall: #22282a;
+  --floor: #2e3436;
+  --baseboard: #3b4245;
+  --door: #2a3133;
+  --door-line: #485256;
+  --board: #2a3033;
+  --skin: #a08a76;
+  --shirt: #6f8fae;
+  --pants: #56657a;
+  --shoe: #0f1215;
+  --rescuer: #3fa871;
+  --rescuer-dark: #2e8a5a;
+  --bystander: #77818b;
+  --phone: #0e1114;
+  --aed: #68747a;
+  --aed-screen: #d4ef00;
+  --aed-ink: #161a19;
+  --pad: #e9ebe6;
+  --pad-line: #6d756f;
+  --wire: #aab4b0;
+  --sign: #cdbd00;
+  --sign-ink: #221f04;
+  --sign-edge: #8a7f00;
+  --water: #4f7d8f;
+  --marks: #b7c3c0;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+[hidden] { display: none !important; }
+.largura {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* Faixa xadrez Battenburg no topo da faixa grafite */
+body::before {
+  content: "";
+  display: block;
+  height: 20px;
+  background: conic-gradient(var(--hv) 0 25%, var(--bb) 0 50%, var(--hv) 0 75%, var(--bb) 0) 0 0 / 48px 20px repeat-x;
+}
+
+/* Voltar (dentro da faixa grafite, de borda a borda) */
+nav.voltar {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 6px;
+  font-size: 0.875rem;
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax -1px);
+}
+nav.voltar a {
+  display: inline-flex; align-items: center; min-height: 40px;
+  color: var(--band-muted); text-decoration: none;
+}
+nav.voltar a:hover { color: var(--hv); text-decoration: underline; text-underline-offset: 3px; }
+nav.voltar a:focus-visible { outline-color: var(--hv); }
+
+/* Cabeçalho */
+.cabecalho {
+  padding-block: 4px 0;
+  background: var(--band);
+  color: var(--band-ink);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+.cabecalho::after {
+  content: "";
+  display: block;
+  height: 5px;
+  margin-top: 24px;
+  background: var(--hv);
+  box-shadow: 0 0 0 100vmax var(--hv);
+  clip-path: inset(0 -100vmax);
+}
+h1 {
+  font-family: var(--font-cond);
+  font-stretch: condensed;
+  font-weight: 700;
+  font-size: clamp(2rem, 6.2vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  margin: 0;
+  text-wrap: balance;
+  max-width: 18ch;
+}
+.disciplina {
+  margin: 10px 0 0;
+  color: var(--hv);
+  font-family: var(--font-cond);
+  font-stretch: condensed;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lead { margin: 14px 0 0; max-width: 66ch; color: var(--band-muted); }
+
+/* Painel do caso */
+main { padding-block: 28px 8px; }
+.caso {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 18px 20px 22px;
+  overflow: hidden;
+}
+/* placar como console de despacho */
+.placar {
+  display: flex; flex-wrap: wrap; gap: 14px 28px;
+  align-items: flex-end; justify-content: space-between;
+  margin: -18px -20px 0;
+  padding: 16px 20px 18px;
+  background: var(--band);
+  color: var(--band-ink);
+  border-bottom: 5px solid var(--hv);
+}
+.progresso-bloco { flex: 1 1 300px; min-width: 0; }
+.progresso-texto { margin: 0 0 10px; font-size: 0.92rem; color: var(--band-muted); }
+.progresso-texto strong { color: var(--band-ink); font-weight: 700; font-family: var(--font-cond); font-stretch: condensed; font-size: 1.05rem; letter-spacing: 0.02em; }
+.progresso {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.progresso span { display: block; height: 12px; border-radius: 1px; background: var(--seg-off); }
+.progresso span.atual { background: transparent; box-shadow: inset 0 0 0 2px var(--hv); }
+.progresso span.feita { background: var(--hv); }
+
+.contador { flex: 0 0 auto; text-align: right; margin: 0; }
+.contador-leitura {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  font-family: var(--font-num);
+  font-stretch: condensed;
+  font-variant-numeric: tabular-nums;
+}
+.contador-num { font-size: 3.4rem; font-weight: 700; line-height: 0.9; color: var(--hv); letter-spacing: -0.01em; }
+.contador-unid { font-size: 1.3rem; font-weight: 700; color: var(--band-muted); }
+.contador-rotulo {
+  display: block; margin-top: 6px;
+  font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--band-muted);
+}
+.contador.subiu .contador-num { animation: subiu 0.6s ease-out; }
+@keyframes subiu { 0% { color: var(--flash); transform: scale(1.08); } 100% { color: var(--hv); transform: scale(1); } }
+
+.ferramentas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.btn {
+  min-height: 44px; padding: 8px 18px;
+  border-radius: 3px; border: 2px solid var(--line-strong);
+  background: var(--surface); color: var(--text);
+  font: inherit; font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--text); }
+.btn[aria-expanded="true"] { border-color: var(--text); background: var(--text); color: var(--surface); }
+.btn-primario { background: var(--hv); border-color: var(--hv-ink); color: var(--hv-ink); }
+.btn-primario:hover { color: var(--hv-ink); border-color: var(--hv-ink); filter: brightness(1.06); }
+
+.explicar {
+  margin-top: 12px; padding: 12px 16px 6px;
+  border: 2px solid var(--line); border-left: 6px solid var(--text); border-radius: 3px;
+}
+.explicar h2 {
+  font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 1.15rem; margin: 0 0 4px; letter-spacing: 0.01em;
+}
+.explicar ol { margin: 0; padding-left: 1.3em; }
+.explicar li { margin: 0 0 6px; max-width: 75ch; }
+.explicar li::marker { font-family: var(--font-cond); font-weight: 700; }
+
+/* Cena */
+.cena { margin: 18px 0 0; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: var(--wall); }
+.cena svg { display: block; width: 100%; height: auto; }
+.s-parede { fill: var(--wall); }
+.s-chao { fill: var(--floor); }
+.s-rodape { fill: var(--baseboard); }
+.s-porta { fill: var(--door); stroke: var(--door-line); stroke-width: 2; }
+.s-macaneta { fill: var(--door-line); }
+.s-quadro { fill: var(--board); stroke: var(--door-line); stroke-width: 2; }
+.s-quadro-linha { stroke: var(--door-line); stroke-width: 3; stroke-linecap: round; }
+.s-agua { fill: var(--water); opacity: 0.7; }
+.s-placa { fill: var(--sign); }
+.s-placa polygon { stroke: var(--sign-edge); stroke-width: 2; stroke-linejoin: round; }
+.s-placa-marca { fill: var(--sign-ink); }
+.s-pele { fill: var(--skin); }
+.s-camisa { fill: var(--shirt); }
+.s-calca { fill: var(--pants); }
+.s-sapato { fill: var(--shoe); }
+.s-braco-vitima { fill: var(--shirt); stroke: var(--pants); stroke-width: 1.5; stroke-opacity: 0.35; }
+.s-socorrista rect { fill: var(--rescuer); }
+.s-socorrista line { stroke: var(--rescuer); stroke-linecap: round; fill: none; }
+.s-bracos line { stroke: var(--rescuer-dark); stroke-width: 10; stroke-linecap: round; fill: none; }
+.s-pessoa rect { fill: var(--bystander); }
+.s-pessoa line { stroke: var(--bystander); stroke-width: 9; stroke-linecap: round; fill: none; }
+.s-telefone { fill: var(--phone); }
+.s-texto { fill: var(--text); font-family: var(--font-num); font-stretch: condensed; font-size: 24px; font-weight: 700; }
+.s-dea { fill: var(--aed); }
+.s-dea-tela { fill: var(--aed-screen); }
+.s-dea-botao { fill: var(--aed-screen); }
+.s-dea-rotulo { fill: var(--text); font-family: var(--font-cond); font-stretch: condensed; font-size: 19px; font-weight: 700; letter-spacing: 0.06em; }
+.s-raio { fill: var(--aed-ink); }
+.s-pa { fill: var(--pad); stroke: var(--pad-line); stroke-width: 1.5; }
+.s-fio { fill: none; stroke: var(--wire); stroke-width: 2.5; stroke-linecap: round; }
+.s-marcas path { fill: none; stroke: var(--marks); stroke-width: 3; stroke-linecap: round; }
+
+#tronco, #bracos-torax { transform-box: view-box; }
+.comprimindo #tronco, .comprimindo #bracos-torax { animation: comprime 0.55s ease-in-out infinite; }
+@keyframes comprime { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+#marcas-gasping { animation: gasping 4s linear infinite; }
+@keyframes gasping { 0%, 22%, 100% { opacity: 0.15; } 8%, 14% { opacity: 1; } 60% { opacity: 0.15; } 66%, 70% { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  .comprimindo #tronco, .comprimindo #bracos-torax, #marcas-gasping, .contador.subiu .contador-num { animation: none; }
+}
+
+/* Etapa */
+.etapa { margin-top: 20px; }
+.etapa-num {
+  margin: 0; font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 0.95rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+}
+.etapa h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 1.75rem; line-height: 1.1; font-weight: 700; letter-spacing: 0;
+  text-wrap: balance;
+}
+.etapa h2:focus { outline: none; }
+.etapa h2:focus-visible { outline: 3px solid var(--focus); }
+.situacao { margin: 10px 0 16px; max-width: 70ch; }
+
+.opcoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opcao {
+  display: flex; gap: 12px; align-items: flex-start;
+  width: 100%; min-height: 48px; padding: 12px 14px;
+  text-align: left; font: inherit; line-height: 1.45;
+  color: var(--text); background: var(--surface);
+  border: 2px solid var(--line-strong); border-radius: 3px;
+  cursor: pointer;
+}
+.opcao:hover:not(:disabled) { border-color: var(--text); }
+.opcao:disabled { cursor: default; }
+/* letra como placa de identificação */
+.opcao .letra {
+  flex: 0 0 auto; width: 30px; height: 30px; margin-top: -3px;
+  display: grid; place-items: center;
+  border-radius: 2px; border: 2px solid var(--text);
+  background: var(--text); color: var(--surface);
+  font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 1rem; font-weight: 700;
+}
+.opcao .corpo { flex: 1 1 auto; min-width: 0; }
+.opcao .rotulo {
+  display: block; margin-bottom: 2px;
+  font-family: var(--font-cond); font-stretch: condensed;
+  font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.opcao.errada { border-color: var(--line); }
+.opcao.errada .rotulo { color: var(--warn); }
+.opcao.errada .texto { color: var(--muted); }
+.opcao.errada .letra { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+.opcao.certa { border-color: var(--ok); }
+.opcao.certa .rotulo { color: var(--ok); }
+.opcao.certa .letra { border-color: var(--ok); background: var(--ok); color: var(--surface); }
+.opcao.inativa .texto { color: var(--muted); }
+.opcao.inativa .letra { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+
+.retorno {
+  margin: 8px 0 2px 42px; padding: 2px 0 2px 14px;
+  border-left: 4px solid var(--warn);
+  font-size: 0.97rem; max-width: 70ch;
+}
+.retorno.ok { border-left-color: var(--ok); }
+.retorno p { margin: 0; }
+.retorno .custo {
+  display: block; margin-top: 4px;
+  font-family: var(--font-num); font-stretch: condensed; font-variant-numeric: tabular-nums;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; color: var(--warn);
+}
+.acoes { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Resultado */
+.final { margin-top: 20px; }
+.final h2 { margin: 0; font-family: var(--font-cond); font-stretch: condensed; font-size: 1.9rem; line-height: 1.1; }
+.final h2:focus { outline: none; }
+.final h2:focus-visible { outline: 3px solid var(--focus); }
+.final h3 { margin: 22px 0 6px; font-family: var(--font-cond); font-stretch: condensed; font-size: 1.25rem; letter-spacing: 0.01em; }
+.numeros {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px; margin: 14px 0 0;
+}
+.numeros div { border: 2px solid var(--line); border-top: 5px solid var(--text); border-radius: 3px; padding: 10px 14px; min-width: 0; }
+.numeros dt { font-size: 0.85rem; color: var(--muted); }
+.numeros dd {
+  margin: 2px 0 0; font-size: 2rem; font-weight: 700; line-height: 1.1;
+  font-family: var(--font-num); font-stretch: condensed; font-variant-numeric: tabular-nums;
+}
+.trajetoria, .sequencia { margin: 0; padding-left: 1.4em; }
+.trajetoria li, .sequencia li { margin-bottom: 6px; max-width: 75ch; }
+.trajetoria li::marker, .sequencia li::marker { font-family: var(--font-cond); font-weight: 700; }
+.trajetoria .nota { color: var(--muted); }
+.trajetoria .nota.ok { color: var(--ok); font-weight: 600; }
+.trajetoria .nota.ainda { color: var(--warn); font-weight: 600; }
+
+footer.rodape {
+  margin-top: 28px;
+  padding-block: 18px 40px;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem; color: var(--muted);
+}
+footer.rodape p { margin: 0; max-width: 80ch; }
+
+@media (max-width: 520px) {
+  body { font-size: 1rem; }
+  .caso { padding: 14px 14px 18px; border-radius: 4px; }
+  .placar { margin: -14px -14px 0; padding: 14px 14px 16px; }
+  .contador { text-align: left; }
+  .retorno { margin-left: 0; }
+  .opcao { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header class="cabecalho largura">
+  <h1>Suporte básico de vida no adulto</h1>
+  <p class="disciplina">Primeiros Socorros · Enfermagem</p>
+  <p class="lead">No corredor da universidade, um homem de cerca de 55 anos cai subitamente. Você é a primeira pessoa a chegar. Em 7 etapas, escolha o que fazer: a opção certa avança; as erradas mostram a consequência e você tenta de novo. A partir da etapa 4, cada escolha errada soma segundos sem compressões.</p>
+</header>
+
+<main class="largura">
+  <section class="caso" aria-label="Caso ramificado">
+    <div class="placar">
+      <div class="progresso-bloco">
+        <p class="progresso-texto" id="progressoTexto"><strong>Progresso</strong> · 0 de 7 etapas concluídas</p>
+        <div class="progresso" id="progresso" role="progressbar" aria-label="Etapas concluídas" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="contador" id="contador">
+        <span class="contador-leitura"><span class="contador-num" id="segundos">0</span><span class="contador-unid" aria-hidden="true">s</span><span class="sr"> segundos</span></span>
+        <span class="contador-rotulo">sem compressões</span>
+      </p>
+    </div>
+
+    <div class="ferramentas">
+      <button type="button" class="btn" id="btnExplicar" aria-expanded="false" aria-controls="painelExplicar">Explicar</button>
+      <button type="button" class="btn" id="btnReiniciar">Reiniciar</button>
+    </div>
+
+    <div class="explicar" id="painelExplicar" hidden>
+      <h2>A sequência em 5 linhas</h2>
+      <ol id="listaExplicar"></ol>
+    </div>
+
+    <figure class="cena">
+      <svg id="cena" viewBox="0 0 640 240" role="img" aria-labelledby="cenaTitulo" preserveAspectRatio="xMidYMid meet">
+        <title id="cenaTitulo">Homem caído de costas no chão do corredor.</title>
+        <rect class="s-parede" x="0" y="0" width="640" height="200"/>
+        <rect class="s-chao" x="0" y="200" width="640" height="40"/>
+        <rect class="s-rodape" x="0" y="194" width="640" height="7"/>
+        <rect class="s-porta" x="26" y="62" width="62" height="134" rx="2"/>
+        <circle class="s-macaneta" cx="78" cy="134" r="3.5"/>
+        <rect class="s-quadro" x="318" y="52" width="116" height="66" rx="3"/>
+        <line class="s-quadro-linha" x1="332" y1="70" x2="404" y2="70"/>
+        <line class="s-quadro-linha" x1="332" y1="84" x2="418" y2="84"/>
+        <line class="s-quadro-linha" x1="332" y1="98" x2="386" y2="98"/>
+        <ellipse class="s-agua" cx="560" cy="216" rx="42" ry="6"/>
+        <g class="s-placa">
+          <polygon points="592,200 599,142 619,142 626,200"/>
+          <rect class="s-placa-marca" x="607" y="154" width="4" height="22" rx="1"/>
+          <rect class="s-placa-marca" x="607" y="181" width="4" height="4" rx="1"/>
+        </g>
+
+        <g id="socorrista-em-pe" class="s-socorrista">
+          <rect x="496" y="146" width="10" height="54" rx="5"/>
+          <rect x="510" y="146" width="10" height="54" rx="5"/>
+          <rect x="491" y="84" width="34" height="68" rx="12"/>
+          <rect x="484" y="90" width="9" height="50" rx="4.5"/>
+          <rect x="523" y="90" width="9" height="50" rx="4.5"/>
+          <circle class="s-pele" cx="508" cy="68" r="14"/>
+        </g>
+
+        <g id="pessoa-telefone">
+          <g class="s-pessoa">
+            <rect x="462" y="146" width="10" height="54" rx="5"/>
+            <rect x="476" y="146" width="10" height="54" rx="5"/>
+            <rect x="457" y="84" width="34" height="68" rx="12"/>
+            <rect x="450" y="90" width="9" height="48" rx="4.5"/>
+            <line x1="488" y1="96" x2="489" y2="76"/>
+          </g>
+          <circle class="s-pele" cx="474" cy="68" r="14"/>
+          <rect class="s-telefone" x="485" y="58" width="8" height="16" rx="2"/>
+          <text class="s-texto" x="500" y="72">192</text>
+        </g>
+
+        <g id="socorrista-ajoelhado" class="s-socorrista">
+          <line x1="272" y1="160" x2="268" y2="190" stroke-width="20"/>
+          <line x1="268" y1="190" x2="318" y2="190" stroke-width="15"/>
+          <g id="tronco">
+            <line x1="244" y1="108" x2="272" y2="158" stroke-width="28"/>
+            <circle class="s-pele" cx="236" cy="84" r="14"/>
+          </g>
+        </g>
+
+        <g id="vitima">
+          <rect class="s-calca" x="290" y="178" width="136" height="20" rx="10"/>
+          <rect class="s-sapato" x="421" y="168" width="14" height="30" rx="5"/>
+          <rect class="s-camisa" x="184" y="170" width="114" height="30" rx="13"/>
+          <rect class="s-braco-vitima" x="196" y="188" width="92" height="10" rx="5"/>
+          <circle class="s-pele" cx="168" cy="184" r="15"/>
+        </g>
+
+        <g id="pas-fios">
+          <path class="s-fio" d="M146 172 C 162 146, 186 146, 201 167"/>
+          <path class="s-fio" d="M146 178 C 182 124, 252 128, 272 168"/>
+          <rect class="s-pa" x="191" y="165" width="20" height="8" rx="2"/>
+          <rect class="s-pa" x="262" y="167" width="20" height="8" rx="2"/>
+        </g>
+
+        <g id="dea">
+          <text class="s-dea-rotulo" x="102" y="152">DEA</text>
+          <rect class="s-dea" x="96" y="160" width="50" height="40" rx="6"/>
+          <rect class="s-dea-tela" x="103" y="167" width="24" height="14" rx="2"/>
+          <circle class="s-dea-botao" cx="136" cy="190" r="5"/>
+        </g>
+        <polygon id="raio" class="s-raio" points="117,168 109,175.5 114.5,175.5 111,181 120,172.5 114.5,172.5"/>
+
+        <g id="bracos-repouso" class="s-bracos">
+          <line x1="246" y1="112" x2="266" y2="150"/>
+          <circle class="s-pele" cx="268" cy="153" r="6"/>
+        </g>
+        <g id="bracos-ombros" class="s-bracos">
+          <line x1="240" y1="112" x2="200" y2="168"/>
+          <line x1="248" y1="116" x2="212" y2="170"/>
+          <ellipse class="s-pele" cx="200" cy="170" rx="8" ry="5"/>
+          <ellipse class="s-pele" cx="212" cy="172" rx="8" ry="5"/>
+        </g>
+        <g id="bracos-torax" class="s-bracos">
+          <line x1="240" y1="112" x2="234" y2="163"/>
+          <line x1="248" y1="114" x2="240" y2="163"/>
+          <ellipse class="s-pele" cx="237" cy="167" rx="10" ry="5"/>
+        </g>
+
+        <g id="marcas-gasping" class="s-marcas">
+          <path d="M160 161 q8 -8 16 0"/>
+          <path d="M155 151 q13 -12 26 0"/>
+        </g>
+      </svg>
+    </figure>
+
+    <div class="etapa" id="blocoEtapa">
+      <p class="etapa-num" id="numeroEtapa">Etapa 1 de 7</p>
+      <h2 id="tituloEtapa" tabindex="-1">Antes de tocar na vítima</h2>
+      <p class="situacao" id="situacao"></p>
+      <ol class="opcoes" id="opcoes" aria-label="Opções"></ol>
+      <div class="acoes">
+        <button type="button" class="btn btn-primario" id="avancar" hidden>Próxima etapa</button>
+      </div>
+    </div>
+
+    <section class="final" id="final" hidden aria-labelledby="tituloFinal">
+      <h2 id="tituloFinal" tabindex="-1">Resultado do caso</h2>
+      <dl class="numeros">
+        <div><dt>Acertos de primeira</dt><dd id="resAcertos">0 de 7</dd></div>
+        <div><dt>Tempo sem compressões acumulado</dt><dd id="resSegundos">0 s</dd></div>
+        <div><dt>Escolhas erradas</dt><dd id="resErros">0</dd></div>
+      </dl>
+      <h3>Sua trajetória</h3>
+      <ol class="trajetoria" id="resTrajetoria"></ol>
+      <h3>Sequência correta</h3>
+      <ol class="sequencia" id="resSequencia"></ol>
+      <div class="acoes">
+        <button type="button" class="btn btn-primario" id="btnRecomecar">Recomeçar o caso</button>
+      </div>
+    </section>
+
+    <div class="sr" id="anuncio" role="status" aria-live="polite"></div>
+    <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+  </section>
+</main>
+
+<footer class="rodape largura">
+  <p>Baseado nas diretrizes internacionais de ressuscitação de 2025 para adultos. Uso exclusivamente didático; não substitui protocolo clínico nem treinamento prático certificado.</p>
+</footer>
+
+<script>
+"use strict";
+/* ===================== LÓGICA PURA (sem DOM): INÍCIO ===================== */
+
+// O contador de "segundos sem compressões" só soma a partir desta etapa.
+const ETAPA_INICIO_CONTADOR = 4;
+
+// Elementos da cena SVG que mudam de uma etapa para outra (ids no SVG).
+const ELEMENTOS_CENA = [
+  "socorrista-em-pe", "socorrista-ajoelhado", "bracos-repouso", "bracos-ombros",
+  "bracos-torax", "pessoa-telefone", "marcas-gasping", "dea", "pas-fios", "raio"
+];
+
+const CENAS = {
+  "chegada": {
+    visiveis: ["socorrista-em-pe"], comprimindo: false,
+    descricao: "Homem caído de costas no chão do corredor. Você, em pé, observa o local; perto dele há uma poça e uma placa de piso molhado."
+  },
+  "ajoelhado": {
+    visiveis: ["socorrista-ajoelhado", "bracos-repouso"], comprimindo: false,
+    descricao: "Você ajoelhado ao lado do homem, que está de costas e de olhos fechados."
+  },
+  "ombros": {
+    visiveis: ["socorrista-ajoelhado", "bracos-ombros"], comprimindo: false,
+    descricao: "Você ajoelhado, com as mãos nos ombros do homem, chamando em voz alta."
+  },
+  "ajuda": {
+    visiveis: ["socorrista-ajoelhado", "bracos-repouso", "pessoa-telefone"], comprimindo: false,
+    descricao: "Você ajoelhado ao lado do homem; uma estudante em pé liga para o 192."
+  },
+  "gasping": {
+    visiveis: ["socorrista-ajoelhado", "bracos-repouso", "pessoa-telefone", "marcas-gasping"], comprimindo: false,
+    descricao: "Você observa o tórax do homem, que faz respirações raras e ruidosas (gasping)."
+  },
+  "maos-torax": {
+    visiveis: ["socorrista-ajoelhado", "bracos-torax", "pessoa-telefone"], comprimindo: false,
+    descricao: "Você ajoelhado, com as mãos sobrepostas no centro do tórax do homem."
+  },
+  "rcp": {
+    visiveis: ["socorrista-ajoelhado", "bracos-torax", "pessoa-telefone"], comprimindo: true,
+    descricao: "Você faz compressões no centro do tórax, com os braços estendidos."
+  },
+  "dea-chegou": {
+    visiveis: ["socorrista-ajoelhado", "bracos-torax", "pessoa-telefone", "dea"], comprimindo: true,
+    descricao: "O DEA chegou e está no chão, ao lado da cabeça do homem; as compressões continuam."
+  },
+  "pas": {
+    visiveis: ["socorrista-ajoelhado", "bracos-torax", "pessoa-telefone", "dea", "pas-fios"], comprimindo: true,
+    descricao: "As pás do DEA estão coladas no tórax e as compressões continuam."
+  },
+  "choque": {
+    visiveis: ["socorrista-ajoelhado", "bracos-repouso", "pessoa-telefone", "dea", "pas-fios", "raio"], comprimindo: false,
+    descricao: "O DEA aplicou o choque; ninguém está tocando no homem."
+  },
+  "pos-choque": {
+    visiveis: ["socorrista-ajoelhado", "bracos-torax", "pessoa-telefone", "dea", "pas-fios"], comprimindo: true,
+    descricao: "Depois do choque: o DEA continua ligado, com as pás no tórax, e as compressões recomeçaram."
+  }
+};
+
+// Cada etapa: 3 opções, uma correta. A correta leva à próxima etapa ("vai");
+// as erradas voltam para a mesma etapa (o aluno tenta de novo).
+const ETAPAS = [
+  {
+    id: "e1", numero: 1, titulo: "Antes de tocar na vítima",
+    cenaAntes: "chegada", cenaDepois: "chegada",
+    situacao: "Um homem de cerca de 55 anos cai de repente e fica imóvel no chão do corredor. Perto dele há uma placa de piso molhado e pessoas passando. Qual é o primeiro passo?",
+    opcoes: [
+      {
+        texto: "Ajoelhar-se ao lado dele e iniciar as compressões imediatamente, sem olhar a cena.",
+        correta: false, segundos: 0, vai: "e1",
+        explicacao: "Antes de qualquer contato, a cena precisa ser segura: piso molhado, fios, fumaça ou trânsito podem transformar você em uma segunda vítima. Além disso, você ainda não sabe se ele responde ou respira."
+      },
+      {
+        texto: "Olhar em volta e verificar se o local é seguro para você e para ele antes de se aproximar.",
+        correta: true, segundos: 0, vai: "e2",
+        explicacao: "Leva poucos segundos e protege você, a vítima e quem vier ajudar. Aqui, basta desviar da área molhada e pedir espaço às pessoas que passam."
+      },
+      {
+        texto: "Levantá-lo e sentá-lo encostado na parede para ver se ele melhora.",
+        correta: false, segundos: 0, vai: "e1",
+        explicacao: "Mover a vítima antes de avaliar atrasa o atendimento e pode agravar lesões da queda. Só se move a vítima se o local for perigoso ou para deixá-la de costas sobre uma superfície firme para a RCP."
+      }
+    ]
+  },
+  {
+    id: "e2", numero: 2, titulo: "Checar a responsividade",
+    cenaAntes: "ajoelhado", cenaDepois: "ombros",
+    situacao: "O local é seguro: você contornou a área molhada e pediu espaço. O homem está de barriga para cima, de olhos fechados. Como você verifica se ele responde?",
+    opcoes: [
+      {
+        texto: "Tocar firmemente nos ombros dele e chamar em voz alta: “Senhor, o senhor está me ouvindo?”",
+        correta: true, segundos: 0, vai: "e3",
+        explicacao: "Toque nos ombros e voz alta bastam para checar a resposta, sem mexer na cabeça nem no pescoço."
+      },
+      {
+        texto: "Jogar água no rosto dele para ver se ele reage.",
+        correta: false, segundos: 0, vai: "e2",
+        explicacao: "Água no rosto não é um jeito confiável de avaliar a resposta, perde tempo e pode ir para a boca de quem está inconsciente. Toque nos ombros e chame em voz alta."
+      },
+      {
+        texto: "Segurar a cabeça dele com as duas mãos e sacudi-la para ver se ele reage.",
+        correta: false, segundos: 0, vai: "e2",
+        explicacao: "Depois de uma queda pode haver lesão na coluna cervical: não se sacode a cabeça nem o pescoço. Toque nos ombros e chame em voz alta."
+      }
+    ]
+  },
+  {
+    id: "e3", numero: 3, titulo: "Pedir ajuda",
+    cenaAntes: "ombros", cenaDepois: "ajuda",
+    situacao: "Ele não responde. Duas estudantes param ao seu lado e perguntam o que podem fazer. E agora?",
+    opcoes: [
+      {
+        texto: "Esperar alguns minutos ao lado dele para ver se ele acorda sozinho antes de chamar alguém.",
+        correta: false, segundos: 0, vai: "e3",
+        explicacao: "Se for uma parada cardiorrespiratória, cada minuto sem RCP e sem desfibrilação reduz a chance de sobreviver. Quem não responde precisa que a ajuda seja acionada já."
+      },
+      {
+        texto: "Procurar na carteira dele um documento e o telefone de um familiar antes de pedir ajuda.",
+        correta: false, segundos: 0, vai: "e3",
+        explicacao: "Identificar a vítima e avisar a família pode esperar. A prioridade agora é acionar o 192 (SAMU) e conseguir um DEA."
+      },
+      {
+        texto: "Gritar por ajuda e dar uma tarefa a cada pessoa: “Você, ligue 192 (SAMU)!” e “Você, traga um DEA!”",
+        correta: true, segundos: 0, vai: "e4",
+        explicacao: "Acionar o 192 (SAMU) e pedir o DEA logo no início põe a ajuda e o desfibrilador a caminho enquanto você avalia a respiração. Falar com uma pessoa específica evita que todos esperem que outro faça."
+      }
+    ]
+  },
+  {
+    id: "e4", numero: 4, titulo: "Avaliar a respiração",
+    cenaAntes: "gasping", cenaDepois: "maos-torax",
+    situacao: "Uma estudante está ligando para o 192 e a outra foi buscar o DEA. Você observa o tórax dele por no máximo 10 segundos: ele dá uma “puxada” de ar ruidosa e irregular, fica vários segundos parado e depois puxa de novo. O que você faz?",
+    opcoes: [
+      {
+        texto: "Colocá-lo em posição lateral de segurança, já que ele está respirando, e aguardar o SAMU.",
+        correta: false, segundos: 30, vai: "e4",
+        explicacao: "Gasping não é respiração normal: esse homem está em parada. A posição lateral de segurança é para quem não responde mas respira normalmente. Enquanto você o vira e espera, ninguém faz compressões."
+      },
+      {
+        texto: "Continuar observando a respiração por mais 30 segundos para ter certeza antes de agir.",
+        correta: false, segundos: 30, vai: "e4",
+        explicacao: "A avaliação da respiração dura no máximo 10 segundos. Se ele não responde e não respira normalmente (ou só faz gasping), trate como parada e comece as compressões."
+      },
+      {
+        texto: "Reconhecer que isso é gasping (respiração agônica), não respiração normal: tratar como parada e começar as compressões.",
+        correta: true, segundos: 0, vai: "e5",
+        explicacao: "Gasping é comum nos primeiros minutos de uma parada e não é respiração normal. Quem não responde e não respira normalmente está em parada cardiorrespiratória: comece a RCP."
+      }
+    ]
+  },
+  {
+    id: "e5", numero: 5, titulo: "Compressões torácicas",
+    cenaAntes: "maos-torax", cenaDepois: "rcp",
+    situacao: "Ele está de costas, no chão firme. Você se ajoelha ao lado do tórax para começar a RCP. Como você faz as compressões?",
+    opcoes: [
+      {
+        texto: "Mãos no centro do tórax, compressões mais suaves para não quebrar costelas: 60 por minuto, com 3 cm de profundidade.",
+        correta: false, segundos: 30, vai: "e5",
+        explicacao: "Compressões lentas e rasas não geram fluxo de sangue adequado para o cérebro e o coração; até a técnica ser corrigida, é tempo perdido. O correto é 100–120 compressões/min com 5–6 cm de profundidade."
+      },
+      {
+        texto: "Mãos no centro do tórax (metade inferior do esterno): 100–120 compressões/min, 5–6 cm de profundidade, retorno total do tórax e o mínimo de interrupções.",
+        correta: true, segundos: 0, vai: "e6",
+        explicacao: "Braços estendidos, ombros acima das mãos. Deixe o tórax voltar totalmente entre as compressões e evite pausas. Se você é treinado e tem dispositivo de barreira, faça 30 compressões : 2 ventilações (30:2); se não, faça compressões contínuas."
+      },
+      {
+        texto: "Antes da primeira compressão, abrir a via aérea e fazer 5 ventilações boca a boca, mesmo sem dispositivo de barreira.",
+        correta: false, segundos: 15, vai: "e5",
+        explicacao: "No adulto que cai subitamente, a RCP começa pelas compressões. Ventilações só entram para quem é treinado e tem dispositivo de barreira, na relação 30:2; caso contrário, compressões contínuas."
+      }
+    ]
+  },
+  {
+    id: "e6", numero: 6, titulo: "O DEA chegou",
+    cenaAntes: "dea-chegou", cenaDepois: "pas",
+    situacao: "Você está comprimindo há cerca de 2 minutos quando a estudante volta com o DEA e se ajoelha do outro lado da vítima. O que vocês fazem?",
+    opcoes: [
+      {
+        texto: "Ligar o DEA e seguir os comandos de voz; uma pessoa cola as pás no tórax despido enquanto a outra continua as compressões; ninguém toca na vítima durante a análise e o choque.",
+        correta: true, segundos: 0, vai: "e7",
+        explicacao: "O DEA orienta cada passo por voz. As pás vão no tórax despido e seco, sem interromper as compressões. Durante a análise e o choque, todos se afastam e alguém confirma em voz alta que ninguém está tocando."
+      },
+      {
+        texto: "Parar a RCP e ler o manual do DEA com calma antes de ligá-lo, para não errar a posição das pás.",
+        correta: false, segundos: 60, vai: "e6",
+        explicacao: "O DEA foi feito para ser usado por leigos: ao ser ligado, ele dá todos os comandos por voz, e as pás trazem o desenho da posição. Ler o manual com a vítima sem compressões é tempo perdido."
+      },
+      {
+        texto: "Ligar o DEA e pedir que alguém segure os braços da vítima durante a análise e o choque, para ela não se mexer.",
+        correta: false, segundos: 10, vai: "e6",
+        explicacao: "Ninguém toca na vítima durante a análise e o choque: o movimento atrapalha a leitura do ritmo e atrasa o choque, e quem está tocando pode receber a descarga."
+      }
+    ]
+  },
+  {
+    id: "e7", numero: 7, titulo: "Depois do choque",
+    cenaAntes: "choque", cenaDepois: "pos-choque",
+    situacao: "O DEA analisa o ritmo e indica choque. Todos se afastam, a estudante confirma que ninguém está tocando e aperta o botão. O homem continua imóvel. Qual é o próximo passo?",
+    opcoes: [
+      {
+        texto: "Parar e procurar o pulso no pescoço por 1 minuto para confirmar se o choque funcionou.",
+        correta: false, segundos: 60, vai: "e7",
+        explicacao: "Depois do choque não se para para checar pulso: as compressões voltam na hora. Um minuto procurando pulso é um minuto sem sangue chegando ao cérebro."
+      },
+      {
+        texto: "Retirar as pás e desligar o DEA para evitar um segundo choque, e aguardar o SAMU ao lado da vítima.",
+        correta: false, segundos: 30, vai: "e7",
+        explicacao: "O DEA fica ligado e com as pás no tórax até o SAMU assumir: ele reanalisa o ritmo a cada 2 minutos e pode indicar novo choque. E a vítima continua precisando de compressões."
+      },
+      {
+        texto: "Reiniciar as compressões imediatamente, sem checar pulso, e seguir os comandos do DEA até o SAMU assumir ou ele mostrar sinais claros de vida.",
+        correta: true, segundos: 0, vai: "fim",
+        explicacao: "Mesmo quando o choque funciona, o coração costuma levar um tempo para voltar a bombear sangue de forma eficaz; por isso as compressões recomeçam na hora. Só pare se a equipe do SAMU assumir ou se ele acordar, se mexer ou voltar a respirar normalmente."
+      }
+    ]
+  }
+];
+
+// Botão "Explicar": a sequência resumida em 5 linhas.
+const EXPLICAR_LINHAS = [
+  "Cena segura? Então toque nos ombros e chame em voz alta.",
+  "Sem resposta: grite por ajuda, peça que liguem 192 (SAMU) e tragam um DEA.",
+  "Observe a respiração por no máximo 10 s: se não há respiração normal ou só há gasping, é parada; comece a RCP.",
+  "Compressões no centro do tórax: 100–120/min, 5–6 cm, retorno total, mínimo de interrupções; 30:2 se treinado e com barreira, senão contínuas.",
+  "DEA: ligue e siga os comandos de voz, ninguém toca na análise e no choque; após o choque, volte às compressões na hora."
+];
+
+// Resumo final da sequência correta (uma linha por etapa).
+const SEQUENCIA_CORRETA = [
+  "Verificar se o local é seguro antes de tocar na vítima.",
+  "Checar a responsividade: tocar nos ombros e chamar em voz alta, sem sacudir a cabeça nem o pescoço.",
+  "Sem resposta: gritar por ajuda, pedir que alguém ligue 192 (SAMU) e traga um DEA.",
+  "Observar a respiração por no máximo 10 segundos; gasping (respiração agônica) não é respiração normal: tratar como parada.",
+  "Compressões no centro do tórax (metade inferior do esterno): 100–120 compressões/min, 5–6 cm de profundidade, retorno total do tórax, mínimo de interrupções; 30:2 para quem é treinado e tem dispositivo de barreira, compressões contínuas para quem não é.",
+  "DEA: ligar e seguir os comandos de voz; colar as pás no tórax despido enquanto outra pessoa continua as compressões; ninguém toca na vítima durante a análise e o choque.",
+  "Após o choque: reiniciar as compressões imediatamente, sem checar pulso, e seguir o DEA até o SAMU assumir ou a vítima mostrar sinais claros de vida (acordar, mover-se, respirar normalmente)."
+];
+
+function etapaPorId(id) {
+  for (let i = 0; i < ETAPAS.length; i++) if (ETAPAS[i].id === id) return ETAPAS[i];
+  return null;
+}
+
+function indiceDaEtapa(id) {
+  for (let i = 0; i < ETAPAS.length; i++) if (ETAPAS[i].id === id) return i;
+  return -1;
+}
+
+function novoEstado() {
+  return {
+    no: ETAPAS[0].id,       // etapa atual
+    tentadas: [],           // índices das opções já escolhidas na etapa atual
+    resolvida: false,       // a opção certa da etapa atual já foi escolhida
+    proximo: null,          // destino da opção certa
+    terminou: false,
+    segundos: 0,            // segundos sem compressões acumulados
+    erros: 0,
+    primeira: {},           // id da etapa -> acertou na primeira tentativa?
+    tentativas: {},         // id da etapa -> número de escolhas
+    segundosPorEtapa: {}    // id da etapa -> segundos somados nela
+  };
+}
+
+function copiarEstado(e) {
+  return {
+    no: e.no, tentadas: e.tentadas.slice(), resolvida: e.resolvida, proximo: e.proximo,
+    terminou: e.terminou, segundos: e.segundos, erros: e.erros,
+    primeira: Object.assign({}, e.primeira),
+    tentativas: Object.assign({}, e.tentativas),
+    segundosPorEtapa: Object.assign({}, e.segundosPorEtapa)
+  };
+}
+
+// Segundos sem compressões que uma escolha acrescenta.
+function custoSegundos(etapa, opcao) {
+  if (opcao.correta) return 0;
+  if (etapa.numero < ETAPA_INICIO_CONTADOR) return 0;
+  return opcao.segundos;
+}
+
+// Aplica a escolha da opção de índice i na etapa atual.
+function escolher(estado, i) {
+  if (estado.terminou || estado.resolvida) return { estado: estado, resultado: null };
+  const etapa = etapaPorId(estado.no);
+  const opcao = etapa ? etapa.opcoes[i] : undefined;
+  if (!opcao || estado.tentadas.indexOf(i) !== -1) return { estado: estado, resultado: null };
+  const novo = copiarEstado(estado);
+  if (novo.tentadas.length === 0) novo.primeira[etapa.id] = opcao.correta;
+  novo.tentadas.push(i);
+  novo.tentativas[etapa.id] = (novo.tentativas[etapa.id] || 0) + 1;
+  const seg = custoSegundos(etapa, opcao);
+  if (opcao.correta) {
+    novo.resolvida = true;
+    novo.proximo = opcao.vai;
+  } else {
+    novo.erros += 1;
+    novo.segundos += seg;
+    novo.segundosPorEtapa[etapa.id] = (novo.segundosPorEtapa[etapa.id] || 0) + seg;
+    novo.no = opcao.vai; // a opção errada volta para a mesma etapa
+  }
+  return { estado: novo, resultado: { correta: opcao.correta, segundos: seg, opcao: opcao, etapa: etapa } };
+}
+
+// Passa para a próxima etapa (só depois de acertar a atual).
+function avancar(estado) {
+  if (!estado.resolvida || estado.terminou) return estado;
+  const novo = copiarEstado(estado);
+  if (estado.proximo === "fim") {
+    novo.terminou = true;
+  } else {
+    novo.no = estado.proximo;
+    novo.tentadas = [];
+    novo.resolvida = false;
+    novo.proximo = null;
+  }
+  return novo;
+}
+
+function cenaAtual(estado) {
+  if (estado.terminou) return "pos-choque";
+  const etapa = etapaPorId(estado.no);
+  return estado.resolvida ? etapa.cenaDepois : etapa.cenaAntes;
+}
+
+function etapasConcluidas(estado) {
+  if (estado.terminou) return ETAPAS.length;
+  return indiceDaEtapa(estado.no) + (estado.resolvida ? 1 : 0);
+}
+
+function resumoFinal(estado) {
+  let acertos = 0;
+  for (let i = 0; i < ETAPAS.length; i++) if (estado.primeira[ETAPAS[i].id] === true) acertos++;
+  return { acertos: acertos, total: ETAPAS.length, segundos: estado.segundos, erros: estado.erros };
+}
+
+function trajetoria(estado) {
+  return ETAPAS.map(function (e) {
+    return {
+      numero: e.numero,
+      titulo: e.titulo,
+      primeira: estado.primeira[e.id] === true,
+      tentativas: estado.tentativas[e.id] || 0,
+      segundos: estado.segundosPorEtapa[e.id] || 0
+    };
+  });
+}
+
+// 45 -> "45 s"; 75 -> "75 s (1 min 15 s)"; 120 -> "120 s (2 min)"
+function formatarSegundos(s) {
+  if (s < 60) return s + " s";
+  const min = Math.floor(s / 60);
+  const resto = s % 60;
+  return s + " s (" + min + " min" + (resto ? " " + resto + " s" : "") + ")";
+}
+
+/* ===================== LÓGICA PURA (sem DOM): FIM ===================== */
+
+/* ===================== INTERFACE (DOM) ===================== */
+(function iniciarInterface() {
+  if (typeof document === "undefined") return;
+
+  const ui = {
+    progresso: document.getElementById("progresso"),
+    progressoTexto: document.getElementById("progressoTexto"),
+    contador: document.getElementById("contador"),
+    segundos: document.getElementById("segundos"),
+    cena: document.getElementById("cena"),
+    cenaTitulo: document.getElementById("cenaTitulo"),
+    blocoEtapa: document.getElementById("blocoEtapa"),
+    numeroEtapa: document.getElementById("numeroEtapa"),
+    tituloEtapa: document.getElementById("tituloEtapa"),
+    situacao: document.getElementById("situacao"),
+    opcoes: document.getElementById("opcoes"),
+    avancar: document.getElementById("avancar"),
+    anuncio: document.getElementById("anuncio"),
+    final: document.getElementById("final"),
+    tituloFinal: document.getElementById("tituloFinal"),
+    resAcertos: document.getElementById("resAcertos"),
+    resSegundos: document.getElementById("resSegundos"),
+    resErros: document.getElementById("resErros"),
+    resTrajetoria: document.getElementById("resTrajetoria"),
+    resSequencia: document.getElementById("resSequencia"),
+    btnExplicar: document.getElementById("btnExplicar"),
+    painelExplicar: document.getElementById("painelExplicar"),
+    listaExplicar: document.getElementById("listaExplicar"),
+    btnReiniciar: document.getElementById("btnReiniciar"),
+    btnRecomecar: document.getElementById("btnRecomecar")
+  };
+
+  const LETRAS = ["A", "B", "C", "D"];
+  const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let estado = novoEstado();
+
+  function criar(tag, classe, texto) {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  function desenharCena() {
+    const cena = CENAS[cenaAtual(estado)];
+    ELEMENTOS_CENA.forEach(function (id) {
+      const n = document.getElementById(id);
+      if (n) n.style.display = cena.visiveis.indexOf(id) !== -1 ? "" : "none";
+    });
+    ui.cena.classList.toggle("comprimindo", !!cena.comprimindo);
+    ui.cenaTitulo.textContent = cena.descricao;
+  }
+
+  function desenharProgresso() {
+    const feitas = etapasConcluidas(estado);
+    const atual = estado.terminou ? -1 : indiceDaEtapa(estado.no);
+    const itens = ui.progresso.children;
+    for (let i = 0; i < itens.length; i++) {
+      itens[i].className = i < feitas ? "feita" : (i === atual ? "atual" : "");
+    }
+    ui.progresso.setAttribute("aria-valuenow", String(feitas));
+    ui.progresso.setAttribute("aria-valuetext", feitas + " de " + ETAPAS.length + " etapas concluídas");
+    ui.progressoTexto.textContent = "";
+    ui.progressoTexto.appendChild(criar("strong", "", estado.terminou ? "Caso concluído" : "Progresso"));
+    ui.progressoTexto.appendChild(document.createTextNode(" · " + feitas + " de " + ETAPAS.length + " etapas concluídas"));
+    ui.segundos.textContent = String(estado.segundos);
+  }
+
+  function desenharEtapa() {
+    const etapa = etapaPorId(estado.no);
+    ui.numeroEtapa.textContent = "Etapa " + etapa.numero + " de " + ETAPAS.length;
+    ui.tituloEtapa.textContent = etapa.titulo;
+    ui.situacao.textContent = etapa.situacao;
+    ui.opcoes.textContent = "";
+    etapa.opcoes.forEach(function (op, i) {
+      const tentada = estado.tentadas.indexOf(i) !== -1;
+      const li = criar("li");
+      const b = criar("button", "opcao");
+      b.type = "button";
+      b.setAttribute("data-i", String(i));
+      b.appendChild(criar("span", "letra", LETRAS[i]));
+      const corpo = criar("span", "corpo");
+      if (tentada) {
+        b.classList.add(op.correta ? "certa" : "errada");
+        corpo.appendChild(criar("span", "rotulo", op.correta ? "Correto" : "Ainda não"));
+      } else if (estado.resolvida) {
+        b.classList.add("inativa");
+      }
+      corpo.appendChild(criar("span", "texto", op.texto));
+      b.appendChild(corpo);
+      b.disabled = tentada || estado.resolvida;
+      li.appendChild(b);
+      if (tentada) {
+        const ret = criar("div", op.correta ? "retorno ok" : "retorno");
+        ret.id = "retorno-" + i;
+        ret.appendChild(criar("p", "", op.explicacao));
+        const custo = custoSegundos(etapa, op);
+        if (custo > 0) ret.appendChild(criar("span", "custo", "+" + custo + " s sem compressões"));
+        li.appendChild(ret);
+        b.setAttribute("aria-describedby", ret.id);
+      }
+      ui.opcoes.appendChild(li);
+    });
+    ui.avancar.hidden = !estado.resolvida;
+    ui.avancar.textContent = estado.proximo === "fim" ? "Ver resultado" : "Próxima etapa";
+  }
+
+  function desenharFinal() {
+    const r = resumoFinal(estado);
+    ui.resAcertos.textContent = r.acertos + " de " + r.total;
+    ui.resSegundos.textContent = formatarSegundos(r.segundos);
+    ui.resErros.textContent = String(r.erros);
+    ui.resTrajetoria.textContent = "";
+    trajetoria(estado).forEach(function (t) {
+      const li = criar("li");
+      li.appendChild(document.createTextNode(t.titulo + ": "));
+      let nota;
+      if (t.primeira) {
+        nota = criar("span", "nota ok", "certo de primeira");
+      } else {
+        const txt = t.tentativas + " tentativas" + (t.segundos > 0 ? ", +" + t.segundos + " s sem compressões" : "");
+        nota = criar("span", "nota ainda", txt);
+      }
+      li.appendChild(nota);
+      ui.resTrajetoria.appendChild(li);
+    });
+    ui.resSequencia.textContent = "";
+    SEQUENCIA_CORRETA.forEach(function (linha) { ui.resSequencia.appendChild(criar("li", "", linha)); });
+  }
+
+  function render() {
+    desenharProgresso();
+    desenharCena();
+    ui.blocoEtapa.hidden = estado.terminou;
+    ui.final.hidden = !estado.terminou;
+    if (estado.terminou) desenharFinal(); else desenharEtapa();
+  }
+
+  function levarAoTopoDoCaso() {
+    const topo = ui.cena.getBoundingClientRect().top;
+    if (topo < 0) ui.cena.scrollIntoView({ block: "start", behavior: reduzMovimento ? "auto" : "smooth" });
+  }
+
+  function focar(el) {
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+
+  function pulsarContador() {
+    ui.contador.classList.remove("subiu");
+    void ui.contador.offsetWidth;
+    ui.contador.classList.add("subiu");
+  }
+
+  function aoEscolher(i) {
+    const r = escolher(estado, i);
+    if (!r.resultado) return;
+    estado = r.estado;
+    render();
+    const res = r.resultado;
+    ui.anuncio.textContent = (res.correta ? "Correto. " : "Ainda não. ") + res.opcao.explicacao +
+      (res.segundos > 0 ? " Mais " + res.segundos + " segundos sem compressões; total de " + estado.segundos + " segundos." : "");
+    if (res.segundos > 0) pulsarContador();
+    if (res.correta) {
+      focar(ui.avancar);
+    } else {
+      const livre = ui.opcoes.querySelector("button.opcao:not([disabled])");
+      if (livre) focar(livre);
+    }
+  }
+
+  function aoAvancar() {
+    estado = avancar(estado);
+    render();
+    levarAoTopoDoCaso();
+    ui.anuncio.textContent = "";
+    focar(estado.terminou ? ui.tituloFinal : ui.tituloEtapa);
+  }
+
+  function reiniciar() {
+    estado = novoEstado();
+    render();
+    levarAoTopoDoCaso();
+    ui.anuncio.textContent = "Caso reiniciado na etapa 1.";
+    focar(ui.tituloEtapa);
+  }
+
+  EXPLICAR_LINHAS.forEach(function (linha) { ui.listaExplicar.appendChild(criar("li", "", linha)); });
+
+  ui.opcoes.addEventListener("click", function (ev) {
+    const b = ev.target.closest("button.opcao");
+    if (!b || b.disabled) return;
+    aoEscolher(Number(b.getAttribute("data-i")));
+  });
+  ui.avancar.addEventListener("click", aoAvancar);
+  ui.btnReiniciar.addEventListener("click", reiniciar);
+  ui.btnRecomecar.addEventListener("click", reiniciar);
+  ui.btnExplicar.addEventListener("click", function () {
+    const abrir = ui.painelExplicar.hidden;
+    ui.painelExplicar.hidden = !abrir;
+    ui.btnExplicar.setAttribute("aria-expanded", abrir ? "true" : "false");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

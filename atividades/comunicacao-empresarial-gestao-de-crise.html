@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Crise do iogurte estufado</title>
+<meta name="description" content="Caso ramificado de gestão de crise: três decisões de comunicação, das primeiras horas ao terceiro dia, com medidores de confiança do público e de proteção dos consumidores.">
+<style>
+/* Identidade: sala de crise da comunicação corporativa. Azul-ardósia profundo, painel de instrumentos
+   com medidores âmbar e verde-azulado, sans limpa com rótulos em monoespaçada; decisões como registro de comunicados. */
+:root {
+  --bg: #e8ecf1;
+  --surface: #ffffff;
+  --soft: #eef1f5;
+  --text: #121c2c;
+  --muted: #4b586b;
+  --line: #cdd5df;
+  --line-strong: #66768c;
+  --accent: #0b6b6b;
+  --accent-soft: #d5ecea;
+  --on-accent: #ffffff;
+  --ok: #17683c;
+  --nao: #8a4a10;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
+  /* painel de instrumentos (escuro nos dois esquemas) */
+  --c-bg: #142036;
+  --c-trilho: #0b1424;
+  --c-text: #e8eef6;
+  --c-muted: #a3b2c7;
+  --c-line: #2c3b55;
+  --c-line-strong: #6d7f9b;
+  --c-ambar: #f5a524;
+  --c-ambar-halo: rgba(245, 165, 36, 0.28);
+  --c-teal: #2fc6b2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1320;
+    --surface: #121c2c;
+    --soft: #192538;
+    --text: #e4eaf2;
+    --muted: #9fadc0;
+    --line: #26354b;
+    --line-strong: #6a7b95;
+    --accent: #45cdbb;
+    --accent-soft: #143a3a;
+    --on-accent: #06211d;
+    --ok: #7cd39e;
+    --nao: #f0b46b;
+    --c-bg: #0a111d;
+    --c-trilho: #050a12;
+    --c-line: #22304a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1320;
+  --surface: #121c2c;
+  --soft: #192538;
+  --text: #e4eaf2;
+  --muted: #9fadc0;
+  --line: #26354b;
+  --line-strong: #6a7b95;
+  --accent: #45cdbb;
+  --accent-soft: #143a3a;
+  --on-accent: #06211d;
+  --ok: #7cd39e;
+  --nao: #f0b46b;
+  --c-bg: #0a111d;
+  --c-trilho: #050a12;
+  --c-line: #22304a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.largura { max-width: 960px; margin-inline: auto; padding-inline: 16px; }
+
+/* barra superior da sala de crise */
+nav.voltar {
+  max-width: none; margin: 0;
+  padding: 4px max(16px, calc(50% - 464px));
+  background: var(--c-bg); border-bottom: 3px solid var(--c-ambar);
+  font-family: var(--mono); font-size: .8125rem; letter-spacing: .02em;
+  --accent: var(--c-teal);
+}
+nav.voltar a { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: var(--c-text); text-decoration: none; }
+nav.voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+nav.voltar::before {
+  content: ""; float: right; width: 9px; height: 9px; margin-top: 16px; border-radius: 50%;
+  background: var(--c-ambar); box-shadow: 0 0 0 4px var(--c-ambar-halo);
+}
+
+header.cabecalho { padding-top: 22px; }
+h1 { font-size: clamp(1.75rem, 4.6vw, 2.5rem); line-height: 1.12; letter-spacing: -0.02em; margin: 4px 0 8px; font-weight: 750; text-wrap: balance; }
+.disciplina {
+  margin: 0; font-family: var(--mono); font-size: .78rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.lead { margin: 16px 0 0; max-width: 64ch; font-size: 1.0625rem; }
+.ficcao { margin: 8px 0 0; font-size: .82rem; color: var(--muted); font-family: var(--mono); }
+
+main { padding-top: 22px; padding-bottom: 32px; }
+
+.caso {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 16px 22px;
+}
+
+/* painel de instrumentos: linha do tempo + medidores, escuro nos dois esquemas */
+.linha-tempo, .medidores {
+  --surface: var(--c-bg);
+  --soft: var(--c-trilho);
+  --text: var(--c-text);
+  --muted: var(--c-muted);
+  --line: var(--c-line);
+  --line-strong: var(--c-line-strong);
+  --accent: var(--c-teal);
+  --accent-soft: rgba(47, 198, 178, 0.22);
+  color: var(--c-text);
+}
+
+/* Linha do tempo */
+.linha-tempo {
+  list-style: none;
+  margin: 0 -16px;
+  padding: 14px 16px 6px;
+  background: var(--c-bg);
+  border-radius: 9px 9px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.linha-tempo li { position: relative; text-align: center; padding: 22px 2px 0; font-size: .8125rem; line-height: 1.3; color: var(--muted); }
+.linha-tempo li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line-strong);
+}
+.linha-tempo li::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: calc(150% - 20px);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--line-strong);
+}
+.linha-tempo li:last-child::before, .linha-tempo li:last-child::after { display: none; }
+.linha-tempo li.feito::after { border-left-color: var(--accent); }
+.linha-tempo li.feito::before { background: var(--accent); }
+.linha-tempo li.atual::before { background: var(--line-strong); }
+.linha-tempo .ponto {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+}
+.linha-tempo li.feito .ponto { background: var(--accent); border-color: var(--accent); }
+.linha-tempo li.atual .ponto { border-color: var(--c-ambar); border-width: 3px; background: var(--c-bg); box-shadow: 0 0 0 4px var(--c-ambar-halo); }
+.linha-tempo .tl-rotulo { display: block; font-family: var(--mono); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.linha-tempo li.futuro .tl-rotulo { color: var(--muted); font-weight: 500; }
+.linha-tempo li.atual .tl-rotulo { color: var(--c-ambar); }
+.linha-tempo .tl-detalhe { display: block; font-size: .75rem; }
+
+/* Medidores, desenhados como instrumentos: escala segmentada, régua e agulha */
+.medidores {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -16px;
+  padding: 10px 16px 14px;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 32px;
+}
+@media (min-width: 640px) {
+  .medidores { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.medidor { position: relative; padding-bottom: 8px; }
+.medidor::after {
+  /* régua: um traço a cada 10 pontos, sob a escala */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+  background: repeating-linear-gradient(to right, var(--c-line-strong) 0 1px, transparent 1px 10%);
+  border-right: 1px solid var(--c-line-strong);
+  opacity: .9;
+}
+.medidor-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; font-size: .9375rem; }
+.medidor-rotulo { font-family: var(--mono); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--c-muted); }
+.medidor-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.medidor-num strong { font-family: var(--mono); font-size: 1.6rem; line-height: 1.1; font-weight: 700; }
+#valConf { color: var(--c-ambar); }
+#valProt { color: var(--c-teal); }
+.medidor-num .de100 { color: var(--muted); font-size: .8125rem; font-family: var(--mono); }
+.medidor-delta { color: var(--muted); font-size: .875rem; margin-left: 4px; font-family: var(--mono); }
+.trilho {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--c-trilho);
+  border: 1px solid var(--c-line-strong);
+  overflow: hidden;
+}
+.trilho::after {
+  /* separa a escala em 10 segmentos, como um mostrador */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--c-trilho) calc(10% - 2px) 10%);
+}
+.preench {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: var(--c-teal);
+  border-radius: 0;
+  transition: width .7s cubic-bezier(.33, 1, .68, 1);
+}
+#fillConf { background: var(--c-ambar); }
+#fillProt { background: var(--c-teal); }
+.preench::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: var(--c-text); z-index: 1; }
+.marca-inicio { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 2px; margin-left: -1px; background: var(--c-text); opacity: .55; z-index: 2; }
+/* em telas estreitas o painel fixo fica mais baixo, para não cobrir o conteúdo */
+@media (max-width: 639px) {
+  .medidores { gap: 8px; padding-top: 8px; padding-bottom: 12px; }
+  .medidor { padding-bottom: 0; }
+  .medidor::after { display: none; }
+  .medidor-num strong { font-size: 1.3rem; line-height: 1; }
+  .trilho { height: 14px; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preench { transition: none; }
+}
+
+/* Decisão: a cena chega como item do monitoramento; as opções e a consequência, como registro */
+.tela { scroll-margin-top: 120px; }
+.etapa-titulo {
+  font-size: 1.3rem; line-height: 1.3; margin: 24px 0 14px; scroll-margin-top: 130px;
+  padding-top: 12px; border-top: 2px solid var(--text); font-weight: 750; letter-spacing: -0.01em;
+}
+.cena {
+  margin: 0 0 20px;
+  padding: 14px 16px 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.cena-fonte {
+  margin: 0 0 6px; font-family: var(--mono); font-size: .75rem; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em;
+  padding-bottom: 6px; border-bottom: 1px dashed var(--line-strong);
+}
+.cena-manchete { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(1.15rem, 3.6vw, 1.45rem); line-height: 1.28; font-weight: 700; text-wrap: balance; }
+.cena-texto { margin: 0; }
+.pergunta { font-weight: 650; margin: 0 0 12px; font-size: 1.05rem; }
+
+.opcoes { display: grid; gap: 10px; }
+.opcao {
+  font: inherit;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px 12px 16px;
+  text-align: left;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  scroll-margin-top: 130px;
+}
+.opcao:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.opcao:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+.opcao.escolhida:disabled { color: var(--text); border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.opcao-roteiro { display: none; font-family: var(--mono); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.modo-conferencia .opcao-roteiro { display: block; }
+.opcao-marca { display: block; margin-top: 6px; font-family: var(--mono); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+
+.consequencia {
+  margin-top: 20px;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--line-strong);
+  scroll-margin-top: 130px;
+}
+.consequencia.modelo { border-left-color: var(--ok); }
+.consequencia h3 { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 4px; scroll-margin-top: 130px; }
+.status { margin: 0 0 8px; font-weight: 700; font-size: 1rem; }
+.consequencia.modelo .status { color: var(--ok); }
+.consequencia.nao .status { color: var(--nao); }
+.consequencia p { margin: 0 0 8px; }
+.principio-rotulo { font-weight: 650; }
+.cons-medidores { list-style: none; margin: 4px 0 0; padding: 0; font-family: var(--mono); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.cons-medidores li { margin: 2px 0; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.botao {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 16px;
+  line-height: 1.3;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 550;
+}
+.botao:hover { background: var(--soft); }
+.botao.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.botao.primario:hover { filter: brightness(1.1); }
+.acoes-gerais { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.explicacao { margin-top: 18px; scroll-margin-top: 130px; }
+.explicacao h3 { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 6px; scroll-margin-top: 130px; }
+.explicacao h4 { font-size: .9375rem; margin: 14px 0 4px; }
+.explicacao p { margin: 0 0 8px; }
+.explicacao ul { margin: 4px 0 0; padding-left: 1.2em; }
+.explicacao li { margin: 4px 0; }
+.exp-modelo { font-weight: 650; }
+.exp-efeito { color: var(--muted); font-size: .875rem; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.citacao { margin: 16px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--line-strong); }
+.citacao blockquote { margin: 0; font-family: var(--serif); font-size: 1.02rem; line-height: 1.5; }
+.citacao figcaption { margin-top: 4px; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+
+/* Resultado */
+.resultado h3 { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 28px 0 10px; }
+.comparacao { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.comparacao th, .comparacao td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.comparacao thead th { font-family: var(--mono); font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--text); }
+.comparacao td { font-family: var(--mono); font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+.comparacao tbody th { font-weight: 550; }
+.nota { margin: 8px 0 0; font-size: .875rem; color: var(--muted); }
+.so-conferencia { display: none; }
+.modo-conferencia .so-conferencia { display: block; }
+
+/* registro de decisões, como um log de comunicados */
+.lista-escolhas, .lista-modelo { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.lista-escolhas li, .lista-modelo li { padding: 10px 0 10px 14px; border-left: 3px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.lista-escolhas li.modelo { border-left-color: var(--ok); }
+.lista-modelo li { border-left-color: var(--accent); }
+.item-quando { margin: 0; font-family: var(--mono); font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.item-texto { margin: 2px 0; }
+.item-efeito { margin: 0; font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.item-status { margin: 2px 0 0; font-size: .875rem; font-weight: 700; }
+.lista-escolhas li.modelo .item-status { color: var(--ok); }
+.lista-escolhas li.nao .item-status { color: var(--nao); }
+.item-porque { margin: 2px 0 0; color: var(--muted); font-size: .9375rem; }
+.lista-principios { margin: 0; padding-left: 1.2em; }
+.lista-principios li { margin: 4px 0; }
+.lista-principios li::marker { color: var(--accent); }
+
+footer.rodape { margin-top: 8px; padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted); }
+footer.rodape p { margin: 0 0 8px; max-width: 80ch; }
+.conferencia { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.conferencia input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+
+@media (max-width: 420px) {
+  .caso { padding: 0 14px 20px; }
+  .linha-tempo, .medidores { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
+  .cena { padding: 12px 13px; }
+  .acoes .botao { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header class="largura cabecalho">
+  <h1>Crise do iogurte estufado</h1>
+  <p class="disciplina">Prevenção de Risco e Gestão de Crise · Comunicação Empresarial</p>
+  <p class="lead">Num sábado de manhã, o vídeo de um iogurte com a embalagem estufada viraliza. Você conduz a comunicação da Laticínios Serra Verde em três decisões, das primeiras horas ao terceiro dia, e acompanha o efeito de cada escolha na confiança do público e na proteção dos consumidores.</p>
+  <p class="ficcao" id="avisoFiccao">Caso fictício: a Laticínios Serra Verde, o lote L-2311 e as pessoas citadas não existem.</p>
+</header>
+
+<main class="largura">
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+
+  <section class="caso" aria-label="Caso ramificado">
+    <ol class="linha-tempo" id="linhaTempo" aria-label="Linha do tempo da crise"></ol>
+
+    <div class="medidores" id="medidores">
+      <div class="medidor">
+        <div class="medidor-topo">
+          <span class="medidor-rotulo" id="rotConf">Confiança do público</span>
+          <span class="medidor-num"><strong id="valConf">50</strong> <span class="de100">de 100</span><span class="medidor-delta" id="deltaConf"></span></span>
+        </div>
+        <div class="trilho" id="barraConf" role="meter" aria-labelledby="rotConf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 de 100">
+          <span class="preench" id="fillConf"></span>
+          <span class="marca-inicio" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="medidor">
+        <div class="medidor-topo">
+          <span class="medidor-rotulo" id="rotProt">Proteção dos consumidores</span>
+          <span class="medidor-num"><strong id="valProt">50</strong> <span class="de100">de 100</span><span class="medidor-delta" id="deltaProt"></span></span>
+        </div>
+        <div class="trilho" id="barraProt" role="meter" aria-labelledby="rotProt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 de 100">
+          <span class="preench" id="fillProt"></span>
+          <span class="marca-inicio" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tela" id="telaDecisao">
+      <h2 class="etapa-titulo" id="tituloDecisao" tabindex="-1">Decisão 1 de 3 · Sábado, até as 11h</h2>
+
+      <article class="cena" aria-labelledby="cenaManchete">
+        <p class="cena-fonte" id="cenaFonte"></p>
+        <p class="cena-manchete" id="cenaManchete"></p>
+        <p class="cena-texto" id="cenaTexto"></p>
+      </article>
+
+      <p class="pergunta" id="pergunta"></p>
+      <div class="opcoes" id="opcoes" role="group" aria-labelledby="pergunta"></div>
+
+      <section class="consequencia" id="consequencia" hidden aria-labelledby="tituloConsequencia">
+        <h3 id="tituloConsequencia" tabindex="-1">Consequência</h3>
+        <p class="status" id="consStatus"></p>
+        <p id="consTexto"></p>
+        <p><span class="principio-rotulo">Princípio:</span> <span id="consPrincipio"></span></p>
+        <ul class="cons-medidores" id="consMedidores"></ul>
+        <div class="acoes">
+          <button type="button" class="botao primario" id="btnSeguir">Seguir</button>
+          <button type="button" class="botao" id="btnVoltarOutra">Voltar e testar outra opção</button>
+        </div>
+      </section>
+
+      <div class="acoes acoes-gerais">
+        <button type="button" class="botao" id="btnExplicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+        <button type="button" class="botao" id="btnAnterior">Voltar à decisão anterior</button>
+        <button type="button" class="botao" id="btnReiniciar">Reiniciar</button>
+      </div>
+
+      <section class="explicacao" id="explicacao" hidden aria-labelledby="tituloExplicacao">
+        <h3 id="tituloExplicacao" tabindex="-1">Resposta modelo</h3>
+        <p class="exp-modelo" id="expModelo"></p>
+        <p class="exp-efeito" id="expEfeito"></p>
+        <h4>Por quê</h4>
+        <ul id="expPorque"></ul>
+        <figure class="citacao" id="expCitacao" hidden>
+          <blockquote id="expCDC"></blockquote>
+          <figcaption id="expCDCFonte"></figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <div class="tela resultado" id="telaResultado" hidden>
+      <h2 class="etapa-titulo" id="tituloResultado" tabindex="-1">Resultado</h2>
+
+      <table class="comparacao">
+        <thead>
+          <tr><th scope="col"><span class="sr">Medidor</span></th><th scope="col">Seu caminho</th><th scope="col">Resposta modelo</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Confiança do público</th><td id="resConf"></td><td id="resConfModelo"></td></tr>
+          <tr><th scope="row">Proteção dos consumidores</th><td id="resProt"></td><td id="resProtModelo"></td></tr>
+        </tbody>
+      </table>
+      <p class="nota" id="resNotaLimite" hidden></p>
+      <p class="nota so-conferencia" id="resCaminhoRoteiro"></p>
+
+      <h3>Suas três escolhas</h3>
+      <ol class="lista-escolhas" id="listaEscolhas"></ol>
+
+      <h3>Resposta modelo</h3>
+      <ol class="lista-modelo" id="listaModelo"></ol>
+
+      <h3>Princípios do caso</h3>
+      <ul class="lista-principios" id="listaPrincipios"></ul>
+
+      <figure class="citacao">
+        <blockquote id="resCDC"></blockquote>
+        <figcaption id="resCDCFonte"></figcaption>
+      </figure>
+
+      <div class="acoes acoes-gerais">
+        <button type="button" class="botao" id="btnResVoltar">Voltar e testar outra opção</button>
+        <button type="button" class="botao primario" id="btnResReiniciar">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="sr" id="anuncio" aria-live="polite"></p>
+</main>
+
+<footer class="largura rodape">
+  <p>Caso fictício, criado para fins didáticos: a Laticínios Serra Verde, o lote L-2311 e as pessoas citadas não existem.</p>
+  <p>Texto legal citado: Lei nº 8.078, de 11 de setembro de 1990 (Código de Defesa do Consumidor), art. 10, § 1º. Teoria citada: W. T. Coombs, Teoria Situacional de Comunicação de Crise.</p>
+  <label class="conferencia"><input type="checkbox" id="modoConferencia"> Mostrar nas opções a letra do roteiro (A, B, C), para conferência</label>
+</footer>
+
+<script>
+/* ===== INÍCIO DO BLOCO PURO: dados e lógica do caso (sem DOM) ===== */
+var INICIAL = { confianca: 50, protecao: 50 };
+var MINIMO = 0;
+var MAXIMO = 100;
+var LETRAS = ['A', 'B', 'C'];
+var RESPOSTA_MODELO = ['A', 'A', 'A'];
+var NOMES_MEDIDORES = { confianca: 'Confiança do público', protecao: 'Proteção dos consumidores' };
+
+var AVISO_FICCAO = 'Caso fictício: a Laticínios Serra Verde, o lote L-2311 e as pessoas citadas não existem.';
+
+var LINHA_DO_TEMPO = [
+  { rotulo: 'Sábado 9h', detalhe: 'vídeo viraliza' },
+  { rotulo: '11h', detalhe: '1ª decisão' },
+  { rotulo: '18h', detalhe: '2ª decisão' },
+  { rotulo: '3º dia', detalhe: 'laudo e 3ª decisão' }
+];
+
+var CDC_ART10_P1 = 'O fornecedor de produtos e serviços que, posteriormente à sua introdução no mercado de consumo, tiver conhecimento da periculosidade que apresentem, deverá comunicar o fato imediatamente às autoridades competentes e aos consumidores, mediante anúncios publicitários.';
+var CDC_FONTE = 'Lei nº 8.078, de 11 de setembro de 1990 (Código de Defesa do Consumidor), art. 10, § 1º';
+
+var PRINCIPIOS = [
+  'Proteger as pessoas vem antes de proteger a imagem.',
+  'Primeiro, informações que orientem o público sobre o que fazer e mostrem preocupação e ação corretiva (W. T. Coombs, Teoria Situacional de Comunicação de Crise).',
+  'Dizer o que se sabe, o que ainda não se sabe e quando haverá novidade.',
+  'Não especular.',
+  'O silêncio abre espaço para boatos.',
+  'Dever de informar: Código de Defesa do Consumidor, art. 10, § 1º (texto transcrito abaixo).'
+];
+
+var DECISOES = [
+  {
+    numero: 1,
+    quando: 'Sábado, até as 11h',
+    pergunta: 'O que a Serra Verde faz até as 11h?',
+    seguir: 'Seguir para as 18h',
+    opcoes: {
+      A: {
+        texto: 'Publicar uma nota curta que reconhece os relatos, diz que a empresa está apurando, orienta a não consumir o lote L-2311 e informa um canal de atendimento.',
+        efeito: { confianca: 15, protecao: 25 },
+        consequencia: [
+          'A nota sai antes das 11h e vira a fonte que a imprensa e as redes reproduzem.',
+          'Quem tem o iogurte em casa sabe o que fazer e onde buscar atendimento, e menos gente consome o lote L-2311.'
+        ],
+        principio: 'proteger as pessoas vem antes de proteger a imagem: a primeira mensagem orienta o público sobre o que fazer e mostra preocupação (W. T. Coombs, Teoria Situacional de Comunicação de Crise), mesmo sem ter todas as respostas.'
+      },
+      B: {
+        texto: 'Esperar o laudo do laboratório, que leva 3 dias, para só então se pronunciar.',
+        efeito: { confianca: -20, protecao: -15 },
+        consequencia: [
+          'Sem nenhuma palavra da empresa, o vazio é ocupado por boatos, e circulam versões de que outros produtos da marca também estariam contaminados.',
+          'Sem orientação, mais gente consome o lote L-2311.'
+        ],
+        principio: 'o silêncio abre espaço para boatos; não é preciso esperar o laudo para dizer o que se sabe, o que ainda não se sabe e quando haverá novidade.'
+      },
+      C: {
+        texto: 'Dizer que o vídeo é falso e ameaçar processar o cliente que o publicou.',
+        efeito: { confianca: -30, protecao: -10 },
+        consequencia: [
+          'O efeito é o contrário do esperado: a ameaça vira notícia e o vídeo se espalha ainda mais.',
+          'Quem acredita no desmentido continua consumindo o lote L-2311.'
+        ],
+        principio: 'não especular: diante de três relatos de mal-estar e de um lote suspeito, negar sem apurar é especulação, e proteger as pessoas vem antes de proteger a imagem.'
+      }
+    },
+    explicacao: {
+      resumo: 'Orienta o público já nas primeiras horas e ocupa o espaço que seria dos boatos.',
+      porque: [
+        'Nas primeiras horas, a prioridade é a segurança de quem pode ter o iogurte em casa: proteger as pessoas vem antes de proteger a imagem.',
+        'Pela Teoria Situacional de Comunicação de Crise, de W. T. Coombs, a primeira resposta traz informações que orientam o público sobre o que fazer (não consumir o lote L-2311, procurar o canal de atendimento) e mostram preocupação e ação corretiva.',
+        'Não é preciso esperar o laudo: a nota diz o que se sabe (há relatos e um lote suspeito), o que ainda não se sabe (a causa, em apuração) e pode dizer quando haverá novidade.',
+        'Esperar em silêncio abre espaço para boatos; chamar o vídeo de falso, sem apurar, é especular contra o próprio público.'
+      ],
+      citaCDC: false
+    }
+  },
+  {
+    numero: 2,
+    quando: 'Sábado, 18h',
+    pergunta: 'Às 18h, como a empresa responde à imprensa e às redes?',
+    seguir: 'Seguir para o 3º dia',
+    opcoes: {
+      A: {
+        texto: 'Indicar um porta-voz único e preparado, com mensagens-chave alinhadas, que fala só o que foi confirmado e demonstra preocupação com os afetados.',
+        efeito: { confianca: 15, protecao: 5 },
+        consequencia: [
+          'Imprensa, SAC e redes recebem a mesma informação: o que já se sabe, a orientação sobre o lote L-2311 e quando haverá novidade.',
+          'A preocupação com os afetados aparece nas reportagens, e a empresa passa a ser ouvida como fonte.'
+        ],
+        principio: 'uma só voz evita contradições; falar só do que foi confirmado é não especular, e dizer o que se sabe, o que ainda não se sabe e quando haverá novidade mantém o público orientado.'
+      },
+      B: {
+        texto: 'Deixar cada área responder do seu jeito: o SAC, o gerente da fábrica e o perfil oficial nas redes.',
+        efeito: { confianca: -15, protecao: -5 },
+        consequencia: [
+          'O SAC fala em recolher o lote, o gerente da fábrica diz que não houve falha e o perfil oficial pede calma: as informações são contraditórias.',
+          'O público não sabe em qual versão acreditar, e a orientação sobre o lote se perde.'
+        ],
+        principio: 'em uma crise, a organização fala com uma só voz, por meio de um porta-voz preparado e de mensagens-chave alinhadas, sem especular.'
+      },
+      C: {
+        texto: 'Responder “sem comentários” à imprensa.',
+        efeito: { confianca: -20, protecao: 0 },
+        consequencia: [
+          '“Sem comentários” costuma ser lido como culpa ou descaso, e as reportagens saem só com a versão de quem passou mal.',
+          'Para o consumidor, nada muda: ele não recebe nenhuma orientação nova, nem certa nem errada.'
+        ],
+        principio: 'o silêncio abre espaço para boatos; mesmo sem o laudo, dá para dizer o que se sabe, o que ainda não se sabe e quando haverá novidade.'
+      }
+    },
+    explicacao: {
+      resumo: 'Uma só voz, só informação confirmada e preocupação com os afetados.',
+      porque: [
+        'Com um porta-voz único e preparado, a empresa fala com uma só voz: as mensagens-chave são as mesmas na imprensa, no SAC e nas redes, e não surgem versões contraditórias.',
+        'Falar só o que foi confirmado é não especular: dizer o que se sabe, o que ainda não se sabe e quando haverá novidade.',
+        'Demonstrar preocupação com os afetados faz parte da primeira resposta recomendada pela Teoria Situacional de Comunicação de Crise (W. T. Coombs).',
+        '“Sem comentários” costuma ser lido como culpa ou descaso e, como todo silêncio, abre espaço para boatos.'
+      ],
+      citaCDC: false
+    }
+  },
+  {
+    numero: 3,
+    quando: '3º dia',
+    pergunta: 'Com o laudo confirmando a falha de vedação, o que a empresa faz com o lote L-2311?',
+    seguir: 'Ver o resultado',
+    opcoes: {
+      A: {
+        texto: 'Fazer o recolhimento (recall) imediato: comunicar o problema às autoridades e aos consumidores, dar instruções de troca ou reembolso, apoiar os afetados e explicar a causa e a correção.',
+        efeito: { confianca: 20, protecao: 25 },
+        consequencia: [
+          'Os consumidores sabem identificar o lote, onde trocar ou pedir reembolso e o que foi corrigido na fábrica; as autoridades são avisadas e os afetados recebem apoio.',
+          'Assumir o problema e mostrar a correção começa a recuperar a confiança.'
+        ],
+        principio: 'é o que exige o Código de Defesa do Consumidor, art. 10, § 1º (comunicar o fato imediatamente às autoridades competentes e aos consumidores), e proteger as pessoas vem antes de proteger a imagem.'
+      },
+      B: {
+        texto: 'Retirar o lote das lojas sem anunciar.',
+        efeito: { confianca: -25, protecao: -15 },
+        consequencia: [
+          'Quem já comprou o iogurte do lote L-2311 continua com ele em casa, sem saber do risco.',
+          'Se a retirada silenciosa vier a público, vai parecer que a empresa tentou esconder o problema.'
+        ],
+        principio: 'retirar sem anunciar descumpre o dever legal de informar: pelo Código de Defesa do Consumidor, art. 10, § 1º, o fornecedor deve comunicar o fato imediatamente às autoridades competentes e aos consumidores.'
+      },
+      C: {
+        texto: 'Atribuir o problema à transportadora.',
+        efeito: { confianca: -20, protecao: -5 },
+        consequencia: [
+          'A versão contradiz o laudo, que aponta falha de vedação no lote, e a imprensa logo confronta as duas informações.',
+          'A empresa perde credibilidade, e a orientação aos consumidores fica em segundo plano.'
+        ],
+        principio: 'não especular nem transferir a culpa: dizer o que o laudo confirmou e o que está sendo feito para corrigir.'
+      }
+    },
+    explicacao: {
+      resumo: 'Cumpre o dever de informar do Código de Defesa do Consumidor, protege quem tem o produto em casa e mostra a causa e a correção.',
+      porque: [
+        'Com o laudo, a empresa sabe que o lote L-2311 apresenta risco, e quem tem o produto em casa precisa ser avisado: proteger as pessoas vem antes de proteger a imagem.',
+        'O Código de Defesa do Consumidor obriga a comunicar o fato imediatamente às autoridades competentes e aos consumidores (art. 10, § 1º, citado abaixo). Retirar o lote em silêncio descumpre esse dever; culpar a transportadora contradiz o laudo.',
+        'Instruções de troca ou reembolso orientam o público, o apoio aos afetados mostra preocupação, e explicar a causa e a correção é a ação corretiva de que fala a Teoria Situacional de Comunicação de Crise (W. T. Coombs).'
+      ],
+      citaCDC: true
+    }
+  }
+];
+
+var CENA_INICIAL = {
+  fonte: 'Nas redes · Sábado, 9h',
+  manchete: 'Vídeo mostra iogurte Serra Verde com a embalagem estufada',
+  texto: 'Sábado, 9h. O vídeo de um cliente mostrando um iogurte da Laticínios Serra Verde com a embalagem estufada viraliza. Três pessoas relatam mal-estar depois de consumir o produto, o lote L-2311 é o suspeito e a imprensa pede um posicionamento da empresa.'
+};
+
+/* Cena da decisão 2: muda conforme a escolha 1. */
+var CENAS_DECISAO_2 = {
+  A: {
+    fonte: 'Na imprensa · Sábado, 18h',
+    manchete: 'Serra Verde orienta: não consuma o iogurte do lote L-2311',
+    texto: 'Sábado, 18h. A nota das 11h foi reproduzida por portais e perfis nas redes, e o canal de atendimento recebe contatos. Agora jornalistas pedem entrevista e querem detalhes: o que aconteceu e o que a empresa vai fazer.'
+  },
+  B: {
+    fonte: 'Na imprensa · Sábado, 18h',
+    manchete: 'Empresa se cala sobre iogurte estufado',
+    texto: 'Sábado, 18h. Sem nenhuma palavra da Serra Verde, perfis nas redes espalham que outros produtos da marca também estariam contaminados. Jornalistas voltam a procurar a empresa, agora com perguntas mais duras.'
+  },
+  C: {
+    fonte: 'Na imprensa · Sábado, 18h',
+    manchete: 'Laticínio ameaça processar cliente que mostrou iogurte estufado',
+    texto: 'Sábado, 18h. A ameaça virou notícia, e o vídeo do cliente agora circula ao lado do desmentido da empresa. Jornalistas e perfis nas redes cobram explicações sobre os relatos de mal-estar.'
+  }
+};
+
+/* Cena da decisão 3: a manchete muda conforme a escolha 2; o texto retoma também a escolha 1. */
+var CENAS_DECISAO_3 = {
+  A: {
+    manchete: 'Porta-voz da Serra Verde promete atualização sobre o lote L-2311',
+    complemento: 'Jornalistas aguardam a atualização que o porta-voz prometeu para hoje.'
+  },
+  B: {
+    manchete: 'Serra Verde dá versões diferentes sobre iogurte estufado',
+    complemento: 'Consumidores ainda perguntam qual das versões da empresa vale.'
+  },
+  C: {
+    manchete: 'Serra Verde segue sem comentários sobre iogurte estufado',
+    complemento: 'A imprensa cobra uma posição da empresa, que desde sábado não responde aos jornalistas.'
+  }
+};
+var RETOMADA_DECISAO_1 = {
+  A: 'A orientação de sábado para não consumir o lote estava certa.',
+  B: 'Era esse o laudo que a empresa esperava para começar a falar.',
+  C: 'O vídeo que a empresa chamou de falso mostrava um problema real.'
+};
+
+function limitar(valor) {
+  return Math.max(MINIMO, Math.min(MAXIMO, valor));
+}
+
+function efeitoDe(passo, letra) {
+  return DECISOES[passo].opcoes[letra].efeito;
+}
+
+function aplicarEfeito(estado, efeito) {
+  return {
+    confianca: limitar(estado.confianca + efeito.confianca),
+    protecao: limitar(estado.protecao + efeito.protecao)
+  };
+}
+
+/* Estados depois de cada escolha; o índice 0 é o estado inicial. */
+function trajetoria(escolhas) {
+  var estados = [{ confianca: INICIAL.confianca, protecao: INICIAL.protecao }];
+  for (var i = 0; i < escolhas.length; i++) {
+    estados.push(aplicarEfeito(estados[i], efeitoDe(i, escolhas[i])));
+  }
+  return estados;
+}
+
+function estadoFinal(escolhas) {
+  var t = trajetoria(escolhas);
+  return t[t.length - 1];
+}
+
+/* Soma sem limite, só para explicar quando o medidor parou em 0 ou 100. */
+function somaSemLimite(escolhas) {
+  var s = { confianca: INICIAL.confianca, protecao: INICIAL.protecao };
+  for (var i = 0; i < escolhas.length; i++) {
+    var e = efeitoDe(i, escolhas[i]);
+    s.confianca += e.confianca;
+    s.protecao += e.protecao;
+  }
+  return s;
+}
+
+function formatarDelta(n) {
+  if (n > 0) return '+' + n;
+  if (n < 0) return '−' + Math.abs(n);
+  return '0';
+}
+
+function formatarNumero(n) {
+  return n < 0 ? '−' + Math.abs(n) : String(n);
+}
+
+function descreverVariacao(chave, antes, depois, nominal) {
+  var nota = formatarDelta(nominal);
+  if (antes + nominal !== depois) {
+    nota += '; o medidor para em ' + (depois >= MAXIMO ? MAXIMO : MINIMO);
+  }
+  return NOMES_MEDIDORES[chave] + ': ' + antes + ' → ' + depois + ' (' + nota + ')';
+}
+
+function notasDeLimite(escolhas) {
+  var bruto = somaSemLimite(escolhas);
+  var final = estadoFinal(escolhas);
+  var notas = [];
+  ['confianca', 'protecao'].forEach(function (k) {
+    if (bruto[k] !== final[k]) {
+      notas.push('Sem o limite de 0 a 100, ' + (k === 'confianca' ? 'a confiança do público' : 'a proteção dos consumidores') + ' chegaria a ' + formatarNumero(bruto[k]) + '; o medidor para em ' + final[k] + '.');
+    }
+  });
+  return notas;
+}
+
+function ehRespostaModelo(passo, letra) {
+  return RESPOSTA_MODELO[passo] === letra;
+}
+
+function caminhoTexto(escolhas) {
+  return escolhas.join('-');
+}
+
+/* Próxima tela a partir das escolhas já feitas: 'decisao-1', 'decisao-2', 'decisao-3' ou 'resultado'. */
+function proximaTela(escolhas) {
+  return escolhas.length >= DECISOES.length ? 'resultado' : 'decisao-' + (escolhas.length + 1);
+}
+
+/* Situação de cada ponto da linha do tempo: passo 0, 1, 2 = decisões; 3 = resultado. */
+function estadoLinhaDoTempo(passo) {
+  var atual = passo >= DECISOES.length ? -1 : passo + 1;
+  return LINHA_DO_TEMPO.map(function (_, i) {
+    if (atual === -1) return 'feito';
+    if (i < atual) return 'feito';
+    if (i === atual) return 'atual';
+    return 'futuro';
+  });
+}
+
+/* Cena mostrada no início de cada decisão, conforme as escolhas anteriores. */
+function cena(passo, escolhas) {
+  if (passo === 0) {
+    return { fonte: CENA_INICIAL.fonte, manchete: CENA_INICIAL.manchete, texto: CENA_INICIAL.texto };
+  }
+  if (passo === 1) {
+    var c2 = CENAS_DECISAO_2[escolhas[0]];
+    return { fonte: c2.fonte, manchete: c2.manchete, texto: c2.texto };
+  }
+  var c3 = CENAS_DECISAO_3[escolhas[1]];
+  return {
+    fonte: 'Na imprensa · 3º dia',
+    manchete: c3.manchete,
+    texto: '3º dia. O laudo do laboratório confirma falha de vedação no lote L-2311. ' + RETOMADA_DECISAO_1[escolhas[0]] + ' ' + c3.complemento
+  };
+}
+
+/* Embaralhamento das opções na tela (a resposta modelo é sempre a A do roteiro). */
+function embaralhar(lista, rng) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    if (!(j >= 0)) j = 0;
+    if (j > i) j = i;
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function ordensValidas(ordens) {
+  if (!ordens || ordens.length !== DECISOES.length) return false;
+  var posicoesA = [];
+  for (var i = 0; i < ordens.length; i++) {
+    var o = ordens[i];
+    if (!o || o.length !== LETRAS.length) return false;
+    if (o.slice().sort().join(',') !== LETRAS.join(',')) return false;
+    if (o.join(',') === LETRAS.join(',')) return false; /* nunca na ordem A, B, C */
+    posicoesA.push(o.indexOf('A'));
+  }
+  /* a resposta modelo não fica na mesma posição nas três decisões */
+  return !(posicoesA[0] === posicoesA[1] && posicoesA[1] === posicoesA[2]);
+}
+
+var ORDENS_RESERVA = [['B', 'A', 'C'], ['C', 'B', 'A'], ['A', 'C', 'B']];
+
+function gerarOrdens(rng) {
+  rng = rng || Math.random;
+  for (var tentativa = 0; tentativa < 100; tentativa++) {
+    var ordens = DECISOES.map(function () { return embaralhar(LETRAS, rng); });
+    if (ordensValidas(ordens)) return ordens;
+  }
+  return ORDENS_RESERVA.map(function (o) { return o.slice(); });
+}
+/* ===== FIM DO BLOCO PURO ===== */
+
+(function () {
+  'use strict';
+
+  var el = {
+    linhaTempo: document.getElementById('linhaTempo'),
+    valConf: document.getElementById('valConf'),
+    valProt: document.getElementById('valProt'),
+    deltaConf: document.getElementById('deltaConf'),
+    deltaProt: document.getElementById('deltaProt'),
+    barraConf: document.getElementById('barraConf'),
+    barraProt: document.getElementById('barraProt'),
+    fillConf: document.getElementById('fillConf'),
+    fillProt: document.getElementById('fillProt'),
+    telaDecisao: document.getElementById('telaDecisao'),
+    tituloDecisao: document.getElementById('tituloDecisao'),
+    cenaFonte: document.getElementById('cenaFonte'),
+    cenaManchete: document.getElementById('cenaManchete'),
+    cenaTexto: document.getElementById('cenaTexto'),
+    pergunta: document.getElementById('pergunta'),
+    opcoes: document.getElementById('opcoes'),
+    consequencia: document.getElementById('consequencia'),
+    tituloConsequencia: document.getElementById('tituloConsequencia'),
+    consStatus: document.getElementById('consStatus'),
+    consTexto: document.getElementById('consTexto'),
+    consPrincipio: document.getElementById('consPrincipio'),
+    consMedidores: document.getElementById('consMedidores'),
+    btnSeguir: document.getElementById('btnSeguir'),
+    btnVoltarOutra: document.getElementById('btnVoltarOutra'),
+    btnExplicar: document.getElementById('btnExplicar'),
+    btnAnterior: document.getElementById('btnAnterior'),
+    btnReiniciar: document.getElementById('btnReiniciar'),
+    explicacao: document.getElementById('explicacao'),
+    tituloExplicacao: document.getElementById('tituloExplicacao'),
+    expModelo: document.getElementById('expModelo'),
+    expEfeito: document.getElementById('expEfeito'),
+    expPorque: document.getElementById('expPorque'),
+    expCitacao: document.getElementById('expCitacao'),
+    expCDC: document.getElementById('expCDC'),
+    expCDCFonte: document.getElementById('expCDCFonte'),
+    telaResultado: document.getElementById('telaResultado'),
+    tituloResultado: document.getElementById('tituloResultado'),
+    resConf: document.getElementById('resConf'),
+    resProt: document.getElementById('resProt'),
+    resConfModelo: document.getElementById('resConfModelo'),
+    resProtModelo: document.getElementById('resProtModelo'),
+    resNotaLimite: document.getElementById('resNotaLimite'),
+    resCaminhoRoteiro: document.getElementById('resCaminhoRoteiro'),
+    listaEscolhas: document.getElementById('listaEscolhas'),
+    listaModelo: document.getElementById('listaModelo'),
+    listaPrincipios: document.getElementById('listaPrincipios'),
+    resCDC: document.getElementById('resCDC'),
+    resCDCFonte: document.getElementById('resCDCFonte'),
+    btnResVoltar: document.getElementById('btnResVoltar'),
+    btnResReiniciar: document.getElementById('btnResReiniciar'),
+    anuncio: document.getElementById('anuncio'),
+    modoConferencia: document.getElementById('modoConferencia')
+  };
+
+  var reduzMovimento = false;
+  try {
+    reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) { reduzMovimento = false; }
+
+  function novoEstado() {
+    return { escolhas: [], passo: 0, tela: 'decisao', ordens: gerarOrdens(Math.random), explicarAberto: false };
+  }
+  var estado = novoEstado();
+
+  /* ---------- Medidores ---------- */
+  var exibido = { confianca: INICIAL.confianca, protecao: INICIAL.protecao };
+  var quadroAnimacao = null;
+
+  function escreverNumeros() {
+    el.valConf.textContent = String(exibido.confianca);
+    el.valProt.textContent = String(exibido.protecao);
+  }
+
+  function atualizarMedidores(alvo, efeito) {
+    el.fillConf.style.width = alvo.confianca + '%';
+    el.fillProt.style.width = alvo.protecao + '%';
+    el.barraConf.setAttribute('aria-valuenow', String(alvo.confianca));
+    el.barraConf.setAttribute('aria-valuetext', alvo.confianca + ' de 100');
+    el.barraProt.setAttribute('aria-valuenow', String(alvo.protecao));
+    el.barraProt.setAttribute('aria-valuetext', alvo.protecao + ' de 100');
+    el.deltaConf.textContent = efeito ? '(' + formatarDelta(efeito.confianca) + ')' : '';
+    el.deltaProt.textContent = efeito ? '(' + formatarDelta(efeito.protecao) + ')' : '';
+
+    if (quadroAnimacao !== null) {
+      window.cancelAnimationFrame(quadroAnimacao);
+      quadroAnimacao = null;
+    }
+    var de = { confianca: exibido.confianca, protecao: exibido.protecao };
+    if (reduzMovimento || typeof window.requestAnimationFrame !== 'function' ||
+        (de.confianca === alvo.confianca && de.protecao === alvo.protecao)) {
+      exibido = { confianca: alvo.confianca, protecao: alvo.protecao };
+      escreverNumeros();
+      return;
+    }
+    var inicio = null;
+    var duracao = 700;
+    function quadro(ts) {
+      if (inicio === null) inicio = ts;
+      var k = Math.min(1, (ts - inicio) / duracao);
+      var suave = 1 - Math.pow(1 - k, 3);
+      exibido.confianca = Math.round(de.confianca + (alvo.confianca - de.confianca) * suave);
+      exibido.protecao = Math.round(de.protecao + (alvo.protecao - de.protecao) * suave);
+      escreverNumeros();
+      if (k < 1) {
+        quadroAnimacao = window.requestAnimationFrame(quadro);
+      } else {
+        quadroAnimacao = null;
+        exibido = { confianca: alvo.confianca, protecao: alvo.protecao };
+        escreverNumeros();
+      }
+    }
+    quadroAnimacao = window.requestAnimationFrame(quadro);
+  }
+
+  function anunciar(texto) {
+    el.anuncio.textContent = '';
+    window.setTimeout(function () { el.anuncio.textContent = texto; }, 60);
+  }
+
+  /* ---------- Linha do tempo ---------- */
+  function montarLinhaDoTempo() {
+    el.linhaTempo.textContent = '';
+    LINHA_DO_TEMPO.forEach(function (ponto) {
+      var li = document.createElement('li');
+      var bolinha = document.createElement('span');
+      bolinha.className = 'ponto';
+      bolinha.setAttribute('aria-hidden', 'true');
+      var rot = document.createElement('span');
+      rot.className = 'tl-rotulo';
+      rot.textContent = ponto.rotulo;
+      var det = document.createElement('span');
+      det.className = 'tl-detalhe';
+      det.textContent = ponto.detalhe;
+      var sit = document.createElement('span');
+      sit.className = 'sr tl-situacao';
+      li.appendChild(bolinha);
+      li.appendChild(rot);
+      li.appendChild(det);
+      li.appendChild(sit);
+      el.linhaTempo.appendChild(li);
+    });
+  }
+
+  function renderLinhaDoTempo() {
+    var passo = estado.tela === 'resultado' ? DECISOES.length : estado.passo;
+    var situacoes = estadoLinhaDoTempo(passo);
+    var itens = el.linhaTempo.children;
+    for (var i = 0; i < itens.length; i++) {
+      itens[i].className = situacoes[i];
+      var sit = itens[i].querySelector('.tl-situacao');
+      if (situacoes[i] === 'atual') {
+        itens[i].setAttribute('aria-current', 'step');
+        sit.textContent = ' (agora)';
+      } else {
+        itens[i].removeAttribute('aria-current');
+        sit.textContent = situacoes[i] === 'feito' ? ' (já passou)' : '';
+      }
+    }
+  }
+
+  /* ---------- Decisão ---------- */
+  function respondida() {
+    return estado.escolhas.length > estado.passo;
+  }
+
+  function renderOpcoes() {
+    var passo = estado.passo;
+    var d = DECISOES[passo];
+    var feita = respondida();
+    var escolhida = feita ? estado.escolhas[passo] : null;
+    el.opcoes.textContent = '';
+    estado.ordens[passo].forEach(function (letra) {
+      var op = d.opcoes[letra];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcao';
+      b.setAttribute('data-letra', letra);
+      var tag = document.createElement('span');
+      tag.className = 'opcao-roteiro';
+      tag.textContent = 'Roteiro: opção ' + letra;
+      var txt = document.createElement('span');
+      txt.className = 'opcao-texto';
+      txt.textContent = op.texto;
+      b.appendChild(tag);
+      b.appendChild(txt);
+      if (feita) {
+        b.disabled = true;
+        if (letra === escolhida) {
+          b.className += ' escolhida';
+          var marca = document.createElement('span');
+          marca.className = 'opcao-marca';
+          marca.textContent = 'Sua escolha';
+          b.appendChild(marca);
+        }
+      } else {
+        b.addEventListener('click', function () { escolher(letra); });
+      }
+      el.opcoes.appendChild(b);
+    });
+  }
+
+  function renderConsequencia() {
+    if (!respondida()) {
+      el.consequencia.hidden = true;
+      return;
+    }
+    var passo = estado.passo;
+    var letra = estado.escolhas[passo];
+    var op = DECISOES[passo].opcoes[letra];
+    var t = trajetoria(estado.escolhas);
+    var antes = t[passo];
+    var depois = t[passo + 1];
+    var modelo = ehRespostaModelo(passo, letra);
+
+    el.consequencia.hidden = false;
+    el.consequencia.className = 'consequencia ' + (modelo ? 'modelo' : 'nao');
+    el.consStatus.textContent = modelo ? 'Resposta modelo' : 'Ainda não: esta não é a resposta modelo';
+    el.consTexto.textContent = op.consequencia.join(' ');
+    el.consPrincipio.textContent = op.principio.charAt(0).toUpperCase() + op.principio.slice(1);
+    el.consMedidores.textContent = '';
+    ['confianca', 'protecao'].forEach(function (k) {
+      var li = document.createElement('li');
+      li.textContent = descreverVariacao(k, antes[k], depois[k], op.efeito[k]);
+      el.consMedidores.appendChild(li);
+    });
+    el.btnSeguir.textContent = DECISOES[passo].seguir;
+  }
+
+  function renderExplicacao() {
+    var passo = estado.passo;
+    var d = DECISOES[passo];
+    var modelo = d.opcoes[RESPOSTA_MODELO[passo]];
+    el.btnExplicar.setAttribute('aria-expanded', estado.explicarAberto ? 'true' : 'false');
+    el.btnExplicar.textContent = estado.explicarAberto ? 'Ocultar explicação' : 'Explicar';
+    el.explicacao.hidden = !estado.explicarAberto;
+    if (!estado.explicarAberto) return;
+    el.tituloExplicacao.textContent = 'Resposta modelo da decisão ' + d.numero;
+    el.expModelo.textContent = modelo.texto;
+    el.expEfeito.textContent = 'Efeito nos medidores: confiança ' + formatarDelta(modelo.efeito.confianca) +
+      ' · proteção ' + formatarDelta(modelo.efeito.protecao);
+    el.expPorque.textContent = '';
+    d.explicacao.porque.forEach(function (frase) {
+      var li = document.createElement('li');
+      li.textContent = frase;
+      el.expPorque.appendChild(li);
+    });
+    el.expCitacao.hidden = !d.explicacao.citaCDC;
+    if (d.explicacao.citaCDC) {
+      el.expCDC.textContent = '“' + CDC_ART10_P1 + '”';
+      el.expCDCFonte.textContent = CDC_FONTE + '.';
+    }
+  }
+
+  function renderDecisao() {
+    var passo = estado.passo;
+    var d = DECISOES[passo];
+    var c = cena(passo, estado.escolhas);
+    el.tituloDecisao.textContent = 'Decisão ' + d.numero + ' de ' + DECISOES.length + ' · ' + d.quando;
+    el.cenaFonte.textContent = c.fonte;
+    el.cenaManchete.textContent = c.manchete;
+    el.cenaTexto.textContent = c.texto;
+    el.pergunta.textContent = d.pergunta;
+    renderOpcoes();
+    renderConsequencia();
+    el.btnAnterior.hidden = !(passo > 0 && !respondida());
+    renderExplicacao();
+  }
+
+  /* ---------- Resultado ---------- */
+  function renderResultado() {
+    var final = estadoFinal(estado.escolhas);
+    var modeloFinal = estadoFinal(RESPOSTA_MODELO);
+    el.resConf.textContent = String(final.confianca);
+    el.resProt.textContent = String(final.protecao);
+    el.resConfModelo.textContent = String(modeloFinal.confianca);
+    el.resProtModelo.textContent = String(modeloFinal.protecao);
+
+    var notas = notasDeLimite(estado.escolhas);
+    el.resNotaLimite.hidden = notas.length === 0;
+    el.resNotaLimite.textContent = notas.join(' ');
+    el.resCaminhoRoteiro.textContent = 'Seu caminho no roteiro do prompt: ' + caminhoTexto(estado.escolhas) +
+      ' · resposta modelo: ' + caminhoTexto(RESPOSTA_MODELO) + '.';
+
+    var t = trajetoria(estado.escolhas);
+    el.listaEscolhas.textContent = '';
+    estado.escolhas.forEach(function (letra, i) {
+      var d = DECISOES[i];
+      var op = d.opcoes[letra];
+      var modelo = ehRespostaModelo(i, letra);
+      var li = document.createElement('li');
+      li.className = modelo ? 'modelo' : 'nao';
+      li.appendChild(paragrafo('item-quando', 'Decisão ' + d.numero + ' · ' + d.quando));
+      li.appendChild(paragrafo('item-texto', op.texto));
+      li.appendChild(paragrafo('item-efeito', 'Confiança ' + formatarDelta(op.efeito.confianca) + ' (\u2192 ' + t[i + 1].confianca + ')' +
+        ' · Proteção ' + formatarDelta(op.efeito.protecao) + ' (\u2192 ' + t[i + 1].protecao + ')'));
+      li.appendChild(paragrafo('item-status', modelo ? 'Resposta modelo' : 'Diferente da resposta modelo'));
+      el.listaEscolhas.appendChild(li);
+    });
+
+    el.listaModelo.textContent = '';
+    DECISOES.forEach(function (d, i) {
+      var op = d.opcoes[RESPOSTA_MODELO[i]];
+      var li = document.createElement('li');
+      li.appendChild(paragrafo('item-quando', 'Decisão ' + d.numero + ' · ' + d.quando));
+      li.appendChild(paragrafo('item-texto', op.texto));
+      li.appendChild(paragrafo('item-efeito', 'Confiança ' + formatarDelta(op.efeito.confianca) +
+        ' · Proteção ' + formatarDelta(op.efeito.protecao)));
+      li.appendChild(paragrafo('item-porque', d.explicacao.resumo));
+      el.listaModelo.appendChild(li);
+    });
+
+    el.listaPrincipios.textContent = '';
+    PRINCIPIOS.forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = p;
+      el.listaPrincipios.appendChild(li);
+    });
+    el.resCDC.textContent = '“' + CDC_ART10_P1 + '”';
+    el.resCDCFonte.textContent = CDC_FONTE + '.';
+  }
+
+  function paragrafo(classe, texto) {
+    var p = document.createElement('p');
+    p.className = classe;
+    p.textContent = texto;
+    return p;
+  }
+
+  /* ---------- Render geral ---------- */
+  function render() {
+    renderLinhaDoTempo();
+    var noResultado = estado.tela === 'resultado';
+    el.telaDecisao.hidden = noResultado;
+    el.telaResultado.hidden = !noResultado;
+    if (noResultado) renderResultado();
+    else renderDecisao();
+  }
+
+  function focar(alvo) {
+    if (!alvo) return;
+    try { alvo.focus({ preventScroll: false }); } catch (e) { alvo.focus(); }
+  }
+
+  function medidoresAtuais(comEfeito) {
+    var t = trajetoria(estado.escolhas);
+    var atual = t[t.length - 1];
+    var efeito = null;
+    if (comEfeito && estado.escolhas.length > 0) {
+      efeito = efeitoDe(estado.escolhas.length - 1, estado.escolhas[estado.escolhas.length - 1]);
+    }
+    atualizarMedidores(atual, efeito);
+    return atual;
+  }
+
+  /* ---------- Ações ---------- */
+  function escolher(letra) {
+    if (estado.tela !== 'decisao' || respondida()) return;
+    estado.escolhas.push(letra);
+    var atual = medidoresAtuais(true);
+    var e = efeitoDe(estado.passo, letra);
+    render();
+    anunciar('Confiança do público: ' + atual.confianca + ' (' + formatarDelta(e.confianca) + '). ' +
+      'Proteção dos consumidores: ' + atual.protecao + ' (' + formatarDelta(e.protecao) + ').');
+    focar(el.tituloConsequencia);
+  }
+
+  function seguir() {
+    if (!respondida()) return;
+    estado.explicarAberto = false;
+    if (estado.passo >= DECISOES.length - 1) {
+      estado.tela = 'resultado';
+      medidoresAtuais(false);
+      render();
+      focar(el.tituloResultado);
+      return;
+    }
+    estado.passo += 1;
+    medidoresAtuais(false);
+    render();
+    focar(el.tituloDecisao);
+  }
+
+  function voltarTestarOutra() {
+    if (estado.tela === 'resultado') {
+      estado.tela = 'decisao';
+      estado.passo = DECISOES.length - 1;
+    }
+    if (!respondida()) return;
+    estado.escolhas.pop();
+    estado.explicarAberto = false;
+    var atual = medidoresAtuais(false);
+    render();
+    anunciar('Escolha desfeita. Confiança do público: ' + atual.confianca + '. Proteção dos consumidores: ' + atual.protecao + '.');
+    focar(el.opcoes.querySelector('button'));
+  }
+
+  function voltarDecisaoAnterior() {
+    if (estado.passo === 0 || respondida()) return;
+    estado.passo -= 1;
+    estado.explicarAberto = false;
+    medidoresAtuais(true);
+    render();
+    focar(el.tituloConsequencia);
+  }
+
+  function reiniciar() {
+    estado = novoEstado();
+    medidoresAtuais(false);
+    render();
+    anunciar('Caso reiniciado. Os dois medidores voltaram a 50.');
+    focar(el.tituloDecisao);
+  }
+
+  function alternarExplicacao() {
+    estado.explicarAberto = !estado.explicarAberto;
+    renderExplicacao();
+    if (estado.explicarAberto) focar(el.tituloExplicacao);
+  }
+
+  el.btnSeguir.addEventListener('click', seguir);
+  el.btnVoltarOutra.addEventListener('click', voltarTestarOutra);
+  el.btnResVoltar.addEventListener('click', voltarTestarOutra);
+  el.btnAnterior.addEventListener('click', voltarDecisaoAnterior);
+  el.btnReiniciar.addEventListener('click', reiniciar);
+  el.btnResReiniciar.addEventListener('click', reiniciar);
+  el.btnExplicar.addEventListener('click', alternarExplicacao);
+  el.modoConferencia.addEventListener('change', function () {
+    document.body.classList.toggle('modo-conferencia', el.modoConferencia.checked);
+  });
+  if (el.modoConferencia.checked) document.body.classList.add('modo-conferencia');
+
+  document.getElementById('avisoFiccao').textContent = AVISO_FICCAO;
+  montarLinhaDoTempo();
+  atualizarMedidores(INICIAL, null);
+  render();
+})();
+</script>
+</body>
+</html>

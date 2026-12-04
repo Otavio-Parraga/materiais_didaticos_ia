@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escalonamento de CPU passo a passo</title>
+<meta name="description" content="FCFS, SJF não preemptivo e Round Robin, uma decisão do escalonador por vez: fila de prontos, CPU, relógio, diagrama de Gantt e tempo médio de espera.">
+<style>
+  /* Identidade: IDE em Solarized. Claro = Solarized Light, escuro = Solarized Dark.
+     Tons de texto e de destaque levemente aprofundados (claro) ou clareados (escuro) para atingir AA. */
+  :root {
+    color-scheme: light;
+    --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+    --f-texto: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --bg: #eee8d5;          /* base2: moldura da IDE */
+    --surface: #fdf6e3;     /* base3: área do editor */
+    --surface-2: #eee8d5;   /* base2: realce de linha */
+    --chrome: #e6dfca;      /* barra de abas */
+    --ink: #073642;         /* base02 */
+    --ink-2: #4a5f66;       /* base01 aprofundado */
+    --muted: #4d6268;
+    --line: #dcd4bd;
+    --line-strong: #778a8e;
+    --accent: #1a69a3;      /* azul */
+    --accent-soft: rgba(38, 139, 210, 0.13);
+    --on-accent: #fdf6e3;
+    --focus: #6c71c4;       /* violeta */
+    --ok: #5c6b00;          /* verde */
+    --no: #a93f12;          /* laranja */
+    --sintaxe-1: #859900;   /* verde, só decorativo */
+    --sintaxe-2: #b58900;   /* amarelo, só decorativo */
+    --sintaxe-3: #2aa198;   /* ciano, só decorativo */
+    /* uma cor por processo: acentos Solarized */
+    --p1: #1f74b5; --p1-t: #ffffff;
+    --p2: #cb4b16; --p2-t: #ffffff;
+    --p3: #2aa198; --p3-t: #002b36;
+    --p4: #b58900; --p4-t: #002b36;
+    --p5: #d33682; --p5-t: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #00212b;
+      --surface: #002b36;   /* base03 */
+      --surface-2: #073642; /* base02 */
+      --chrome: #073642;
+      --ink: #eee8d5;       /* base2 para títulos */
+      --ink-2: #93a1a1;     /* base1 */
+      --muted: #8fa1a3;
+      --line: #0d4350;
+      --line-strong: #657b83;
+      --accent: #4fa3e0;
+      --accent-soft: rgba(38, 139, 210, 0.2);
+      --on-accent: #002b36;
+      --focus: #8d91d6;
+      --ok: #99b000;
+      --no: #e8834e;
+      --p1: #3d9ae0; --p1-t: #002b36;
+      --p2: #cb4b16; --p2-t: #ffffff;
+      --p3: #2aa198; --p3-t: #002b36;
+      --p4: #b58900; --p4-t: #002b36;
+      --p5: #d33682; --p5-t: #ffffff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-2);
+    font: 16px/1.6 var(--f-texto);
+    overflow-wrap: break-word;
+  }
+  .voltar, header, main { max-width: 980px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .voltar { padding-top: 8px; font: 0.82rem/1.4 var(--f-mono); }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); text-decoration: none; }
+  .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  header { padding-top: 6px; padding-bottom: 10px; }
+  h1 { font: 700 clamp(1.35rem, 1rem + 1.6vw, 1.95rem)/1.2 var(--f-mono); margin: 8px 0 6px; letter-spacing: -0.02em; color: var(--ink); }
+  /* cursor de bloco estático ao fim do título */
+  h1::after { content: ""; display: inline-block; width: 0.55em; height: 0.95em; margin-left: 0.18em; vertical-align: -0.12em; background: var(--accent); opacity: 0.85; }
+  /* linha da disciplina em tom de comentário */
+  .disciplina { margin: 0; color: var(--muted); font: italic 0.88rem/1.5 var(--f-mono); }
+  .intro { margin: 12px 0 0; color: var(--ink-2); max-width: 70ch; }
+
+  h2 { font: 700 0.98rem/1.3 var(--f-mono); margin: 0 0 12px; color: var(--ink); }
+  h3 { font: 700 0.95rem/1.35 var(--f-mono); margin: 0 0 8px; color: var(--ink); }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  main { padding-top: 8px; padding-bottom: 48px; }
+  /* painéis como janelas de editor, com barra de aba no topo */
+  .painel { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin-top: 16px; min-width: 0; }
+  .painel > h2, .painel > .sim-topo {
+    margin: -16px -16px 16px; padding: 9px 16px;
+    background: var(--chrome); border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0;
+  }
+  .painel > .sim-topo h2 { margin: 0; }
+  .painel > h2, .sim-topo h2 { display: flex; align-items: center; gap: 10px; }
+  /* sinal de prompt antes de cada título de painel */
+  .painel > h2::before, .sim-topo h2::before {
+    content: ""; flex: none; width: 7px; height: 7px; margin-left: 1px;
+    border-right: 2px solid var(--sintaxe-1); border-bottom: 2px solid var(--sintaxe-1); transform: rotate(-45deg);
+  }
+  .config { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+  .config .painel { margin-top: 0; }
+  @media (min-width: 780px) {
+    .config { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  }
+
+  /* ---------- botões ---------- */
+  button { font: inherit; }
+  .botao {
+    font: 600 0.88rem/1.3 var(--f-mono);
+    min-height: 44px; padding: 9px 12px;
+    border-radius: 3px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover:not(:disabled) { background: var(--surface-2); }
+  .botao:disabled { opacity: 0.45; cursor: not-allowed; }
+  .botao-principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .botao-principal:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .botao[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+  /* ---------- tabela de processos ---------- */
+  .exemplos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .exemplos .botao { flex: 1 1 120px; }
+  .tabela-proc { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .tabela-proc th { text-align: left; font: 600 0.78rem/1.3 var(--f-mono); color: var(--muted); padding: 0 4px 4px; }
+  .tabela-proc td { padding: 3px 4px; vertical-align: middle; }
+  .tabela-proc .col-cor { width: 18px; padding-left: 0; padding-right: 0; }
+  .tabela-proc .col-rem { width: 52px; }
+  .amostra { display: block; width: 6px; height: 34px; border-radius: 1px; background: var(--cor); }
+  .tabela-proc input {
+    width: 100%; min-height: 44px; padding: 6px 8px;
+    font: 16px/1.3 var(--f-mono); font-variant-numeric: tabular-nums;
+    border: 1px solid var(--line-strong); border-radius: 3px;
+    background: var(--surface); color: var(--ink);
+  }
+  .tabela-proc input:focus { border-color: var(--accent); }
+  .tabela-proc input[aria-invalid="true"] { border-color: var(--no); border-width: 2px; padding: 5px 7px; }
+  .remover {
+    width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line-strong); border-radius: 3px;
+    background: var(--surface); color: var(--ink-2); font: 1.2rem/1 var(--f-mono); cursor: pointer;
+  }
+  .remover:hover:not(:disabled) { background: var(--surface-2); }
+  .remover:disabled { opacity: 0.35; cursor: not-allowed; }
+  .linha-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+  .dica { margin: 0; font: italic 0.82rem/1.45 var(--f-mono); color: var(--muted); }
+  .erros { margin: 8px 0 0; font: 0.85rem/1.45 var(--f-mono); color: var(--no); }
+  .erros:empty { display: none; }
+
+  /* ---------- seletores (rádios com aparência de botão) ---------- */
+  fieldset.grupo { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  fieldset.grupo legend { padding: 0; margin-bottom: 6px; font: 600 0.8rem/1.4 var(--f-mono); color: var(--muted); }
+  .segmentos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg { position: relative; flex: 1 1 auto; }
+  .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .seg span {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 8px 12px;
+    border: 1px solid var(--line-strong); border-radius: 3px;
+    background: var(--surface); cursor: pointer; font: 600 0.88rem/1.3 var(--f-mono); text-align: center; color: var(--ink);
+  }
+  .seg span:hover { background: var(--surface-2); }
+  .seg input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent), inset 0 -3px 0 var(--accent); }
+  .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .quantum { margin: 0 0 14px; }
+  .quantum label { display: block; font: 600 0.8rem/1.4 var(--f-mono); color: var(--muted); margin-bottom: 6px; }
+  .stepper { display: inline-grid; grid-template-columns: 44px 72px 44px; gap: 6px; align-items: center; }
+  .stepper button {
+    width: 44px; height: 44px; padding: 0; border-radius: 3px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font: 1.2rem/1 var(--f-mono); cursor: pointer;
+  }
+  .stepper button:hover:not(:disabled) { background: var(--surface-2); }
+  .stepper input {
+    width: 72px; min-height: 44px; text-align: center;
+    font: 600 16px/1.3 var(--f-mono); font-variant-numeric: tabular-nums;
+    border: 1px solid var(--line-strong); border-radius: 3px; background: var(--surface); color: var(--ink);
+  }
+  .stepper :disabled { opacity: 0.45; cursor: not-allowed; }
+  .regra { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+  .regra-geral { margin: 8px 0 0; color: var(--muted); font-size: 0.875rem; }
+
+  /* ---------- simulação ---------- */
+  .sim-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sim-topo h2 { margin-bottom: 8px; }
+  .contador { color: var(--muted); font: 0.82rem/1.4 var(--f-mono); font-variant-numeric: tabular-nums; }
+  .controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 640px) { .controles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .feedback { margin: 12px 0 0; padding: 6px 0 6px 12px; border-left: 3px solid var(--line-strong); }
+  .feedback.ok { border-left-color: var(--ok); }
+  .feedback.no { border-left-color: var(--no); }
+  .feedback .veredito { font-weight: 700; font-family: var(--f-mono); }
+  .feedback.ok .veredito { color: var(--ok); }
+  .feedback.no .veredito { color: var(--no); }
+
+  /* explicação como saída de console */
+  .explicacao { margin: 12px 0 0; padding: 10px 12px; background: var(--surface-2); border-radius: 3px; min-height: 3.2em; font: 0.9rem/1.55 var(--f-mono); color: var(--ink-2); }
+  .prever { margin-top: 12px; }
+  .pergunta { margin: 0 0 8px; font-weight: 600; color: var(--ink); }
+  .opcoes-prever { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opcao-proc {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 6px 12px 6px 6px;
+    border: 1px solid var(--line-strong); border-radius: 3px;
+    background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font-family: var(--f-mono);
+  }
+  .opcao-proc:hover { background: var(--surface-2); }
+  .opcao-proc small { color: var(--muted); font-size: 0.78rem; }
+  .placar { margin: 8px 0 0; font: 0.85rem/1.45 var(--f-mono); color: var(--muted); }
+
+  /* estado como painéis de depuração */
+  .estado { display: grid; gap: 10px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-top: 14px; }
+  .estado .caixa-fila { grid-column: 1 / -1; }
+  @media (min-width: 700px) {
+    .estado { grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.6fr); }
+    .estado .caixa-fila { grid-column: auto; }
+  }
+  .caixa { border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; min-width: 0; background: var(--surface); }
+  .rotulo { display: block; font: 600 0.74rem/1.4 var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .relogio { font: 700 1.3rem/1.35 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .cpu { min-height: 32px; margin-top: 2px; }
+  .cpu-info { display: block; font: 0.8rem/1.45 var(--f-mono); color: var(--ink-2); margin-top: 4px; }
+  .livre { color: var(--muted); font-family: var(--f-mono); }
+  .fila { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; align-items: center; }
+  .fila .vazia { color: var(--muted); font-family: var(--f-mono); font-size: 0.9rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); border-radius: 3px;
+    padding: 3px 8px 3px 4px; background: var(--surface); white-space: nowrap; font-family: var(--f-mono);
+  }
+  .chip-cor { width: 5px; height: 22px; border-radius: 1px; background: var(--cor); flex: none; }
+  .chip-nome { font-weight: 700; color: var(--ink); }
+  .chip-info { font-size: 0.78rem; color: var(--muted); }
+  .extras { margin: 8px 0 0; font: 0.85rem/1.5 var(--f-mono); color: var(--ink-2); }
+  .extras:empty { display: none; }
+
+  .c1 { --cor: var(--p1); --cor-t: var(--p1-t); }
+  .c2 { --cor: var(--p2); --cor-t: var(--p2-t); }
+  .c3 { --cor: var(--p3); --cor-t: var(--p3-t); }
+  .c4 { --cor: var(--p4); --cor-t: var(--p4-t); }
+  .c5 { --cor: var(--p5); --cor-t: var(--p5-t); }
+
+  /* ---------- Gantt ---------- */
+  .gantt-titulo { margin-top: 20px; }
+  .gantt-rolagem { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  .gantt-rolagem svg { display: block; font-family: var(--f-mono); }
+  .g-trilho { fill: var(--surface-2); stroke: var(--line-strong); stroke-dasharray: 4 3; }
+  .g-barra { fill: var(--cor); }
+  .g-atual { stroke: var(--ink); stroke-width: 2; }
+  .g-ocioso { stroke: var(--line-strong); }
+  .g-rotulo { fill: var(--cor-t); font-size: 13px; font-weight: 700; }
+  .g-rotulo-ocioso { fill: var(--ink-2); font-size: 12px; }
+  .g-marca { stroke: var(--muted); }
+  .g-tempo { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .legenda { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 0.85rem/1.45 var(--f-mono); color: var(--ink-2); }
+  .legenda li { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda .chip-cor { height: 14px; width: 14px; border-radius: 2px; }
+  .legenda .ocioso-amostra { width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--line-strong);
+    background: repeating-linear-gradient(45deg, var(--surface) 0 3px, var(--muted) 3px 4.5px); }
+  .sequencia { margin: 8px 0 0; font: 0.86rem/1.5 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  /* ---------- resultados ---------- */
+  .tabela-rolagem { overflow-x: auto; }
+  table.dados { border-collapse: collapse; width: 100%; font: 0.88rem/1.45 var(--f-mono); font-variant-numeric: tabular-nums; }
+  table.dados th, table.dados td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.dados th:first-child, table.dados td:first-child { text-align: left; }
+  table.dados thead th { color: var(--muted); font-weight: 600; font-size: 0.78rem; background: var(--surface-2); border-bottom-color: var(--line-strong); }
+  table.dados tfoot th, table.dados tfoot td { font-weight: 700; color: var(--ink); border-bottom: 0; border-top: 1px solid var(--line-strong); }
+  .contas { margin: 10px 0 0; color: var(--ink-2); font: 0.86rem/1.55 var(--f-mono); font-variant-numeric: tabular-nums; }
+  .comparacao { margin-top: 16px; max-width: 440px; }
+  .em-uso { font-weight: 700; color: var(--ink); }
+  .aviso-fim { margin: 0; color: var(--muted); }
+
+  /* ---------- resumo e desafio ---------- */
+  .resumo { margin: 12px 0 0; padding-left: 1.4em; }
+  .resumo li { margin: 0 0 6px; max-width: 75ch; }
+  .resumo li::marker { font-family: var(--f-mono); color: var(--muted); }
+  .questao { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
+  .questao:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .alternativas { display: grid; gap: 8px; }
+  .alternativa {
+    min-height: 44px; padding: 9px 12px; text-align: left; line-height: 1.4;
+    border: 1px solid var(--line-strong); border-radius: 3px; background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .alternativa:hover { background: var(--surface-2); }
+  .alternativa[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), inset 3px 0 0 var(--accent); }
+  .placar-desafio { margin: 14px 0 0; color: var(--muted); font: 0.85rem/1.45 var(--f-mono); }
+
+  @media (max-width: 420px) {
+    .painel { padding: 12px; }
+    .painel > h2, .painel > .sim-topo { margin: -12px -12px 14px; padding: 8px 12px; }
+    .tabela-proc .col-rem { width: 48px; }
+    table.dados th, table.dados td { padding: 6px 3px; }
+    table.dados { font-size: 0.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header>
+  <h1>Escalonamento de CPU passo a passo</h1>
+  <p class="disciplina">Sistemas Operacionais · Ciência da Computação</p>
+  <p class="intro">Monte até 5 processos, escolha FCFS, SJF ou Round Robin e avance uma decisão do escalonador por vez. Cada passo é o início de uma fatia na CPU. No modo Prever, você indica quem vai para a CPU antes de cada passo.</p>
+</header>
+
+<main>
+  <div class="config">
+    <section class="painel" aria-labelledby="t-proc">
+      <h2 id="t-proc">Processos</h2>
+      <div class="exemplos" role="group" aria-label="Carregar exemplo">
+        <button type="button" class="botao" id="btn-ex-a" aria-pressed="true">Exemplo A</button>
+        <button type="button" class="botao" id="btn-ex-b" aria-pressed="false">Exemplo B</button>
+      </div>
+      <table class="tabela-proc">
+        <caption class="sr">Processos: nome, instante de chegada e tempo de CPU (burst)</caption>
+        <thead>
+          <tr>
+            <th class="col-cor" scope="col"><span class="sr">Cor</span></th>
+            <th scope="col">Nome</th>
+            <th scope="col">Chegada</th>
+            <th scope="col">Burst</th>
+            <th class="col-rem" scope="col"><span class="sr">Remover</span></th>
+          </tr>
+        </thead>
+        <tbody id="corpo-proc"></tbody>
+      </table>
+      <div class="linha-add">
+        <button type="button" class="botao" id="btn-add">Adicionar processo</button>
+        <p class="dica">Chegada de 0 a 30; burst de 1 a 30.</p>
+      </div>
+      <p id="erros-tabela" class="erros" aria-live="polite"></p>
+    </section>
+
+    <section class="painel" aria-labelledby="t-esc">
+      <h2 id="t-esc">Escalonador</h2>
+      <fieldset class="grupo">
+        <legend>Algoritmo</legend>
+        <div class="segmentos">
+          <label class="seg"><input type="radio" name="alg" value="fcfs" checked><span>FCFS</span></label>
+          <label class="seg"><input type="radio" name="alg" value="sjf"><span>SJF</span></label>
+          <label class="seg"><input type="radio" name="alg" value="rr"><span>Round Robin</span></label>
+        </div>
+      </fieldset>
+      <div class="quantum">
+        <label for="quantum">Quantum do Round Robin (1 a 10)</label>
+        <div class="stepper">
+          <button type="button" id="q-menos" aria-label="Diminuir quantum">−</button>
+          <input id="quantum" type="number" inputmode="numeric" min="1" max="10" step="1" value="4">
+          <button type="button" id="q-mais" aria-label="Aumentar quantum">+</button>
+        </div>
+        <p id="erro-quantum" class="erros" aria-live="polite"></p>
+      </div>
+      <fieldset class="grupo">
+        <legend>Modo</legend>
+        <div class="segmentos">
+          <label class="seg"><input type="radio" name="modo" value="observar" checked><span>Observar</span></label>
+          <label class="seg"><input type="radio" name="modo" value="prever"><span>Prever</span></label>
+        </div>
+      </fieldset>
+      <p id="regra" class="regra"></p>
+      <p id="regra-geral" class="regra-geral"></p>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="t-sim">
+    <div class="sim-topo">
+      <h2 id="t-sim">Simulação</h2>
+      <span id="contador" class="contador"></span>
+    </div>
+    <div class="controles">
+      <button type="button" class="botao botao-principal" id="btn-prox">Próximo passo</button>
+      <button type="button" class="botao" id="btn-ant">Passo anterior</button>
+      <button type="button" class="botao" id="btn-tudo">Executar tudo</button>
+      <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+    </div>
+
+    <p id="prever-feedback" class="feedback" tabindex="-1" aria-live="polite" hidden></p>
+    <p id="explicacao" class="explicacao" tabindex="-1" aria-live="polite"></p>
+
+    <div id="prever" class="prever" hidden>
+      <p id="prever-pergunta" class="pergunta"></p>
+      <div id="prever-opcoes" class="opcoes-prever" role="group" aria-labelledby="prever-pergunta"></div>
+      <p id="prever-placar" class="placar"></p>
+    </div>
+
+    <div class="estado">
+      <div class="caixa">
+        <span class="rotulo">Relógio</span>
+        <span id="relogio" class="relogio">t = 0</span>
+      </div>
+      <div class="caixa">
+        <span class="rotulo">CPU</span>
+        <div id="cpu" class="cpu"></div>
+      </div>
+      <div class="caixa caixa-fila">
+        <span class="rotulo" id="rotulo-fila">Fila de prontos (frente → fim)</span>
+        <ol id="fila" class="fila" aria-labelledby="rotulo-fila"></ol>
+      </div>
+    </div>
+    <p id="extras" class="extras"></p>
+
+    <h3 class="gantt-titulo">Diagrama de Gantt</h3>
+    <div id="gantt-rolagem" class="gantt-rolagem"></div>
+    <ul id="legenda" class="legenda" aria-label="Legenda de cores"></ul>
+    <p id="sequencia" class="sequencia"></p>
+  </section>
+
+  <section class="painel" aria-labelledby="t-res">
+    <h2 id="t-res">Resultados</h2>
+    <div id="resultados"></div>
+  </section>
+
+  <section class="painel" aria-labelledby="t-resumo">
+    <h2 id="t-resumo">Resumo</h2>
+    <button type="button" class="botao" id="btn-explicar" aria-expanded="false" aria-controls="resumo">Explicar</button>
+    <ol id="resumo" class="resumo" hidden></ol>
+  </section>
+
+  <section class="painel" aria-labelledby="t-desafio">
+    <h2 id="t-desafio">Desafio final</h2>
+    <div id="desafio"></div>
+    <p id="placar-desafio" class="placar-desafio"></p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+
+var LIMITES = {
+  maxProcessos: 5,
+  chegadaMin: 0, chegadaMax: 30,
+  burstMin: 1, burstMax: 30,
+  quantumMin: 1, quantumMax: 10,
+  nomeMax: 6
+};
+
+var EXEMPLOS = {
+  A: { rotulo: "Exemplo A", quantum: 4, processos: [
+    { nome: "P1", chegada: 0, burst: 24 },
+    { nome: "P2", chegada: 0, burst: 3 },
+    { nome: "P3", chegada: 0, burst: 3 }
+  ] },
+  B: { rotulo: "Exemplo B", quantum: 2, processos: [
+    { nome: "P1", chegada: 0, burst: 5 },
+    { nome: "P2", chegada: 1, burst: 3 },
+    { nome: "P3", chegada: 2, burst: 1 },
+    { nome: "P4", chegada: 3, burst: 2 }
+  ] }
+};
+
+var ALGORITMOS = {
+  fcfs: { nome: "FCFS", regra: "FCFS: atende na ordem de chegada (empate na chegada: o de menor número). Não preemptivo: cada processo roda até terminar." },
+  sjf: { nome: "SJF", regra: "SJF não preemptivo: quando a CPU fica livre, escolhe, entre os processos que já chegaram, o de menor burst. Em caso de empate, vai quem chegou antes e, depois, o de menor número." },
+  rr: { nome: "Round Robin", regra: "Round Robin: fila circular. Cada processo roda no máximo um quantum e, se não terminou, volta para o fim da fila. Processos que chegam no mesmo instante em que um quantum termina entram na fila antes do processo que saiu da CPU." }
+};
+
+var REGRA_GERAL = "Fila vazia: a CPU fica ociosa até a próxima chegada. O tempo de troca de contexto é ignorado. Turnaround = término − chegada; espera = turnaround − burst. O número do processo é a ordem dele na tabela.";
+
+function nomeAlgoritmo(alg, quantum) {
+  if (alg === "rr") return "Round Robin (quantum " + quantum + ")";
+  if (alg === "sjf") return "SJF não preemptivo";
+  return "FCFS";
+}
+
+/* ---------- formatação ---------- */
+function formatarNumero(x) {
+  var r = Math.round(x * 100) / 100;
+  return String(r).replace(".", ",");
+}
+
+/* média exata de uma soma inteira: 17, 3,25, 4,5 ou 17/3 ≈ 5,67 */
+function formatarMedia(soma, n) {
+  if (soma % n === 0) return String(soma / n);
+  if ((soma * 100) % n === 0) return formatarNumero(soma / n);
+  return soma + "/" + n + " ≈ " + formatarNumero(soma / n);
+}
+
+function listarNomes(nomes) {
+  if (nomes.length <= 1) return nomes.join("");
+  return nomes.slice(0, -1).join(", ") + " e " + nomes[nomes.length - 1];
+}
+
+/* ---------- validação da tabela ---------- */
+function lerInteiro(valor, min, max) {
+  var s = String(valor === null || valor === undefined ? "" : valor).trim();
+  if (!/^\d{1,3}$/.test(s)) return null;
+  var n = parseInt(s, 10);
+  return (n >= min && n <= max) ? n : null;
+}
+
+function validarLinhas(linhas) {
+  var erros = [], processos = [], vistos = {};
+  if (linhas.length === 0) erros.push({ linha: -1, campo: "", msg: "Inclua pelo menos um processo." });
+  if (linhas.length > LIMITES.maxProcessos) erros.push({ linha: -1, campo: "", msg: "Use no máximo " + LIMITES.maxProcessos + " processos." });
+  linhas.forEach(function (l, i) {
+    var rot = "Linha " + (i + 1);
+    var nome = String(l.nome === null || l.nome === undefined ? "" : l.nome).trim();
+    if (!nome) erros.push({ linha: i, campo: "nome", msg: rot + ": dê um nome ao processo." });
+    else if (nome.length > LIMITES.nomeMax) erros.push({ linha: i, campo: "nome", msg: rot + ": use um nome com até " + LIMITES.nomeMax + " caracteres." });
+    else if (vistos[nome.toLowerCase()]) erros.push({ linha: i, campo: "nome", msg: rot + ": o nome " + nome + " já foi usado." });
+    else vistos[nome.toLowerCase()] = true;
+    var c = lerInteiro(l.chegada, LIMITES.chegadaMin, LIMITES.chegadaMax);
+    if (c === null) erros.push({ linha: i, campo: "chegada", msg: rot + ": a chegada deve ser um inteiro de " + LIMITES.chegadaMin + " a " + LIMITES.chegadaMax + "." });
+    var b = lerInteiro(l.burst, LIMITES.burstMin, LIMITES.burstMax);
+    if (b === null) erros.push({ linha: i, campo: "burst", msg: rot + ": o burst deve ser um inteiro de " + LIMITES.burstMin + " a " + LIMITES.burstMax + "." });
+    processos.push({ nome: nome, chegada: c, burst: b });
+  });
+  return { ok: erros.length === 0, processos: erros.length ? null : processos, erros: erros };
+}
+
+/* ---------- simulação ----------
+   procs: [{nome, chegada, burst}]; o índice na lista é o "número" do processo.
+   alg: "fcfs" | "sjf" | "rr".  Cada passo = uma decisão do escalonador (início de uma fatia). */
+function menorBurst(lista, procs) {
+  return lista.slice().sort(function (a, b) {
+    return procs[a].burst - procs[b].burst || procs[a].chegada - procs[b].chegada || a - b;
+  })[0];
+}
+
+function simular(procs, alg, quantum) {
+  var n = procs.length;
+  var q = alg === "rr" ? quantum : Infinity;
+  var ordem = procs.map(function (_, i) { return i; }).sort(function (a, b) {
+    return procs[a].chegada - procs[b].chegada || a - b;
+  });
+  var restante = procs.map(function (p) { return p.burst; });
+  var termino = procs.map(function () { return null; });
+  var fila = [], prox = 0, t = 0, concluidos = 0;
+  var passos = [], segmentos = [];
+  var anterior = null;
+
+  function admitir(ate) {
+    var novos = [];
+    while (prox < n && procs[ordem[prox]].chegada <= ate) {
+      fila.push(ordem[prox]);
+      novos.push(ordem[prox]);
+      prox++;
+    }
+    return novos;
+  }
+
+  while (concluidos < n) {
+    if (passos.length > 5000) throw new Error("A simulação não terminou.");
+    /* 1) quem chegou até t entra na fila (em ordem de chegada; empate: menor número) */
+    var chegaram = admitir(t);
+    /* 2) RR: quem esgotou o quantum volta para o FIM da fila, depois de quem chegou em t */
+    var voltou = null;
+    if (anterior && !anterior.terminou) { fila.push(anterior.p); voltou = anterior.p; }
+    /* 3) fila vazia: CPU ociosa até a próxima chegada */
+    var ocioso = null;
+    if (fila.length === 0) {
+      var proxima = procs[ordem[prox]].chegada;
+      ocioso = { inicio: t, fim: proxima };
+      segmentos.push({ tipo: "ocioso", inicio: t, fim: proxima, passo: passos.length });
+      t = proxima;
+      chegaram = chegaram.concat(admitir(t));
+    }
+    /* 4) decisão */
+    var filaAntes = fila.slice();
+    var escolhido = alg === "sjf" ? menorBurst(filaAntes, procs) : fila[0];
+    fila.splice(fila.indexOf(escolhido), 1);
+    var pendentes = [];
+    for (var i = 0; i < n; i++) if (restante[i] > 0) pendentes.push(i);
+    var restanteAntes = restante.slice();
+    var dur = Math.min(q, restante[escolhido]);
+    restante[escolhido] -= dur;
+    var terminou = restante[escolhido] === 0;
+    if (terminou) { termino[escolhido] = t + dur; concluidos++; }
+    segmentos.push({ tipo: "cpu", p: escolhido, inicio: t, fim: t + dur, passo: passos.length });
+    passos.push({
+      indice: passos.length, t: t, escolhido: escolhido,
+      filaAntes: filaAntes, filaDepois: fila.slice(),
+      chegaram: chegaram, voltou: voltou, anterior: anterior, ocioso: ocioso,
+      inicio: t, fim: t + dur, dur: dur,
+      restanteAntes: restanteAntes, restanteDepois: restante[escolhido],
+      terminou: terminou, pendentes: pendentes
+    });
+    anterior = { p: escolhido, terminou: terminou, fim: t + dur };
+    t += dur;
+  }
+
+  var turnaround = procs.map(function (p, i) { return termino[i] - p.chegada; });
+  var espera = procs.map(function (p, i) { return turnaround[i] - p.burst; });
+  var soma = function (v) { return v.reduce(function (a, b) { return a + b; }, 0); };
+  return {
+    alg: alg, quantum: alg === "rr" ? quantum : null,
+    passos: passos, segmentos: segmentos,
+    termino: termino, turnaround: turnaround, espera: espera,
+    somaTurnaround: soma(turnaround), somaEspera: soma(espera),
+    n: n, fim: t
+  };
+}
+
+/* fatias consecutivas do mesmo processo viram um bloco só (ex.: P1 10–30) */
+function mesclarSegmentos(segs) {
+  var out = [];
+  segs.forEach(function (s) {
+    var u = out[out.length - 1];
+    if (u && u.tipo === "cpu" && s.tipo === "cpu" && u.p === s.p && u.fim === s.inicio) {
+      u.fim = s.fim; u.fatias++;
+    } else {
+      out.push({ tipo: s.tipo, p: s.p, inicio: s.inicio, fim: s.fim, fatias: 1 });
+    }
+  });
+  return out;
+}
+
+function textoSequencia(segs, procs) {
+  return mesclarSegmentos(segs).map(function (s) {
+    return (s.tipo === "cpu" ? procs[s.p].nome : "ociosa") + " " + s.inicio + "–" + s.fim;
+  }).join(" · ");
+}
+
+/* ordem das fatias na CPU (sem mesclar) */
+function ordemExecucao(sim, procs) {
+  return sim.segmentos.filter(function (s) { return s.tipo === "cpu"; }).map(function (s) { return procs[s.p].nome; });
+}
+
+/* estado mostrado depois de k decisões (k = 0: nada decidido) */
+function estadoNoPasso(sim, k, procs) {
+  var idx = procs.map(function (_, i) { return i; });
+  var porChegada = function (a, b) { return procs[a].chegada - procs[b].chegada || a - b; };
+  if (k <= 0) {
+    return {
+      t: 0, cpu: null,
+      fila: idx.filter(function (i) { return procs[i].chegada <= 0; }).map(function (i) { return { p: i, resta: procs[i].burst }; }),
+      naoChegaram: idx.filter(function (i) { return procs[i].chegada > 0; }).sort(porChegada),
+      concluidos: []
+    };
+  }
+  var p = sim.passos[k - 1];
+  return {
+    t: p.t,
+    cpu: { p: p.escolhido, inicio: p.inicio, fim: p.fim, restaAntes: p.restanteAntes[p.escolhido], restaDepois: p.restanteDepois, terminou: p.terminou },
+    fila: p.filaDepois.map(function (i) { return { p: i, resta: p.restanteAntes[i] }; }),
+    naoChegaram: idx.filter(function (i) { return procs[i].chegada > p.t; }).sort(porChegada),
+    concluidos: idx.filter(function (i) { return sim.termino[i] !== null && sim.termino[i] <= p.t; })
+      .sort(function (a, b) { return sim.termino[a] - sim.termino[b] || a - b; })
+  };
+}
+
+function descreverChegadas(lista, t, procs) {
+  if (!lista.length) return "";
+  var nomes = lista.map(function (i) { return procs[i].nome; });
+  var mesmoInstante = lista.every(function (i) { return procs[i].chegada === procs[lista[0]].chegada; });
+  var c = procs[lista[0]].chegada;
+  if (mesmoInstante) {
+    return listarNomes(nomes) + (lista.length > 1 ? " chegaram" : " chegou") + (c === t ? "" : " em t = " + c);
+  }
+  return "chegaram " + listarNomes(lista.map(function (i) { return procs[i].nome + " (t = " + procs[i].chegada + ")"; }));
+}
+
+/* frase que explica a decisão do passo k (0-based) */
+function explicarPasso(sim, k, procs, alg) {
+  var p = sim.passos[k];
+  var nm = function (i) { return procs[i].nome; };
+  var e = nm(p.escolhido);
+  var ant = p.anterior;
+  var agora = p.chegaram.filter(function (i) { return procs[i].chegada === p.t; });
+  var antes = p.chegaram.filter(function (i) { return procs[i].chegada < p.t; });
+  var eventos = [];
+
+  if (p.ocioso) {
+    var s = ant
+      ? nm(ant.p) + " terminou em t = " + p.ocioso.inicio + "; a fila ficou vazia e a CPU ficou ociosa até t = " + p.t
+      : "não havia processo pronto em t = 0, e a CPU ficou ociosa até t = " + p.t;
+    s += ", quando " + (agora.length > 1 ? "chegaram " : "chegou ") + listarNomes(agora.map(nm));
+    eventos.push(s);
+  } else if (ant && !ant.terminou) {
+    if (antes.length) eventos.push(descreverChegadas(antes, p.t, procs));
+    var s2 = nm(ant.p) + " esgotou o quantum e voltou para o fim da fila";
+    if (agora.length) {
+      s2 += " (" + listarNomes(agora.map(nm)) + (agora.length > 1 ? ", que chegaram no mesmo instante, entraram antes)" : ", que chegou no mesmo instante, entrou antes)");
+    }
+    eventos.push(s2);
+  } else {
+    if (ant) eventos.push(nm(ant.p) + " terminou");
+    if (p.chegaram.length) eventos.push(descreverChegadas(p.chegaram, p.t, procs));
+  }
+
+  var fila = p.filaAntes;
+  var fatia = "de " + p.inicio + " a " + p.fim;
+  var dec;
+  if (alg === "sjf") {
+    if (fila.length === 1) {
+      dec = e + " é o único pronto e roda " + fatia + ", até terminar";
+    } else {
+      var menor = procs[p.escolhido].burst;
+      var lista = listarNomes(fila.map(function (i) { return nm(i) + " (" + procs[i].burst + ")"; }));
+      var empatados = fila.filter(function (i) { return procs[i].burst === menor; })
+        .sort(function (a, b) { return procs[a].chegada - procs[b].chegada || a - b; });
+      dec = "prontos e seus bursts: " + lista + "; ";
+      if (empatados.length === 1) {
+        dec += "o menor é o de " + e;
+      } else {
+        var c0 = procs[p.escolhido].chegada;
+        var juntos = empatados.filter(function (i) { return procs[i].chegada === c0; });
+        var nomesEmp = listarNomes(empatados.map(nm));
+        if (juntos.length === 1) {
+          dec += nomesEmp + " empatam com " + menor + " e vai quem chegou antes, " + e;
+        } else if (juntos.length === empatados.length) {
+          dec += nomesEmp + " empatam com " + menor + " e chegaram juntos (t = " + c0 + "), então vai o de menor número, " + e;
+        } else {
+          dec += nomesEmp + " empatam com " + menor + "; " + listarNomes(juntos.map(nm)) + " chegaram antes (t = " + c0 + "), então vai o de menor número entre eles, " + e;
+        }
+      }
+      dec += ", que roda " + fatia + ", até terminar";
+    }
+  } else if (alg === "fcfs") {
+    if (fila.length === 1) {
+      dec = e + " é o único na fila e roda " + fatia + ", até terminar";
+    } else {
+      var ce = procs[p.escolhido].chegada;
+      var mesmos = fila.filter(function (i) { return i !== p.escolhido && procs[i].chegada === ce; });
+      dec = e + " é o primeiro da fila (" +
+        (mesmos.length
+          ? "chegou em t = " + ce + ", junto com " + listarNomes(mesmos.map(nm)) + ", e tem o menor número"
+          : "chegou antes dos demais, em t = " + ce) +
+        ") e roda " + fatia + ", até terminar";
+    }
+  } else {
+    if (fila.length === 1 && p.voltou === p.escolhido) dec = "como " + e + " é o único na fila, volta à CPU e roda " + fatia;
+    else if (fila.length === 1) dec = e + " é o único na fila e roda " + fatia;
+    else dec = e + " é o primeiro da fila e roda " + fatia;
+    if (p.terminou) dec += ", quando termina";
+    else dec += " (um quantum; " + (p.restanteDepois === 1 ? "resta 1" : "restam " + p.restanteDepois) + ")";
+  }
+
+  var frase = "t = " + p.t + ": " + (eventos.length ? eventos.join("; ") + "; " : "") + dec + ".";
+  if (k === sim.passos.length - 1) frase += " Todos os processos terminaram em t = " + sim.fim + ".";
+  return frase;
+}
+
+/* modo Prever: candidatos do passo k (0-based) e julgamento do palpite */
+function candidatosPalpite(sim, k) {
+  return sim.passos[k].pendentes.slice();
+}
+
+function perguntaPalpite(sim, k, procs) {
+  var total = sim.passos.length;
+  if (k === 0) return "Passo 1 de " + total + ": quem é o primeiro a ir para a CPU?";
+  var a = sim.passos[k - 1];
+  return "Passo " + (k + 1) + " de " + total + ": a fatia de " + procs[a.escolhido].nome + " termina em t = " + a.fim + ". Quem é o próximo a ir para a CPU?";
+}
+
+function avaliarPalpite(sim, k, palpite, procs, alg) {
+  var p = sim.passos[k];
+  var certo = p.escolhido;
+  var nm = function (i) { return procs[i].nome; };
+  if (palpite === certo) return { correto: true, motivo: "" };
+  var motivo;
+  if (p.pendentes.indexOf(palpite) < 0) {
+    motivo = nm(palpite) + " já terminou";
+  } else if (procs[palpite].chegada > p.t) {
+    motivo = nm(palpite) + " ainda não chegou: só chega em t = " + procs[palpite].chegada;
+  } else if (alg === "sjf") {
+    var bp = procs[palpite].burst, bc = procs[certo].burst;
+    if (bp > bc) motivo = nm(palpite) + " tem burst " + bp + ", maior que o de " + nm(certo) + " (" + bc + ")";
+    else if (procs[palpite].chegada > procs[certo].chegada) motivo = nm(palpite) + " empata no burst com " + nm(certo) + ", mas " + nm(certo) + " chegou antes";
+    else motivo = nm(palpite) + " empata com " + nm(certo) + " no burst e na chegada; vai o de menor número, " + nm(certo);
+  } else {
+    var pos = p.filaAntes.indexOf(palpite) + 1;
+    if (p.voltou === palpite) motivo = nm(palpite) + " acabou de voltar para o fim da fila (posição " + pos + "); quem sai é o primeiro da fila, " + nm(certo);
+    else motivo = nm(palpite) + " está na posição " + pos + " da fila; quem sai é o primeiro, " + nm(certo);
+  }
+  return { correto: false, motivo: motivo };
+}
+
+/* mesma tabela de processos com os três algoritmos */
+function compararAlgoritmos(procs, quantum) {
+  return ["fcfs", "sjf", "rr"].map(function (alg) {
+    var s = simular(procs, alg, quantum);
+    return { alg: alg, nome: nomeAlgoritmo(alg, quantum), somaEspera: s.somaEspera, n: s.n, media: s.somaEspera / s.n };
+  });
+}
+
+var RESUMO = [
+  "FCFS atende pela ordem de chegada: se um processo longo chega primeiro, os curtos ficam presos atrás dele. É o efeito comboio (Exemplo A: espera média 17).",
+  "SJF não preemptivo escolhe o menor burst entre os que já chegaram e minimiza a espera média quando os processos estão todos prontos (Exemplo A: espera média 3).",
+  "O preço do SJF: exige conhecer o burst antes da execução (na prática, o sistema só consegue estimá-lo) e pode causar inanição de um processo longo se sempre chegarem processos curtos.",
+  "Round Robin dá a cada processo no máximo um quantum por vez e devolve ao fim da fila quem não terminou; com n processos na fila, ninguém espera mais que (n − 1) × quantum pela próxima vez na CPU.",
+  "Com quantum grande (maior ou igual a todos os bursts), ninguém é interrompido e o Round Robin vira FCFS; com quantum muito pequeno, as trocas de contexto (ignoradas aqui) passam a pesar."
+];
+
+var QUIZ = [
+  {
+    pergunta: "Qual algoritmo minimiza a espera média no Exemplo A?",
+    opcoes: [
+      { texto: "FCFS", correta: false, retorno: "No FCFS, P2 e P3 esperam P1 inteiro: espera média 17, a maior das três." },
+      { texto: "SJF", correta: true, retorno: "" },
+      { texto: "Round Robin com quantum 4", correta: false, retorno: "O Round Robin dá 17/3 ≈ 5,67: melhor que o FCFS, mas P2 e P3 ainda esperam a primeira fatia de P1." },
+      { texto: "Os três dão a mesma espera média", correta: false, retorno: "A ordem de atendimento muda a espera: 17 no FCFS, 3 no SJF e 5,67 no Round Robin com quantum 4." }
+    ],
+    explicacao: "O SJF atende P2 e P3 (burst 3) antes de P1 (burst 24): esperas 6, 0 e 3, média 3. Com todos chegando juntos, pôr os curtos na frente dá a menor espera média possível."
+  },
+  {
+    pergunta: "O que acontece com o Round Robin se o quantum for maior que todos os bursts?",
+    opcoes: [
+      { texto: "Funciona como SJF, porque os processos curtos terminam primeiro", correta: false, retorno: "O Round Robin não olha o burst: continua atendendo na ordem da fila, sem reordenar pelo tamanho." },
+      { texto: "Funciona como FCFS: cada processo roda até terminar, na ordem da fila", correta: true, retorno: "" },
+      { texto: "A CPU fica ociosa até completar o quantum de cada processo", correta: false, retorno: "Quando um processo termina antes do fim do quantum, o escalonador escolhe o próximo na hora; o resto do quantum não é desperdiçado." },
+      { texto: "A espera média passa a ser sempre a menor possível", correta: false, retorno: "Ela fica igual à do FCFS, que pode ser alta: no Exemplo B, o Round Robin com quantum 5 dá 4, enquanto o SJF dá 3,25." }
+    ],
+    explicacao: "Nenhum processo esgota o quantum, então ninguém volta para a fila: cada um roda até terminar, na ordem de chegada. No Exemplo B (bursts até 5), o Round Robin com quantum 5 produz o mesmo Gantt do FCFS e a mesma espera média, 4."
+  },
+  {
+    pergunta: "Por que a espera média do FCFS é alta no Exemplo A?",
+    opcoes: [
+      { texto: "Por causa do tempo gasto nas trocas de contexto", correta: false, retorno: "Aqui a troca de contexto é ignorada; a espera vem só da ordem de atendimento." },
+      { texto: "Porque P1 é interrompido várias vezes", correta: false, retorno: "O FCFS não é preemptivo: P1 roda de 0 a 24 sem interrupção. Interrupção por quantum é coisa do Round Robin." },
+      { texto: "Porque a CPU fica ociosa entre um processo e outro", correta: false, retorno: "Todos chegam em t = 0 e a CPU nunca fica ociosa: as fatias são 0–24, 24–27 e 27–30." },
+      { texto: "Efeito comboio: os processos curtos esperam o longo terminar", correta: true, retorno: "" }
+    ],
+    explicacao: "P1 está à frente na fila (empate em t = 0, menor número) e ocupa a CPU por 24 unidades; P2 espera 24 e P3 espera 27. Média: (0 + 24 + 27) / 3 = 17. É o efeito comboio."
+  }
+];
+
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+/* ==================== INTERFACE (DOM) ==================== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var estado = {
+    linhas: [],
+    alg: "fcfs",
+    quantum: 4,
+    modo: "observar",
+    passo: 0,
+    palpites: {},
+    procs: null,
+    sim: null,
+    quiz: {}
+  };
+
+  /* ---------- tabela de processos ---------- */
+  function linhasDoExemplo(chave) {
+    return EXEMPLOS[chave].processos.map(function (p) {
+      return { nome: p.nome, chegada: String(p.chegada), burst: String(p.burst) };
+    });
+  }
+
+  function montarTabela() {
+    var n = estado.linhas.length;
+    var html = "";
+    estado.linhas.forEach(function (l, i) {
+      var r = i + 1;
+      html += "<tr>" +
+        '<td class="col-cor"><span class="amostra c' + r + '" aria-hidden="true"></span></td>' +
+        '<td><input type="text" data-i="' + i + '" data-campo="nome" value="' + esc(l.nome) + '" maxlength="' + LIMITES.nomeMax + '" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Linha ' + r + ': nome"></td>' +
+        '<td><input type="number" inputmode="numeric" min="0" max="30" step="1" data-i="' + i + '" data-campo="chegada" value="' + esc(l.chegada) + '" aria-label="Linha ' + r + ': chegada"></td>' +
+        '<td><input type="number" inputmode="numeric" min="1" max="30" step="1" data-i="' + i + '" data-campo="burst" value="' + esc(l.burst) + '" aria-label="Linha ' + r + ': burst"></td>' +
+        '<td class="col-rem"><button type="button" class="remover" data-rem="' + i + '" aria-label="Remover linha ' + r + '"' + (n <= 1 ? " disabled" : "") + ">×</button></td>" +
+        "</tr>";
+    });
+    $("corpo-proc").innerHTML = html;
+    $("btn-add").disabled = n >= LIMITES.maxProcessos;
+  }
+
+  function exemploAtual() {
+    var chaves = ["A", "B"];
+    for (var c = 0; c < chaves.length; c++) {
+      var ex = EXEMPLOS[chaves[c]].processos;
+      if (ex.length !== estado.linhas.length) continue;
+      var igual = ex.every(function (p, i) {
+        var l = estado.linhas[i];
+        return String(l.nome).trim() === p.nome && lerInteiro(l.chegada, 0, 30) === p.chegada && lerInteiro(l.burst, 1, 30) === p.burst;
+      });
+      if (igual) return chaves[c];
+    }
+    return null;
+  }
+
+  function marcarErros(erros) {
+    var inputs = $("corpo-proc").querySelectorAll("input");
+    Array.prototype.forEach.call(inputs, function (inp) {
+      var i = Number(inp.getAttribute("data-i"));
+      var campo = inp.getAttribute("data-campo");
+      var tem = erros.some(function (e) { return e.linha === i && e.campo === campo; });
+      if (tem) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+    $("erros-tabela").textContent = erros.map(function (e) { return e.msg; }).join(" ");
+  }
+
+  /* modoPasso: "zerar" (volta ao passo 0) ou "manter" (mantém o passo; se estava no fim, vai ao novo fim) */
+  function recalcular(modoPasso) {
+    var estavaNoFim = estado.sim && estado.passo > 0 && estado.passo >= estado.sim.passos.length;
+    var v = validarLinhas(estado.linhas);
+    marcarErros(v.erros);
+    if (v.ok) {
+      estado.procs = v.processos;
+      estado.sim = simular(v.processos, estado.alg, estado.quantum);
+    } else {
+      estado.procs = null;
+      estado.sim = null;
+    }
+    if (modoPasso === "zerar" || estado.modo === "prever") {
+      estado.passo = 0;
+      estado.palpites = {};
+    } else if (estado.sim) {
+      var total = estado.sim.passos.length;
+      estado.passo = estavaNoFim ? total : Math.min(estado.passo, total);
+    }
+    var ex = exemploAtual();
+    $("btn-ex-a").setAttribute("aria-pressed", ex === "A" ? "true" : "false");
+    $("btn-ex-b").setAttribute("aria-pressed", ex === "B" ? "true" : "false");
+    render();
+  }
+
+  function carregarExemplo(chave) {
+    estado.linhas = linhasDoExemplo(chave);
+    estado.quantum = EXEMPLOS[chave].quantum;
+    $("quantum").value = String(estado.quantum);
+    $("erro-quantum").textContent = "";
+    montarTabela();
+    recalcular("zerar");
+  }
+
+  /* ---------- desenho ---------- */
+  function chip(p, info) {
+    return '<span class="chip c' + (p + 1) + '"><span class="chip-cor" aria-hidden="true"></span>' +
+      '<span class="chip-nome">' + esc(estado.procs[p].nome) + "</span>" +
+      (info ? '<span class="chip-info">' + esc(info) + "</span>" : "") + "</span>";
+  }
+
+  function render() {
+    var sim = estado.sim;
+    var total = sim ? sim.passos.length : 0;
+    $("contador").textContent = sim ? "Passo " + estado.passo + " de " + total : "";
+    $("btn-prox").disabled = !sim || estado.passo >= total || estado.modo === "prever";
+    $("btn-ant").disabled = !sim || estado.passo <= 0;
+    $("btn-tudo").disabled = !sim || estado.passo >= total;
+    $("btn-reiniciar").disabled = !sim;
+    var rr = estado.alg === "rr";
+    $("quantum").disabled = !rr;
+    $("q-menos").disabled = !rr || estado.quantum <= LIMITES.quantumMin;
+    $("q-mais").disabled = !rr || estado.quantum >= LIMITES.quantumMax;
+    $("regra").textContent = ALGORITMOS[estado.alg].regra;
+    renderEstado();
+    renderPrever();
+    desenharGantt();
+    renderResultados();
+  }
+
+  function definirTexto(el, texto) {
+    if (el.textContent !== texto) el.textContent = texto;
+  }
+
+  function renderEstado() {
+    var sim = estado.sim, procs = estado.procs;
+    if (!sim) {
+      definirTexto($("explicacao"), "Corrija a tabela de processos para simular.");
+      $("relogio").textContent = "t = 0";
+      $("cpu").innerHTML = '<span class="livre">livre</span>';
+      $("fila").innerHTML = '<li class="vazia">vazia</li>';
+      $("extras").textContent = "";
+      return;
+    }
+    var e = estadoNoPasso(sim, estado.passo, procs);
+    $("relogio").textContent = "t = " + e.t;
+    if (e.cpu) {
+      var info = "de " + e.cpu.inicio + " a " + e.cpu.fim + (e.cpu.terminou
+        ? ", termina"
+        : ", depois " + (e.cpu.restaDepois === 1 ? "resta 1" : "restam " + e.cpu.restaDepois));
+      $("cpu").innerHTML = chip(e.cpu.p, "") + '<span class="cpu-info">' + esc(info) + "</span>";
+    } else {
+      $("cpu").innerHTML = '<span class="livre">livre</span>';
+    }
+    var rr = estado.alg === "rr";
+    $("fila").innerHTML = e.fila.length
+      ? e.fila.map(function (f) { return "<li>" + chip(f.p, (rr ? "resta " + f.resta : "burst " + procs[f.p].burst)) + "</li>"; }).join("")
+      : '<li class="vazia">vazia</li>';
+    var extras = [];
+    if (e.naoChegaram.length) {
+      extras.push("Ainda não chegaram: " + listarNomes(e.naoChegaram.map(function (i) { return procs[i].nome + " (t = " + procs[i].chegada + ")"; })) + ".");
+    }
+    if (e.concluidos.length) {
+      extras.push("Concluídos: " + listarNomes(e.concluidos.map(function (i) { return procs[i].nome + " (em t = " + sim.termino[i] + ")"; })) + ".");
+    }
+    $("extras").textContent = extras.join(" ");
+
+    var texto;
+    if (estado.passo === 0) {
+      texto = "t = 0: nenhuma decisão ainda. " + (estado.modo === "prever"
+        ? "Toque no processo que você acha que vai primeiro para a CPU."
+        : "Toque em Próximo passo para ver a primeira escolha do escalonador.");
+    } else {
+      texto = explicarPasso(sim, estado.passo - 1, procs, estado.alg);
+    }
+    definirTexto($("explicacao"), texto);
+  }
+
+  function renderPrever() {
+    var sim = estado.sim, procs = estado.procs;
+    var painel = $("prever"), fb = $("prever-feedback");
+    if (estado.modo !== "prever" || !sim) {
+      painel.hidden = true;
+      fb.hidden = true;
+      return;
+    }
+    painel.hidden = false;
+    var total = sim.passos.length;
+    var r = estado.palpites[estado.passo];
+    if (r) {
+      fb.hidden = false;
+      fb.className = "feedback " + (r.correto ? "ok" : "no");
+      var certo = procs[sim.passos[estado.passo - 1].escolhido].nome;
+      fb.innerHTML = r.correto
+        ? '<span class="veredito">Correto.</span> ' + esc(certo) + " foi para a CPU."
+        : '<span class="veredito">Ainda não.</span> Você escolheu ' + esc(procs[r.escolha].nome) + ": " + esc(r.motivo) + ". Quem foi para a CPU: " + esc(certo) + ".";
+    } else {
+      fb.hidden = true;
+      fb.innerHTML = "";
+    }
+    var opcoes = $("prever-opcoes");
+    if (estado.passo < total) {
+      $("prever-pergunta").textContent = perguntaPalpite(sim, estado.passo, procs);
+      opcoes.innerHTML = candidatosPalpite(sim, estado.passo).map(function (i) {
+        return '<button type="button" class="opcao-proc c' + (i + 1) + '" data-palpite="' + i + '">' +
+          '<span class="chip-cor" aria-hidden="true"></span><span class="chip-nome">' + esc(procs[i].nome) + "</span>" +
+          "<small>chegada " + procs[i].chegada + " · burst " + procs[i].burst + "</small></button>";
+      }).join("");
+    } else {
+      $("prever-pergunta").textContent = "Fim da execução. Use Reiniciar para prever de novo, ou troque o algoritmo.";
+      opcoes.innerHTML = "";
+    }
+    var feitos = 0, certos = 0;
+    Object.keys(estado.palpites).forEach(function (k) { feitos++; if (estado.palpites[k].correto) certos++; });
+    $("prever-placar").textContent = feitos ? "Previsões certas: " + certos + " de " + feitos + "." : "";
+  }
+
+  var ultimaLargura = 0;
+  function desenharGantt() {
+    var caixa = $("gantt-rolagem");
+    var sim = estado.sim, procs = estado.procs;
+    if (!sim) {
+      caixa.innerHTML = "";
+      $("legenda").innerHTML = "";
+      $("sequencia").textContent = "";
+      return;
+    }
+    var largura = caixa.clientWidth || 300;
+    ultimaLargura = largura;
+    var T = sim.fim;
+    var fr = [0];
+    sim.segmentos.forEach(function (s) { fr.push(s.inicio, s.fim); });
+    fr = fr.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    var gapMin = Infinity;
+    for (var i = 1; i < fr.length; i++) gapMin = Math.min(gapMin, fr[i] - fr[i - 1]);
+    if (!isFinite(gapMin)) gapMin = 1;
+    var padE = 14, padD = 20;
+    var u = Math.max((largura - padE - padD) / T, 26 / gapMin);
+    var W = Math.floor(padE + padD + u * T);
+    var barY = 6, barH = 44, H = barY + barH + 28;
+    var x = function (t) { return padE + t * u; };
+
+    var visiveis = sim.segmentos.filter(function (s) { return s.passo < estado.passo; });
+    var marcas = [0];
+    var corpo = "";
+    corpo += '<rect class="g-trilho" x="' + x(0) + '" y="' + barY + '" width="' + (u * T) + '" height="' + barH + '" rx="4"></rect>';
+    visiveis.forEach(function (s) {
+      var x0 = x(s.inicio) + 1, w = Math.max(u * (s.fim - s.inicio) - 2, 1);
+      marcas.push(s.inicio, s.fim);
+      if (s.tipo === "cpu") {
+        var atual = s.passo === estado.passo - 1;
+        var nome = procs[s.p].nome;
+        corpo += '<g class="c' + (s.p + 1) + '">' +
+          '<rect class="g-barra' + (atual ? " g-atual" : "") + '" x="' + x0 + '" y="' + barY + '" width="' + w + '" height="' + barH + '" rx="4">' +
+          "<title>" + esc(nome + ": " + s.inicio + "–" + s.fim) + "</title></rect>";
+        if (w >= 8 * nome.length + 10) {
+          corpo += '<text class="g-rotulo" x="' + (x0 + w / 2) + '" y="' + (barY + barH / 2 + 5) + '" text-anchor="middle">' + esc(nome) + "</text>";
+        }
+        corpo += "</g>";
+      } else {
+        corpo += '<rect class="g-ocioso" x="' + x0 + '" y="' + barY + '" width="' + w + '" height="' + barH + '" rx="4" fill="url(#hachura)">' +
+          "<title>CPU ociosa: " + s.inicio + "–" + s.fim + "</title></rect>";
+        if (w >= 56) corpo += '<text class="g-rotulo-ocioso" x="' + (x0 + w / 2) + '" y="' + (barY + barH / 2 + 4) + '" text-anchor="middle">ociosa</text>';
+      }
+    });
+    marcas = marcas.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    marcas.forEach(function (t) {
+      corpo += '<line class="g-marca" x1="' + x(t) + '" x2="' + x(t) + '" y1="' + (barY + barH) + '" y2="' + (barY + barH + 5) + '"></line>' +
+        '<text class="g-tempo" x="' + x(t) + '" y="' + (barY + barH + 20) + '" text-anchor="middle">' + t + "</text>";
+    });
+    var seq = visiveis.length ? textoSequencia(visiveis, procs) : "";
+    var rotulo = "Diagrama de Gantt" + (seq ? ": " + seq : ": nenhuma fatia ainda");
+    caixa.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(rotulo) + '">' +
+      '<defs><pattern id="hachura" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="6" height="6" style="fill: var(--surface)"></rect><line x1="0" y1="0" x2="0" y2="6" style="stroke: var(--muted); stroke-width: 1.5"></line></pattern></defs>' +
+      corpo + "</svg>";
+
+    var temOcioso = sim.segmentos.some(function (s) { return s.tipo === "ocioso"; });
+    $("legenda").innerHTML = procs.map(function (p, i) {
+      return '<li class="c' + (i + 1) + '"><span class="chip-cor" aria-hidden="true"></span>' + esc(p.nome) + "</li>";
+    }).join("") + (temOcioso ? '<li><span class="ocioso-amostra" aria-hidden="true"></span>CPU ociosa</li>' : "");
+    $("sequencia").textContent = seq ? "Sequência: " + seq : "Sequência: nenhuma fatia ainda.";
+  }
+
+  function renderResultados() {
+    var caixa = $("resultados");
+    var sim = estado.sim, procs = estado.procs;
+    if (!sim) { caixa.innerHTML = '<p class="aviso-fim">Corrija a tabela de processos para simular.</p>'; return; }
+    if (estado.passo < sim.passos.length) {
+      caixa.innerHTML = '<p class="aviso-fim">A tabela de término, turnaround e espera aparece quando todos os processos terminarem (use Executar tudo para ir direto ao fim).</p>';
+      return;
+    }
+    var linhas = procs.map(function (p, i) {
+      return "<tr><th scope=\"row\">" + chip(i, "") + "</th><td>" + p.chegada + "</td><td>" + p.burst + "</td><td>" + sim.termino[i] +
+        "</td><td>" + sim.turnaround[i] + "</td><td>" + sim.espera[i] + "</td></tr>";
+    }).join("");
+    var n = sim.n;
+    var html = '<div class="tabela-rolagem"><table class="dados">' +
+      "<caption class=\"sr\">Resultados com " + esc(nomeAlgoritmo(estado.alg, estado.quantum)) + "</caption>" +
+      "<thead><tr><th scope=\"col\">Processo</th><th scope=\"col\">Chegada</th><th scope=\"col\">Burst</th><th scope=\"col\">Término</th><th scope=\"col\">Turnaround</th><th scope=\"col\">Espera</th></tr></thead>" +
+      "<tbody>" + linhas + "</tbody>" +
+      "<tfoot><tr><th scope=\"row\" colspan=\"4\">Média</th><td>" + esc(formatarMedia(sim.somaTurnaround, n)) + "</td><td>" + esc(formatarMedia(sim.somaEspera, n)) + "</td></tr></tfoot>" +
+      "</table></div>";
+    html += '<p class="contas">Espera média = (' + sim.espera.join(" + ") + ") / " + n + " = " + esc(formatarMedia(sim.somaEspera, n)) +
+      "<br>Turnaround médio = (" + sim.turnaround.join(" + ") + ") / " + n + " = " + esc(formatarMedia(sim.somaTurnaround, n)) + "</p>";
+    var comp = compararAlgoritmos(procs, estado.quantum);
+    html += '<div class="comparacao"><h3>Mesmos processos, outros algoritmos</h3><table class="dados">' +
+      "<thead><tr><th scope=\"col\">Algoritmo</th><th scope=\"col\">Espera média</th></tr></thead><tbody>" +
+      comp.map(function (c) {
+        var uso = c.alg === estado.alg;
+        return "<tr" + (uso ? ' class="em-uso"' : "") + "><th scope=\"row\">" + esc(c.nome) + (uso ? " (em uso)" : "") + "</th><td>" + esc(formatarMedia(c.somaEspera, c.n)) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    caixa.innerHTML = html;
+  }
+
+  /* ---------- resumo e desafio ---------- */
+  function montarResumo() {
+    $("resumo").innerHTML = RESUMO.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("");
+  }
+
+  function montarDesafio() {
+    $("desafio").innerHTML = QUIZ.map(function (q, qi) {
+      return '<div class="questao">' +
+        '<h3 id="q' + qi + '-t">' + (qi + 1) + ". " + esc(q.pergunta) + "</h3>" +
+        '<div class="alternativas" role="group" aria-labelledby="q' + qi + '-t">' +
+        q.opcoes.map(function (o, oi) {
+          return '<button type="button" class="alternativa" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false">' + esc(o.texto) + "</button>";
+        }).join("") +
+        '</div><p class="feedback" data-fb="' + qi + '" aria-live="polite" hidden></p></div>';
+    }).join("");
+  }
+
+  function responderQuiz(qi, oi) {
+    var q = QUIZ[qi], o = q.opcoes[oi];
+    var reg = estado.quiz[qi] || { primeira: o.correta };
+    reg.escolha = oi;
+    reg.correta = o.correta;
+    estado.quiz[qi] = reg;
+    var botoes = $("desafio").querySelectorAll('[data-q="' + qi + '"]');
+    Array.prototype.forEach.call(botoes, function (b) {
+      b.setAttribute("aria-pressed", Number(b.getAttribute("data-o")) === oi ? "true" : "false");
+    });
+    var fb = $("desafio").querySelector('[data-fb="' + qi + '"]');
+    fb.hidden = false;
+    fb.className = "feedback " + (o.correta ? "ok" : "no");
+    fb.innerHTML = o.correta
+      ? '<span class="veredito">Correto.</span> ' + esc(q.explicacao)
+      : '<span class="veredito">Ainda não.</span> ' + esc(o.retorno) + " Tente outra alternativa.";
+    var feitas = 0, certas = 0, primeira = 0;
+    Object.keys(estado.quiz).forEach(function (k) {
+      feitas++;
+      if (estado.quiz[k].correta) certas++;
+      if (estado.quiz[k].primeira) primeira++;
+    });
+    $("placar-desafio").textContent = "Resolvidas: " + certas + " de " + QUIZ.length + ". Acertos na primeira tentativa: " + primeira + " de " + feitas + ".";
+  }
+
+  /* ---------- eventos ---------- */
+  $("btn-ex-a").addEventListener("click", function () { carregarExemplo("A"); });
+  $("btn-ex-b").addEventListener("click", function () { carregarExemplo("B"); });
+
+  $("corpo-proc").addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t.hasAttribute("data-campo")) return;
+    var i = Number(t.getAttribute("data-i"));
+    estado.linhas[i][t.getAttribute("data-campo")] = t.value;
+    recalcular("zerar");
+  });
+  $("corpo-proc").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-rem]") : null;
+    if (!b || b.disabled) return;
+    var i = Number(b.getAttribute("data-rem"));
+    estado.linhas.splice(i, 1);
+    montarTabela();
+    recalcular("zerar");
+    var rem = $("corpo-proc").querySelectorAll("[data-rem]");
+    var alvo = rem[Math.min(i, rem.length - 1)];
+    if (alvo && !alvo.disabled) alvo.focus(); else $("btn-add").focus();
+  });
+  $("btn-add").addEventListener("click", function () {
+    if (estado.linhas.length >= LIMITES.maxProcessos) return;
+    var usados = estado.linhas.map(function (l) { return String(l.nome).trim().toLowerCase(); });
+    var k = 1;
+    while (usados.indexOf("p" + k) >= 0) k++;
+    estado.linhas.push({ nome: "P" + k, chegada: "0", burst: "4" });
+    montarTabela();
+    recalcular("zerar");
+    var nomes = $("corpo-proc").querySelectorAll('[data-campo="nome"]');
+    if (nomes.length) nomes[nomes.length - 1].focus();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="alg"]'), function (r) {
+    r.addEventListener("change", function () {
+      if (!r.checked) return;
+      estado.alg = r.value;
+      recalcular("manter");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="modo"]'), function (r) {
+    r.addEventListener("change", function () {
+      if (!r.checked) return;
+      estado.modo = r.value;
+      if (estado.modo === "prever") { estado.passo = 0; estado.palpites = {}; }
+      render();
+    });
+  });
+
+  function definirQuantum(v) {
+    estado.quantum = v;
+    $("quantum").value = String(v);
+    $("erro-quantum").textContent = "";
+    recalcular("manter");
+  }
+  $("quantum").addEventListener("input", function () {
+    var v = lerInteiro($("quantum").value, LIMITES.quantumMin, LIMITES.quantumMax);
+    if (v === null) {
+      $("erro-quantum").textContent = "O quantum deve ser um inteiro de " + LIMITES.quantumMin + " a " + LIMITES.quantumMax + ".";
+      return;
+    }
+    $("erro-quantum").textContent = "";
+    if (v !== estado.quantum) { estado.quantum = v; recalcular("manter"); }
+  });
+  $("quantum").addEventListener("change", function () {
+    var v = lerInteiro($("quantum").value, LIMITES.quantumMin, LIMITES.quantumMax);
+    if (v === null) { $("quantum").value = String(estado.quantum); $("erro-quantum").textContent = ""; }
+  });
+  $("q-menos").addEventListener("click", function () {
+    if (estado.quantum > LIMITES.quantumMin) definirQuantum(estado.quantum - 1);
+  });
+  $("q-mais").addEventListener("click", function () {
+    if (estado.quantum < LIMITES.quantumMax) definirQuantum(estado.quantum + 1);
+  });
+
+  function manterFoco() {
+    var a = document.activeElement;
+    if (a && a.disabled) $("explicacao").focus();
+  }
+  $("btn-prox").addEventListener("click", function () {
+    if (!estado.sim || estado.passo >= estado.sim.passos.length) return;
+    estado.passo++;
+    render();
+    manterFoco();
+  });
+  $("btn-ant").addEventListener("click", function () {
+    if (estado.passo <= 0) return;
+    estado.passo--;
+    render();
+    manterFoco();
+  });
+  $("btn-tudo").addEventListener("click", function () {
+    if (!estado.sim) return;
+    estado.passo = estado.sim.passos.length;
+    render();
+    manterFoco();
+  });
+  $("btn-reiniciar").addEventListener("click", function () {
+    estado.passo = 0;
+    estado.palpites = {};
+    render();
+  });
+
+  $("prever-opcoes").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-palpite]") : null;
+    if (!b || !estado.sim) return;
+    var k = estado.passo;
+    if (k >= estado.sim.passos.length) return;
+    var escolha = Number(b.getAttribute("data-palpite"));
+    var r = avaliarPalpite(estado.sim, k, escolha, estado.procs, estado.alg);
+    estado.palpites[k + 1] = { escolha: escolha, correto: r.correto, motivo: r.motivo };
+    estado.passo = k + 1;
+    render();
+    var prim = $("prever-opcoes").querySelector("button");
+    if (prim) prim.focus(); else $("prever-feedback").focus();
+  });
+
+  $("btn-explicar").addEventListener("click", function () {
+    var aberto = $("btn-explicar").getAttribute("aria-expanded") === "true";
+    $("btn-explicar").setAttribute("aria-expanded", aberto ? "false" : "true");
+    $("resumo").hidden = aberto;
+  });
+
+  $("desafio").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-q]") : null;
+    if (!b) return;
+    responderQuiz(Number(b.getAttribute("data-q")), Number(b.getAttribute("data-o")));
+  });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(function () {
+      var w = $("gantt-rolagem").clientWidth;
+      if (w && Math.abs(w - ultimaLargura) > 1) desenharGantt();
+    }).observe($("gantt-rolagem"));
+  } else {
+    window.addEventListener("resize", function () { desenharGantt(); });
+  }
+
+  /* ---------- início ---------- */
+  $("regra-geral").textContent = REGRA_GERAL;
+  montarResumo();
+  montarDesafio();
+  carregarExemplo("A");
+})();
+</script>
+</body>
+</html>

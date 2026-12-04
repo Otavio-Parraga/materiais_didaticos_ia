@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Liderança situacional: o caso da Júlia</title>
+<meta name="description" content="Caso ramificado em cinco cenas sobre a liderança situacional de Hersey e Blanchard: escolha como liderar a analista Júlia e acompanhe o desempenho e o engajamento dela.">
+<style>
+/* Identidade: estúdio de coaching e RH. Índigo profundo, girassol e lilás; medidores circulares. */
+:root {
+  --bg: #f4f2fb;
+  --surface: #ffffff;
+  --soft: #ece8fa;
+  --text: #1e1b4b;
+  --muted: #545079;
+  --line: #e1dcf3;
+  --line-strong: #8780b3;
+  --accent: #2b2878;
+  --accent-soft: #e6e2fb;
+  --on-accent: #ffffff;
+  --sol: #f6b92b;
+  --sol-borda: #d99a12;
+  --sol-texto: #1e1b4b;
+  --lilas: #c9bcf7;
+  --faixa: #25215f;
+  --faixa-texto: #ffffff;
+  --faixa-suave: #cfc9f2;
+  --anel-trilho: #3d3889;
+  --anel-desempenho: #c9bcf7;
+  --anel-engajamento: #f6b92b;
+  --foco: #2b2878;
+  --ok: #1d6a4f;
+  --nao: #96561a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121128;
+    --surface: #1b1a38;
+    --soft: #26244a;
+    --text: #ecebfb;
+    --muted: #b4b0d8;
+    --line: #343163;
+    --line-strong: #7c77b0;
+    --accent: #b9b0ff;
+    --accent-soft: #2e2b5e;
+    --on-accent: #15133a;
+    --sol: #f6c244;
+    --sol-borda: #f6c244;
+    --sol-texto: #1e1b4b;
+    --lilas: #b9acf5;
+    --faixa: #2a2672;
+    --faixa-texto: #ffffff;
+    --faixa-suave: #d2ccf5;
+    --anel-trilho: #433e93;
+    --anel-desempenho: #b9acf5;
+    --anel-engajamento: #f6c244;
+    --foco: #f6c244;
+    --ok: #7fd3ad;
+    --nao: #f0b56a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121128;
+  --surface: #1b1a38;
+  --soft: #26244a;
+  --text: #ecebfb;
+  --muted: #b4b0d8;
+  --line: #343163;
+  --line-strong: #7c77b0;
+  --accent: #b9b0ff;
+  --accent-soft: #2e2b5e;
+  --on-accent: #15133a;
+  --sol: #f6c244;
+  --sol-borda: #f6c244;
+  --sol-texto: #1e1b4b;
+  --lilas: #b9acf5;
+  --faixa: #2a2672;
+  --faixa-texto: #ffffff;
+  --faixa-suave: #d2ccf5;
+  --anel-trilho: #433e93;
+  --anel-desempenho: #b9acf5;
+  --anel-engajamento: #f6c244;
+  --foco: #f6c244;
+  --ok: #7fd3ad;
+  --nao: #f0b56a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Avenir Next", Avenir, "Segoe UI", "Nunito Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.largura { max-width: 960px; margin-inline: auto; padding-inline: 16px; }
+
+nav.voltar { max-width: 960px; margin-inline: auto; padding: 12px 16px 0; font-size: .875rem; }
+nav.voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-weight: 500; }
+nav.voltar a:hover { color: var(--text); text-decoration: underline; }
+
+/* Cabeçalho: marca de três círculos (índigo, lilás, girassol), sem marcação extra */
+header.cabecalho { padding-top: 20px; }
+header.cabecalho::before {
+  content: "";
+  display: block;
+  width: 22px; height: 22px; margin: 0 0 18px;
+  border-radius: 50%;
+  background: var(--sol);
+  box-shadow: 15px 0 0 var(--lilas), 30px 0 0 var(--accent);
+}
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.6rem); line-height: 1.12; letter-spacing: -0.015em;
+  margin: 0 0 8px; font-weight: 700; text-wrap: balance;
+}
+.disciplina {
+  margin: 0; font-size: .8125rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .09em; font-weight: 600;
+}
+.lead { margin: 22px 0 0; max-width: 60ch; font-size: 1.125rem; line-height: 1.6; }
+
+main { padding-top: 32px; padding-bottom: 40px; }
+
+.caso {
+  --pad: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px var(--pad) 28px;
+}
+
+/* Trilha das cenas */
+.trilha {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.trilha li {
+  position: relative;
+  padding-top: 42px;
+  text-align: center;
+  font-size: .8125rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.trilha li::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.trilha li:last-child::before { display: none; }
+.trilha li.feita::before { background: var(--accent); }
+.trilha .num {
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.trilha li.atual .num { border-color: var(--accent); background: var(--sol); color: var(--sol-texto); box-shadow: 0 0 0 5px var(--accent-soft); }
+.trilha li.feita.certa .num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.trilha li.feita.errada .num { border-radius: 9px; background: var(--surface); border-color: var(--nao); color: var(--nao); }
+.trilha .rot { display: block; font-weight: 600; color: var(--text); }
+.trilha li.futura .rot { color: var(--muted); font-weight: 500; }
+.trilha .cod { display: block; min-height: 1.25em; margin-top: 2px; font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+
+/* Medidores: faixa índigo fixa no topo durante a rolagem */
+.medidores {
+  --anel-n: 64;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 22px calc(-1 * var(--pad)) 0;
+  padding: 12px var(--pad) 14px;
+  background: var(--faixa);
+  color: var(--faixa-texto);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 28px;
+}
+.medidor-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; font-size: .9375rem; }
+.medidor-rotulo { font-weight: 600; letter-spacing: .01em; }
+.medidor-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.medidor-num strong { font-size: 1.125rem; font-weight: 700; }
+.medidor-delta { color: var(--faixa-suave); font-size: .875rem; margin-left: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Versão em barra (navegadores sem unidades de contêiner) */
+.trilho {
+  position: relative;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 5px;
+  background: var(--anel-trilho);
+  overflow: hidden;
+}
+.preench {
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: var(--anel-desempenho);
+  border-radius: 5px 0 0 5px;
+  transition: width .6s cubic-bezier(.33, 1, .68, 1);
+}
+#fillEngajamento { background: var(--anel-engajamento); }
+.anel { display: none; }
+.marca-inicio { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 2px; margin-left: -1px; background: var(--faixa-texto); opacity: .55; }
+
+/* Versão circular: a largura que o script define em .preench vira o arco (100cqw = valor em px) */
+@supports (width: 1cqw) {
+  .medidor {
+    display: grid;
+    grid-template-columns: calc(var(--anel-n) * 1px) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .medidor-topo, .medidor-num { display: contents; }
+  .trilho {
+    grid-column: 1; grid-row: 1 / span 2;
+    width: calc(var(--anel-n) * 1px);
+    height: calc(var(--anel-n) * 1px);
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .preench, #fillEngajamento {
+    position: absolute; left: 0; top: 0;
+    height: 100%;
+    background: none;
+    border-radius: 0;
+    container-type: inline-size;
+  }
+  .anel {
+    display: block;
+    position: absolute; left: 0; top: 0;
+    width: calc(var(--anel-n) * 1px);
+    height: calc(var(--anel-n) * 1px);
+    overflow: visible;
+  }
+  .anel-fundo { fill: none; stroke: var(--anel-trilho); stroke-width: 3.6; }
+  .anel-valor {
+    fill: none;
+    stroke: var(--anel-desempenho);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-dasharray: calc(100cqw * 100 / var(--anel-n)) 100;
+  }
+  #fillEngajamento .anel-valor { stroke: var(--anel-engajamento); }
+  .marca-inicio {
+    top: calc(var(--anel-n) * .87px);
+    bottom: auto;
+    height: calc(var(--anel-n) * .13px);
+    opacity: .7;
+  }
+  .medidor-num strong {
+    grid-column: 1; grid-row: 1 / span 2;
+    justify-self: center; align-self: center;
+    position: relative; z-index: 1;
+    font-size: 1.125rem; line-height: 1;
+  }
+  .medidor-rotulo { grid-column: 2; grid-row: 1; align-self: end; font-size: 1rem; }
+  .medidor-delta { grid-column: 2; grid-row: 2; align-self: start; margin-left: 0; min-height: 1.3em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preench { transition: none; }
+}
+
+/* Retorno de acerto */
+.retorno {
+  margin: 24px 0 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--ok);
+  scroll-margin-top: 110px;
+}
+.retorno p { margin: 0; }
+.retorno-status { font-weight: 700; color: var(--ok); }
+.retorno-texto { font-size: .9375rem; }
+
+/* Cenas */
+.etapa { font-size: 1.375rem; line-height: 1.3; margin: 30px 0 14px; scroll-margin-top: 110px; font-weight: 700; letter-spacing: -0.01em; }
+.cartao {
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  background: var(--soft);
+  border-radius: 20px;
+}
+.cartao p { margin: 0 0 10px; }
+.cartao p:last-child { margin-bottom: 0; }
+.situacao { font-size: 1.0625rem; line-height: 1.65; }
+.pergunta { font-weight: 700; margin: 0 0 12px; }
+
+.opcoes { display: grid; gap: 12px; }
+.opcao {
+  font: inherit;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 18px 14px 14px;
+  text-align: left;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.opcao:hover { background: var(--accent-soft); border-color: var(--accent); }
+.opcao .letra {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.opcao:hover .letra { background: var(--sol); color: var(--sol-texto); }
+.opcao .texto { min-width: 0; }
+
+.status { font-weight: 700; }
+.status.nao { color: var(--nao); }
+.rotulo-forte { font-weight: 700; }
+.cons-estilo, .cons-efeito { font-size: .9375rem; }
+.cons-efeito { font-variant-numeric: tabular-nums; }
+.citacao-acao { font-style: italic; }
+
+.adequado h3 { font-size: 1.0625rem; margin: 0 0 6px; font-weight: 700; }
+.adequado p { margin: 0 0 8px; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.botao {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 22px;
+  line-height: 1.3;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.botao:hover { background: var(--accent-soft); }
+.botao.primario { background: var(--sol); border-color: var(--sol-borda); color: var(--sol-texto); font-weight: 700; }
+.botao.primario:hover { filter: brightness(1.05); }
+.acoes-gerais { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+.explicacao { margin-top: 18px; }
+.explicacao h3 { font-size: 1.0625rem; margin: 0 0 8px; scroll-margin-top: 110px; font-weight: 700; }
+.resumo { margin: 0; padding-left: 1.4em; }
+.resumo li { margin: 8px 0; padding-left: 4px; }
+.resumo li::marker { color: var(--accent); font-weight: 700; }
+
+/* Resultado */
+.resultado h3 { font-size: 1.125rem; margin: 34px 0 12px; font-weight: 700; }
+.placar { margin: 0 0 4px; font-size: 1.125rem; }
+.placar strong { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.finais { margin: 0; font-variant-numeric: tabular-nums; }
+.nota { margin: 8px 0 0; font-size: .875rem; color: var(--muted); }
+
+.matriz-fig { margin: 0; }
+.matriz-area {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  max-width: 600px;
+}
+.eixo-y {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .75rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.eixo-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: .75rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.eixo-nome { font-size: .8125rem; font-weight: 700; color: var(--text); text-align: center; }
+.matriz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+.quad { min-height: 150px; padding: 12px 12px 14px; background: var(--soft); border-radius: 16px; }
+.q-cod { display: block; font-weight: 700; color: var(--accent); font-size: 1.125rem; line-height: 1.2; }
+.q-nome { display: block; font-weight: 600; line-height: 1.25; }
+.q-m { display: block; font-size: .8125rem; color: var(--muted); }
+.q-cab { margin: 0; }
+.marcas { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.marca {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  font-size: .875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.marca.certa { background: var(--accent); color: var(--on-accent); }
+.marca.errada { background: transparent; color: var(--nao); border: 2px solid var(--nao); border-radius: 8px; }
+.marca.adequada { background: transparent; color: var(--accent); border: 2px dashed var(--accent); }
+.marca.mini { width: 24px; height: 24px; font-size: .75rem; }
+
+.legenda { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; font-size: .875rem; color: var(--muted); }
+.legenda li { display: flex; align-items: center; gap: 10px; }
+
+.lista-escolhas { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
+.lista-escolhas li { padding: 2px 0 2px 16px; border-left: 3px solid var(--line-strong); }
+.lista-escolhas li.certa { border-left-color: var(--ok); }
+.lista-escolhas p { margin: 0; }
+.item-quando { font-size: .8125rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.item-status { font-weight: 700; font-size: .9375rem; }
+.lista-escolhas li.certa .item-status { color: var(--ok); }
+.lista-escolhas li.errada .item-status { color: var(--nao); }
+.item-efeito { font-size: .9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.reflexao-rotulo { display: block; font-weight: 600; margin: 0 0 10px; }
+textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 140px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  resize: vertical;
+}
+
+footer.rodape { margin-top: 8px; padding-top: 20px; padding-bottom: 48px; font-size: .875rem; color: var(--muted); }
+footer.rodape p { margin: 0 0 8px; max-width: 80ch; }
+
+@media (max-width: 600px) {
+  .caso { --pad: 16px; border-radius: 20px; padding-top: 20px; }
+  .medidores { --anel-n: 54; gap: 8px 14px; }
+  .medidor { column-gap: 10px; }
+  .medidor-rotulo { font-size: .9375rem; }
+}
+@media (max-width: 420px) {
+  .caso { --pad: 14px; }
+  .medidores { --anel-n: 46; gap: 8px 10px; }
+  .medidor { column-gap: 8px; }
+  .medidor-rotulo { font-size: .8125rem; }
+  .medidor-num strong { font-size: 1rem; }
+  .medidor-delta { font-size: .8125rem; }
+  .medidor-topo { font-size: .875rem; }
+  .cartao { padding: 14px 15px; border-radius: 16px; }
+  .opcao { padding: 12px 12px; gap: 10px; }
+  .acoes .botao { flex: 1 1 auto; }
+  .quad { padding: 8px 8px 10px; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header class="largura cabecalho">
+  <h1>Liderança situacional: o caso da Júlia</h1>
+  <p class="disciplina">Desafios da Liderança · Administração: Administração de Empresas</p>
+  <p class="lead">Você coordena o atendimento de um e-commerce e acompanha a analista Júlia do primeiro dia até a chegada de um CRM novo. Em cada uma das cinco cenas, escolha uma entre quatro ações e veja o efeito no desempenho e no engajamento dela.</p>
+</header>
+
+<main class="largura">
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+
+  <section class="caso" aria-label="Caso ramificado">
+    <ol class="trilha" id="trilha" aria-label="Trilha das cenas"></ol>
+
+    <div class="medidores">
+      <div class="medidor">
+        <div class="medidor-topo">
+          <span class="medidor-rotulo" id="rotDesempenho">Desempenho<span class="sr"> da Júlia</span></span>
+          <span class="medidor-num"><strong id="valDesempenho">50</strong><span class="medidor-delta" id="deltaDesempenho"></span></span>
+        </div>
+        <div class="trilho" id="barraDesempenho" role="meter" aria-labelledby="rotDesempenho" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 de 100">
+          <span class="preench" id="fillDesempenho"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="anel-fundo" cx="18" cy="18" r="15.9155"/><circle class="anel-valor" cx="18" cy="18" r="15.9155" transform="rotate(-90 18 18)"/></svg></span>
+          <span class="marca-inicio" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="medidor">
+        <div class="medidor-topo">
+          <span class="medidor-rotulo" id="rotEngajamento">Engajamento<span class="sr"> da Júlia</span></span>
+          <span class="medidor-num"><strong id="valEngajamento">50</strong><span class="medidor-delta" id="deltaEngajamento"></span></span>
+        </div>
+        <div class="trilho" id="barraEngajamento" role="meter" aria-labelledby="rotEngajamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 de 100">
+          <span class="preench" id="fillEngajamento"><svg class="anel" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="anel-fundo" cx="18" cy="18" r="15.9155"/><circle class="anel-valor" cx="18" cy="18" r="15.9155" transform="rotate(-90 18 18)"/></svg></span>
+          <span class="marca-inicio" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="retorno" id="retorno" tabindex="-1" hidden>
+      <p class="retorno-status">Correto</p>
+      <p class="retorno-texto" id="retornoTexto"></p>
+    </div>
+
+    <div class="tela" id="telaCena">
+      <h2 class="etapa" id="tituloCena" tabindex="-1">Cena 1 de 5</h2>
+      <article class="cartao" aria-labelledby="tituloCena">
+        <p class="situacao" id="situacao"></p>
+      </article>
+      <p class="pergunta" id="pergunta"></p>
+      <div class="opcoes" id="opcoes" role="group" aria-labelledby="pergunta"></div>
+    </div>
+
+    <div class="tela" id="telaConsequencia" hidden>
+      <h2 class="etapa" id="tituloConsequencia" tabindex="-1">Consequência</h2>
+      <article class="cartao" aria-labelledby="tituloConsequencia">
+        <p class="status nao">Ainda não</p>
+        <p><span class="rotulo-forte">Sua ação:</span> <span class="citacao-acao" id="consAcao"></span></p>
+        <p id="consTexto"></p>
+        <p class="cons-estilo" id="consEstilo"></p>
+        <p class="cons-efeito" id="consEfeito"></p>
+      </article>
+      <section class="adequado" aria-labelledby="adeqTitulo">
+        <h3 id="adeqTitulo">Estilo adequado</h3>
+        <p id="adeqPerfil"></p>
+        <p id="adeqPorque"></p>
+        <p><span class="rotulo-forte">Na prática:</span> <span class="citacao-acao" id="adeqComo"></span></p>
+        <p id="adeqLicao" hidden></p>
+      </section>
+      <div class="acoes">
+        <button type="button" class="botao primario" id="btnSeguir">Seguir</button>
+      </div>
+    </div>
+
+    <div class="tela resultado" id="telaFim" hidden>
+      <h2 class="etapa" id="tituloFim" tabindex="-1">Resultado</h2>
+      <p class="placar" id="placar"></p>
+      <p class="finais" id="finais"></p>
+      <p class="nota" id="notaLimite" hidden></p>
+
+      <h3 id="tituloMatriz">Suas escolhas na matriz</h3>
+      <figure class="matriz-fig" aria-labelledby="tituloMatriz">
+        <p class="sr">Matriz dos estilos de liderança. Eixo horizontal: comportamento de tarefa, baixo à esquerda e alto à direita. Eixo vertical: comportamento de relacionamento, baixo embaixo e alto em cima.</p>
+        <div class="matriz-area">
+          <div class="eixo-y" aria-hidden="true"><span>baixo</span><span class="eixo-nome">Comportamento de relacionamento</span><span>alto</span></div>
+          <div class="matriz">
+            <div class="quad">
+              <p class="q-cab"><span class="q-cod">E3</span><span class="q-nome">Compartilhar</span><span class="q-m">para M3</span></p>
+              <ul class="marcas" id="marcasE3" aria-label="Marcas em E3 Compartilhar"></ul>
+            </div>
+            <div class="quad">
+              <p class="q-cab"><span class="q-cod">E2</span><span class="q-nome">Persuadir</span><span class="q-m">para M2</span></p>
+              <ul class="marcas" id="marcasE2" aria-label="Marcas em E2 Persuadir"></ul>
+            </div>
+            <div class="quad">
+              <p class="q-cab"><span class="q-cod">E4</span><span class="q-nome">Delegar</span><span class="q-m">para M4</span></p>
+              <ul class="marcas" id="marcasE4" aria-label="Marcas em E4 Delegar"></ul>
+            </div>
+            <div class="quad">
+              <p class="q-cab"><span class="q-cod">E1</span><span class="q-nome">Determinar</span><span class="q-m">para M1</span></p>
+              <ul class="marcas" id="marcasE1" aria-label="Marcas em E1 Determinar"></ul>
+            </div>
+          </div>
+          <div class="eixo-x" aria-hidden="true"><span>baixo</span><span class="eixo-nome">Comportamento de tarefa</span><span>alto</span></div>
+        </div>
+        <ul class="legenda">
+          <li><span class="marca certa mini" aria-hidden="true">n</span>sua escolha na cena n, adequada</li>
+          <li><span class="marca errada mini" aria-hidden="true">n</span>sua escolha na cena n, inadequada</li>
+          <li><span class="marca adequada mini" aria-hidden="true">n</span>estilo adequado na cena n, quando a escolha foi outra</li>
+        </ul>
+      </figure>
+
+      <ol class="lista-escolhas" id="listaEscolhas" aria-label="Suas escolhas, cena a cena"></ol>
+
+      <h3>Mesma pessoa, tarefas diferentes</h3>
+      <p>Ao longo de um ano, nas tarefas do atendimento, Júlia passou por M1, M2, M3 e M4. Nas cenas 4 e 5 ela é a mesma profissional, a melhor da equipe: para reorganizar a escala do plantão, pedia E4 Delegar; diante do CRM que nunca tinha usado, pedia E2 Persuadir. Ela não ficou menos competente; a tarefa mudou. A maturidade é medida por tarefa, e não pela pessoa.</p>
+
+      <h3>Para refletir</h3>
+      <label class="reflexao-rotulo" for="reflexao">Lembre de uma situação em que você recebeu o estilo errado de liderança. O que teria funcionado?</label>
+      <textarea id="reflexao" rows="6"></textarea>
+      <p class="nota">A resposta fica só nesta tela; nada é enviado.</p>
+    </div>
+
+    <div class="acoes acoes-gerais">
+      <button type="button" class="botao" id="btnExplicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+      <button type="button" class="botao" id="btnRecomecar">Recomeçar</button>
+    </div>
+
+    <section class="explicacao" id="explicacao" hidden aria-labelledby="tituloExplicacao">
+      <h3 id="tituloExplicacao" tabindex="-1">O modelo em 5 linhas</h3>
+      <ol class="resumo" id="listaResumo"></ol>
+    </section>
+  </section>
+
+  <p class="sr" id="anuncio" aria-live="polite"></p>
+</main>
+
+<footer class="largura rodape">
+  <p>Caso fictício, criado para fins didáticos: a loja, a Júlia e as situações descritas não existem.</p>
+  <p>Modelo de referência: liderança situacional de Paul Hersey e Kenneth Blanchard, na versão original, com os estilos E1 a E4 e os níveis de maturidade M1 a M4 nos termos usados no Brasil.</p>
+</footer>
+
+<script>
+/* ===== INÍCIO DO BLOCO PURO: dados e lógica do caso (sem DOM) ===== */
+var INICIAL = 50;
+var MINIMO = 0;
+var MAXIMO = 100;
+var GANHO_ACERTO = 15;
+var PERDA_ERRO = 10;
+var LETRAS = ['A', 'B', 'C', 'D'];
+var CODIGOS = ['E1', 'E2', 'E3', 'E4'];
+
+/* tarefa e relacionamento: 1 = muito(a), 0 = pouco(a) — modelo original de Hersey e Blanchard */
+var ESTILOS = {
+  E1: { codigo: 'E1', nome: 'Determinar', tarefa: 1, relacionamento: 0,
+        perfil: 'muita tarefa, pouco relacionamento',
+        comportamento: 'dizer o quê, como e quando; supervisão próxima',
+        maturidade: 'M1', paraQuem: 'baixa capacidade e baixa disposição ou insegurança' },
+  E2: { codigo: 'E2', nome: 'Persuadir', tarefa: 1, relacionamento: 1,
+        perfil: 'muita tarefa, muito relacionamento',
+        comportamento: 'explicar o porquê, treinar, abrir para perguntas',
+        maturidade: 'M2', paraQuem: 'baixa capacidade, mas disposição e confiança' },
+  E3: { codigo: 'E3', nome: 'Compartilhar', tarefa: 0, relacionamento: 1,
+        perfil: 'pouca tarefa, muito relacionamento',
+        comportamento: 'ouvir, decidir junto, encorajar',
+        maturidade: 'M3', paraQuem: 'capaz, mas inseguro ou desmotivado' },
+  E4: { codigo: 'E4', nome: 'Delegar', tarefa: 0, relacionamento: 0,
+        perfil: 'pouca tarefa, pouco relacionamento',
+        comportamento: 'passar a responsabilidade e acompanhar de longe',
+        maturidade: 'M4', paraQuem: 'capaz e disposto' }
+};
+
+var CENAS = [
+  {
+    numero: 1,
+    rotulo: '1º dia',
+    situacao: 'É o primeiro dia da Júlia como analista de atendimento da loja. Ela nunca usou o sistema de chamados. Enquanto você mostra a fila, ela confessa que está nervosa e com medo de errar com algum cliente. Em uma hora, ela começa a atender.',
+    pergunta: 'O que você faz antes de ela começar?',
+    maturidade: 'M1',
+    certo: 'E1',
+    diagnostico: 'Nessa tarefa, Júlia está em M1: ainda não sabe usar o sistema (baixa capacidade) e está insegura.',
+    licao: '',
+    acoes: {
+      E1: { texto: 'Sente-se ao lado dela, mostre passo a passo como abrir, responder e encerrar um chamado, limite o dia a pedidos de troca simples e revise cada resposta antes do envio.' },
+      E2: { texto: 'Separe a manhã para explicar por que cada regra do atendimento existe, conte como o processo foi criado e abra espaço para ela perguntar tudo o que quiser antes de começar.',
+            consequencia: 'Júlia ouviu com atenção, mas saiu da conversa com mais perguntas do que respostas. Como ainda não sabia o que fazer em cada tela, a enxurrada de razões e exceções só aumentou o nervosismo: ela adiou o primeiro chamado e terminou o dia dizendo que talvez não leve jeito para a função.' },
+      E3: { texto: 'Diga que confia no potencial dela, pergunte como ela prefere começar e combine que ela mesma escolhe os primeiros chamados que se sente à vontade para atender.',
+            consequencia: 'Júlia gostou da conversa, mas não sabia operar o sistema. Escolheu chamados que pareciam fáceis, preencheu campos errados e encerrou dois atendimentos sem resolver o problema dos clientes.' },
+      E4: { texto: 'Passe a ela o acesso ao sistema e a fila do dia, diga que confia no trabalho dela e avise que você estará na sua sala se ela precisar de alguma coisa.',
+            consequencia: 'Sozinha, Júlia passou a manhã tentando entender o sistema. Respondeu clientes fora do padrão, deixou chamados vencerem o prazo e não teve coragem de ir até a sua sala pedir ajuda.' }
+    }
+  },
+  {
+    numero: 2,
+    rotulo: '1º mês',
+    situacao: 'Um mês depois, Júlia já sabe o básico do sistema e resolve bem as dúvidas simples. Está animada e pede para pegar mais casos. Na revisão da semana, porém, você nota que ela ainda erra os procedimentos de reembolso: pula a conferência do pedido e registra o estorno na categoria errada.',
+    pergunta: 'O que você faz?',
+    maturidade: 'M2',
+    certo: 'E2',
+    diagnostico: 'Nos reembolsos, Júlia está em M2: ainda não domina o procedimento (baixa capacidade), mas está disposta e confiante.',
+    licao: '',
+    acoes: {
+      E1: { texto: 'Entregue a ela o checklist de reembolso, avise que todo reembolso dela passa a depender da sua aprovação e que ela só vai receber casos novos quando zerar os erros.',
+            consequencia: 'Os erros de reembolso diminuíram, mas Júlia murchou. Parou de pedir casos novos e passou a fazer só o que estava no checklist: ela queria aprender e crescer, e recebeu apenas ordens e controle.' },
+      E2: { texto: 'Reveja com ela os reembolsos errados, explique por que cada etapa existe, treine dois casos reais lado a lado e libere mais casos, com um horário fixo para dúvidas.' },
+      E3: { texto: 'Elogie o entusiasmo dela, pergunte como ela acha que poderia melhorar nos reembolsos e deixe que ela proponha o próprio jeito de corrigir os erros.',
+            consequencia: 'Júlia saiu animada da conversa, mas não sabia exatamente o que estava fazendo de errado e, por isso, não tinha como propor a correção. Na semana seguinte, mais três reembolsos foram registrados na categoria errada.' },
+      E4: { texto: 'Atenda ao pedido: passe a ela os reembolsos mais complexos, deixe que organize o próprio trabalho e confira os números só no fechamento do mês.',
+            consequencia: 'Com mais casos e sem acompanhamento, os erros se multiplicaram. No fechamento do mês, o financeiro encontrou estornos duplicados e clientes que ainda esperavam o dinheiro de volta.' }
+    }
+  },
+  {
+    numero: 3,
+    rotulo: '6º mês',
+    situacao: 'No sexto mês, Júlia resolve qualquer chamado sem erro. Mas a empresa passou por uma reestruturação: a equipe ficou menor e a rotina mudou. Desde então, ela anda desanimada e, nas reuniões, hesita em dar opinião. Você precisa combinar com ela como fica o trabalho na nova rotina.',
+    pergunta: 'O que você faz?',
+    maturidade: 'M3',
+    certo: 'E3',
+    diagnostico: 'No atendimento, Júlia está em M3: é capaz, mas ficou desmotivada e insegura depois da reestruturação.',
+    licao: '',
+    acoes: {
+      E1: { texto: 'Envie a ela, por escrito, as novas metas e o roteiro de atendimento da nova rotina e passe a conferir, todos os dias, cada chamado que ela encerrar.',
+            consequencia: 'Júlia seguiu o roteiro à risca, mas entendeu a conferência diária como desconfiança. Ficou ainda mais calada nas reuniões e passou a fazer só o mínimo.' },
+      E2: { texto: 'Reúna-se com ela para explicar por que a empresa se reestruturou, faça um treinamento sobre o novo fluxo de chamados e abra espaço para perguntas sobre os procedimentos.',
+            consequencia: 'Ela ouviu com educação, mas o treinamento ensinou o que ela já fazia melhor do que ninguém. Saiu com a sensação de que ninguém tinha notado o trabalho dela e continuou calada.' },
+      E3: { texto: 'Chame Júlia para conversar, ouça como ela está vivendo a nova rotina, peça a opinião dela sobre a divisão dos chamados, decidam juntos e reconheça o que ela entrega.' },
+      E4: { texto: 'Como ela resolve qualquer chamado sem erro, deixe que trabalhe do jeito dela, acompanhe apenas os indicadores da fila e evite tocar no assunto da reestruturação, para não constrangê-la.',
+            consequencia: 'Os chamados continuaram corretos, mas o silêncio confirmou a impressão de Júlia de que a opinião dela já não importa. Ela se afastou da equipe e deixou de sugerir melhorias.' }
+    }
+  },
+  {
+    numero: 4,
+    rotulo: '1 ano',
+    situacao: 'Um ano depois de chegar, Júlia é a melhor da equipe: atende rápido, sem erros, e os clientes elogiam. Está motivada e traz a você uma proposta para reorganizar a escala do plantão, que hoje sobrecarrega sempre as mesmas pessoas.',
+    pergunta: 'Como você responde à proposta?',
+    maturidade: 'M4',
+    certo: 'E4',
+    diagnostico: 'Na reorganização do plantão, Júlia está em M4: conhece a operação como ninguém e está motivada, ou seja, é capaz e está disposta.',
+    licao: '',
+    acoes: {
+      E1: { texto: 'Agradeça a proposta, diga exatamente como a nova escala deve ser montada, com quais turnos e regras, e peça que ela siga o seu modelo e entregue até sexta.',
+            consequencia: 'Júlia entregou a escala no prazo, do jeito que você mandou. A proposta dela, que tinha boas ideias, ficou na gaveta, e ela entendeu o recado: ali não vale a pena propor nada.' },
+      E2: { texto: 'Explique a ela os critérios que você usaria para montar a escala e por quê, treine-a na planilha de turnos e revise a proposta com ela, ponto por ponto, antes de aprovar.',
+            consequencia: 'Júlia já conhecia os critérios e a planilha melhor do que ninguém. O treinamento e a revisão ponto por ponto soaram como falta de confiança, e o entusiasmo dela esfriou.' },
+      E3: { texto: 'Marque conversas semanais para discutir a proposta com ela, ouvir as preocupações dela e encorajá-la, e decidam juntos, passo a passo, cada mudança na escala.',
+            consequencia: 'Júlia não tinha preocupações: tinha um plano. As conversas semanais atrasaram a mudança em um mês, e ela sentiu que precisava pedir licença para cada detalhe.' },
+      E4: { texto: 'Passe a ela a responsabilidade pela nova escala, combine apenas o prazo e o resultado esperado e acompanhe de longe, à disposição caso ela precise.' }
+    }
+  },
+  {
+    numero: 5,
+    rotulo: 'CRM novo',
+    situacao: 'A empresa adota um CRM novo, e todo o atendimento vai migrar para ele. Júlia continua a melhor da equipe, mas nunca usou esse sistema. Ela está confiante e quer começar logo a migrar a carteira de clientes dela.',
+    pergunta: 'Como você conduz a Júlia nessa tarefa?',
+    maturidade: 'M2',
+    certo: 'E2',
+    diagnostico: 'No CRM, Júlia está em M2: nunca usou o sistema (baixa capacidade), mas está disposta e confiante. No atendimento, ela continua em M4.',
+    licao: 'A maturidade é medida por tarefa, e não pela pessoa: a mesma Júlia que pedia E4 Delegar na escala do plantão pede E2 Persuadir diante do CRM.',
+    acoes: {
+      E1: { texto: 'Entregue a ela o manual do CRM com o passo a passo de cada tela, fixe a ordem e o prazo de cada etapa da migração e confira pessoalmente cada registro que ela fizer.',
+            consequencia: 'Os registros saíram certos, mas Júlia, que tinha chegado animada, sentiu-se tratada como alguém no primeiro dia de empresa. Cumpriu o roteiro sem entusiasmo e parou de sugerir usos para o CRM.' },
+      E2: { texto: 'Explique por que a empresa trocou de sistema, treine com ela os primeiros registros no CRM, deixe-a praticar com você por perto e abra espaço para perguntas.' },
+      E3: { texto: 'Pergunte como ela prefere aprender o CRM, monte com ela um plano para a migração e diga que confia que ela vai encontrar o melhor caminho.',
+            consequencia: 'Júlia montou um plano animado, mas sem conhecer o CRM. Importou contatos duplicados e perdeu o histórico de alguns clientes: a confiança dela não substituía a habilidade que ainda não tinha.' },
+      E4: { texto: 'Como ela é a melhor da equipe, passe a ela a migração da carteira de clientes, sem acompanhamento, e peça apenas um resumo no fim do mês.',
+            consequencia: 'Você conduziu Júlia como no atendimento, em que ela é M4. No CRM, porém, ela é iniciante: a migração saiu com erros, e vários clientes ficaram sem histórico de atendimento.' }
+    }
+  }
+];
+
+var MOTIVOS = {
+  'menos-tarefa': 'o estilo escolhido tinha menos orientação para a tarefa do que Júlia precisava.',
+  'mais-tarefa': 'o estilo escolhido tinha mais orientação para a tarefa do que Júlia precisava.',
+  'mais-relacionamento': 'a orientação para a tarefa estava no nível certo, mas veio mais relacionamento do que Júlia precisava.',
+  'menos-relacionamento': 'a orientação para a tarefa estava no nível certo, mas faltou o apoio de relacionamento de que Júlia precisava.'
+};
+
+function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function nomeEstilo(cod) { return cod + ' ' + ESTILOS[cod].nome; }
+function comSinal(n) { return n > 0 ? '+' + n : (n < 0 ? '−' + Math.abs(n) : '0'); }
+function limitar(v) { return Math.max(MINIMO, Math.min(MAXIMO, v)); }
+
+/* As 5 linhas do botão "Explicar" */
+var RESUMO_MODELO = [{ rotulo: '', texto: 'Não existe um estilo melhor: o líder dosa a orientação para a tarefa e o apoio de relacionamento conforme a maturidade do liderado (capacidade e disposição) para aquela tarefa específica.' }]
+  .concat(CODIGOS.map(function (c) {
+    var e = ESTILOS[c];
+    return { rotulo: nomeEstilo(c), texto: ' (' + e.perfil + '): ' + e.comportamento + '. Serve para ' + e.maturidade + ': ' + e.paraQuem + '.' };
+  }));
+
+/* Compara o estilo escolhido com o necessário na cena. */
+function tipoDescompasso(necessario, escolhido) {
+  var n = ESTILOS[necessario], e = ESTILOS[escolhido];
+  if (necessario === escolhido) return 'adequado';
+  if (e.tarefa < n.tarefa) return 'menos-tarefa';
+  if (e.tarefa > n.tarefa) return 'mais-tarefa';
+  if (e.relacionamento > n.relacionamento) return 'mais-relacionamento';
+  return 'menos-relacionamento';
+}
+
+/* Regra do prompt: acerto soma +15 aos dois; menos tarefa que o necessário derruba o Desempenho em 10; qualquer outro descompasso derruba o Engajamento em 10. */
+function efeitoNominal(tipo) {
+  if (tipo === 'adequado') return { desempenho: GANHO_ACERTO, engajamento: GANHO_ACERTO };
+  if (tipo === 'menos-tarefa') return { desempenho: -PERDA_ERRO, engajamento: 0 };
+  return { desempenho: 0, engajamento: -PERDA_ERRO };
+}
+
+function embaralhar(lista, rng) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    if (j > i) j = i;
+    if (j < 0) j = 0;
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function mesmaOrdem(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/* Nova ordem das 4 ações, sempre diferente da última ordem mostrada para a mesma cena. */
+function ordemNova(anterior, rng) {
+  var r = rng || Math.random;
+  var o = embaralhar(CODIGOS, r);
+  var tentativas = 0;
+  while (mesmaOrdem(o, anterior) && tentativas < 20) { o = embaralhar(CODIGOS, r); tentativas++; }
+  if (mesmaOrdem(o, anterior)) o = o.slice(1).concat(o.slice(0, 1));
+  return o;
+}
+
+function estadoInicial(ordensAnteriores, rng) {
+  var ordens = [];
+  for (var i = 0; i < CENAS.length; i++) ordens.push(ordemNova(ordensAnteriores ? ordensAnteriores[i] : null, rng));
+  return { indice: 0, fase: 'escolha', desempenho: INICIAL, engajamento: INICIAL, historico: [], ordens: ordens, retorno: null };
+}
+
+function escolher(estado, codigo) {
+  if (estado.fase !== 'escolha' || !ESTILOS[codigo]) return estado;
+  var cena = CENAS[estado.indice];
+  var tipo = tipoDescompasso(cena.certo, codigo);
+  var nominal = efeitoNominal(tipo);
+  var d = limitar(estado.desempenho + nominal.desempenho);
+  var g = limitar(estado.engajamento + nominal.engajamento);
+  var aplicado = { desempenho: d - estado.desempenho, engajamento: g - estado.engajamento };
+  var registro = {
+    cena: estado.indice,
+    escolhido: codigo,
+    certo: cena.certo,
+    adequado: tipo === 'adequado',
+    tipo: tipo,
+    nominal: nominal,
+    aplicado: aplicado,
+    limitado: aplicado.desempenho !== nominal.desempenho || aplicado.engajamento !== nominal.engajamento,
+    depois: { desempenho: d, engajamento: g }
+  };
+  var ultimaCena = estado.indice + 1 >= CENAS.length;
+  var indice = estado.indice, fase = 'consequencia';
+  if (registro.adequado) {
+    if (ultimaCena) fase = 'fim'; else { indice = estado.indice + 1; fase = 'escolha'; }
+  }
+  return {
+    indice: indice, fase: fase, desempenho: d, engajamento: g,
+    historico: estado.historico.concat([registro]),
+    ordens: estado.ordens,
+    retorno: registro.adequado ? registro : null
+  };
+}
+
+function escolherPosicao(estado, posicao) {
+  if (estado.fase !== 'escolha') return estado;
+  var ordem = estado.ordens[estado.indice];
+  if (posicao < 0 || posicao >= ordem.length) return estado;
+  return escolher(estado, ordem[posicao]);
+}
+
+/* Sai da cena de consequência para a próxima cena (ou para o fim). */
+function seguir(estado) {
+  if (estado.fase !== 'consequencia') return estado;
+  var ultimaCena = estado.indice + 1 >= CENAS.length;
+  return {
+    indice: ultimaCena ? estado.indice : estado.indice + 1,
+    fase: ultimaCena ? 'fim' : 'escolha',
+    desempenho: estado.desempenho, engajamento: estado.engajamento,
+    historico: estado.historico, ordens: estado.ordens, retorno: null
+  };
+}
+
+/* O que aparece na tela antes da escolha: só letra e texto, nunca o estilo. */
+function opcoesParaExibir(estado) {
+  var cena = CENAS[estado.indice];
+  return estado.ordens[estado.indice].map(function (cod, pos) {
+    return { posicao: pos, letra: LETRAS[pos], texto: cena.acoes[cod].texto };
+  });
+}
+
+function tituloCena(indice) { return 'Cena ' + CENAS[indice].numero + ' de ' + CENAS.length + ' · ' + CENAS[indice].rotulo; }
+
+function textoEfeito(reg) {
+  var partes = [];
+  if (reg.nominal.desempenho) partes.push('Desempenho ' + comSinal(reg.nominal.desempenho));
+  if (reg.nominal.engajamento) partes.push('Engajamento ' + comSinal(reg.nominal.engajamento));
+  var limite = '';
+  if (reg.limitado) limite = (reg.nominal.desempenho + reg.nominal.engajamento > 0) ? ' (cada medidor para em ' + MAXIMO + ')' : ' (o medidor para em ' + MINIMO + ')';
+  return partes.join(' e ') + limite;
+}
+
+function textoRetorno(reg) {
+  var cena = CENAS[reg.cena];
+  var t = 'Cena ' + cena.numero + ': sua ação segue o estilo ' + nomeEstilo(reg.escolhido) + ' (' + ESTILOS[reg.escolhido].perfil + '). ' +
+    cena.diagnostico + ' ' + textoEfeito(reg) + '.';
+  if (cena.licao) t += ' ' + cena.licao;
+  return t;
+}
+
+function textoConsequencia(reg) {
+  var cena = CENAS[reg.cena], esc = ESTILOS[reg.escolhido], cer = ESTILOS[cena.certo];
+  return {
+    titulo: 'Cena ' + cena.numero + ' de ' + CENAS.length + ' · Consequência',
+    acao: '“' + cena.acoes[reg.escolhido].texto + '”',
+    narrativa: cena.acoes[reg.escolhido].consequencia,
+    estilo: 'Estilo da sua ação: ' + nomeEstilo(reg.escolhido) + ' (' + esc.perfil + ').',
+    efeito: textoEfeito(reg) + ': ' + MOTIVOS[reg.tipo],
+    adequadoTitulo: 'Estilo adequado: ' + nomeEstilo(cena.certo),
+    adequadoPerfil: maiuscula(cer.perfil) + ': ' + cer.comportamento + '.',
+    porque: cena.diagnostico,
+    como: '“' + cena.acoes[cena.certo].texto + '”',
+    licao: cena.licao,
+    botao: cena.numero < CENAS.length ? 'Seguir para a cena ' + (cena.numero + 1) : 'Ver o resultado'
+  };
+}
+
+/* Situação de cada ponto da trilha; o estilo só aparece em cenas já respondidas. */
+function estadoTrilha(estado) {
+  return CENAS.map(function (cena, i) {
+    var reg = null;
+    for (var k = 0; k < estado.historico.length; k++) if (estado.historico[k].cena === i) reg = estado.historico[k];
+    var atual = estado.fase !== 'fim' && estado.indice === i;
+    return {
+      numero: cena.numero,
+      rotulo: cena.rotulo,
+      atual: atual,
+      feita: !!reg,
+      adequado: reg ? reg.adequado : null,
+      codigo: reg ? reg.escolhido : ''
+    };
+  });
+}
+
+function pontuacao(historico) {
+  return historico.filter(function (r) { return r.adequado; }).length;
+}
+
+function notaLimite(estado) {
+  var houve = estado.historico.some(function (r) { return r.limitado; });
+  if (!houve) return '';
+  if (pontuacao(estado.historico) === CENAS.length) {
+    return 'Com ' + CENAS.length + ' acertos, a conta daria ' + INICIAL + ' + ' + CENAS.length + ' × ' + GANHO_ACERTO + ' = ' +
+      (INICIAL + CENAS.length * GANHO_ACERTO) + ', mas os medidores vão de ' + MINIMO + ' a ' + MAXIMO + ': os dois param em ' + MAXIMO + '.';
+  }
+  return 'Os medidores vão de ' + MINIMO + ' a ' + MAXIMO + ': o que passou desses limites não foi somado.';
+}
+
+/* Marcas da matriz 2×2 por quadrante: escolha do aluno (certa/errada) e, quando errou, o estilo adequado. */
+function marcasMatriz(historico) {
+  var m = { E1: [], E2: [], E3: [], E4: [] };
+  historico.forEach(function (r) {
+    var n = CENAS[r.cena].numero;
+    m[r.escolhido].push({ cena: n, tipo: r.adequado ? 'certa' : 'errada' });
+    if (!r.adequado) m[r.certo].push({ cena: n, tipo: 'adequada' });
+  });
+  CODIGOS.forEach(function (c) { m[c].sort(function (a, b) { return a.cena - b.cena; }); });
+  return m;
+}
+
+function descricaoMarca(marca) {
+  if (marca.tipo === 'certa') return 'Cena ' + marca.cena + ': sua escolha, adequada';
+  if (marca.tipo === 'errada') return 'Cena ' + marca.cena + ': sua escolha, inadequada';
+  return 'Cena ' + marca.cena + ': estilo adequado';
+}
+
+function itensFinais(historico) {
+  return historico.map(function (r) {
+    var cena = CENAS[r.cena];
+    return {
+      adequado: r.adequado,
+      quando: 'Cena ' + cena.numero + ' · ' + cena.rotulo + ' · Júlia em ' + cena.maturidade,
+      status: r.adequado ? 'Correto' : 'Ainda não',
+      escolha: 'Sua escolha: ' + nomeEstilo(r.escolhido) + (r.adequado ? '' : ' · adequado: ' + nomeEstilo(r.certo)),
+      efeito: textoEfeito(r)
+    };
+  });
+}
+/* ===== FIM DO BLOCO PURO ===== */
+
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var ui = {
+    trilha: $('trilha'),
+    valDes: $('valDesempenho'), valEng: $('valEngajamento'),
+    barDes: $('barraDesempenho'), barEng: $('barraEngajamento'),
+    fillDes: $('fillDesempenho'), fillEng: $('fillEngajamento'),
+    deltaDes: $('deltaDesempenho'), deltaEng: $('deltaEngajamento'),
+    retorno: $('retorno'), retornoTexto: $('retornoTexto'),
+    telaCena: $('telaCena'), tituloCena: $('tituloCena'), situacao: $('situacao'), pergunta: $('pergunta'), opcoes: $('opcoes'),
+    telaCons: $('telaConsequencia'), tituloCons: $('tituloConsequencia'),
+    consAcao: $('consAcao'), consTexto: $('consTexto'), consEstilo: $('consEstilo'), consEfeito: $('consEfeito'),
+    adeqTitulo: $('adeqTitulo'), adeqPerfil: $('adeqPerfil'), adeqPorque: $('adeqPorque'), adeqComo: $('adeqComo'), adeqLicao: $('adeqLicao'),
+    btnSeguir: $('btnSeguir'),
+    telaFim: $('telaFim'), tituloFim: $('tituloFim'), placar: $('placar'), finais: $('finais'), notaLimite: $('notaLimite'),
+    marcas: { E1: $('marcasE1'), E2: $('marcasE2'), E3: $('marcasE3'), E4: $('marcasE4') },
+    listaEscolhas: $('listaEscolhas'),
+    btnExplicar: $('btnExplicar'), explicacao: $('explicacao'), tituloExplicacao: $('tituloExplicacao'), listaResumo: $('listaResumo'),
+    btnRecomecar: $('btnRecomecar'),
+    anuncio: $('anuncio')
+  };
+
+  var ordensAnteriores = null;
+  var estado = null;
+
+  function novoJogo() {
+    estado = estadoInicial(ordensAnteriores, Math.random);
+    ordensAnteriores = estado.ordens;
+  }
+
+  function criar(tag, classe, texto) {
+    var n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  function anunciar(t) {
+    ui.anuncio.textContent = '';
+    ui.anuncio.textContent = t;
+  }
+
+  function focar(el) {
+    if (el && el.focus) el.focus();
+  }
+
+  function mostrarMedidor(valEl, barEl, fillEl, valor) {
+    valEl.textContent = String(valor);
+    fillEl.style.width = valor + '%';
+    barEl.setAttribute('aria-valuenow', String(valor));
+    barEl.setAttribute('aria-valuetext', valor + ' de 100');
+  }
+
+  function mostrarDeltas(reg) {
+    ui.deltaDes.textContent = reg && reg.nominal.desempenho ? ' ' + comSinal(reg.nominal.desempenho) : '';
+    ui.deltaEng.textContent = reg && reg.nominal.engajamento ? ' ' + comSinal(reg.nominal.engajamento) : '';
+  }
+
+  function renderTrilha() {
+    ui.trilha.textContent = '';
+    estadoTrilha(estado).forEach(function (p) {
+      var li = criar('li');
+      var classes = [];
+      if (p.feita) classes.push('feita', p.adequado ? 'certa' : 'errada');
+      if (p.atual) classes.push('atual');
+      if (!p.feita && !p.atual) classes.push('futura');
+      li.className = classes.join(' ');
+      if (p.atual) li.setAttribute('aria-current', 'step');
+      li.appendChild(criar('span', 'num', String(p.numero))).setAttribute('aria-hidden', 'true');
+      li.appendChild(criar('span', 'rot', p.rotulo));
+      var cod = li.appendChild(criar('span', 'cod', p.codigo));
+      cod.setAttribute('aria-hidden', 'true');
+      var desc = 'Cena ' + p.numero + ': ';
+      if (p.feita) desc += 'sua escolha ' + nomeEstilo(p.codigo) + ', ' + (p.adequado ? 'adequada' : 'inadequada');
+      else desc += p.atual ? 'cena atual' : 'a seguir';
+      li.appendChild(criar('span', 'sr', ' (' + desc + ')'));
+      ui.trilha.appendChild(li);
+    });
+  }
+
+  function renderCena() {
+    var cena = CENAS[estado.indice];
+    ui.tituloCena.textContent = tituloCena(estado.indice);
+    ui.situacao.textContent = cena.situacao;
+    ui.pergunta.textContent = cena.pergunta;
+    ui.opcoes.textContent = '';
+    opcoesParaExibir(estado).forEach(function (op) {
+      var b = criar('button', 'opcao');
+      b.type = 'button';
+      b.appendChild(criar('span', 'letra', op.letra)).setAttribute('aria-hidden', 'true');
+      b.appendChild(criar('span', 'texto', op.texto));
+      b.setAttribute('aria-label', 'Ação ' + op.letra + ': ' + op.texto);
+      b.addEventListener('click', function () { aoEscolher(op.posicao); });
+      ui.opcoes.appendChild(b);
+    });
+  }
+
+  function renderConsequencia() {
+    var reg = estado.historico[estado.historico.length - 1];
+    var t = textoConsequencia(reg);
+    ui.tituloCons.textContent = t.titulo;
+    ui.consAcao.textContent = t.acao;
+    ui.consTexto.textContent = t.narrativa;
+    ui.consEstilo.textContent = t.estilo;
+    ui.consEfeito.textContent = t.efeito;
+    ui.adeqTitulo.textContent = t.adequadoTitulo;
+    ui.adeqPerfil.textContent = t.adequadoPerfil;
+    ui.adeqPorque.textContent = t.porque;
+    ui.adeqComo.textContent = t.como;
+    ui.adeqLicao.textContent = t.licao;
+    ui.adeqLicao.hidden = !t.licao;
+    ui.btnSeguir.textContent = t.botao;
+  }
+
+  function renderFim() {
+    var acertos = pontuacao(estado.historico);
+    ui.placar.textContent = '';
+    ui.placar.appendChild(criar('strong', '', acertos + ' de ' + CENAS.length));
+    ui.placar.appendChild(document.createTextNode(' cenas com o estilo adequado'));
+    ui.finais.textContent = 'Júlia termina com Desempenho ' + estado.desempenho + ' e Engajamento ' + estado.engajamento + ', numa escala de ' + MINIMO + ' a ' + MAXIMO + '.';
+    var nota = notaLimite(estado);
+    ui.notaLimite.textContent = nota;
+    ui.notaLimite.hidden = !nota;
+
+    var marcas = marcasMatriz(estado.historico);
+    CODIGOS.forEach(function (c) {
+      var ul = ui.marcas[c];
+      ul.textContent = '';
+      marcas[c].forEach(function (m) {
+        var li = criar('li', 'marca ' + m.tipo);
+        li.appendChild(criar('span', '', String(m.cena))).setAttribute('aria-hidden', 'true');
+        li.appendChild(criar('span', 'sr', descricaoMarca(m)));
+        ul.appendChild(li);
+      });
+    });
+
+    ui.listaEscolhas.textContent = '';
+    itensFinais(estado.historico).forEach(function (it) {
+      var li = criar('li', it.adequado ? 'certa' : 'errada');
+      li.appendChild(criar('p', 'item-quando', it.quando));
+      li.appendChild(criar('p', 'item-status', it.status));
+      li.appendChild(criar('p', 'item-escolha', it.escolha));
+      li.appendChild(criar('p', 'item-efeito', it.efeito));
+      ui.listaEscolhas.appendChild(li);
+    });
+  }
+
+  function render() {
+    renderTrilha();
+    mostrarMedidor(ui.valDes, ui.barDes, ui.fillDes, estado.desempenho);
+    mostrarMedidor(ui.valEng, ui.barEng, ui.fillEng, estado.engajamento);
+    ui.retorno.hidden = !estado.retorno;
+    ui.retornoTexto.textContent = estado.retorno ? textoRetorno(estado.retorno) : '';
+    ui.telaCena.hidden = estado.fase !== 'escolha';
+    ui.telaCons.hidden = estado.fase !== 'consequencia';
+    ui.telaFim.hidden = estado.fase !== 'fim';
+    if (estado.fase === 'escolha') renderCena();
+    else if (estado.fase === 'consequencia') renderConsequencia();
+    else renderFim();
+    ui.btnRecomecar.className = 'botao' + (estado.fase === 'fim' ? ' primario' : '');
+  }
+
+  function aoEscolher(posicao) {
+    var antes = estado;
+    estado = escolherPosicao(estado, posicao);
+    if (estado === antes) return;
+    var reg = estado.historico[estado.historico.length - 1];
+    mostrarDeltas(reg);
+    render();
+    if (reg.adequado) {
+      anunciar('Correto. ' + textoEfeito(reg) + '. ' + (estado.fase === 'fim' ? 'Resultado final.' : tituloCena(estado.indice) + '.'));
+      focar(ui.retorno);
+    } else {
+      anunciar('Ainda não. ' + textoEfeito(reg) + '.');
+      focar(ui.tituloCons);
+    }
+  }
+
+  function aoSeguir() {
+    estado = seguir(estado);
+    mostrarDeltas(null);
+    render();
+    focar(estado.fase === 'fim' ? ui.tituloFim : ui.tituloCena);
+  }
+
+  function aoRecomecar() {
+    novoJogo();
+    mostrarDeltas(null);
+    render();
+    focar(ui.tituloCena);
+    anunciar('Caso reiniciado. ' + tituloCena(0) + '.');
+  }
+
+  function aoExplicar() {
+    var abrir = ui.explicacao.hidden;
+    ui.explicacao.hidden = !abrir;
+    ui.btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) focar(ui.tituloExplicacao);
+  }
+
+  RESUMO_MODELO.forEach(function (linha) {
+    var li = criar('li');
+    if (linha.rotulo) li.appendChild(criar('strong', '', linha.rotulo));
+    li.appendChild(document.createTextNode(linha.texto));
+    ui.listaResumo.appendChild(li);
+  });
+
+  ui.btnSeguir.addEventListener('click', aoSeguir);
+  ui.btnRecomecar.addEventListener('click', aoRecomecar);
+  ui.btnExplicar.addEventListener('click', aoExplicar);
+
+  novoJogo();
+  render();
+})();
+</script>
+</body>
+</html>

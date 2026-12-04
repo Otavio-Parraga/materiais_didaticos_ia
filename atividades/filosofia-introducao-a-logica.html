@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validade e forma lógica</title>
+<meta name="description" content="Quiz com oito argumentos: diga se cada um é válido e qual é a sua forma lógica, veja o esquema com letras e os contraexemplos das falácias formais.">
+<style>
+  /* Quadro-negro: lousa verde-ardósia em moldura de madeira, nos dois esquemas.
+     Muda só a parede em volta. Tudo desenhado com traço de giz, sem preenchimentos. */
+  :root {
+    color-scheme: dark;
+    --parede: #dcd8cd;
+    --parede-texto: #34403a;
+    --madeira: #7a5634;
+    --madeira-escura: #4f3620;
+    --quadro: #243a2f;
+    --quadro-2: #2d4639;
+    --giz: #eef0e6;
+    --giz-2: #bfcdc2;
+    --traco: #93aa9b;
+    --traco-suave: #4c6558;
+    --bg: var(--quadro);
+    --surface: transparent;
+    --ink: var(--giz);
+    --muted: var(--giz-2);
+    --line: var(--traco);
+    --line-soft: var(--traco-suave);
+    --accent: #eef0e6;
+    --accent-ink: #1b2c23;
+    --accent-soft: rgba(238, 240, 230, 0.10);
+    --foco: #f4dc6a;
+    --ok: #a6e3a1;
+    --nao: #f8b97c;
+    --p-fundo: rgba(244, 220, 106, 0.20);
+    --p-forte: #f4dc6a;
+    --q-fundo: rgba(249, 180, 207, 0.20);
+    --q-forte: #f9b4cf;
+    --r-fundo: rgba(159, 214, 245, 0.20);
+    --r-forte: #9fd6f5;
+    --poeira: rgba(0, 0, 0, 0.32);
+    --titulo: "Chalkboard SE", Chalkboard, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --texto: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --logica: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --parede: #121815;
+      --parede-texto: #b9c6bd;
+      --madeira: #5a3e25;
+      --madeira-escura: #3a2716;
+      --quadro: #1f3229;
+      --quadro-2: #283f33;
+      --traco-suave: #435b4f;
+      --poeira: rgba(0, 0, 0, 0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --parede: #121815;
+    --parede-texto: #b9c6bd;
+    --madeira: #5a3e25;
+    --madeira-escura: #3a2716;
+    --quadro: #1f3229;
+    --quadro-2: #283f33;
+    --traco-suave: #435b4f;
+    --poeira: rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--parede);
+    color: var(--ink);
+    font-family: var(--texto);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .voltar { max-width: 960px; margin: 0 auto; padding: 6px 16px 4px; font-size: 0.875rem; }
+  .voltar a {
+    display: inline-flex; align-items: center; min-height: 40px;
+    color: var(--parede-texto); text-decoration: none; font-weight: 500;
+  }
+  .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .voltar a:focus-visible { outline-color: var(--parede-texto); }
+
+  /* A lousa */
+  main {
+    position: relative;
+    max-width: 960px; margin: 0 auto; padding: 14px 16px 48px;
+    background: var(--quadro);
+    box-shadow: inset 0 0 70px var(--poeira);
+  }
+  @media (min-width: 760px) {
+    main {
+      margin: 4px auto 56px;
+      padding: 30px 36px 44px;
+      border: 14px solid var(--madeira);
+      border-bottom-width: 26px;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 2px var(--madeira-escura), inset 0 0 80px var(--poeira), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
+    }
+    /* calha com três pedaços de giz */
+    main::after {
+      content: ""; position: absolute; right: 64px; bottom: -18px;
+      width: 46px; height: 9px; border-radius: 3px; background: var(--giz);
+      box-shadow: -62px 1px 0 -1px var(--p-forte), -112px 1px 0 -2px var(--q-forte);
+      pointer-events: none;
+    }
+  }
+
+  h1 {
+    font-family: var(--titulo);
+    font-size: clamp(1.6rem, 4.6vw, 2.35rem); line-height: 1.2; font-weight: 700;
+    margin: 6px 0 4px; letter-spacing: 0.01em;
+    text-shadow: 0 0 2px rgba(238, 240, 230, 0.35);
+  }
+  .disciplina {
+    margin: 0 0 14px; padding-bottom: 12px; font-size: 0.9rem; color: var(--muted);
+    border-bottom: 2px solid var(--traco-suave);
+  }
+  .intro { margin: 0 0 18px; max-width: 70ch; }
+  h2 { font-family: var(--titulo); font-size: 1.35rem; line-height: 1.3; margin: 0 0 12px; font-weight: 700; text-shadow: 0 0 1px rgba(238, 240, 230, 0.3); }
+  h3 { font-family: var(--titulo); font-size: 1.05rem; line-height: 1.35; margin: 0 0 8px; font-weight: 700; }
+  h2[tabindex="-1"]:focus { outline: none; }
+  a { color: var(--accent); }
+  em { font-style: italic; }
+  strong { color: var(--giz); }
+
+  button {
+    font: inherit; font-size: 0.95rem;
+    min-height: 44px; padding: 0 16px;
+    border-radius: 6px 4px 7px 5px; border: 2px solid var(--line);
+    background: transparent; color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--giz); background: var(--accent-soft); }
+  button.primario { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  button.primario:hover { filter: brightness(0.94); background: var(--accent); }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .so-leitor {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* Barra de progresso e ações */
+  .barra {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    padding: 8px 0; margin: 0 0 22px;
+    border-bottom: 2px dashed var(--line-soft);
+  }
+  .progresso-rot { margin: 0; font-family: var(--titulo); font-weight: 700; white-space: nowrap; }
+  .pontos { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; flex: 1 1 140px; min-width: 120px; max-width: 260px; }
+  .pontos li { flex: 1 1 0; height: 5px; border-radius: 3px 1px 3px 2px; background: var(--line-soft); }
+  .pontos li.feito { background: var(--giz-2); opacity: 0.7; }
+  .pontos li.atual { background: var(--p-forte); opacity: 1; height: 7px; }
+  .barra-acoes { display: flex; gap: 8px; margin-left: auto; }
+
+  /* Painel Explicar */
+  .explicar {
+    background: transparent; border: 2px dashed var(--line); border-radius: 8px 5px 9px 6px;
+    padding: 16px 18px; margin: 0 0 24px;
+  }
+  .explicar p { margin: 0 0 10px; max-width: 72ch; }
+  .tabela-rolagem { overflow-x: auto; margin: 6px 0 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  caption { text-align: left; font-family: var(--titulo); font-weight: 700; padding: 0 0 6px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 0.82rem; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--line); text-transform: uppercase; letter-spacing: 0.06em; }
+  tr.inicio-falacias td { border-top: 2px dashed var(--line); }
+  td.classe { white-space: nowrap; }
+
+  /* Quiz */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  @media (min-width: 880px) {
+    .quiz { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  }
+  .argumento { container-type: inline-size; container-name: argumento; min-width: 0; }
+  .premissas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cartao {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; align-items: start;
+    background: transparent; border: 2px solid var(--line-soft); border-radius: 9px 6px 10px 7px;
+    padding: 12px 14px;
+  }
+  .cartao.conc { border-color: var(--giz-2); }
+  .num {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--titulo); font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 1px;
+  }
+  .cartao.conc .num { border-color: transparent; }
+  .frase { font-size: 1.08rem; min-width: 0; overflow-wrap: anywhere; }
+  .esq { display: none; grid-column: 2; min-width: 0; font-family: var(--logica); font-size: 0.92rem; }
+  .revelado .esq {
+    display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+  }
+  @container argumento (min-width: 430px) {
+    .revelado .cartao { grid-template-columns: 28px minmax(0, 1fr) minmax(112px, 36%); }
+    .revelado .esq {
+      grid-column: 3; margin-top: 0; padding: 0 0 0 12px;
+      border-top: 0; border-left: 1px dashed var(--line); align-self: stretch;
+    }
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 0 10px; font-family: var(--titulo); font-weight: 700; font-style: normal;
+  }
+  .logo::after { content: ""; flex: 1 1 auto; border-top: 3px solid var(--giz); opacity: 0.8; border-radius: 2px; }
+  .vf {
+    display: inline-block; margin-left: 6px; font-size: 0.74rem; line-height: 1.5;
+    padding: 0 8px; border: 1.5px solid var(--line); border-radius: 999px;
+    color: var(--muted); white-space: nowrap; vertical-align: 1px; font-style: normal;
+  }
+
+  /* Letras e trechos em giz colorido */
+  .revelado .trecho {
+    border-radius: 2px; padding: 0 2px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .revelado .t-P { background: var(--p-fundo); box-shadow: inset 0 -2px 0 var(--p-forte); }
+  .revelado .t-Q { background: var(--q-fundo); box-shadow: inset 0 -2px 0 var(--q-forte); }
+  .revelado .t-R { background: var(--r-fundo); box-shadow: inset 0 -2px 0 var(--r-forte); }
+  .etq { display: none; }
+  .revelado .etq {
+    display: inline; font-family: var(--logica); font-size: 0.72em; font-weight: 700; vertical-align: super;
+    line-height: 0; margin-left: 2px;
+  }
+  .etq-P { color: var(--p-forte); }
+  .etq-Q { color: var(--q-forte); }
+  .etq-R { color: var(--r-forte); }
+  .letra {
+    display: inline-block; min-width: 1.6em; padding: 0 0.2em; text-align: center;
+    font-family: var(--logica); font-weight: 700; border-radius: 3px; line-height: 1.4;
+  }
+  .l-P { color: var(--p-forte); background: var(--p-fundo); box-shadow: inset 0 -2px 0 var(--p-forte); }
+  .l-Q { color: var(--q-forte); background: var(--q-fundo); box-shadow: inset 0 -2px 0 var(--q-forte); }
+  .l-R { color: var(--r-forte); background: var(--r-fundo); box-shadow: inset 0 -2px 0 var(--r-forte); }
+  .chave { display: none; list-style: none; margin: 14px 0 0; padding: 0; font-size: 0.93rem; }
+  .revelado .chave { display: block; }
+  .chave li { margin: 4px 0; }
+
+  /* Perguntas e opções */
+  .perguntas { min-width: 0; }
+  .passo { margin: 0 0 20px; }
+  .opcoes { display: grid; gap: 8px; }
+  .opcoes.duas { grid-template-columns: 1fr 1fr; }
+  .opcoes.formas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opcoes.lista { grid-template-columns: 1fr; }
+  .opcao {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+    text-align: left; padding: 8px 12px; min-height: 48px; line-height: 1.3;
+  }
+  .opcoes.duas .opcao { align-items: center; text-align: center; font-weight: 700; font-family: var(--titulo); font-size: 1.02rem; }
+  .opcao .marca { font-size: 0.78rem; color: var(--muted); font-weight: 400; font-family: var(--texto); }
+  .opcao .marca:empty { display: none; }
+  .opcao[aria-disabled="true"] { cursor: default; }
+  .opcao[aria-disabled="true"]:hover { border-color: var(--line); background: transparent; }
+  .opcao.respondida:not(.escolhida):not(.certa) { opacity: 0.55; }
+  .opcao.escolhida, .opcao.escolhida:hover { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .opcao.certa { border-left: 5px solid var(--ok); }
+  .opcao.certa:hover { border-left-color: var(--ok); }
+  .opcao.certa .marca { color: var(--ok); }
+
+  .feedback { margin-top: 12px; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); }
+  .feedback.ok { border-left-color: var(--ok); }
+  .feedback.nao { border-left-color: var(--nao); }
+  .feedback p { margin: 6px 0; }
+  .rotulo { font-weight: 700; }
+  .ok .rotulo { color: var(--ok); }
+  .nao .rotulo { color: var(--nao); }
+  .feedback .sub {
+    margin: 14px 0 4px; font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  .esquema-linha { font-family: var(--logica); font-size: 0.92rem; }
+  .esquema-linha .sub-inline { color: var(--muted); font-family: var(--texto); font-size: 1rem; }
+  .mini {
+    border: 1.5px dashed var(--line); border-radius: 7px 5px 8px 6px; background: transparent;
+    padding: 8px 12px; margin: 4px 0 8px;
+  }
+  .mini ol { margin: 0; padding-left: 1.4em; }
+  .mini li { margin: 2px 0; }
+  .mini-conc { margin: 6px 0 0 !important; padding-top: 6px; border-top: 2px solid var(--giz-2); }
+  .mini-logo { font-style: normal; font-weight: 700; font-family: var(--titulo); }
+
+  .navegacao { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  /* Resultado */
+  .placar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; max-width: 560px; }
+  .nota { border: 2px solid var(--line); border-radius: 9px 6px 10px 7px; background: transparent; padding: 12px 14px; }
+  .nota-rot { display: block; font-size: 0.88rem; color: var(--muted); }
+  .nota-num { display: block; font-family: var(--titulo); font-size: 1.8rem; font-weight: 700; line-height: 1.3; }
+  .revisao { list-style: none; padding: 0; margin: 0 0 28px; border-top: 2px solid var(--line-soft); max-width: 760px; }
+  .revisao li { padding: 10px 0; border-bottom: 1px dashed var(--line-soft); }
+  .revisao p { margin: 0; }
+  .rev-tit { font-weight: 700; }
+  .rev-linha { font-size: 0.93rem; color: var(--muted); }
+  .desafio { max-width: 760px; margin: 0 0 24px; }
+  .desafio .pergunta { font-size: 1.08rem; margin: 0 0 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Validade e forma lógica</h1>
+    <p class="disciplina">Introdução à Lógica · Filosofia (bacharelado)</p>
+    <p class="intro">Oito argumentos, um por tela. Em cada um, diga se ele é válido e qual é a sua forma lógica. Um argumento é válido quando é impossível que as premissas sejam verdadeiras e a conclusão falsa.</p>
+  </header>
+
+  <div class="barra">
+    <p class="progresso-rot" id="rotuloProgresso">Argumento 1 de 8</p>
+    <ol class="pontos" id="pontos" aria-hidden="true"></ol>
+    <div class="barra-acoes">
+      <button type="button" id="btnExplicar" aria-expanded="false" aria-controls="painelExplicar">Explicar</button>
+      <button type="button" id="btnReiniciar">Reiniciar</button>
+    </div>
+  </div>
+
+  <section class="explicar" id="painelExplicar" aria-labelledby="tituloExplicar" hidden>
+    <h2 id="tituloExplicar" tabindex="-1">Validade e forma</h2>
+    <p>Um argumento é <strong>válido</strong> quando é impossível que as premissas sejam verdadeiras e a conclusão falsa. Por isso a validade depende da forma do argumento, e não da verdade das frases: as letras P, Q e R podem ser trocadas por quaisquer frases sem mudar a validade.</p>
+    <p>Um argumento é <strong>sólido</strong> quando é válido e todas as suas premissas são verdadeiras. Um argumento sólido nunca tem conclusão falsa.</p>
+    <p>Para mostrar que uma forma é inválida, basta um <strong>contraexemplo</strong>: um argumento com a mesma forma, premissas verdadeiras e conclusão falsa.</p>
+    <div class="tabela-rolagem">
+      <table>
+        <caption>As 6 formas: 4 válidas e 2 falácias formais</caption>
+        <thead><tr><th scope="col">Forma</th><th scope="col">Esquema</th><th scope="col">Classificação</th></tr></thead>
+        <tbody id="tabelaFormas"></tbody>
+      </table>
+    </div>
+    <button type="button" id="btnFecharExplicar">Fechar</button>
+  </section>
+
+  <section class="quiz" id="telaQuiz" aria-labelledby="tituloItem">
+    <div class="argumento">
+      <h2 id="tituloItem" tabindex="-1">Argumento 1</h2>
+      <ol class="premissas" id="listaPremissas"></ol>
+      <div class="logo">Logo,</div>
+      <div class="cartao conc" id="cartaoConclusao"></div>
+      <ul class="chave" id="chave" aria-label="Letras do esquema"></ul>
+    </div>
+    <div class="perguntas">
+      <section class="passo">
+        <h3>1. O argumento é válido?</h3>
+        <div class="opcoes duas" id="opcoesValidade"></div>
+        <div id="fbValidade" aria-live="polite"></div>
+      </section>
+      <section class="passo" id="passoForma" hidden>
+        <h3>2. Qual é a forma lógica?</h3>
+        <div class="opcoes formas" id="opcoesForma"></div>
+        <div id="fbForma" aria-live="polite"></div>
+      </section>
+      <div class="navegacao">
+        <button type="button" class="primario" id="btnProximo" hidden>Próximo argumento</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="telaFim" aria-labelledby="tituloFim" hidden>
+    <h2 id="tituloFim" tabindex="-1">Placar final</h2>
+    <div class="placar">
+      <div class="nota"><span class="nota-rot">Válido/inválido</span><span class="nota-num" id="placarValidade">0 de 8</span></div>
+      <div class="nota"><span class="nota-rot">Forma</span><span class="nota-num" id="placarForma">0 de 8</span></div>
+    </div>
+    <ol class="revisao" id="revisao"></ol>
+    <section class="desafio" aria-labelledby="tituloDesafio">
+      <h3 id="tituloDesafio">Pergunta-desafio</h3>
+      <p class="pergunta" id="desafioPergunta"></p>
+      <div class="opcoes lista" id="desafioOpcoes"></div>
+      <div id="fbDesafio" aria-live="polite"></div>
+    </section>
+    <button type="button" class="primario" id="btnReiniciarFim">Reiniciar</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ================= INÍCIO DA LÓGICA PURA (sem DOM) ================= */
+
+function imp(a, b) { return !a || b; }
+/* Trecho de frase que corresponde a uma letra do esquema. */
+function V(t, v) { return { t: t, v: v }; }
+/* Letra do esquema. */
+function L(v) { return { v: v }; }
+
+/* As 6 formas, na ordem pedida. Cada uma tem o esquema (para mostrar)
+   e as fórmulas (para conferir a validade por tabela de verdade). */
+const FORMAS = [
+  {
+    id: 'mp', nome: 'modus ponens', latim: true, valida: true, letras: ['P', 'Q'],
+    esquema: {
+      premissas: [['Se ', L('P'), ', então ', L('Q'), '.'], [L('P'), '.']],
+      conclusao: [L('Q'), '.']
+    },
+    premissas: [function (v) { return imp(v.P, v.Q); }, function (v) { return v.P; }],
+    conclusao: function (v) { return v.Q; },
+    descricao: 'a 2ª premissa afirma o antecedente (P) e a conclusão afirma o consequente (Q).'
+  },
+  {
+    id: 'mt', nome: 'modus tollens', latim: true, valida: true, letras: ['P', 'Q'],
+    esquema: {
+      premissas: [['Se ', L('P'), ', então ', L('Q'), '.'], ['Não ', L('Q'), '.']],
+      conclusao: ['não ', L('P'), '.']
+    },
+    premissas: [function (v) { return imp(v.P, v.Q); }, function (v) { return !v.Q; }],
+    conclusao: function (v) { return !v.P; },
+    descricao: 'a 2ª premissa nega o consequente (Q) e a conclusão nega o antecedente (P).'
+  },
+  {
+    id: 'sd', nome: 'silogismo disjuntivo', latim: false, valida: true, letras: ['P', 'Q'],
+    esquema: {
+      premissas: [[L('P'), ' ou ', L('Q'), '.'], ['Não ', L('P'), '.']],
+      conclusao: [L('Q'), '.']
+    },
+    premissas: [function (v) { return v.P || v.Q; }, function (v) { return !v.P; }],
+    conclusao: function (v) { return v.Q; },
+    descricao: 'a 1ª premissa dá duas alternativas, a 2ª elimina uma delas (P) e a conclusão afirma a outra (Q).'
+  },
+  {
+    id: 'sh', nome: 'silogismo hipotético', latim: false, valida: true, letras: ['P', 'Q', 'R'],
+    esquema: {
+      premissas: [['Se ', L('P'), ', então ', L('Q'), '.'], ['Se ', L('Q'), ', então ', L('R'), '.']],
+      conclusao: ['se ', L('P'), ', então ', L('R'), '.']
+    },
+    premissas: [function (v) { return imp(v.P, v.Q); }, function (v) { return imp(v.Q, v.R); }],
+    conclusao: function (v) { return imp(v.P, v.R); },
+    descricao: 'duas condicionais encadeadas pelo termo do meio (Q) produzem uma nova condicional, de P para R.'
+  },
+  {
+    id: 'ac', nome: 'afirmação do consequente', latim: false, valida: false, letras: ['P', 'Q'],
+    esquema: {
+      premissas: [['Se ', L('P'), ', então ', L('Q'), '.'], [L('Q'), '.']],
+      conclusao: [L('P'), '.']
+    },
+    premissas: [function (v) { return imp(v.P, v.Q); }, function (v) { return v.Q; }],
+    conclusao: function (v) { return v.P; },
+    descricao: 'a 2ª premissa afirma o consequente (Q) e a conclusão afirma o antecedente (P). Parece modus ponens, mas percorre a condicional no sentido contrário.'
+  },
+  {
+    id: 'na', nome: 'negação do antecedente', latim: false, valida: false, letras: ['P', 'Q'],
+    esquema: {
+      premissas: [['Se ', L('P'), ', então ', L('Q'), '.'], ['Não ', L('P'), '.']],
+      conclusao: ['não ', L('Q'), '.']
+    },
+    premissas: [function (v) { return imp(v.P, v.Q); }, function (v) { return !v.P; }],
+    conclusao: function (v) { return !v.Q; },
+    descricao: 'a 2ª premissa nega o antecedente (P) e a conclusão nega o consequente (Q). Parece modus tollens, mas percorre a condicional no sentido contrário.'
+  }
+];
+
+const NOTA_NAO_SOLIDO = 'Mesmo assim, o argumento é válido, porque a validade depende da forma e não da verdade das frases. Ou seja, é válido, mas não sólido: um argumento sólido é válido e tem todas as premissas verdadeiras.';
+
+/* Os 8 argumentos do quiz (texto, resposta e forma exatamente como no roteiro).
+   "mundo" = valor de verdade real das frases P, Q quando ele é conhecido. */
+const ITENS = [
+  {
+    n: 1, titulo: 'A chuva e a rua',
+    premissas: [
+      ['Se ', V('está chovendo', 'P'), ', ', V('a rua está molhada', 'Q'), '.'],
+      [V('Está chovendo', 'P'), '.']
+    ],
+    conclusao: [V('a rua está molhada', 'Q'), '.'],
+    valido: true, forma: 'mp',
+    chave: { P: 'está chovendo', Q: 'a rua está molhada' },
+    explicacao: 'Se for verdade que, quando chove, a rua fica molhada, e se estiver mesmo chovendo, a rua não tem como estar seca. Não há situação com as duas premissas verdadeiras e a conclusão falsa.'
+  },
+  {
+    n: 2, titulo: 'A rua molhada',
+    premissas: [
+      ['Se ', V('está chovendo', 'P'), ', ', V('a rua está molhada', 'Q'), '.'],
+      [V('A rua está molhada', 'Q'), '.']
+    ],
+    conclusao: [V('está chovendo', 'P'), '.'],
+    valido: false, forma: 'ac',
+    chave: { P: 'está chovendo', Q: 'a rua está molhada' },
+    explicacao: 'A rua pode estar molhada por outro motivo: as premissas não garantem que esteja chovendo.',
+    contraexemplo: {
+      situacao: 'Um caminhão-pipa molhou a rua sem chover.',
+      comentario: 'Nessa situação, as duas premissas são verdadeiras (a 1ª continua valendo e a rua, de fato, está molhada), mas a conclusão é falsa: não está chovendo.',
+      mundoSituacao: { P: false, Q: true },
+      mesmaForma: {
+        premissas: [
+          ['Se ', V('6 é múltiplo de 4', 'P'), ', então ', V('6 é par', 'Q'), '.'],
+          [V('6 é par', 'Q'), '.']
+        ],
+        conclusao: [V('6 é múltiplo de 4', 'P'), '.'],
+        mundo: { P: false, Q: true }
+      }
+    }
+  },
+  {
+    n: 3, titulo: 'Sócrates',
+    premissas: [
+      ['Se ', V('Sócrates é homem', 'P'), ', então ', V('Sócrates é mortal', 'Q'), '.'],
+      [V('Sócrates', 'Q'), ' não ', V('é mortal', 'Q'), '.']
+    ],
+    conclusao: [V('Sócrates', 'P'), ' não ', V('é homem', 'P'), '.'],
+    valido: true, forma: 'mt',
+    chave: { P: 'Sócrates é homem', Q: 'Sócrates é mortal' },
+    mundo: { P: true, Q: true },
+    explicacao: 'Se ser homem implica ser mortal e Sócrates não fosse mortal, ele não poderia ser homem. Com as duas premissas verdadeiras, a conclusão teria de ser verdadeira.',
+    nota: 'A 2ª premissa é falsa (Sócrates era mortal) e a conclusão também é falsa (Sócrates era homem). ' + NOTA_NAO_SOLIDO
+  },
+  {
+    n: 4, titulo: 'O aluno que não estudou',
+    premissas: [
+      ['Se ', V('o aluno estudou', 'P'), ', ', V('foi aprovado', 'Q'), '.'],
+      [V('O aluno', 'P'), ' não ', V('estudou', 'P'), '.']
+    ],
+    conclusao: ['não ', V('foi aprovado', 'Q'), '.'],
+    valido: false, forma: 'na',
+    chave: { P: 'o aluno estudou', Q: 'o aluno foi aprovado' },
+    explicacao: 'A 1ª premissa só diz o que acontece se o aluno estudar. Ela não diz que estudar é o único caminho para a aprovação.',
+    contraexemplo: {
+      situacao: 'Ele já dominava o conteúdo e foi aprovado sem estudar.',
+      comentario: 'Nessa situação, as duas premissas são verdadeiras (a 1ª continua valendo e o aluno, de fato, não estudou), mas a conclusão é falsa: ele foi aprovado.',
+      mundoSituacao: { P: false, Q: true },
+      mesmaForma: {
+        premissas: [
+          ['Se ', V('6 é múltiplo de 4', 'P'), ', então ', V('6 é par', 'Q'), '.'],
+          [V('6', 'P'), ' não ', V('é múltiplo de 4', 'P'), '.']
+        ],
+        conclusao: [V('6', 'Q'), ' não ', V('é par', 'Q'), '.'],
+        mundo: { P: false, Q: true }
+      }
+    }
+  },
+  {
+    n: 5, titulo: 'O livro',
+    premissas: [
+      [V('O livro está na mesa', 'P'), ' ou ', V('na estante', 'Q'), '.'],
+      ['Não ', V('está na mesa', 'P'), '.']
+    ],
+    conclusao: [V('está na estante', 'Q'), '.'],
+    valido: true, forma: 'sd',
+    chave: { P: 'o livro está na mesa', Q: 'o livro está na estante' },
+    explicacao: 'Se o livro está em um dos dois lugares e não está na mesa, só resta a estante. Não há situação com as duas premissas verdadeiras e a conclusão falsa.'
+  },
+  {
+    n: 6, titulo: 'Porto Alegre na Bahia',
+    premissas: [
+      ['Se ', V('Porto Alegre fica na Bahia', 'P'), ', então ', V('fica no Nordeste', 'Q'), '.'],
+      [V('Porto Alegre fica na Bahia', 'P'), '.']
+    ],
+    conclusao: [V('Porto Alegre fica no Nordeste', 'Q'), '.'],
+    valido: true, forma: 'mp',
+    chave: { P: 'Porto Alegre fica na Bahia', Q: 'Porto Alegre fica no Nordeste' },
+    mundo: { P: false, Q: false },
+    explicacao: 'Se as duas premissas fossem verdadeiras, Porto Alegre teria de ficar no Nordeste: a forma não deixa a conclusão falhar.',
+    nota: 'A 2ª premissa é falsa (Porto Alegre fica no Rio Grande do Sul, não na Bahia) e a conclusão também é falsa. ' + NOTA_NAO_SOLIDO,
+    notaForma: 'É a mesma forma do argumento 1, agora com uma premissa falsa.'
+  },
+  {
+    n: 7, titulo: 'Porto Alegre, RS, Brasil',
+    premissas: [
+      ['Se ', V('moro em Porto Alegre', 'P'), ', ', V('moro no Rio Grande do Sul', 'Q'), '.'],
+      ['Se ', V('moro no Rio Grande do Sul', 'Q'), ', ', V('moro no Brasil', 'R'), '.']
+    ],
+    conclusao: ['se ', V('moro em Porto Alegre', 'P'), ', ', V('moro no Brasil', 'R'), '.'],
+    valido: true, forma: 'sh',
+    chave: { P: 'moro em Porto Alegre', Q: 'moro no Rio Grande do Sul', R: 'moro no Brasil' },
+    explicacao: 'As duas condicionais se encadeiam: de Porto Alegre se chega ao Rio Grande do Sul, e do Rio Grande do Sul ao Brasil. Se as duas forem verdadeiras, a conclusão não pode ser falsa.'
+  },
+  {
+    n: 8, titulo: 'A capital do RS',
+    premissas: [
+      ['Se ', V('Porto Alegre é a capital do RS', 'P'), ', então ', V('Porto Alegre fica no Brasil', 'Q'), '.'],
+      [V('Porto Alegre fica no Brasil', 'Q'), '.']
+    ],
+    conclusao: [V('Porto Alegre é a capital do RS', 'P'), '.'],
+    valido: false, forma: 'ac',
+    chave: { P: 'Porto Alegre é a capital do RS', Q: 'Porto Alegre fica no Brasil' },
+    mundo: { P: true, Q: true },
+    explicacao: 'Ficar no Brasil não garante ser a capital do RS: muitas cidades ficam no Brasil sem ser a capital do RS. A conclusão é verdadeira por causa de como o mundo é, e não porque decorre das premissas.',
+    nota: 'Aqui as premissas e a conclusão são todas verdadeiras e, mesmo assim, o argumento é inválido: a forma permite premissas verdadeiras com conclusão falsa, como mostra o contraexemplo.',
+    notaForma: 'É a mesma forma do argumento 2.',
+    contraexemplo: {
+      mesmaForma: {
+        premissas: [
+          ['Se ', V('Rex é um gato', 'P'), ', ', V('Rex é um mamífero', 'Q'), '.'],
+          [V('Rex', 'Q'), ' (um cachorro) ', V('é um mamífero', 'Q'), '.']
+        ],
+        conclusao: [V('Rex é um gato', 'P'), '.'],
+        mundo: { P: false, Q: true }
+      }
+    }
+  }
+];
+
+const DESAFIO = {
+  pergunta: 'Um argumento válido pode ter conclusão falsa?',
+  opcoes: [
+    {
+      id: 'a', correta: false,
+      texto: 'Não. Se o argumento é válido, a conclusão é sempre verdadeira.',
+      porque: 'A validade, sozinha, não garante que a conclusão seja verdadeira.'
+    },
+    {
+      id: 'b', correta: true,
+      texto: 'Sim, desde que ao menos uma premissa seja falsa.',
+      porque: ''
+    },
+    {
+      id: 'c', correta: false,
+      texto: 'Sim, mesmo que todas as premissas sejam verdadeiras.',
+      porque: 'Com todas as premissas verdadeiras, a conclusão de um argumento válido não pode ser falsa: é exatamente isso que a definição de validade proíbe.'
+    }
+  ],
+  explicacao: 'Resposta: sim, desde que ao menos uma premissa seja falsa. É o que acontece no argumento 6: ele é válido (modus ponens) e a conclusão “Porto Alegre fica no Nordeste” é falsa; isso só é possível porque uma das premissas, “Porto Alegre fica na Bahia”, também é falsa. O argumento 3 é outro exemplo. O que a validade proíbe é só a combinação de premissas todas verdadeiras com conclusão falsa; por isso um argumento sólido nunca tem conclusão falsa.'
+};
+
+function formaPorId(id) {
+  for (let i = 0; i < FORMAS.length; i++) if (FORMAS[i].id === id) return FORMAS[i];
+  return null;
+}
+function ehTexto(s) { return typeof s === 'string'; }
+function textoDoSeg(s) { return ehTexto(s) ? s : (s.t !== undefined ? s.t : s.v); }
+function textoSegs(segs) { return segs.map(textoDoSeg).join(''); }
+function capitalizar(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function textoArgumento(premissas, conclusao) {
+  return premissas.map(textoSegs).join(' ') + ' Logo, ' + textoSegs(conclusao);
+}
+function textoItem(item) { return textoArgumento(item.premissas, item.conclusao); }
+function esquemaTexto(forma) { return textoArgumento(forma.esquema.premissas, forma.esquema.conclusao); }
+function esquemaSegsLinha(forma) {
+  let out = [];
+  forma.esquema.premissas.forEach(function (p, i) { if (i > 0) out.push(' '); out = out.concat(p); });
+  out.push(' Logo, ');
+  return out.concat(forma.esquema.conclusao);
+}
+/* Letras de uma linha, na ordem (trechos seguidos da mesma letra contam uma vez). */
+function letrasDaLinha(segs) {
+  const out = [];
+  segs.forEach(function (s) {
+    if (!ehTexto(s) && (out.length === 0 || out[out.length - 1] !== s.v)) out.push(s.v);
+  });
+  return out;
+}
+/* A etiqueta com a letra vai depois do último pedaço de cada trecho. */
+function etiquetaDepois(segs, i) {
+  const s = segs[i];
+  if (ehTexto(s) || s.t === undefined) return false;
+  for (let j = i + 1; j < segs.length; j++) {
+    if (!ehTexto(segs[j])) return segs[j].v !== s.v;
+  }
+  return true;
+}
+
+/* Tabela de verdade */
+function valoracoes(letras) {
+  const out = [];
+  const n = letras.length;
+  for (let m = 0; m < (1 << n); m++) {
+    const v = {};
+    for (let i = 0; i < n; i++) v[letras[i]] = !((m >> (n - 1 - i)) & 1);
+    out.push(v);
+  }
+  return out;
+}
+function valoresLinhas(forma, v) {
+  return {
+    premissas: forma.premissas.map(function (f) { return f(v); }),
+    conclusao: forma.conclusao(v)
+  };
+}
+function contraexemplosForma(forma) {
+  return valoracoes(forma.letras).filter(function (v) {
+    const r = valoresLinhas(forma, v);
+    return r.premissas.every(Boolean) && !r.conclusao;
+  });
+}
+function formaEhValida(forma) { return contraexemplosForma(forma).length === 0; }
+function descreverValoracao(v, letras) {
+  return letras.map(function (l) { return l + (v[l] ? ' verdadeira' : ' falsa'); }).join(' e ');
+}
+function verdadesItem(item) {
+  if (!item.mundo) return null;
+  return valoresLinhas(formaPorId(item.forma), item.mundo);
+}
+function solido(item) {
+  const vr = verdadesItem(item);
+  if (!vr) return null;
+  return item.valido && vr.premissas.every(Boolean);
+}
+
+/* Feedback: devolve blocos de conteúdo; a interface só os desenha. */
+function leadErroValidade(item) {
+  const vr = verdadesItem(item);
+  if (item.valido) {
+    if (vr && !vr.premissas.every(Boolean)) return 'Ter uma premissa falsa não torna um argumento inválido.';
+    return 'Para ser inválido, teria de existir uma situação com premissas verdadeiras e conclusão falsa.';
+  }
+  if (vr && vr.premissas.every(Boolean) && vr.conclusao) {
+    return 'A verdade das frases não decide a validade.';
+  }
+  return 'Para ser válido, nenhuma situação poderia ter premissas verdadeiras e conclusão falsa, e o contraexemplo abaixo mostra uma.';
+}
+function blocoMini(forma, arg) {
+  const vr = valoresLinhas(forma, arg.mundo);
+  return {
+    tipo: 'mini',
+    premissas: arg.premissas.map(function (segs, i) { return { segs: segs, valor: vr.premissas[i] }; }),
+    conclusao: { segs: arg.conclusao, valor: vr.conclusao }
+  };
+}
+function feedbackValidade(item, respostaValido) {
+  const correto = respostaValido === item.valido;
+  const forma = formaPorId(item.forma);
+  const blocos = [];
+  blocos.push({ tipo: 'p', texto: (correto ? '' : leadErroValidade(item) + ' ') + item.explicacao });
+  if (item.nota) blocos.push({ tipo: 'p', texto: item.nota });
+  const ce = item.contraexemplo;
+  if (ce) {
+    if (ce.situacao) {
+      blocos.push({ tipo: 'sub', texto: 'Contraexemplo' });
+      blocos.push({ tipo: 'p', texto: ce.situacao });
+      blocos.push({ tipo: 'p', texto: ce.comentario });
+      blocos.push({ tipo: 'sub', texto: 'Mesma forma, outro assunto' });
+    } else {
+      blocos.push({ tipo: 'sub', texto: 'Contraexemplo de mesma forma' });
+    }
+    blocos.push(blocoMini(forma, ce.mesmaForma));
+  }
+  return {
+    correto: correto,
+    rotulo: correto ? 'Correto.' : 'Ainda não.',
+    veredito: item.valido ? 'O argumento é válido.' : 'O argumento é inválido.',
+    blocos: blocos
+  };
+}
+function feedbackForma(item, formaId) {
+  const certa = formaPorId(item.forma);
+  const escolhida = formaPorId(formaId);
+  const correto = formaId === item.forma;
+  const blocos = [];
+  blocos.push({ tipo: 'esquema', rotulo: 'Esquema deste argumento', segs: esquemaSegsLinha(certa) });
+  blocos.push({ tipo: 'p', texto: capitalizar(certa.nome) + ': ' + certa.descricao });
+  if (!correto && escolhida) {
+    blocos.push({ tipo: 'p', texto: 'Você escolheu ' + escolhida.nome + ', cujo esquema é outro: ' + esquemaTexto(escolhida) });
+  }
+  if (item.notaForma) blocos.push({ tipo: 'p', texto: item.notaForma });
+  if (!certa.valida) {
+    const linha = contraexemplosForma(certa)[0];
+    blocos.push({
+      tipo: 'p',
+      texto: 'Em letras: com ' + descreverValoracao(linha, certa.letras) + ', as duas premissas ficam verdadeiras e a conclusão fica falsa. Por isso esta forma é uma falácia formal.'
+    });
+  }
+  return {
+    correto: correto,
+    rotulo: correto ? 'Correto.' : 'Ainda não.',
+    veredito: 'A forma é ' + certa.nome + '.',
+    blocos: blocos
+  };
+}
+function feedbackDesafio(opcaoId) {
+  let op = null;
+  DESAFIO.opcoes.forEach(function (o) { if (o.id === opcaoId) op = o; });
+  const correto = !!(op && op.correta);
+  const blocos = [];
+  if (op && op.porque) blocos.push({ tipo: 'p', texto: op.porque });
+  blocos.push({ tipo: 'p', texto: DESAFIO.explicacao });
+  return { correto: correto, rotulo: correto ? 'Correto.' : 'Ainda não.', veredito: '', blocos: blocos };
+}
+function textoDosBlocos(fb) {
+  const partes = [fb.rotulo, fb.veredito];
+  fb.blocos.forEach(function (b) {
+    if (b.tipo === 'p' || b.tipo === 'sub') partes.push(b.texto);
+    else if (b.tipo === 'esquema') partes.push((b.rotulo ? b.rotulo + ': ' : '') + textoSegs(b.segs));
+    else if (b.tipo === 'mini') {
+      partes.push(b.premissas.map(function (p) { return textoSegs(p.segs); }).join(' ') + ' Logo, ' + textoSegs(b.conclusao.segs));
+    }
+  });
+  return partes.filter(function (s) { return s; }).join(' ');
+}
+
+/* Tabela do botão Explicar: 4 formas válidas e depois 2 falácias formais. */
+function linhasTabelaFormas() {
+  const validas = FORMAS.filter(function (f) { return f.valida; });
+  const falacias = FORMAS.filter(function (f) { return !f.valida; });
+  return validas.concat(falacias).map(function (f) {
+    return {
+      id: f.id, nome: capitalizar(f.nome), latim: f.latim,
+      esquema: esquemaSegsLinha(f), valida: f.valida,
+      classificacao: f.valida ? 'válida' : 'falácia formal'
+    };
+  });
+}
+
+/* Estado e placar */
+function novoEstado() {
+  return {
+    atual: 0, tela: 'quiz', desafio: null,
+    respostas: ITENS.map(function () { return { valido: null, forma: null }; })
+  };
+}
+function itemCompleto(r) { return r.valido !== null && r.forma !== null; }
+function placar(respostas) {
+  let a = 0, b = 0;
+  respostas.forEach(function (r, i) {
+    if (r.valido !== null && r.valido === ITENS[i].valido) a++;
+    if (r.forma !== null && r.forma === ITENS[i].forma) b++;
+  });
+  return { validade: a, forma: b, total: ITENS.length };
+}
+function textoPlacar(n, total) { return n + ' de ' + total; }
+function nomeValidade(b) { return b ? 'válido' : 'inválido'; }
+function resumoRevisao(item, r) {
+  const forma = formaPorId(item.forma);
+  const escolhida = r.forma !== null ? formaPorId(r.forma) : null;
+  return {
+    titulo: 'Argumento ' + item.n + ' · ' + item.titulo,
+    gabarito: 'Gabarito: ' + nomeValidade(item.valido) + ', ' + forma.nome + '.',
+    voce: 'Você: ' +
+      (r.valido === null ? 'sem resposta' : nomeValidade(r.valido) + (r.valido === item.valido ? ' (acertou)' : ' (errou)')) +
+      ', ' +
+      (escolhida === null ? 'sem resposta' : escolhida.nome + (r.forma === item.forma ? ' (acertou)' : ' (errou)')) + '.'
+  };
+}
+
+/* ================= FIM DA LÓGICA PURA ================= */
+
+/* ================= INTERFACE (DOM) ================= */
+(function iniciarInterface() {
+  if (typeof document === 'undefined') return;
+  const doc = document;
+  function byId(id) { return doc.getElementById(id); }
+  function el(tag, cls, texto) {
+    const e = doc.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto !== undefined && texto !== null) e.textContent = texto;
+    return e;
+  }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  const ui = {
+    rotuloProgresso: byId('rotuloProgresso'),
+    pontos: byId('pontos'),
+    btnExplicar: byId('btnExplicar'),
+    btnReiniciar: byId('btnReiniciar'),
+    painelExplicar: byId('painelExplicar'),
+    tituloExplicar: byId('tituloExplicar'),
+    tabelaFormas: byId('tabelaFormas'),
+    btnFecharExplicar: byId('btnFecharExplicar'),
+    telaQuiz: byId('telaQuiz'),
+    tituloItem: byId('tituloItem'),
+    listaPremissas: byId('listaPremissas'),
+    cartaoConclusao: byId('cartaoConclusao'),
+    chave: byId('chave'),
+    opcoesValidade: byId('opcoesValidade'),
+    fbValidade: byId('fbValidade'),
+    passoForma: byId('passoForma'),
+    opcoesForma: byId('opcoesForma'),
+    fbForma: byId('fbForma'),
+    btnProximo: byId('btnProximo'),
+    telaFim: byId('telaFim'),
+    tituloFim: byId('tituloFim'),
+    placarValidade: byId('placarValidade'),
+    placarForma: byId('placarForma'),
+    revisao: byId('revisao'),
+    desafioPergunta: byId('desafioPergunta'),
+    desafioOpcoes: byId('desafioOpcoes'),
+    fbDesafio: byId('fbDesafio'),
+    btnReiniciarFim: byId('btnReiniciarFim')
+  };
+
+  let estado = novoEstado();
+
+  /* --- desenho de frases, letras e blocos --- */
+  function letra(v) { return el('span', 'letra l-' + v, v); }
+  function renderSegs(alvo, segs, capitalizarPrimeiro) {
+    segs.forEach(function (s, i) {
+      let texto = textoDoSeg(s);
+      if (capitalizarPrimeiro && i === 0) texto = capitalizar(texto);
+      if (ehTexto(s)) { alvo.appendChild(doc.createTextNode(texto)); return; }
+      if (s.t === undefined) { alvo.appendChild(letra(s.v)); return; }
+      alvo.appendChild(el('span', 'trecho t-' + s.v, texto));
+      if (etiquetaDepois(segs, i)) {
+        const e = el('span', 'etq etq-' + s.v, s.v);
+        e.setAttribute('aria-hidden', 'true');
+        alvo.appendChild(e);
+      }
+    });
+  }
+  function tagVF(valor) { return el('span', 'vf', valor ? 'verdadeira' : 'falsa'); }
+  function preencherCartao(alvo, numero, segs, esqSegs, valor, ehConclusao) {
+    const num = el('span', 'num', numero);
+    num.setAttribute('aria-hidden', 'true');
+    alvo.appendChild(num);
+    const frase = el('div', 'frase');
+    renderSegs(frase, segs, ehConclusao);
+    if (valor !== null && valor !== undefined) frase.appendChild(tagVF(valor));
+    alvo.appendChild(frase);
+    const esq = el('div', 'esq');
+    esq.appendChild(el('span', 'so-leitor', 'Esquema: '));
+    renderSegs(esq, esqSegs, ehConclusao);
+    alvo.appendChild(esq);
+  }
+  function renderBloco(b) {
+    if (b.tipo === 'sub') return el('p', 'sub', b.texto);
+    if (b.tipo === 'esquema') {
+      const p = el('p', 'esquema-linha');
+      if (b.rotulo) p.appendChild(el('span', 'sub-inline', b.rotulo + ': '));
+      renderSegs(p, b.segs, false);
+      return p;
+    }
+    if (b.tipo === 'mini') {
+      const caixa = el('div', 'mini');
+      const ol = el('ol');
+      b.premissas.forEach(function (pr) {
+        const li = el('li');
+        renderSegs(li, pr.segs, false);
+        li.appendChild(tagVF(pr.valor));
+        ol.appendChild(li);
+      });
+      caixa.appendChild(ol);
+      const c = el('p', 'mini-conc');
+      c.appendChild(el('span', 'mini-logo', 'Logo, '));
+      renderSegs(c, b.conclusao.segs, false);
+      c.appendChild(tagVF(b.conclusao.valor));
+      caixa.appendChild(c);
+      return caixa;
+    }
+    return el('p', null, b.texto);
+  }
+  function caixaFeedback(fb) {
+    const caixa = el('div', 'feedback ' + (fb.correto ? 'ok' : 'nao'));
+    const topo = el('p');
+    topo.appendChild(el('strong', 'rotulo', fb.rotulo));
+    if (fb.veredito) topo.appendChild(doc.createTextNode(' ' + fb.veredito));
+    caixa.appendChild(topo);
+    fb.blocos.forEach(function (b) { caixa.appendChild(renderBloco(b)); });
+    return caixa;
+  }
+  /* Só redesenha uma região de feedback quando a resposta muda,
+     para o leitor de tela não repetir o anúncio. */
+  function atualizarFeedback(regiao, chave, construir) {
+    if (regiao.getAttribute('data-chave') === chave) return;
+    regiao.setAttribute('data-chave', chave);
+    limpar(regiao);
+    if (construir) regiao.appendChild(construir());
+  }
+
+  /* --- botões de opção --- */
+  function nomeForma(f) {
+    if (f.latim) return el('em', null, capitalizar(f.nome));
+    return doc.createTextNode(capitalizar(f.nome));
+  }
+  function criarOpcao(container, rotulo, atributo, valor, aoEscolher) {
+    const b = el('button', 'opcao');
+    b.setAttribute('type', 'button');
+    b.setAttribute(atributo, valor);
+    const nome = el('span', 'opcao-nome');
+    if (typeof rotulo === 'string') nome.textContent = rotulo; else nome.appendChild(rotulo);
+    const marca = el('span', 'marca');
+    b.appendChild(nome);
+    b.appendChild(marca);
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      aoEscolher(valor);
+    });
+    container.appendChild(b);
+    return { botao: b, marca: marca, valor: valor };
+  }
+  function marcarOpcao(op, respondida, escolhida, certa) {
+    const b = op.botao;
+    b.setAttribute('aria-disabled', respondida ? 'true' : 'false');
+    b.setAttribute('aria-pressed', escolhida ? 'true' : 'false');
+    b.classList.toggle('respondida', respondida);
+    b.classList.toggle('escolhida', escolhida);
+    b.classList.toggle('certa', respondida && certa);
+    let marca = '';
+    if (respondida) {
+      if (certa) marca = escolhida ? 'sua resposta, certa' : 'resposta certa';
+      else if (escolhida) marca = 'sua resposta';
+    }
+    op.marca.textContent = marca;
+  }
+
+  const opsValidade = [
+    criarOpcao(ui.opcoesValidade, 'Válido', 'data-valor', 'valido', function () { responderValidade(true); }),
+    criarOpcao(ui.opcoesValidade, 'Inválido', 'data-valor', 'invalido', function () { responderValidade(false); })
+  ];
+  const opsForma = FORMAS.map(function (f) {
+    return criarOpcao(ui.opcoesForma, nomeForma(f), 'data-forma', f.id, responderForma);
+  });
+  ui.desafioPergunta.textContent = DESAFIO.pergunta;
+  const opsDesafio = DESAFIO.opcoes.map(function (o) {
+    return criarOpcao(ui.desafioOpcoes, o.texto, 'data-opcao', o.id, responderDesafio);
+  });
+
+  /* --- pontos de progresso --- */
+  const pontos = ITENS.map(function () {
+    const li = el('li');
+    ui.pontos.appendChild(li);
+    return li;
+  });
+
+  /* --- tabela do Explicar --- */
+  linhasTabelaFormas().forEach(function (linha, i, todas) {
+    const tr = el('tr');
+    if (!linha.valida && i > 0 && todas[i - 1].valida) tr.className = 'inicio-falacias';
+    const tdNome = el('td');
+    if (linha.latim) tdNome.appendChild(el('em', null, linha.nome)); else tdNome.textContent = linha.nome;
+    const tdEsq = el('td');
+    renderSegs(tdEsq, linha.esquema, false);
+    const tdClasse = el('td', 'classe', linha.classificacao);
+    tr.appendChild(tdNome);
+    tr.appendChild(tdEsq);
+    tr.appendChild(tdClasse);
+    ui.tabelaFormas.appendChild(tr);
+  });
+
+  /* --- ações --- */
+  function responderValidade(valor) {
+    const r = estado.respostas[estado.atual];
+    if (estado.tela !== 'quiz' || r.valido !== null) return;
+    r.valido = valor;
+    render();
+  }
+  function responderForma(id) {
+    const r = estado.respostas[estado.atual];
+    if (estado.tela !== 'quiz' || r.valido === null || r.forma !== null) return;
+    r.forma = id;
+    render();
+  }
+  function responderDesafio(id) {
+    if (estado.tela !== 'fim' || estado.desafio !== null) return;
+    estado.desafio = id;
+    render();
+  }
+  function focar(n) {
+    try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); }
+    if (n.scrollIntoView) {
+      try { n.scrollIntoView({ block: 'start' }); } catch (e) { n.scrollIntoView(); }
+    }
+  }
+  function proximo() {
+    if (!itemCompleto(estado.respostas[estado.atual])) return;
+    if (estado.atual < ITENS.length - 1) {
+      estado.atual++;
+      render();
+      focar(ui.tituloItem);
+    } else {
+      estado.tela = 'fim';
+      render();
+      focar(ui.tituloFim);
+    }
+  }
+  function reiniciar() {
+    estado = novoEstado();
+    render();
+    focar(ui.tituloItem);
+  }
+  function abrirExplicar(abrir) {
+    ui.painelExplicar.hidden = !abrir;
+    ui.btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) ui.tituloExplicar.focus(); else ui.btnExplicar.focus();
+  }
+
+  ui.btnProximo.addEventListener('click', proximo);
+  ui.btnReiniciar.addEventListener('click', reiniciar);
+  ui.btnReiniciarFim.addEventListener('click', reiniciar);
+  ui.btnExplicar.addEventListener('click', function () { abrirExplicar(ui.painelExplicar.hidden); });
+  ui.btnFecharExplicar.addEventListener('click', function () { abrirExplicar(false); });
+  doc.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !ui.painelExplicar.hidden) abrirExplicar(false);
+  });
+
+  /* --- desenho --- */
+  function renderProgresso() {
+    const fim = estado.tela === 'fim';
+    ui.rotuloProgresso.textContent = fim ? ITENS.length + ' de ' + ITENS.length + ' respondidos' : 'Argumento ' + (estado.atual + 1) + ' de ' + ITENS.length;
+    pontos.forEach(function (li, i) {
+      const feito = itemCompleto(estado.respostas[i]);
+      li.className = (!fim && i === estado.atual) ? 'atual' : (feito ? 'feito' : '');
+    });
+  }
+  function renderQuiz() {
+    const item = ITENS[estado.atual];
+    const r = estado.respostas[estado.atual];
+    const forma = formaPorId(item.forma);
+    ui.telaQuiz.classList.toggle('revelado', r.forma !== null);
+    ui.tituloItem.textContent = 'Argumento ' + item.n;
+
+    const vr = r.valido !== null ? verdadesItem(item) : null;
+    limpar(ui.listaPremissas);
+    item.premissas.forEach(function (segs, i) {
+      const li = el('li', 'cartao');
+      preencherCartao(li, String(i + 1), segs, forma.esquema.premissas[i], vr ? vr.premissas[i] : null, false);
+      ui.listaPremissas.appendChild(li);
+    });
+    limpar(ui.cartaoConclusao);
+    preencherCartao(ui.cartaoConclusao, '', item.conclusao, forma.esquema.conclusao, vr ? vr.conclusao : null, true);
+
+    limpar(ui.chave);
+    if (r.forma !== null) {
+      forma.letras.forEach(function (l) {
+        const li = el('li');
+        li.appendChild(letra(l));
+        li.appendChild(doc.createTextNode(' = ' + item.chave[l]));
+        ui.chave.appendChild(li);
+      });
+    }
+
+    opsValidade.forEach(function (op) {
+      const val = op.valor === 'valido';
+      marcarOpcao(op, r.valido !== null, r.valido === val, item.valido === val);
+    });
+    atualizarFeedback(ui.fbValidade, estado.atual + ':' + r.valido,
+      r.valido === null ? null : function () { return caixaFeedback(feedbackValidade(item, r.valido)); });
+
+    ui.passoForma.hidden = r.valido === null;
+    opsForma.forEach(function (op) {
+      marcarOpcao(op, r.forma !== null, r.forma === op.valor, item.forma === op.valor);
+    });
+    atualizarFeedback(ui.fbForma, estado.atual + ':' + r.forma,
+      r.forma === null ? null : function () { return caixaFeedback(feedbackForma(item, r.forma)); });
+
+    ui.btnProximo.hidden = !itemCompleto(r);
+    ui.btnProximo.textContent = estado.atual === ITENS.length - 1 ? 'Ver placar final' : 'Próximo argumento';
+  }
+  function renderFim() {
+    const pl = placar(estado.respostas);
+    ui.placarValidade.textContent = textoPlacar(pl.validade, pl.total);
+    ui.placarForma.textContent = textoPlacar(pl.forma, pl.total);
+    limpar(ui.revisao);
+    ITENS.forEach(function (item, i) {
+      const res = resumoRevisao(item, estado.respostas[i]);
+      const li = el('li');
+      li.appendChild(el('p', 'rev-tit', res.titulo));
+      li.appendChild(el('p', 'rev-linha', res.gabarito));
+      li.appendChild(el('p', 'rev-linha', res.voce));
+      ui.revisao.appendChild(li);
+    });
+    opsDesafio.forEach(function (op) {
+      let certa = false;
+      DESAFIO.opcoes.forEach(function (o) { if (o.id === op.valor) certa = o.correta; });
+      marcarOpcao(op, estado.desafio !== null, estado.desafio === op.valor, certa);
+    });
+    atualizarFeedback(ui.fbDesafio, 'd:' + estado.desafio,
+      estado.desafio === null ? null : function () { return caixaFeedback(feedbackDesafio(estado.desafio)); });
+  }
+  function render() {
+    const fim = estado.tela === 'fim';
+    ui.telaQuiz.hidden = fim;
+    ui.telaFim.hidden = !fim;
+    renderProgresso();
+    if (fim) renderFim(); else renderQuiz();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

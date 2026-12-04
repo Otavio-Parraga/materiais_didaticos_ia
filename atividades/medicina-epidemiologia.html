@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes diagnósticos e prevalência</title>
+<meta name="description" content="Simulação de sensibilidade, especificidade, VPP, VPN e razões de verossimilhança em 1000 pessoas.">
+<style>
+  /* Identidade: figura de periódico científico. Página branca, texto serifado,
+     tabelas com filetes só no topo e na base, azul-marinho e um ocre discreto. */
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f4f7;
+    --ink: #14171c;
+    --ink-2: #3b414b;
+    --muted: #5b626d;
+    --line: #d9dce2;
+    --line-strong: #7d8490;
+    --rule: #14171c;
+    --accent: #1c355e;
+    --accent-soft: #e8edf5;
+    --on-accent: #ffffff;
+    --focus: #1c355e;
+    --track: #5b626d;
+    --ocre: #855610;
+    --ok: #1d6436;
+    --no: #8a4806;
+    /* categorias da grade: matiz = situação (doente: marinho; sadio: ocre);
+       intensidade = resultado (positivo: forte; negativo: claro) */
+    --vp: #1c355e;
+    --fn: #6c8cc2;
+    --fp: #c0801f;
+    --vn: #e2dccf;
+    --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style", Cambria, Georgia, "Noto Serif", "Times New Roman", serif;
+    --sans: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121519;
+      --surface: #121519;
+      --surface-2: #1c2027;
+      --ink: #ebe8e2;
+      --ink-2: #c5c8ce;
+      --muted: #9ba1ab;
+      --line: #2d323b;
+      --line-strong: #6f7783;
+      --rule: #ebe8e2;
+      --accent: #aac2ec;
+      --accent-soft: #1d2840;
+      --on-accent: #0f1b33;
+      --focus: #c4d4f3;
+      --track: #9ba1ab;
+      --ocre: #dcae5c;
+      --ok: #7fcb98;
+      --no: #e6a862;
+      --vp: #aac2ec;
+      --fn: #5374ab;
+      --fp: #d9a145;
+      --vn: #3a3f48;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.58 var(--serif);
+    overflow-wrap: break-word;
+  }
+  .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .voltar { padding-top: 8px; font: 0.82rem/1.4 var(--sans); letter-spacing: 0.02em; }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); text-decoration: none; }
+  .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  header { padding-top: 10px; padding-bottom: 14px; }
+  header::before { content: ""; display: block; border-top: 4px solid var(--accent); margin-bottom: 18px; }
+  h1 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.35rem); line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.005em; font-weight: 700; }
+  .disciplina { margin: 0; color: var(--ocre); font: 600 0.76rem/1.4 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+  .intro { margin: 16px 0 0; color: var(--ink-2); max-width: 66ch; font-size: 1.06rem; padding-top: 12px; border-top: 1px solid var(--line); }
+
+  h2 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 12px; font-weight: 700; }
+  h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 700; }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  main { padding-top: 4px; padding-bottom: 28px; }
+  section { margin-top: 18px; }
+  .painel { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 14px 0 6px; }
+
+  /* rótulos de figura e tabela, à moda de periódico (decorativos) */
+  .grade-topo::before, #titulo-tabela::before, #titulo-metricas::before {
+    display: block; margin-bottom: 2px;
+    font: 700 0.72rem/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ocre);
+  }
+  .grade-topo::before { content: "Figura 1"; content: "Figura 1" / ""; flex-basis: 100%; margin-bottom: -4px; }
+  #titulo-metricas::before { content: "Quadro 1"; content: "Quadro 1" / ""; }
+  #titulo-tabela::before { content: "Tabela 1"; content: "Tabela 1" / ""; }
+
+  /* ---------- simulação: layout ---------- */
+  .sim { display: grid; gap: 8px 36px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "controles" "grade" "metricas"; margin-top: 0; }
+  .p-controles { grid-area: controles; }
+  .p-grade { grid-area: grade; }
+  .p-metricas { grid-area: metricas; }
+  @media (min-width: 860px) {
+    .sim { grid-template-columns: 310px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "controles grade" "metricas grade"; align-items: start; }
+  }
+
+  /* ---------- botões ---------- */
+  .botao {
+    font: inherit; font-size: 0.95rem; line-height: 1.3;
+    min-height: 44px; padding: 9px 14px;
+    border-radius: 2px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover { background: var(--surface-2); }
+  .botao-principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .botao-principal:hover { background: var(--accent); filter: brightness(1.12); }
+  .botao[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft); font-weight: 700; }
+
+  .cenarios { display: grid; gap: 6px; margin-bottom: 14px; }
+  .cenarios .botao { text-align: left; width: 100%; font-style: italic; }
+  .cenarios .botao[aria-pressed="true"] { font-style: normal; }
+
+  /* ---------- controles deslizantes ---------- */
+  .controle { margin-top: 14px; }
+  .controle-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .controle-topo label { font-weight: 700; }
+  .controle-topo output { font-variant-numeric: tabular-nums lining-nums; font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+  .controle-linha { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: start; }
+  .passo {
+    width: 40px; height: 40px; padding: 0; border-radius: 2px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer;
+  }
+  .passo:hover { background: var(--surface-2); }
+  .passo:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 0; background: var(--track); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+  input[type="range"]::-moz-range-track { height: 2px; border-radius: 0; background: var(--track); }
+  input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+  input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .marcas { position: relative; height: 18px; margin-top: -4px; font: 0.7rem/1.4 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .marcas span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .extremos { display: flex; justify-content: space-between; margin-top: -4px; font: 0.7rem/1.4 var(--sans); color: var(--muted); }
+
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .acoes .botao { flex: 1 1 120px; }
+
+  /* ---------- grade de pessoas (Figura 1) ---------- */
+  .grade-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
+  .grade-topo h2 { margin: 0; }
+  .ordem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-2); font-style: italic; }
+  .ordem .botao { min-height: 40px; padding: 6px 10px; font-size: 0.85rem; font-style: normal; }
+  #grade { display: block; width: 100%; height: auto; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #grade use { transition: fill 0.25s ease, opacity 0.2s ease; }
+  .c-vp { fill: var(--vp); }
+  .c-fp { fill: var(--fp); }
+  .c-fn { fill: var(--fn); }
+  .c-vn { fill: var(--vn); }
+  #grade.foco-vp use:not(.c-vp), #grade.foco-fp use:not(.c-fp), #grade.foco-fn use:not(.c-fn), #grade.foco-vn use:not(.c-vn) { opacity: 0.16; }
+
+  .legenda { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  @media (min-width: 640px) { .legenda { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .legenda .botao { width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; padding: 6px 10px; font-size: 0.85rem; }
+  .legenda .botao[aria-pressed="true"] { border-color: var(--accent); }
+  .legenda li { display: flex; }
+  .legenda li > .botao { flex: 1 1 auto; }
+  .legenda .mini { width: 14px; height: 18px; grid-row: span 2; }
+  .legenda .nome { line-height: 1.25; }
+  .legenda .qtd { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; font-size: 1rem; }
+  .dica, .nota { font-size: 0.84rem; color: var(--muted); margin: 8px 0 0; font-style: italic; }
+
+  .frases { margin-top: 12px; padding-top: 0; font-size: 0.96rem; }
+  .frases p { margin: 0 0 6px; }
+  .frases strong { font-variant-numeric: tabular-nums; }
+  .frases .comp { color: var(--ink-2); font-size: 0.92rem; }
+
+  /* ---------- métricas (Quadro 1) ---------- */
+  .metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 0; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); }
+  .metrica { margin: 0; padding: 10px 0 10px; border-radius: 0; background: transparent; }
+  .metrica:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .metrica dt { font-size: 0.8rem; color: var(--ink-2); line-height: 1.3; }
+  .metrica dt abbr { text-decoration: none; font-weight: 700; color: var(--accent); font: 700 0.78rem/1.3 var(--sans); letter-spacing: 0.06em; }
+  .metrica dd { margin: 2px 0 0; }
+  .metrica .valor { display: block; font-size: 1.85rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; }
+  .metrica .formula { display: block; font-size: 0.78rem; color: var(--muted); line-height: 1.3; margin-top: 2px; font-style: italic; }
+  .fixos { font-size: 0.86rem; color: var(--ink-2); margin: 10px 0 0; font-style: italic; }
+
+  /* ---------- tabela 2x2 e passos ---------- */
+  .duas-colunas { display: grid; gap: 8px 36px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 860px) { .duas-colunas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+  .duas-colunas > section { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums lining-nums; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); }
+  th, td { padding: 6px 6px; border: 0; line-height: 1.35; }
+  thead th { font-size: 0.85rem; color: var(--ink-2); font-weight: 700; text-align: right; vertical-align: bottom; border-bottom: 0.75px solid var(--rule); }
+  thead th:first-child { text-align: left; }
+  tbody th { text-align: left; font-weight: 400; font-size: 0.92rem; font-style: italic; }
+  td { text-align: right; }
+  .t2x2 .sigla { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font: 600 0.7rem/1.3 var(--sans); color: var(--ink-2); letter-spacing: 0.04em; }
+  .t2x2 .sigla svg { width: 9px; height: 12px; }
+  .t2x2 .num { display: block; font-size: 1.08rem; font-weight: 400; }
+  .t2x2 .total { color: var(--ink-2); }
+  .t2x2 tfoot td, .t2x2 tfoot th { color: var(--ink-2); border-top: 0.75px solid var(--line-strong); }
+  .t2x2 tfoot th { text-align: left; font-weight: 400; font-style: italic; font-size: 0.92rem; }
+
+  details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; color: var(--accent); }
+  .passos { list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.9rem; font-variant-numeric: tabular-nums lining-nums; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); }
+  .passos li { padding: 5px 0; border-bottom: 0; }
+  .passos li + li { border-top: 0; }
+  .passos .nome-passo { font-weight: 700; font-style: italic; }
+  .passos .res { font-weight: 700; color: var(--accent); }
+
+  /* ---------- explicação ---------- */
+  .explicacao p { max-width: 68ch; }
+  .t-exemplo { max-width: 520px; margin: 8px 0 14px; }
+  .t-exemplo td, .t-exemplo th { padding-top: 4px; padding-bottom: 4px; }
+  .t-exemplo td, .t-exemplo thead th { text-align: right; }
+  .t-exemplo tbody th { font-weight: 400; }
+  .t-exemplo tr.chave th, .t-exemplo tr.chave td { font-weight: 700; }
+
+  /* ---------- desafio ---------- */
+  .pergunta { border: none; padding: 0; margin: 0 0 22px; min-width: 0; }
+  .pergunta legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+  .pergunta .num-q { color: var(--ocre); font-weight: 700; margin-right: 6px; font-family: var(--sans); }
+  .opcao > span:not(.marca) { flex: 1 1 160px; min-width: 0; }
+  .opcao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 8px 12px; margin-bottom: 0; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; border-radius: 0; background: transparent; cursor: pointer; }
+  .opcao:first-of-type { border-top: 1px solid var(--line); }
+  .opcao:hover { background: var(--surface-2); }
+  .opcao input { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
+  .opcao .marca { font: 700 0.72rem/1.3 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+  .opcao.e-certa { border-left-color: var(--ok); }
+  .opcao.e-certa .marca { color: var(--ok); }
+  .opcao.e-errada { border-left-color: var(--no); }
+  .opcao.e-errada .marca { color: var(--no); }
+  .retorno { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--line-strong); font-size: 0.93rem; }
+  .retorno .status { font-weight: 700; }
+  .retorno.ok { border-left-color: var(--ok); }
+  .retorno.ok .status { color: var(--ok); }
+  .retorno.no { border-left-color: var(--no); }
+  .retorno.no .status { color: var(--no); }
+  .placar { font-weight: 700; margin: 12px 0 0; }
+
+  footer { padding-top: 12px; padding-bottom: 32px; color: var(--muted); font-size: 0.85rem; font-style: italic; }
+  footer::before { content: ""; display: block; width: 72px; border-top: 1px solid var(--rule); margin-bottom: 10px; }
+  footer p { margin: 0; }
+
+  @media (max-width: 420px) {
+    .painel { padding: 12px 0 4px; }
+    .metrica .valor { font-size: 1.5rem; }
+    th, td { padding: 6px 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #grade use { transition: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header>
+  <h1>Testes diagnósticos e prevalência</h1>
+  <p class="disciplina">Fundamentos em Pesquisa Médica e Epidemiologia · Medicina</p>
+  <p class="intro">Um mesmo teste aplicado a 1000 pessoas. Mude a prevalência da doença, a sensibilidade e a especificidade do teste e acompanhe quem é verdadeiro positivo, falso positivo, falso negativo ou verdadeiro negativo.</p>
+</header>
+
+<main>
+  <div class="sim">
+    <section class="painel p-controles" aria-labelledby="titulo-controles">
+      <h2 id="titulo-controles">Controles</h2>
+      <div class="cenarios" role="group" aria-label="Cenários">
+        <button type="button" class="botao" id="cen-rastreamento" aria-pressed="false">Rastreamento na população geral (prevalência 1%)</button>
+        <button type="button" class="botao" id="cen-sugestivo" aria-pressed="false">Paciente com quadro sugestivo (prevalência 30%)</button>
+      </div>
+
+      <div class="controle">
+        <div class="controle-topo">
+          <label for="prev">Prevalência</label>
+          <output id="v-prev" for="prev">1%</output>
+        </div>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="prev-menos" aria-label="Diminuir prevalência">−</button>
+          <div>
+            <input type="range" id="prev" min="0" max="8" step="1" value="2">
+            <div class="marcas" id="marcas-prev" aria-hidden="true"></div>
+          </div>
+          <button type="button" class="passo" id="prev-mais" aria-label="Aumentar prevalência">+</button>
+        </div>
+      </div>
+
+      <div class="controle">
+        <div class="controle-topo">
+          <label for="se">Sensibilidade</label>
+          <output id="v-se" for="se">90%</output>
+        </div>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="se-menos" aria-label="Diminuir sensibilidade em 1 ponto">−</button>
+          <div>
+            <input type="range" id="se" min="500" max="999" step="1" value="900">
+            <div class="extremos" aria-hidden="true"><span>50%</span><span>99,9%</span></div>
+          </div>
+          <button type="button" class="passo" id="se-mais" aria-label="Aumentar sensibilidade em 1 ponto">+</button>
+        </div>
+      </div>
+
+      <div class="controle">
+        <div class="controle-topo">
+          <label for="sp">Especificidade</label>
+          <output id="v-sp" for="sp">90%</output>
+        </div>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="sp-menos" aria-label="Diminuir especificidade em 1 ponto">−</button>
+          <div>
+            <input type="range" id="sp" min="500" max="999" step="1" value="900">
+            <div class="extremos" aria-hidden="true"><span>50%</span><span>99,9%</span></div>
+          </div>
+          <button type="button" class="passo" id="sp-mais" aria-label="Aumentar especificidade em 1 ponto">+</button>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button type="button" class="botao botao-principal" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+        <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="painel p-grade" aria-labelledby="titulo-grade">
+      <div class="grade-topo">
+        <h2 id="titulo-grade" tabindex="-1">1000 pessoas testadas</h2>
+        <div class="ordem" role="group" aria-label="Agrupar a grade por">
+          <span>Agrupar por:</span>
+          <button type="button" class="botao" id="ordem-teste" aria-pressed="true">resultado do teste</button>
+          <button type="button" class="botao" id="ordem-doenca" aria-pressed="false">doença</button>
+        </div>
+      </div>
+      <svg id="grade" viewBox="0 0 412 325" role="img" aria-label="Grade de 1000 pessoas">
+        <defs>
+          <g id="pessoa">
+            <circle cx="5" cy="2.7" r="2.3"></circle>
+            <path d="M1.5 12.3 V8.7 Q1.5 5.7 5 5.7 Q8.5 5.7 8.5 8.7 V12.3 Z"></path>
+          </g>
+        </defs>
+        <g id="icones"></g>
+      </svg>
+      <ul class="legenda" id="legenda" aria-label="Legenda; toque numa categoria para destacá-la na grade">
+        <li><button type="button" class="botao" data-cat="vp" aria-pressed="false"><svg class="mini c-vp" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg><span class="nome">Verdadeiro positivo (VP)</span><span class="qtd" id="n-vp">9</span></button></li>
+        <li><button type="button" class="botao" data-cat="fp" aria-pressed="false"><svg class="mini c-fp" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg><span class="nome">Falso positivo (FP)</span><span class="qtd" id="n-fp">99</span></button></li>
+        <li><button type="button" class="botao" data-cat="fn" aria-pressed="false"><svg class="mini c-fn" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg><span class="nome">Falso negativo (FN)</span><span class="qtd" id="n-fn">1</span></button></li>
+        <li><button type="button" class="botao" data-cat="vn" aria-pressed="false"><svg class="mini c-vn" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg><span class="nome">Verdadeiro negativo (VN)</span><span class="qtd" id="n-vn">891</span></button></li>
+      </ul>
+      <p class="dica">Toque numa categoria da legenda para destacá-la na grade.</p>
+      <p class="nota" id="nota-arred" hidden>Na grade, as frações de pessoa foram arredondadas; a tabela 2×2 mostra os valores com 1 casa decimal.</p>
+      <div class="frases" aria-live="polite">
+        <p id="frase-vpp"></p>
+        <p id="frase-vpn"></p>
+        <p class="comp" id="frase-comp"></p>
+      </div>
+    </section>
+
+    <section class="painel p-metricas" aria-labelledby="titulo-metricas">
+      <h2 id="titulo-metricas">Valores preditivos e razões de verossimilhança</h2>
+      <dl class="metricas">
+        <div class="metrica">
+          <dt><abbr>VPP</abbr> · valor preditivo positivo</dt>
+          <dd><span class="valor" id="m-vpp">8,3%</span><span class="formula">VP ÷ (VP + FP)</span></dd>
+        </div>
+        <div class="metrica">
+          <dt><abbr>VPN</abbr> · valor preditivo negativo</dt>
+          <dd><span class="valor" id="m-vpn">99,9%</span><span class="formula">VN ÷ (VN + FN)</span></dd>
+        </div>
+        <div class="metrica">
+          <dt><abbr>RV+</abbr> · razão de verossimilhança positiva</dt>
+          <dd><span class="valor" id="m-rvpos">9,00</span><span class="formula">sensibilidade ÷ (1 − especificidade)</span></dd>
+        </div>
+        <div class="metrica">
+          <dt><abbr>RV−</abbr> · razão de verossimilhança negativa</dt>
+          <dd><span class="valor" id="m-rvneg">0,11</span><span class="formula">(1 − sensibilidade) ÷ especificidade</span></dd>
+        </div>
+      </dl>
+      <p class="fixos" id="fixos"></p>
+    </section>
+  </div>
+
+  <section class="painel explicacao" id="explicacao" aria-labelledby="titulo-explicacao" hidden>
+    <h2 id="titulo-explicacao" tabindex="-1">Explicação: o mesmo teste com prevalência de 1% e de 50%</h2>
+    <div id="explicacao-conteudo"></div>
+    <div class="acoes">
+      <button type="button" class="botao" id="ver-1">Ver prevalência de 1% na simulação</button>
+      <button type="button" class="botao" id="ver-50">Ver prevalência de 50% na simulação</button>
+      <button type="button" class="botao" id="fechar-explicacao">Fechar explicação</button>
+    </div>
+  </section>
+
+  <div class="duas-colunas" style="margin-top:16px">
+    <section class="painel" aria-labelledby="titulo-tabela">
+      <h2 id="titulo-tabela">Tabela 2×2</h2>
+      <table class="t2x2">
+        <thead>
+          <tr><th scope="col">Resultado</th><th scope="col">Doentes</th><th scope="col">Sadios</th><th scope="col">Total</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Teste positivo</th>
+            <td><span class="sigla"><svg class="c-vp" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg>VP</span><span class="num" id="t-vp">9,0</span></td>
+            <td><span class="sigla"><svg class="c-fp" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg>FP</span><span class="num" id="t-fp">99,0</span></td>
+            <td><span class="sigla">VP + FP</span><span class="num total" id="t-pos">108,0</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Teste negativo</th>
+            <td><span class="sigla"><svg class="c-fn" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg>FN</span><span class="num" id="t-fn">1,0</span></td>
+            <td><span class="sigla"><svg class="c-vn" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg>VN</span><span class="num" id="t-vn">891,0</span></td>
+            <td><span class="sigla">FN + VN</span><span class="num total" id="t-neg">892,0</span></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total</th>
+            <td id="t-doentes">10,0</td>
+            <td id="t-sadios">990,0</td>
+            <td id="t-total">1000,0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-passos">
+      <h2 id="titulo-passos">De onde vem cada número</h2>
+      <details id="detalhes-passos">
+        <summary>Ver o cálculo passo a passo</summary>
+        <ol class="passos" id="passos"></ol>
+      </details>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="titulo-desafio">
+    <h2 id="titulo-desafio">Desafio final</h2>
+    <form id="form-desafio" novalidate>
+      <div id="desafio-perguntas"></div>
+      <div class="acoes">
+        <button type="submit" class="botao botao-principal" id="btn-corrigir">Corrigir</button>
+        <button type="button" class="botao" id="btn-limpar-desafio">Limpar respostas</button>
+      </div>
+      <p class="placar" id="placar" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>Teste e doença hipotéticos. Uso exclusivamente didático; não substitui protocolo clínico.</p>
+</footer>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+
+const POPULACAO = 1000;
+/* Passos de prevalência, em % */
+const PREVALENCIAS = [0.1, 0.5, 1, 2, 5, 10, 20, 30, 50];
+/* Sensibilidade e especificidade em décimos de ponto percentual: 500 = 50,0%; 999 = 99,9% */
+const LIMITES_DECIMOS = { min: 500, max: 999 };
+const PADRAO = { prevIndice: 2, seDecimos: 900, spDecimos: 900, ordem: "teste" };
+const CENARIOS = [
+  { id: "rastreamento", rotulo: "Rastreamento na população geral (prevalência 1%)", prevalencia: 1 },
+  { id: "sugestivo", rotulo: "Paciente com quadro sugestivo (prevalência 30%)", prevalencia: 30 }
+];
+const CATEGORIAS = [
+  { chave: "vp", nome: "Verdadeiro positivo", plural: "verdadeiros positivos", sigla: "VP" },
+  { chave: "fp", nome: "Falso positivo", plural: "falsos positivos", sigla: "FP" },
+  { chave: "fn", nome: "Falso negativo", plural: "falsos negativos", sigla: "FN" },
+  { chave: "vn", nome: "Verdadeiro negativo", plural: "verdadeiros negativos", sigla: "VN" }
+];
+/* Ordem de preenchimento da grade */
+const ORDENS = {
+  teste: ["vp", "fp", "fn", "vn"],   /* positivos primeiro (linha 1 da tabela), depois negativos */
+  doenca: ["vp", "fn", "fp", "vn"]   /* doentes primeiro (coluna 1 da tabela), depois sadios */
+};
+const GRADE = { colunas: 40, linhas: 25, celW: 10, celH: 13, bloco: 10, folga: 4 };
+
+function limpar(x) {
+  /* remove ruído de ponto flutuante (ex.: 810.0000000000001 -> 810) */
+  return Math.round(x * 1e9) / 1e9;
+}
+
+/* Fórmulas do enunciado, população de 1000 pessoas. Entradas em %. */
+function calcular(prevPct, sePct, spPct) {
+  const se = sePct / 100;
+  const sp = spPct / 100;
+  const doentes = limpar(POPULACAO * prevPct / 100);
+  const vp = limpar(doentes * se);
+  const fn = limpar(doentes - vp);
+  const sadios = limpar(POPULACAO - doentes);
+  const vn = limpar(sadios * sp);
+  const fp = limpar(sadios - vn);
+  return {
+    prevalencia: prevPct, sePct: sePct, spPct: spPct,
+    doentes: doentes, sadios: sadios,
+    vp: vp, fn: fn, vn: vn, fp: fp,
+    positivos: limpar(vp + fp),
+    negativos: limpar(fn + vn),
+    sensibilidade: vp / (vp + fn),
+    especificidade: vn / (vn + fp),
+    vpp: vp / (vp + fp),
+    vpn: vn / (vn + fn),
+    rvPos: se / (1 - sp),
+    rvNeg: (1 - se) / sp
+  };
+}
+
+function calcularEstado(est) {
+  return calcular(PREVALENCIAS[est.prevIndice], est.seDecimos / 10, est.spDecimos / 10);
+}
+
+/* Probabilidade pós-teste pela forma de Bayes com chances (odds): chance pós = chance pré × RV */
+function probPosTeste(prevPct, rv) {
+  const pre = prevPct / (100 - prevPct);
+  const pos = pre * rv;
+  return pos / (1 + pos);
+}
+
+/* ---------- formatação pt-BR ---------- */
+function arred(x, casas) {
+  const f = Math.pow(10, casas);
+  return Math.round(x * f + 1e-7) / f;
+}
+function formatarNumero(x, casas) {
+  const v = arred(x, casas);
+  const s = Math.abs(v).toFixed(casas);
+  return (v < 0 ? "−" : "") + s.replace(".", ",");
+}
+/* sem ",0" no fim quando o valor é inteiro */
+function formatarCompacto(x, casas) {
+  const s = formatarNumero(x, casas === undefined ? 1 : casas);
+  return s.indexOf(",") >= 0 ? s.replace(/,0+$/, "") : s;
+}
+/* fração (0–1) -> "8,3%"; nunca mostra 100,0% para algo que não é 100% */
+function formatarPct(frac, casas) {
+  const c = casas === undefined ? 1 : casas;
+  const p = frac * 100;
+  if (p < 100 && arred(p, c) >= 100) return "> " + formatarNumero(100 - Math.pow(10, -c), c) + "%";
+  return formatarNumero(p, c) + "%";
+}
+/* valor já em % -> "90%" ou "99,9%" */
+function formatarPctCompacto(pct) {
+  return formatarCompacto(pct, 1) + "%";
+}
+function formatarRV(x) {
+  const casas = x >= 100 ? 0 : x >= 10 ? 1 : x >= 0.1 ? 2 : x >= 0.01 ? 3 : 4;
+  return formatarNumero(x, casas);
+}
+function decimosParaTexto(d) {
+  return formatarPctCompacto(d / 10);
+}
+
+/* ---------- controles ---------- */
+function limitarDecimos(d) {
+  return Math.min(LIMITES_DECIMOS.max, Math.max(LIMITES_DECIMOS.min, Math.round(d)));
+}
+/* botões − / +: vão para o ponto percentual inteiro anterior/seguinte (99,9 -> 99; 99 -> 99,9) */
+function passoInteiro(decimos, direcao) {
+  const alvo = direcao > 0 ? Math.floor(decimos / 10) * 10 + 10 : Math.ceil(decimos / 10) * 10 - 10;
+  return limitarDecimos(alvo);
+}
+function passoPrevalencia(indice, direcao) {
+  return Math.min(PREVALENCIAS.length - 1, Math.max(0, indice + (direcao > 0 ? 1 : -1)));
+}
+function indicePrevalencia(pct) {
+  return PREVALENCIAS.indexOf(pct);
+}
+
+/* ---------- grade de 1000 ícones (arredonda só aqui) ---------- */
+function contagemGrade(r) {
+  const d = Math.round(r.doentes);
+  const vp = Math.min(d, Math.max(0, Math.round(r.vp)));
+  const s = POPULACAO - d;
+  const fp = Math.min(s, Math.max(0, Math.round(r.fp)));
+  return { vp: vp, fn: d - vp, fp: fp, vn: s - fp };
+}
+function sequenciaGrade(cont, ordem) {
+  const seq = [];
+  (ORDENS[ordem] || ORDENS.teste).forEach(function (k) {
+    for (let i = 0; i < cont[k]; i++) seq.push(k);
+  });
+  return seq;
+}
+function posicaoIcone(i) {
+  const col = i % GRADE.colunas;
+  const lin = Math.floor(i / GRADE.colunas);
+  return { x: col * GRADE.celW + Math.floor(col / GRADE.bloco) * GRADE.folga, y: lin * GRADE.celH };
+}
+function dimensoesGrade() {
+  return {
+    largura: GRADE.colunas * GRADE.celW + (GRADE.colunas / GRADE.bloco - 1) * GRADE.folga,
+    altura: GRADE.linhas * GRADE.celH
+  };
+}
+function haFracoes(r) {
+  return Math.abs(r.vp - Math.round(r.vp)) > 1e-9 || Math.abs(r.fp - Math.round(r.fp)) > 1e-9;
+}
+function descricaoGrade(cont) {
+  const partes = CATEGORIAS.map(function (c) {
+    const n = cont[c.chave];
+    return n + " " + (n === 1 ? c.nome.toLowerCase() : c.plural);
+  });
+  return "Grade de 1000 pessoas: " + partes.slice(0, 3).join(", ") + " e " + partes[3] + ".";
+}
+
+/* ---------- frases de retorno ---------- */
+function textoPor100(frac) {
+  const p = frac * 100;
+  if (p < 100 && arred(p, 1) >= 100) return "mais de 99,9";
+  return formatarCompacto(p, 1);
+}
+function fraseVPP(r) {
+  const x = textoPor100(r.vpp);
+  return "De cada 100 pessoas com teste positivo, " + x + " realmente " + (x === "1" ? "tem" : "têm") + " a doença.";
+}
+function fraseVPN(r) {
+  const y = textoPor100(r.vpn);
+  return "De cada 100 pessoas com teste negativo, " + y + " realmente não " + (y === "1" ? "tem" : "têm") + " a doença.";
+}
+function fraseComparacao(r) {
+  const c = function (x) { return formatarCompacto(x, 1); };
+  if (r.fp > r.vp) {
+    return "Entre os " + c(r.positivos) + " testes positivos, há mais falsos positivos (" + c(r.fp) + ") do que verdadeiros positivos (" + c(r.vp) + ").";
+  }
+  if (r.fp < r.vp) {
+    return "Entre os " + c(r.positivos) + " testes positivos, os verdadeiros positivos (" + c(r.vp) + ") superam os falsos positivos (" + c(r.fp) + ").";
+  }
+  return "Entre os " + c(r.positivos) + " testes positivos, há tantos verdadeiros quanto falsos positivos (" + c(r.vp) + " de cada).";
+}
+function fraseFixos(r) {
+  return "Teste atual: sensibilidade " + formatarPctCompacto(r.sePct) + " e especificidade " + formatarPctCompacto(r.spPct) +
+    ". Esses valores e as RVs não mudam com a prevalência; VPP e VPN mudam.";
+}
+
+/* ---------- tabela e passo a passo ---------- */
+function valoresTabela(r) {
+  const n = function (x) { return formatarNumero(x, 1); };
+  return {
+    vp: n(r.vp), fp: n(r.fp), pos: n(r.positivos),
+    fn: n(r.fn), vn: n(r.vn), neg: n(r.negativos),
+    doentes: n(r.doentes), sadios: n(r.sadios), total: n(r.doentes + r.sadios)
+  };
+}
+function passosCalculo(r) {
+  const n = function (x) { return formatarNumero(x, 1); };
+  const f3 = function (x) { return formatarNumero(x, 3); };
+  const se = r.sePct / 100;
+  const sp = r.spPct / 100;
+  return [
+    { nome: "Doentes", conta: "1000 × prevalência = 1000 × " + formatarPctCompacto(r.prevalencia), resultado: n(r.doentes) },
+    { nome: "VP", conta: "Doentes × sensibilidade = " + n(r.doentes) + " × " + formatarPctCompacto(r.sePct), resultado: n(r.vp) },
+    { nome: "FN", conta: "Doentes − VP = " + n(r.doentes) + " − " + n(r.vp), resultado: n(r.fn) },
+    { nome: "Sadios", conta: "1000 − Doentes = 1000 − " + n(r.doentes), resultado: n(r.sadios) },
+    { nome: "VN", conta: "Sadios × especificidade = " + n(r.sadios) + " × " + formatarPctCompacto(r.spPct), resultado: n(r.vn) },
+    { nome: "FP", conta: "Sadios − VN = " + n(r.sadios) + " − " + n(r.vn), resultado: n(r.fp) },
+    { nome: "Sensibilidade", conta: "VP ÷ (VP + FN) = " + n(r.vp) + " ÷ " + n(r.vp + r.fn), resultado: formatarPct(r.sensibilidade) },
+    { nome: "Especificidade", conta: "VN ÷ (VN + FP) = " + n(r.vn) + " ÷ " + n(r.vn + r.fp), resultado: formatarPct(r.especificidade) },
+    { nome: "VPP", conta: "VP ÷ (VP + FP) = " + n(r.vp) + " ÷ " + n(r.positivos), resultado: formatarPct(r.vpp) },
+    { nome: "VPN", conta: "VN ÷ (VN + FN) = " + n(r.vn) + " ÷ " + n(r.negativos), resultado: formatarPct(r.vpn) },
+    { nome: "RV+", conta: "sensibilidade ÷ (1 − especificidade) = " + f3(se) + " ÷ " + f3(1 - sp), resultado: formatarRV(r.rvPos) },
+    { nome: "RV−", conta: "(1 − sensibilidade) ÷ especificidade = " + f3(1 - se) + " ÷ " + f3(sp), resultado: formatarRV(r.rvNeg) }
+  ];
+}
+
+/* ---------- botão "Explicar": teste 90%/90% com prevalência de 1% e de 50% ---------- */
+const EXEMPLO = { sePct: 90, spPct: 90, prevalencias: [1, 50] };
+function dadosExplicacao() {
+  return EXEMPLO.prevalencias.map(function (p) { return calcular(p, EXEMPLO.sePct, EXEMPLO.spPct); });
+}
+function linhasExplicacao() {
+  const casos = dadosExplicacao();
+  const n = function (x) { return formatarNumero(x, 1); };
+  const linha = function (rotulo, f, chave) { return { rotulo: rotulo, valores: casos.map(f), chave: !!chave }; };
+  return [
+    linha("Doentes", function (r) { return n(r.doentes); }),
+    linha("VP (90% dos doentes)", function (r) { return n(r.vp); }),
+    linha("FN", function (r) { return n(r.fn); }),
+    linha("Sadios", function (r) { return n(r.sadios); }),
+    linha("FP (10% dos sadios)", function (r) { return n(r.fp); }),
+    linha("VN", function (r) { return n(r.vn); }),
+    linha("Positivos (VP + FP)", function (r) { return n(r.positivos); }),
+    linha("VPP", function (r) { return formatarPct(r.vpp); }, true),
+    linha("VPN", function (r) { return formatarPct(r.vpn); }, true),
+    linha("RV+", function (r) { return formatarRV(r.rvPos); }),
+    linha("RV−", function (r) { return formatarRV(r.rvNeg); })
+  ];
+}
+function textosExplicacao() {
+  const casos = dadosExplicacao();
+  const a = casos[0], b = casos[1];
+  const c = function (x) { return formatarCompacto(x, 1); };
+  const pc = function (f) { return formatarCompacto(f * 100, 1) + "%"; };
+  return [
+    "Imagine um teste com sensibilidade de " + formatarPctCompacto(EXEMPLO.sePct) + " e especificidade de " + formatarPctCompacto(EXEMPLO.spPct) +
+      ", aplicado a 1000 pessoas em dois lugares diferentes.",
+    "Com prevalência de 1%, há " + c(a.doentes) + " doentes e " + c(a.sadios) + " sadios. O teste detecta " + formatarPctCompacto(EXEMPLO.sePct) +
+      " dos doentes (" + c(a.vp) + " VP), mas também dá positivo em " + formatarPctCompacto(100 - EXEMPLO.spPct) + " dos sadios (" + c(a.fp) +
+      " FP). Dos " + c(a.positivos) + " positivos, só " + c(a.vp) + " têm a doença: VPP = " + c(a.vp) + "/" + c(a.positivos) + " ≈ " + pc(a.vpp) +
+      ". Entre os " + c(a.negativos) + " negativos, " + c(a.vn) + " são sadios: VPN ≈ " + pc(a.vpn) + ".",
+    "Com prevalência de 50%, há " + c(b.doentes) + " doentes e " + c(b.sadios) + " sadios: " + c(b.vp) + " VP e " + c(b.fp) +
+      " FP. VPP = " + c(b.vp) + "/" + c(b.positivos) + " = " + pc(b.vpp) + ", e o VPN também é " + pc(b.vpn) + ".",
+    "Sensibilidade, especificidade, RV+ (" + formatarCompacto(a.rvPos, 2) + ") e RV− (" + formatarRV(a.rvNeg) + ") são iguais nos dois casos, porque dependem só do teste. " +
+      "O que muda é quantos sadios existem para produzir falsos positivos: quando a doença é rara, até um teste bom gera mais falsos positivos do que verdadeiros positivos.",
+    "A mesma conta pela RV+: chance pré-teste × RV+ = chance pós-teste. Com 1%, a chance pré-teste é " + c(a.doentes) + ":" + c(a.sadios) +
+      " (1:99); multiplicada por " + formatarCompacto(a.rvPos, 2) + " dá 9:99, ou seja, 9 em 108 ≈ " + pc(probPosTeste(1, a.rvPos)) +
+      ". Com 50%, a chance pré-teste é 1:1; multiplicada por " + formatarCompacto(b.rvPos, 2) + " dá 9:1, ou seja, 9 em 10 = " + pc(probPosTeste(50, b.rvPos)) + "."
+  ];
+}
+
+/* ---------- desafio final ---------- */
+const DESAFIO = [
+  {
+    id: "q1",
+    enunciado: "Um teste com sensibilidade de 90% e especificidade de 90% é usado no rastreamento de uma população com prevalência de 1%. Entre as pessoas com teste positivo, que proporção realmente tem a doença?",
+    opcoes: ["90%", "50%", "8,3%", "1%"],
+    correta: 2,
+    explicacao: "São 9 VP e 99 FP entre 108 positivos: VPP = 9/108 ≈ 8,3%. A especificidade de 90% ainda deixa 10% dos 990 sadios com resultado positivo, e esses 99 falsos positivos superam os 9 verdadeiros positivos."
+  },
+  {
+    id: "q2",
+    enunciado: "O mesmo teste (sensibilidade 90%, especificidade 90%) é aplicado num grupo com prevalência de 10%. Qual é o VPP?",
+    opcoes: ["10%", "50%", "90%", "8,3%"],
+    correta: 1,
+    explicacao: "Doentes = 100, então VP = 90; sadios = 900, então FP = 90. VPP = 90/(90 + 90) = 50%."
+  },
+  {
+    id: "q3",
+    enunciado: "Com o mesmo teste, a prevalência passa de 1% (rastreamento) para 30% (quadro sugestivo). O que acontece?",
+    opcoes: [
+      "A sensibilidade aumenta, porque há mais doentes para detectar.",
+      "Sensibilidade, especificidade, RV+ e RV− não mudam; o VPP aumenta e o VPN diminui.",
+      "Sensibilidade, especificidade, RV+ e RV− não mudam; o VPP diminui e o VPN aumenta.",
+      "Nada muda: VPP e VPN são características fixas do teste."
+    ],
+    correta: 1,
+    explicacao: "Sensibilidade, especificidade e as razões de verossimilhança dependem só do teste. Com 90%/90%, o VPP sobe de 8,3% para 79,4% e o VPN cai de 99,9% para 95,5%."
+  }
+];
+/* respostas: índice escolhido por pergunta (ou null) */
+function corrigirDesafio(respostas) {
+  const itens = DESAFIO.map(function (q, i) {
+    const r = respostas[i];
+    const respondida = r !== null && r !== undefined;
+    return { respondida: respondida, correta: respondida && r === q.correta };
+  });
+  return { itens: itens, acertos: itens.filter(function (x) { return x.correta; }).length, total: DESAFIO.length };
+}
+function textoPlacar(res) {
+  return "Você acertou " + res.acertos + " de " + res.total + ".";
+}
+
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+/* ==================== INTERFACE (DOM) ==================== */
+(function () {
+  function porId(id) { return document.getElementById(id); }
+  function rolarAte(el) {
+    let suave = true;
+    try { suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { suave = true; }
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  }
+
+  const estado = { prevIndice: PADRAO.prevIndice, seDecimos: PADRAO.seDecimos, spDecimos: PADRAO.spDecimos, ordem: PADRAO.ordem, destaque: null };
+
+  const inPrev = porId("prev");
+  const inSe = porId("se");
+  const inSp = porId("sp");
+  const svg = porId("grade");
+  const grupoIcones = porId("icones");
+  const NS = svg.namespaceURI;
+
+  /* marcas da prevalência alinhadas ao centro do cursor (cursor de 22 px) */
+  (function () {
+    const marcas = porId("marcas-prev");
+    const ultimo = PREVALENCIAS.length - 1;
+    PREVALENCIAS.forEach(function (p, i) {
+      const s = document.createElement("span");
+      s.textContent = formatarCompacto(p, 1);
+      s.style.left = "calc(11px + (100% - 22px) * " + (i / ultimo) + ")";
+      marcas.appendChild(s);
+    });
+  })();
+
+  /* cria os 1000 ícones uma única vez */
+  const dim = dimensoesGrade();
+  svg.setAttribute("viewBox", "0 0 " + dim.largura + " " + dim.altura);
+  const icones = [];
+  const classeAtual = [];
+  (function () {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < POPULACAO; i++) {
+      const u = document.createElementNS(NS, "use");
+      const pos = posicaoIcone(i);
+      u.setAttribute("href", "#pessoa");
+      u.setAttribute("x", pos.x);
+      u.setAttribute("y", pos.y);
+      u.setAttribute("width", GRADE.celW);
+      u.setAttribute("height", GRADE.celH);
+      icones.push(u);
+      classeAtual.push("");
+      frag.appendChild(u);
+    }
+    grupoIcones.appendChild(frag);
+  })();
+
+  function definirTexto(id, texto) {
+    const el = porId(id);
+    if (el.textContent !== texto) el.textContent = texto;
+  }
+
+  function desenharGrade(r) {
+    const cont = contagemGrade(r);
+    const seq = sequenciaGrade(cont, estado.ordem);
+    for (let i = 0; i < icones.length; i++) {
+      const cls = "c-" + seq[i];
+      if (classeAtual[i] !== cls) {
+        icones[i].setAttribute("class", cls);
+        classeAtual[i] = cls;
+      }
+    }
+    svg.setAttribute("aria-label", descricaoGrade(cont));
+    CATEGORIAS.forEach(function (c) { definirTexto("n-" + c.chave, String(cont[c.chave])); });
+    porId("nota-arred").hidden = !haFracoes(r);
+  }
+
+  function desenharDestaque() {
+    ["vp", "fp", "fn", "vn"].forEach(function (k) { svg.classList.toggle("foco-" + k, estado.destaque === k); });
+    porId("legenda").querySelectorAll("button[data-cat]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === estado.destaque));
+    });
+  }
+
+  function desenharPassos(r) {
+    const lista = porId("passos");
+    const frag = document.createDocumentFragment();
+    passosCalculo(r).forEach(function (p) {
+      const li = document.createElement("li");
+      const nome = document.createElement("span");
+      nome.className = "nome-passo";
+      nome.textContent = p.nome;
+      const res = document.createElement("span");
+      res.className = "res";
+      res.textContent = p.resultado;
+      li.appendChild(nome);
+      li.appendChild(document.createTextNode(" = " + p.conta + " = "));
+      li.appendChild(res);
+      frag.appendChild(li);
+    });
+    lista.textContent = "";
+    lista.appendChild(frag);
+  }
+
+  function render() {
+    const r = calcularEstado(estado);
+
+    inPrev.value = String(estado.prevIndice);
+    inSe.value = String(estado.seDecimos);
+    inSp.value = String(estado.spDecimos);
+    const tPrev = formatarPctCompacto(PREVALENCIAS[estado.prevIndice]);
+    const tSe = decimosParaTexto(estado.seDecimos);
+    const tSp = decimosParaTexto(estado.spDecimos);
+    definirTexto("v-prev", tPrev);
+    definirTexto("v-se", tSe);
+    definirTexto("v-sp", tSp);
+    inPrev.setAttribute("aria-valuetext", tPrev);
+    inSe.setAttribute("aria-valuetext", tSe);
+    inSp.setAttribute("aria-valuetext", tSp);
+    porId("prev-menos").disabled = estado.prevIndice === 0;
+    porId("prev-mais").disabled = estado.prevIndice === PREVALENCIAS.length - 1;
+    porId("se-menos").disabled = estado.seDecimos <= LIMITES_DECIMOS.min;
+    porId("se-mais").disabled = estado.seDecimos >= LIMITES_DECIMOS.max;
+    porId("sp-menos").disabled = estado.spDecimos <= LIMITES_DECIMOS.min;
+    porId("sp-mais").disabled = estado.spDecimos >= LIMITES_DECIMOS.max;
+
+    CENARIOS.forEach(function (c) {
+      porId("cen-" + c.id).setAttribute("aria-pressed", String(PREVALENCIAS[estado.prevIndice] === c.prevalencia));
+    });
+    porId("ordem-teste").setAttribute("aria-pressed", String(estado.ordem === "teste"));
+    porId("ordem-doenca").setAttribute("aria-pressed", String(estado.ordem === "doenca"));
+
+    desenharGrade(r);
+    desenharDestaque();
+
+    definirTexto("m-vpp", formatarPct(r.vpp));
+    definirTexto("m-vpn", formatarPct(r.vpn));
+    definirTexto("m-rvpos", formatarRV(r.rvPos));
+    definirTexto("m-rvneg", formatarRV(r.rvNeg));
+    definirTexto("fixos", fraseFixos(r));
+
+    definirTexto("frase-vpp", fraseVPP(r));
+    definirTexto("frase-vpn", fraseVPN(r));
+    definirTexto("frase-comp", fraseComparacao(r));
+
+    const t = valoresTabela(r);
+    definirTexto("t-vp", t.vp);
+    definirTexto("t-fp", t.fp);
+    definirTexto("t-pos", t.pos);
+    definirTexto("t-fn", t.fn);
+    definirTexto("t-vn", t.vn);
+    definirTexto("t-neg", t.neg);
+    definirTexto("t-doentes", t.doentes);
+    definirTexto("t-sadios", t.sadios);
+    definirTexto("t-total", t.total);
+
+    desenharPassos(r);
+  }
+
+  /* ---------- eventos dos controles ---------- */
+  inPrev.addEventListener("input", function () { estado.prevIndice = Number(inPrev.value); render(); });
+  inSe.addEventListener("input", function () { estado.seDecimos = limitarDecimos(Number(inSe.value)); render(); });
+  inSp.addEventListener("input", function () { estado.spDecimos = limitarDecimos(Number(inSp.value)); render(); });
+  porId("prev-menos").addEventListener("click", function () { estado.prevIndice = passoPrevalencia(estado.prevIndice, -1); render(); });
+  porId("prev-mais").addEventListener("click", function () { estado.prevIndice = passoPrevalencia(estado.prevIndice, 1); render(); });
+  porId("se-menos").addEventListener("click", function () { estado.seDecimos = passoInteiro(estado.seDecimos, -1); render(); });
+  porId("se-mais").addEventListener("click", function () { estado.seDecimos = passoInteiro(estado.seDecimos, 1); render(); });
+  porId("sp-menos").addEventListener("click", function () { estado.spDecimos = passoInteiro(estado.spDecimos, -1); render(); });
+  porId("sp-mais").addEventListener("click", function () { estado.spDecimos = passoInteiro(estado.spDecimos, 1); render(); });
+
+  CENARIOS.forEach(function (c) {
+    porId("cen-" + c.id).addEventListener("click", function () {
+      estado.prevIndice = indicePrevalencia(c.prevalencia);
+      render();
+    });
+  });
+
+  porId("ordem-teste").addEventListener("click", function () { estado.ordem = "teste"; render(); });
+  porId("ordem-doenca").addEventListener("click", function () { estado.ordem = "doenca"; render(); });
+
+  porId("legenda").addEventListener("click", function (ev) {
+    const b = ev.target.closest("button[data-cat]");
+    if (!b) return;
+    const k = b.getAttribute("data-cat");
+    estado.destaque = estado.destaque === k ? null : k;
+    desenharDestaque();
+  });
+
+  /* ---------- explicação ---------- */
+  let explicacaoMontada = false;
+  function montarExplicacao() {
+    if (explicacaoMontada) return;
+    const caixa = porId("explicacao-conteudo");
+    const textos = textosExplicacao();
+    const p0 = document.createElement("p");
+    p0.textContent = textos[0];
+    caixa.appendChild(p0);
+
+    const tabela = document.createElement("table");
+    tabela.className = "t-exemplo";
+    const thead = document.createElement("thead");
+    const trh = document.createElement("tr");
+    ["Teste 90% / 90%", "Prevalência 1%", "Prevalência 50%"].forEach(function (h, i) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = h;
+      if (i === 0) th.style.textAlign = "left";
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    tabela.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    linhasExplicacao().forEach(function (l) {
+      const tr = document.createElement("tr");
+      if (l.chave) tr.className = "chave";
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = l.rotulo;
+      tr.appendChild(th);
+      l.valores.forEach(function (v) {
+        const td = document.createElement("td");
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tabela.appendChild(tbody);
+    caixa.appendChild(tabela);
+
+    textos.slice(1).forEach(function (t) {
+      const p = document.createElement("p");
+      p.textContent = t;
+      caixa.appendChild(p);
+    });
+    explicacaoMontada = true;
+  }
+  function abrirExplicacao(abrir) {
+    const sec = porId("explicacao");
+    const btn = porId("btn-explicar");
+    if (abrir) montarExplicacao();
+    sec.hidden = !abrir;
+    btn.setAttribute("aria-expanded", String(abrir));
+    if (abrir) rolarAte(porId("titulo-explicacao"));
+  }
+  porId("btn-explicar").addEventListener("click", function () {
+    abrirExplicacao(porId("explicacao").hidden);
+  });
+  porId("fechar-explicacao").addEventListener("click", function () {
+    abrirExplicacao(false);
+    porId("btn-explicar").focus();
+  });
+  function verExemplo(prev) {
+    estado.prevIndice = indicePrevalencia(prev);
+    estado.seDecimos = EXEMPLO.sePct * 10;
+    estado.spDecimos = EXEMPLO.spPct * 10;
+    render();
+    rolarAte(porId("titulo-grade"));
+  }
+  porId("ver-1").addEventListener("click", function () { verExemplo(1); });
+  porId("ver-50").addEventListener("click", function () { verExemplo(50); });
+
+  /* ---------- desafio ---------- */
+  const caixaPerguntas = porId("desafio-perguntas");
+  DESAFIO.forEach(function (q, qi) {
+    const fs = document.createElement("fieldset");
+    fs.className = "pergunta";
+    const lg = document.createElement("legend");
+    const num = document.createElement("span");
+    num.className = "num-q";
+    num.textContent = (qi + 1) + ".";
+    lg.appendChild(num);
+    lg.appendChild(document.createTextNode(q.enunciado));
+    fs.appendChild(lg);
+    q.opcoes.forEach(function (texto, oi) {
+      const lab = document.createElement("label");
+      lab.className = "opcao";
+      const inp = document.createElement("input");
+      inp.type = "radio";
+      inp.name = q.id;
+      inp.value = String(oi);
+      const sp = document.createElement("span");
+      sp.textContent = texto;
+      const marca = document.createElement("span");
+      marca.className = "marca";
+      lab.appendChild(inp);
+      lab.appendChild(sp);
+      lab.appendChild(marca);
+      fs.appendChild(lab);
+      inp.addEventListener("change", function () { limparCorrecao(qi); });
+    });
+    const ret = document.createElement("p");
+    ret.className = "retorno";
+    ret.hidden = true;
+    ret.setAttribute("data-retorno", q.id);
+    fs.appendChild(ret);
+    caixaPerguntas.appendChild(fs);
+  });
+
+  function respostasAtuais() {
+    return DESAFIO.map(function (q) {
+      const m = caixaPerguntas.querySelector('input[name="' + q.id + '"]:checked');
+      return m ? Number(m.value) : null;
+    });
+  }
+  function limparCorrecao(qi) {
+    const fs = caixaPerguntas.children[qi];
+    fs.querySelectorAll(".opcao").forEach(function (l) {
+      l.classList.remove("e-certa", "e-errada");
+      l.querySelector(".marca").textContent = "";
+    });
+    const ret = fs.querySelector(".retorno");
+    ret.hidden = true;
+    ret.className = "retorno";
+    ret.textContent = "";
+    porId("placar").textContent = "";
+  }
+  function corrigir() {
+    const resp = respostasAtuais();
+    const res = corrigirDesafio(resp);
+    DESAFIO.forEach(function (q, qi) {
+      limparCorrecao(qi);
+      const fs = caixaPerguntas.children[qi];
+      const labels = fs.querySelectorAll(".opcao");
+      const item = res.itens[qi];
+      const ret = fs.querySelector(".retorno");
+      const status = document.createElement("span");
+      status.className = "status";
+      if (item.respondida) {
+        labels[q.correta].classList.add("e-certa");
+        labels[q.correta].querySelector(".marca").textContent = "resposta correta";
+        if (!item.correta) {
+          labels[resp[qi]].classList.add("e-errada");
+          labels[resp[qi]].querySelector(".marca").textContent = "sua resposta";
+        }
+        status.textContent = item.correta ? "Correto. " : "Ainda não. ";
+        ret.className = "retorno " + (item.correta ? "ok" : "no");
+        ret.appendChild(status);
+        ret.appendChild(document.createTextNode(q.explicacao));
+      } else {
+        status.textContent = "Sem resposta. ";
+        ret.appendChild(status);
+        ret.appendChild(document.createTextNode("Escolha uma alternativa e corrija de novo."));
+      }
+      ret.hidden = false;
+    });
+    porId("placar").textContent = textoPlacar(res);
+  }
+  function limparDesafio() {
+    caixaPerguntas.querySelectorAll('input[type="radio"]').forEach(function (i) { i.checked = false; });
+    DESAFIO.forEach(function (q, qi) { limparCorrecao(qi); });
+  }
+  porId("form-desafio").addEventListener("submit", function (ev) { ev.preventDefault(); corrigir(); });
+  porId("btn-limpar-desafio").addEventListener("click", limparDesafio);
+
+  /* ---------- reiniciar tudo ---------- */
+  porId("btn-reiniciar").addEventListener("click", function () {
+    estado.prevIndice = PADRAO.prevIndice;
+    estado.seDecimos = PADRAO.seDecimos;
+    estado.spDecimos = PADRAO.spDecimos;
+    estado.ordem = PADRAO.ordem;
+    estado.destaque = null;
+    abrirExplicacao(false);
+    porId("detalhes-passos").open = false;
+    limparDesafio();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

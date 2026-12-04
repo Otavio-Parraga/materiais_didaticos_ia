@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do tempo do Brasil monárquico</title>
+<meta name="description" content="Linha do tempo clicável de 1822 a 1889 com marcos políticos e as leis da abolição gradual, trechos de fontes primárias e um modo para ordenar eventos.">
+<style>
+/* Brasil Império: verde imperial, ouro, Didot e filetes duplos gravados. */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f0;
+  --sup: #ffffff;
+  --sup-2: #edf1e7;
+  --tinta: #14231b;
+  --tinta-2: #2f4136;
+  --tinta-3: #55665b;
+  --linha: #d8ddcf;
+  --linha-forte: #7f8b78;
+  --eixo: #8a6c12;
+  --grade: #dde2d3;
+  --faixa: #ece2bb;
+  --ouro: #9a7816;
+  --ouro-texto: #775c0b;
+  --acento: #0e5a37;
+  --acento-tinta: #ffffff;
+  --politica: #146a40;
+  --escravidao: #23408f;
+  --ok: #1f6a30;
+  --nao: #b3261e;
+  --sombra: rgba(10, 30, 18, .22);
+  --banda: #0d4a2f;
+  --banda-tinta: #f3eedc;
+  --banda-tinta-2: #d6dcc8;
+  --banda-ouro: #d9b955;
+  --didone: Didot, "Bodoni 72", "Bodoni MT", "Bodoni 72 Oldstyle", "Libre Bodoni", Georgia, serif;
+  --texto: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Noto Serif", serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a1a12;
+    --sup: #11241a;
+    --sup-2: #193023;
+    --tinta: #efe9d6;
+    --tinta-2: #d4cfba;
+    --tinta-3: #a9b3a2;
+    --linha: #2a3e31;
+    --linha-forte: #6f8271;
+    --eixo: #c9a74a;
+    --grade: #20352a;
+    --faixa: #3b3417;
+    --ouro: #c9a440;
+    --ouro-texto: #dcbf68;
+    --acento: #dcbc5c;
+    --acento-tinta: #0f1f16;
+    --politica: #6fd09a;
+    --escravidao: #a3b8ff;
+    --ok: #86cf8f;
+    --nao: #f2968d;
+    --sombra: rgba(0, 0, 0, .6);
+    --banda: #0f3d27;
+    --banda-tinta: #f3eedc;
+    --banda-tinta-2: #cdd6c2;
+    --banda-ouro: #d9b955;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a1a12;
+  --sup: #11241a;
+  --sup-2: #193023;
+  --tinta: #efe9d6;
+  --tinta-2: #d4cfba;
+  --tinta-3: #a9b3a2;
+  --linha: #2a3e31;
+  --linha-forte: #6f8271;
+  --eixo: #c9a74a;
+  --grade: #20352a;
+  --faixa: #3b3417;
+  --ouro: #c9a440;
+  --ouro-texto: #dcbf68;
+  --acento: #dcbc5c;
+  --acento-tinta: #0f1f16;
+  --politica: #6fd09a;
+  --escravidao: #a3b8ff;
+  --ok: #86cf8f;
+  --nao: #f2968d;
+  --sombra: rgba(0, 0, 0, .6);
+  --banda: #0f3d27;
+  --banda-tinta: #f3eedc;
+  --banda-tinta-2: #cdd6c2;
+  --banda-ouro: #d9b955;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: 16px;
+  line-height: 1.6;
+}
+a { color: var(--acento); }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+nav.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: 0.875rem; font-family: var(--ui); }
+nav.voltar a { color: var(--tinta-3); text-decoration: none; display: inline-block; padding: 6px 0; letter-spacing: .02em; }
+nav.voltar a:hover { color: var(--tinta); text-decoration: underline; }
+
+.pagina { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+
+/* Frontispício: faixa verde com filete duplo de ouro */
+.cabecalho {
+  margin-top: 10px;
+  padding: 30px 30px 24px;
+  background: var(--banda);
+  color: var(--banda-tinta);
+  box-shadow: inset 0 0 0 1px var(--banda-ouro), inset 0 0 0 5px var(--banda), inset 0 0 0 6px var(--banda-ouro);
+}
+h1 {
+  font-family: var(--didone);
+  font-size: 2.15rem; line-height: 1.12; font-weight: 700;
+  margin: 0; letter-spacing: .005em;
+  color: var(--banda-ouro);
+}
+.disciplina {
+  margin: 10px 0 0; font-size: 0.82rem; color: var(--banda-tinta-2);
+  font-family: var(--ui); text-transform: uppercase; letter-spacing: .14em;
+}
+.ornamento { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; max-width: 340px; }
+.ornamento::before, .ornamento::after { content: ""; flex: 1; height: 0; border-top: 3px double var(--banda-ouro); }
+.ornamento span { width: 9px; height: 9px; transform: rotate(45deg); background: var(--banda-ouro); flex: none; }
+.intro { margin: 16px 0 0; color: var(--banda-tinta); max-width: 70ch; }
+h2 { font-family: var(--didone); font-size: 1.45rem; line-height: 1.2; margin: 0 0 10px; font-weight: 700; }
+p { margin: 0 0 12px; }
+
+.botao {
+  min-height: 44px; padding: 8px 18px;
+  border: 1px solid var(--linha-forte); border-radius: 2px;
+  background: var(--sup); color: var(--tinta);
+  font: inherit; font-size: 0.95rem; cursor: pointer; letter-spacing: .02em;
+}
+.botao:hover:not(:disabled) { background: var(--sup-2); border-color: var(--ouro); }
+.botao:disabled { opacity: 0.45; cursor: default; }
+.botao.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); font-weight: 700; box-shadow: inset 0 0 0 2px var(--acento), inset 0 0 0 3px var(--acento-tinta); }
+.botao.primario:hover { filter: brightness(1.1); background: var(--acento); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acoes-topo { margin-top: 20px; }
+.cabecalho .botao { background: transparent; color: var(--banda-tinta); border-color: var(--banda-ouro); }
+.cabecalho .botao:hover:not(:disabled) { background: rgba(217, 185, 85, .16); }
+.cabecalho :focus-visible { outline-color: var(--banda-ouro); }
+
+.explicar { margin: 18px 0 0; padding: 2px 0 2px 16px; border-left: 3px double var(--banda-ouro); max-width: 72ch; }
+.explicar h2 { font-family: var(--ui); font-size: 0.8rem; color: var(--banda-ouro); font-weight: 600; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .14em; }
+.explicar .pergunta { font-family: var(--didone); font-size: 1.3rem; font-weight: 700; line-height: 1.3; margin: 0 0 8px; color: var(--banda-tinta); }
+.explicar p { color: var(--banda-tinta-2); }
+
+/* ---------- abas ---------- */
+.abas { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 30px 0 0; border-bottom: 1px solid var(--ouro); }
+.aba {
+  min-height: 44px; padding: 8px 4px; margin-bottom: -1px;
+  border: 0; border-bottom: 4px solid transparent; background: none;
+  color: var(--tinta-3); font-family: var(--didone); font-size: 1.15rem; font-weight: 700; cursor: pointer;
+}
+.aba:hover { color: var(--tinta); }
+.aba[aria-selected="true"] { color: var(--tinta); border-bottom: 4px double var(--ouro); }
+.painel { padding-top: 22px; }
+
+/* ---------- filtro ---------- */
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtro {
+  min-height: 44px; padding: 6px 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--linha-forte); border-radius: 2px;
+  background: var(--sup); color: var(--tinta-3);
+  font: inherit; font-size: 0.92rem; cursor: pointer;
+}
+.filtro:hover { background: var(--sup-2); }
+.filtro[aria-pressed="true"] { color: var(--tinta); border-color: var(--ouro); font-weight: 700; box-shadow: inset 0 0 0 1px var(--ouro); }
+.filtro[aria-pressed="false"] .sw { background: transparent; }
+.filtro .estado { font-weight: 400; color: var(--tinta-3); font-size: 0.8rem; font-family: var(--ui); }
+.contador { margin: 0; font-size: 0.88rem; color: var(--tinta-2); font-family: var(--ui); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.resumo-filtro { margin: 10px 0 0; font-size: 0.92rem; color: var(--tinta-2); font-style: italic; }
+
+[data-cat="politica"], .sw-politica { --cor: var(--politica); }
+[data-cat="escravidao"], .sw-escravidao { --cor: var(--escravidao); }
+.sw {
+  display: inline-block; flex: none; width: 11px; height: 11px;
+  border: 2px solid var(--cor); background: var(--cor); border-radius: 50%;
+}
+.sw-escravidao { border-radius: 1px; }
+
+/* ---------- linha do tempo ---------- */
+.tl { position: relative; margin: 18px 0 22px; min-height: 120px; }
+.tl-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.tl-grade { stroke: var(--grade); stroke-width: 1; stroke-dasharray: 2 5; }
+.tl-eixo { stroke: var(--eixo); stroke-width: 2.5; stroke-linecap: square; }
+.tl-tique { stroke: var(--eixo); stroke-width: 1.5; }
+.tl-faixa { fill: var(--faixa); stroke: var(--ouro); stroke-width: 1; }
+.tl-con { stroke: var(--cor); stroke-width: 1.25; fill: none; opacity: 0.8; }
+.tl-ponto { fill: var(--cor); stroke: var(--bg); stroke-width: 2; }
+.tl-anel { fill: none; stroke: var(--ouro); stroke-width: 2; }
+.tl-alvo { fill: transparent; pointer-events: all; cursor: pointer; }
+.tl-con.politica, .tl-ponto.politica { --cor: var(--politica); }
+.tl-con.escravidao, .tl-ponto.escravidao { --cor: var(--escravidao); }
+
+.tl-rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.tl-marca {
+  position: absolute; font-size: 0.74rem; line-height: 16px; color: var(--tinta-3);
+  font-family: var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: .03em;
+}
+.tl[data-modo="h"] .tl-marca { transform: translateX(-50%); }
+.tl[data-modo="v"] .tl-marca { text-align: right; }
+.tl-faixa-rotulo { position: absolute; font-size: 0.76rem; line-height: 1.25; color: var(--tinta-2); background: var(--bg); padding-right: 4px; font-style: italic; }
+.tl-faixa-rotulo span { display: block; }
+.tl-faixa-rotulo .anos { color: var(--tinta-3); font-style: normal; font-family: var(--ui); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.tl[data-modo="h"] .tl-faixa-rotulo { white-space: nowrap; }
+
+.tl-marcadores { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tl-item { position: absolute; left: 0; top: 0; pointer-events: auto; }
+.chip {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px;
+  height: 46px; padding: 4px 10px 4px 9px;
+  border: 1px solid var(--linha-forte); border-left: 3px solid var(--cor); border-radius: 1px;
+  background: var(--sup); color: var(--tinta);
+  font: inherit; line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer;
+}
+.chip:hover { background: var(--sup-2); }
+.chip[aria-current="true"] { border-color: var(--ouro); border-left-color: var(--cor); box-shadow: 0 0 0 1px var(--ouro), 0 0 0 3px var(--bg), 0 0 0 4px var(--ouro); background: var(--sup-2); }
+.chip-ano { display: inline-flex; align-items: center; gap: 6px; font-family: var(--didone); font-weight: 700; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+.chip-nome { font-size: 0.8rem; color: var(--tinta-2); }
+.chip .sw { width: 10px; height: 10px; background: transparent; }
+.chip.visto .sw { background: var(--cor); }
+.tl[data-modo="v"] .chip { width: 100%; height: auto; min-height: 44px; white-space: normal; }
+
+/* ---------- cartão do evento ---------- */
+.cartao {
+  background: var(--sup); border: 1px solid var(--ouro); border-radius: 0;
+  box-shadow: inset 0 0 0 4px var(--sup), inset 0 0 0 5px var(--ouro);
+  padding: 20px 24px 16px; max-width: 760px;
+}
+.cartao-vazio { color: var(--tinta-3); margin: 0; font-style: italic; }
+.cartao-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.cartao-cat { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.78rem; color: var(--tinta-2); font-family: var(--ui); text-transform: uppercase; letter-spacing: .1em; }
+.botao-leve { min-height: 40px; padding: 6px 12px; font-size: 0.875rem; }
+.cartao-data { margin: 6px 0 2px; font-size: 0.95rem; font-weight: 700; color: var(--ouro-texto); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cartao-titulo { font-family: var(--didone); font-size: 1.6rem; line-height: 1.18; margin: 0 0 12px; font-weight: 700; }
+.cartao-titulo:focus { outline: none; }
+.cartao-titulo:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.cartao-contexto { color: var(--tinta-2); }
+.fontes-titulo { font-family: var(--ui); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ouro-texto); margin: 18px 0 8px; font-weight: 600; }
+.fonte { margin: 0 0 12px; padding: 2px 0 2px 16px; border-left: 3px double var(--ouro); }
+.fonte blockquote { margin: 0; }
+.fonte .texto { margin: 0 0 4px; font-family: var(--didone); font-style: italic; font-size: 1.12rem; line-height: 1.45; }
+.fonte figcaption { font-size: 0.85rem; color: var(--tinta-3); }
+.fonte .tipo { display: block; font-size: 0.78rem; color: var(--tinta-3); margin-bottom: 2px; font-family: var(--ui); }
+.cartao-nav { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--linha); padding-top: 12px; margin-top: 6px; }
+
+.cartao.flutuante {
+  position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  max-width: none; max-height: 72vh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 16px 12px; box-shadow: inset 0 0 0 4px var(--sup), inset 0 0 0 5px var(--ouro), 0 10px 34px var(--sombra); border-color: var(--ouro);
+}
+
+/* ---------- modo ordene ---------- */
+.instrucao { color: var(--tinta-2); max-width: 72ch; }
+.extremo { font-family: var(--ui); font-size: 0.76rem; color: var(--ouro-texto); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
+.lista-ordem { list-style: none; margin: 0 0 6px; padding: 0; max-width: 720px; position: relative; }
+.ordem-item {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: stretch; gap: 0 6px;
+  background: var(--sup); border: 1px solid var(--linha-forte); border-radius: 1px;
+  margin-bottom: 8px; padding: 4px 4px 4px 0; position: relative;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.ordem-item.arrastando { z-index: 5; box-shadow: 0 6px 18px var(--sombra); border-color: var(--ouro); }
+.ordem-item.selecionado { border-color: var(--ouro); box-shadow: 0 0 0 1px var(--ouro); }
+.ordem-item.ok { border-left: 3px solid var(--ok); }
+.ordem-item.nao { border-left: 3px solid var(--nao); }
+.alca {
+  touch-action: none; cursor: grab; align-self: stretch; min-height: 44px;
+  padding: 10px 8px 10px 12px; background-clip: content-box; background-origin: content-box;
+  background-image: radial-gradient(circle, var(--ouro) 1.4px, transparent 1.6px);
+  background-size: 7px 7px; background-position: center; opacity: .9;
+}
+.arrastando .alca { cursor: grabbing; }
+.ordem-corpo {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%;
+  border: 0; background: transparent; color: var(--tinta); font: inherit; text-align: left;
+  padding: 6px 4px; cursor: pointer; border-radius: 1px;
+}
+.ordem-corpo:hover { background: var(--sup-2); }
+.ordem-pos { flex: none; font-family: var(--didone); font-weight: 700; font-size: 1.15rem; color: var(--ouro-texto); font-variant-numeric: lining-nums tabular-nums; min-width: 1.1em; }
+.ordem-setas { display: flex; gap: 4px; align-items: center; }
+.seta {
+  width: 40px; height: 40px; border: 1px solid var(--linha-forte); border-radius: 1px;
+  background: var(--sup); color: var(--tinta); font: inherit; font-size: 1.05rem; cursor: pointer;
+}
+.seta:hover:not(:disabled) { background: var(--sup-2); border-color: var(--ouro); }
+.seta:disabled { opacity: .35; cursor: default; }
+.ordem-status { grid-column: 2 / 4; margin: 0 4px 6px; font-size: 0.9rem; color: var(--tinta-2); }
+.ordem-status .rotulo { font-weight: 700; }
+.ordem-item.ok .rotulo { color: var(--ok); }
+.ordem-item.nao .rotulo, .ordem-item.nao .data-certa { color: var(--nao); }
+.resumo { margin-top: 10px; font-weight: 700; }
+
+@media (max-width: 480px) {
+  .cabecalho { padding: 24px 18px 20px; }
+  h1 { font-size: 1.7rem; }
+  .cartao { padding: 16px 16px 12px; }
+  .cartao-titulo { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main class="pagina">
+
+<header class="cabecalho">
+  <h1>Linha do tempo do Brasil monárquico (1822–1889)</h1>
+  <p class="disciplina">História do Brasil Monárquico · História (bacharelado)</p>
+  <div class="ornamento" aria-hidden="true"><span></span></div>
+  <p class="intro">Clique ou toque nos marcadores para abrir o cartão de cada marco, com o contexto e, quando houver, o trecho da fonte primária. Os marcadores têm duas cores, uma para Política e Estado e outra para Escravidão e abolição, e o filtro liga e desliga cada cor. No modo Ordene os eventos, você coloca 6 cartões em ordem cronológica.</p>
+  <div class="acoes acoes-topo">
+    <button type="button" class="botao" id="btn-explicar" aria-expanded="false" aria-controls="painel-explicar">Explicar</button>
+    <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+  </div>
+  <div id="painel-explicar" class="explicar" hidden>
+    <h2>Pergunta para discussão</h2>
+    <p class="pergunta">Por que a abolição no Brasil foi feita por etapas (1850, 1871, 1885, 1888)?</p>
+    <p>Antes de discutir, releia os cartões das quatro leis.</p>
+    <button type="button" class="botao" id="btn-so-leis">Mostrar só Escravidão e abolição</button>
+  </div>
+</header>
+
+<div class="abas" role="tablist" aria-label="Modos da atividade">
+  <button type="button" class="aba" role="tab" id="aba-linha" aria-controls="painel-linha" aria-selected="true">Linha do tempo</button>
+  <button type="button" class="aba" role="tab" id="aba-ordene" aria-controls="painel-ordene" aria-selected="false" tabindex="-1">Ordene os eventos</button>
+</div>
+
+<section id="painel-linha" class="painel" role="tabpanel" aria-labelledby="aba-linha">
+  <div class="barra">
+    <div id="filtros" class="filtros" role="group" aria-label="Filtro por cor">
+      <button type="button" class="filtro" data-cat="politica" aria-pressed="true"><span class="sw sw-politica" aria-hidden="true"></span>Política e Estado <span class="estado">(6)</span></button>
+      <button type="button" class="filtro" data-cat="escravidao" aria-pressed="true"><span class="sw sw-escravidao" aria-hidden="true"></span>Escravidão e abolição <span class="estado">(4)</span></button>
+    </div>
+    <p id="contador" class="contador" aria-live="polite">Marcos abertos: 0 de 10</p>
+  </div>
+  <p id="resumo-filtro" class="resumo-filtro" aria-live="polite">Mostrando 10 de 10 marcos.</p>
+
+  <div id="linha" class="tl" data-modo="h">
+    <svg id="tl-svg" class="tl-svg" aria-hidden="true" focusable="false" width="0" height="0"></svg>
+    <div id="tl-rotulos" class="tl-rotulos" aria-hidden="true"></div>
+    <ol id="tl-marcadores" class="tl-marcadores" aria-label="Marcos de 1822 a 1889, em ordem cronológica"></ol>
+  </div>
+  <p class="sr-only">Faixas desenhadas no eixo: Período Regencial, de 1831 a 1840; Revolução Farroupilha, de 1835 a 1845; Guerra do Paraguai, de 1864 a 1870.</p>
+  <noscript><p>Esta atividade precisa de JavaScript para funcionar.</p></noscript>
+
+  <section id="cartao" class="cartao" aria-labelledby="cartao-rotulo">
+    <h2 id="cartao-rotulo" class="sr-only">Cartão do marco selecionado</h2>
+    <p id="cartao-vazio" class="cartao-vazio">Clique ou toque em um marcador da linha do tempo para abrir o cartão.</p>
+    <div id="cartao-corpo" hidden>
+      <div class="cartao-topo">
+        <p id="cartao-cat" class="cartao-cat"></p>
+        <button type="button" class="botao botao-leve" id="btn-fechar">Fechar</button>
+      </div>
+      <p id="cartao-data" class="cartao-data"></p>
+      <h3 id="cartao-titulo" class="cartao-titulo" tabindex="-1"></h3>
+      <p id="cartao-contexto" class="cartao-contexto"></p>
+      <div id="cartao-fontes"></div>
+      <div class="cartao-nav">
+        <button type="button" class="botao" id="btn-anterior">← Anterior</button>
+        <button type="button" class="botao" id="btn-proximo">Próximo →</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section id="painel-ordene" class="painel" role="tabpanel" aria-labelledby="aba-ordene" hidden>
+  <h2>Ordene os eventos</h2>
+  <p class="instrucao">Arraste os 6 cartões embaralhados até ficarem do mais antigo (no alto) ao mais recente (embaixo). No celular, arraste pela alça pontilhada ou toque em um cartão e depois em outro para trocá-los de lugar. Pelo teclado, use os botões ↑ e ↓. Depois, toque em Conferir.</p>
+  <p class="extremo">Mais antigo</p>
+  <ol id="lista-ordem" class="lista-ordem" aria-label="Cartões para ordenar"></ol>
+  <p class="extremo">Mais recente</p>
+  <div class="acoes">
+    <button type="button" class="botao primario" id="btn-conferir">Conferir</button>
+    <button type="button" class="botao" id="btn-mostrar-ordem" hidden>Mostrar ordem correta</button>
+    <button type="button" class="botao" id="btn-sortear">Sortear outros 6</button>
+  </div>
+  <p id="ordem-resumo" class="resumo" aria-live="polite"></p>
+  <p id="ordem-aviso" class="sr-only" aria-live="polite"></p>
+</section>
+
+</main>
+
+<script>
+// ======================================================================
+// <<<PURO-INICIO>>>  Bloco puro: dados e lógica, sem acesso ao DOM.
+// ======================================================================
+var ANO_INICIO = 1822;   // início do eixo: 1º de janeiro de 1822
+var ANO_FIM = 1890;      // fim do eixo: 31 de dezembro de 1889
+var MARCAS_ANOS = [1822, 1830, 1840, 1850, 1860, 1870, 1880, 1889];
+
+var CATEGORIAS = [
+  { id: 'politica',   nome: 'Política e Estado',     forma: 'circulo' },
+  { id: 'escravidao', nome: 'Escravidão e abolição', forma: 'quadrado' }
+];
+
+var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
+  'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+// Os 10 marcos do prompt (somente estes). Citações com a grafia original.
+// fontes: tipo 'citacao' (entre aspas) ou 'parafrase' (sem aspas).
+var EVENTOS = [
+  {
+    id: 'independencia', dia: 7, mes: 9, ano: 1822, cat: 'politica',
+    titulo: 'Independência do Brasil',
+    tituloOrdem: 'Independência do Brasil',
+    rotulo: 'Independência',
+    contexto: 'O príncipe regente D. Pedro proclama a separação de Portugal, às margens do riacho Ipiranga, em São Paulo. O Brasil nasce como monarquia, com o próprio D. Pedro aclamado imperador. A ruptura política manteve a escravidão como base do trabalho no novo país.',
+    fontes: [],
+    pista: 'É o marco inicial do Império: o evento mais antigo desta linha do tempo.'
+  },
+  {
+    id: 'constituicao', dia: 25, mes: 3, ano: 1824, cat: 'politica',
+    titulo: 'Constituição outorgada por D. Pedro I',
+    tituloOrdem: 'Constituição outorgada por D. Pedro I',
+    rotulo: 'Constituição',
+    contexto: 'Depois de dissolver a Assembleia Constituinte, D. Pedro I outorga a primeira Constituição do país, que vigora até o fim do Império. Além dos poderes Legislativo, Executivo e Judicial, ela cria o Poder Moderador, exercido pelo Imperador.',
+    fontes: [
+      { tipo: 'citacao',
+        texto: 'Os Poderes Politicos reconhecidos pela Constituição do Imperio do Brazil são quatro: o Poder Legislativo, o Poder Moderador, o Poder Executivo, e o Poder Judicial.',
+        referencia: 'Constituição de 25 de março de 1824, art. 10.' },
+      { tipo: 'citacao',
+        texto: 'O Poder Moderador é a chave de toda a organisação Politica, e é delegado privativamente ao Imperador [...]',
+        referencia: 'Constituição de 25 de março de 1824, art. 98.' }
+    ],
+    pista: 'Foi outorgada nos primeiros anos do reinado de D. Pedro I, bem antes da abdicação.'
+  },
+  {
+    id: 'abdicacao', dia: 7, mes: 4, ano: 1831, cat: 'politica',
+    titulo: 'Abdicação de D. Pedro I',
+    tituloOrdem: 'Abdicação de D. Pedro I',
+    rotulo: 'Abdicação',
+    contexto: 'Em meio a uma crise política e a protestos no Rio de Janeiro, D. Pedro I abdica do trono em favor do filho, Pedro de Alcântara, de 5 anos, e parte para a Europa. Como o herdeiro é menor de idade, o país passa a ser governado por regentes: começa o Período Regencial.',
+    fontes: [],
+    pista: 'D. Pedro I deixa o trono ao filho de 5 anos, o que abre o Período Regencial.'
+  },
+  {
+    id: 'farroupilha', dia: 20, mes: 9, ano: 1835, cat: 'politica',
+    titulo: 'Começa a Revolução Farroupilha',
+    tituloOrdem: 'Início da Revolução Farroupilha',
+    rotulo: 'Farroupilha',
+    contexto: 'Estancieiros do Rio Grande do Sul se rebelam contra o governo central, com queixas sobre a tributação do charque e a centralização do poder na Corte. A guerra dura quase dez anos e termina em 1845, com a Paz de Ponche Verde, já no Segundo Reinado.',
+    fontes: [],
+    pista: 'Começa durante o Período Regencial, antes de D. Pedro II assumir o governo.'
+  },
+  {
+    id: 'maioridade', dia: 23, mes: 7, ano: 1840, cat: 'politica',
+    titulo: 'Golpe da Maioridade',
+    tituloOrdem: 'Golpe da Maioridade',
+    rotulo: 'Maioridade',
+    contexto: 'A Constituição fixava a maioridade do Imperador em 18 anos, mas, diante da instabilidade das regências e com o apoio dos liberais, a Assembleia Geral declara D. Pedro II maior aos 14 anos. Ele assume o governo: termina o Período Regencial e começa o Segundo Reinado.',
+    fontes: [],
+    pista: 'Encerra o Período Regencial: D. Pedro II assume o governo com 14 anos.'
+  },
+  {
+    id: 'eusebio', dia: 4, mes: 9, ano: 1850, cat: 'escravidao',
+    titulo: 'Lei Eusébio de Queirós (Lei nº 581)',
+    tituloOrdem: 'Lei Eusébio de Queirós',
+    rotulo: 'Eusébio de Queirós',
+    contexto: 'Aprovada sob forte pressão da Grã-Bretanha, a lei reprime o tráfico atlântico de africanos escravizados e leva o nome do ministro da Justiça, Eusébio de Queirós. O tráfico cessa nos anos seguintes, mas a escravidão continua, abastecida pelo comércio interno entre províncias.',
+    fontes: [
+      { tipo: 'citacao',
+        texto: 'Estabelece medidas para a repressão do trafico de africanos neste Imperio.',
+        referencia: 'Lei nº 581, de 4 de setembro de 1850, ementa.' }
+    ],
+    pista: 'É a primeira lei da abolição gradual: atinge o tráfico, não a escravidão em si.'
+  },
+  {
+    id: 'ventre', dia: 28, mes: 9, ano: 1871, cat: 'escravidao',
+    titulo: 'Lei do Ventre Livre (Lei nº 2.040)',
+    tituloOrdem: 'Lei do Ventre Livre',
+    rotulo: 'Ventre Livre',
+    contexto: 'Também chamada Lei Rio Branco, declara livres os filhos de mulher escravizada nascidos a partir dela. As crianças, porém, ficavam sob a autoridade do senhor da mãe, que podia usar seus serviços até os 21 anos ou entregá-las ao Estado aos 8, mediante indenização.',
+    fontes: [
+      { tipo: 'citacao',
+        texto: 'Os filhos de mulher escrava que nascerem no Imperio desde a data desta lei, serão considerados de condição livre.',
+        referencia: 'Lei nº 2.040, de 28 de setembro de 1871, art. 1º.' }
+    ],
+    pista: 'Vem depois do fim do tráfico e antes da lei que libertou os escravizados idosos.'
+  },
+  {
+    id: 'sexagenarios', dia: 28, mes: 9, ano: 1885, cat: 'escravidao',
+    titulo: 'Lei dos Sexagenários (Lei nº 3.270)',
+    tituloOrdem: 'Lei dos Sexagenários',
+    rotulo: 'Sexagenários',
+    contexto: 'Também chamada Lei Saraiva-Cotegipe, foi aprovada em meio ao avanço da campanha abolicionista. Como poucos escravizados chegavam aos 60 anos e os libertos ainda deviam serviços aos ex-senhores, a lei teve alcance limitado e foi criticada pelos abolicionistas.',
+    fontes: [
+      { tipo: 'parafrase',
+        texto: 'Liberta os escravizados com 60 anos ou mais, mas os obriga a prestar serviços aos ex-senhores por mais 3 anos, como indenização pela alforria.',
+        referencia: 'Lei nº 3.270, de 28 de setembro de 1885, art. 3º, § 10.' }
+    ],
+    pista: 'É a penúltima etapa da abolição: veio menos de três anos antes da Lei Áurea.'
+  },
+  {
+    id: 'aurea', dia: 13, mes: 5, ano: 1888, cat: 'escravidao',
+    titulo: 'Lei Áurea (Lei nº 3.353)',
+    tituloOrdem: 'Lei Áurea',
+    rotulo: 'Lei Áurea',
+    contexto: 'Assinada pela princesa Isabel, que exercia a regência durante uma viagem de D. Pedro II à Europa, a lei extingue a escravidão sem indenizar os senhores e sem medidas de apoio aos libertos. O Brasil foi o último país das Américas a abolir a escravidão.',
+    fontes: [
+      { tipo: 'citacao',
+        texto: 'É declarada extincta, desde a data desta Lei, a escravidão no Brazil.',
+        referencia: 'Lei nº 3.353, de 13 de maio de 1888, art. 1º.' }
+    ],
+    pista: 'É a última etapa da abolição, cerca de um ano e meio antes do fim da monarquia.'
+  },
+  {
+    id: 'republica', dia: 15, mes: 11, ano: 1889, cat: 'politica',
+    titulo: 'Proclamação da República',
+    tituloOrdem: 'Proclamação da República',
+    rotulo: 'República',
+    contexto: 'Um movimento militar liderado pelo marechal Deodoro da Fonseca derruba a monarquia, e a família imperial parte para o exílio. Entre os fatores da queda, a historiografia aponta o afastamento de antigos senhores, insatisfeitos com a abolição sem indenização.',
+    fontes: [
+      { tipo: 'citacao',
+        texto: 'Fica proclamada provisoriamente e decretada como a fórma de governo da nação brazileira - a República Federativa.',
+        referencia: 'Decreto nº 1, de 15 de novembro de 1889, art. 1º.' }
+    ],
+    pista: 'Põe fim à monarquia: é o evento mais recente desta linha do tempo.'
+  }
+];
+
+// Faixas desenhadas no eixo. Quando o prompt só dá o ano, a faixa usa o meio
+// desse ano; quando o limite coincide com um marco, usa a data do marco.
+var FAIXAS = [
+  { id: 'regencial', nome: 'Período Regencial', anoInicio: 1831, anoFim: 1840,
+    inicio: { dia: 7, mes: 4, ano: 1831 }, fim: { dia: 23, mes: 7, ano: 1840 }, linha: 0 },
+  { id: 'farroupilha', nome: 'Revolução Farroupilha', anoInicio: 1835, anoFim: 1845,
+    inicio: { dia: 20, mes: 9, ano: 1835 }, fim: { ano: 1845 }, linha: 1 },
+  { id: 'paraguai', nome: 'Guerra do Paraguai', anoInicio: 1864, anoFim: 1870,
+    inicio: { ano: 1864 }, fim: { ano: 1870 }, linha: 0 }
+];
+
+// ---------- datas ----------
+var DIAS_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function bissexto(a) { return (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0; }
+function diasNoMes(m, a) { return (m === 2 && bissexto(a)) ? 29 : DIAS_MES[m - 1]; }
+function anoFracionario(d) {
+  if (!d.mes) return d.ano + 0.5;
+  var n = 0;
+  for (var m = 1; m < d.mes; m++) n += diasNoMes(m, d.ano);
+  n += d.dia - 0.5;
+  return d.ano + n / (bissexto(d.ano) ? 366 : 365);
+}
+function dataCurta(d) { return d.dia + '/' + d.mes + '/' + d.ano; }
+function dataLonga(d) { return (d.dia === 1 ? '1º' : d.dia) + ' de ' + MESES[d.mes - 1] + ' de ' + d.ano; }
+function diferenca(a, b) {
+  var anos = b.ano - a.ano, meses = b.mes - a.mes, dias = b.dia - a.dia;
+  if (dias < 0) {
+    meses -= 1;
+    var mAnt = b.mes === 1 ? 12 : b.mes - 1;
+    var aAnt = b.mes === 1 ? b.ano - 1 : b.ano;
+    dias += diasNoMes(mAnt, aAnt);
+  }
+  if (meses < 0) { anos -= 1; meses += 12; }
+  return { anos: anos, meses: meses, dias: dias };
+}
+function textoDuracao(dif) {
+  var partes = [];
+  if (dif.anos) partes.push(dif.anos + (dif.anos === 1 ? ' ano' : ' anos'));
+  if (dif.meses) partes.push(dif.meses + (dif.meses === 1 ? ' mês' : ' meses'));
+  return partes.length ? partes.join(' e ') : 'menos de um mês';
+}
+
+// ---------- consultas ----------
+var EVENTO = {};
+EVENTOS.forEach(function (ev) { ev.t = anoFracionario(ev); EVENTO[ev.id] = ev; });
+var EVENTOS_CRONO = EVENTOS.slice().sort(function (a, b) { return a.t - b.t; });
+var IDS = EVENTOS_CRONO.map(function (ev) { return ev.id; });
+
+function nomeCategoria(cat) {
+  for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIAS[i].id === cat) return CATEGORIAS[i].nome;
+  return '';
+}
+function idsVisiveis(filtro) {
+  return EVENTOS_CRONO.filter(function (ev) { return !!filtro[ev.cat]; }).map(function (ev) { return ev.id; });
+}
+function contarCategoria(cat) {
+  return EVENTOS.filter(function (ev) { return ev.cat === cat; }).length;
+}
+function resumoFiltro(filtro) {
+  var ids = idsVisiveis(filtro), n = ids.length, total = EVENTOS.length;
+  if (n === 0) return 'Nenhum marco visível. Ligue pelo menos uma das cores no filtro.';
+  var base = 'Mostrando ' + n + ' de ' + total + ' marcos';
+  if (n === 1) return base + '.';
+  var a = EVENTO[ids[0]], b = EVENTO[ids[n - 1]];
+  return base + ', de ' + a.ano + ' a ' + b.ano + ': ' + textoDuracao(diferenca(a, b)) + ' entre o primeiro e o último.';
+}
+function vizinho(id, filtro, passo) {
+  var ids = idsVisiveis(filtro), i = ids.indexOf(id);
+  if (i < 0) return null;
+  var j = i + passo;
+  return (j >= 0 && j < ids.length) ? ids[j] : null;
+}
+
+// ---------- layout da linha do tempo ----------
+// Distribui itens em uma dimensão sem sobreposição, o mais perto possível
+// dos alvos (agrupa itens que colidem e centra cada grupo na média dos alvos).
+function distribuir1D(alvos, tams, gap, lo, hi) {
+  var blocos = [];
+  function ajustar(b) {
+    var off = 0, soma = 0;
+    b.offs = [];
+    for (var k = 0; k < b.itens.length; k++) {
+      var j = b.itens[k];
+      b.offs.push(off);
+      soma += alvos[j] - tams[j] / 2 - off;
+      off += tams[j] + gap;
+    }
+    b.len = off - gap;
+    var pos = soma / b.itens.length;
+    if (pos + b.len > hi) pos = hi - b.len;
+    if (pos < lo) pos = lo;
+    b.pos = pos;
+  }
+  for (var i = 0; i < alvos.length; i++) {
+    var novo = { itens: [i] };
+    ajustar(novo);
+    blocos.push(novo);
+    while (blocos.length > 1) {
+      var a = blocos[blocos.length - 2], b = blocos[blocos.length - 1];
+      if (a.pos + a.len + gap <= b.pos + 1e-6) break;
+      a.itens = a.itens.concat(b.itens);
+      blocos.pop();
+      ajustar(a);
+    }
+  }
+  var centros = new Array(alvos.length);
+  blocos.forEach(function (b) {
+    b.itens.forEach(function (j, k) { centros[j] = b.pos + b.offs[k] + tams[j] / 2; });
+  });
+  return centros;
+}
+
+var LAYOUT_H = {
+  larguraMin: 700, padX: 18, gapChip: 6, altChip: 46,
+  topoFaixas: 22, altLinhaFaixa: 46, altBarra: 8, gapFaixaChip: 10, zona: 34
+};
+var LAYOUT_V = {
+  padY: 14, ppa: 14, gapChip: 6,
+  marcasL: 30, faixaRotuloX: 36, faixaRotuloL: 66,
+  barraX: [106, 117], barraL: 8, eixoX: 134, chipX: 152
+};
+
+// Horizontal no computador; vertical quando a largura não comporta os cartões.
+function escolherModo(largura, itens) {
+  if (largura < LAYOUT_H.larguraMin) return 'v';
+  var cabe = CATEGORIAS.every(function (c) {
+    var g = itens.filter(function (it) { return it.cat === c.id; });
+    var soma = g.reduce(function (s, it) { return s + it.w; }, 0) + LAYOUT_H.gapChip * Math.max(0, g.length - 1);
+    return soma <= largura;
+  });
+  return cabe ? 'h' : 'v';
+}
+
+// itens: [{id, t, cat, w, h}] visíveis, em ordem cronológica.
+function calcularLayout(largura, modo, itens) {
+  return modo === 'h' ? layoutHorizontal(largura, itens) : layoutVertical(largura, itens);
+}
+
+function layoutHorizontal(W, itens) {
+  var L = LAYOUT_H, x0 = L.padX, x1 = W - L.padX;
+  function xDe(t) { return x0 + (t - ANO_INICIO) / (ANO_FIM - ANO_INICIO) * (x1 - x0); }
+  var yChipsP = L.topoFaixas + 2 * L.altLinhaFaixa + L.gapFaixaChip;
+  var eixoY = yChipsP + L.altChip + L.zona;
+  var yChipsE = eixoY + L.zona;
+  var altura = yChipsE + L.altChip + 4;
+  var r = { modo: 'h', largura: W, altura: altura, eixo: { x1: x0, y1: eixoY, x2: x1, y2: eixoY },
+    pontos: [], chips: [], conectores: [], faixas: [], marcas: [], grades: [] };
+  CATEGORIAS.forEach(function (c) {
+    var g = itens.filter(function (it) { return it.cat === c.id; });
+    var alvos = g.map(function (it) { return xDe(it.t); });
+    var centros = distribuir1D(alvos, g.map(function (it) { return it.w; }), L.gapChip, 0, W);
+    var cima = c.id === 'politica';
+    g.forEach(function (it, i) {
+      var top = cima ? yChipsP : yChipsE;
+      r.pontos.push({ id: it.id, cat: it.cat, x: alvos[i], y: eixoY });
+      r.chips.push({ id: it.id, cat: it.cat, left: centros[i] - it.w / 2, top: top, w: it.w, h: L.altChip });
+      r.conectores.push(cima
+        ? { id: it.id, cat: it.cat, x1: alvos[i], y1: eixoY - 8, x2: centros[i], y2: yChipsP + L.altChip + 2 }
+        : { id: it.id, cat: it.cat, x1: alvos[i], y1: eixoY + 8, x2: centros[i], y2: yChipsE - 2 });
+    });
+  });
+  FAIXAS.forEach(function (f) {
+    var a = xDe(anoFracionario(f.inicio)), b = xDe(anoFracionario(f.fim));
+    var top = L.topoFaixas + f.linha * L.altLinhaFaixa;
+    r.faixas.push({ id: f.id, linha: f.linha, x: a, y: top, w: b - a, h: L.altBarra,
+      rotulo: { left: a, top: top + L.altBarra + 3, largura: null } });
+  });
+  MARCAS_ANOS.forEach(function (ano) {
+    var x = xDe(ano);
+    r.marcas.push({ ano: ano, x: x, y: eixoY, rotulo: { left: x, top: 0, largura: null } });
+    r.grades.push({ x1: x, y1: 18, x2: x, y2: altura });
+  });
+  return r;
+}
+
+function layoutVertical(W, itens) {
+  var L = LAYOUT_V;
+  function yDe(t) { return L.padY + (t - ANO_INICIO) * L.ppa; }
+  var alvos = itens.map(function (it) { return yDe(it.t); });
+  var centros = distribuir1D(alvos, itens.map(function (it) { return it.h; }), L.gapChip, 0, Infinity);
+  var largChip = W - L.chipX;
+  var fimEixo = yDe(ANO_FIM);
+  var altura = fimEixo + L.padY;
+  var r = { modo: 'v', largura: W, altura: 0, eixo: { x1: L.eixoX, y1: yDe(ANO_INICIO), x2: L.eixoX, y2: fimEixo },
+    pontos: [], chips: [], conectores: [], faixas: [], marcas: [], grades: [] };
+  itens.forEach(function (it, i) {
+    var top = centros[i] - it.h / 2;
+    altura = Math.max(altura, top + it.h + 6);
+    r.pontos.push({ id: it.id, cat: it.cat, x: L.eixoX, y: alvos[i] });
+    r.chips.push({ id: it.id, cat: it.cat, left: L.chipX, top: top, w: largChip, h: it.h });
+    r.conectores.push({ id: it.id, cat: it.cat, x1: L.eixoX + 8, y1: alvos[i], x2: L.chipX - 2, y2: centros[i] });
+  });
+  FAIXAS.forEach(function (f) {
+    var a = yDe(anoFracionario(f.inicio)), b = yDe(anoFracionario(f.fim));
+    r.faixas.push({ id: f.id, linha: f.linha, x: L.barraX[f.linha], y: a, w: L.barraL, h: b - a,
+      rotulo: { left: L.faixaRotuloX, top: a - 2, largura: L.faixaRotuloL } });
+  });
+  MARCAS_ANOS.forEach(function (ano) {
+    var y = yDe(ano);
+    r.marcas.push({ ano: ano, x: L.eixoX, y: y, rotulo: { left: 0, top: y - 8, largura: L.marcasL } });
+    r.grades.push({ x1: L.marcasL + 4, y1: y, x2: W, y2: y });
+  });
+  r.altura = altura;
+  return r;
+}
+
+// ---------- modo "Ordene os eventos" ----------
+function criarRng(semente) {
+  var a = semente >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function embaralhar(lista, rng) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function ordemCronologica(ids) {
+  return ids.slice().sort(function (a, b) { return EVENTO[a].t - EVENTO[b].t; });
+}
+function contarNoLugar(ordem) {
+  var certa = ordemCronologica(ordem), n = 0;
+  for (var i = 0; i < ordem.length; i++) if (ordem[i] === certa[i]) n++;
+  return n;
+}
+// Sorteia 6 dos 10 marcos (pelo menos 2 de cada cor) e os embaralha,
+// com no máximo 2 já no lugar certo.
+function novaRodada(rng) {
+  var selecao = null;
+  for (var t = 0; t < 200 && !selecao; t++) {
+    var tentativa = embaralhar(IDS, rng).slice(0, 6);
+    var nE = tentativa.filter(function (id) { return EVENTO[id].cat === 'escravidao'; }).length;
+    if (nE >= 2 && 6 - nE >= 2) selecao = tentativa;
+  }
+  if (!selecao) selecao = ['constituicao', 'abdicacao', 'maioridade', 'eusebio', 'ventre', 'aurea'];
+  var ordem = null;
+  for (var u = 0; u < 200 && !ordem; u++) {
+    var e = embaralhar(selecao, rng);
+    if (contarNoLugar(e) <= 2) ordem = e;
+  }
+  if (!ordem) ordem = ordemCronologica(selecao).reverse();
+  return { selecao: ordemCronologica(selecao), ordem: ordem };
+}
+function conferirOrdem(ordem) {
+  var certa = ordemCronologica(ordem);
+  return ordem.map(function (id, i) {
+    var ev = EVENTO[id];
+    return { id: id, certo: certa[i] === id, posCorreta: certa.indexOf(id) + 1, dataCurta: dataCurta(ev), pista: ev.pista };
+  });
+}
+function resumoConferencia(res) {
+  var certos = res.filter(function (r) { return r.certo; }).length, n = res.length;
+  if (certos === n) return 'Ordem correta: os ' + n + ' cartões estão em ordem cronológica.';
+  return certos + ' de ' + n + ' cartões no lugar certo. Os cartões fora do lugar mostram a data correta e uma pista.';
+}
+function mover(ordem, de, para) {
+  var a = ordem.slice();
+  var x = a.splice(de, 1)[0];
+  a.splice(para, 0, x);
+  return a;
+}
+function trocar(ordem, i, j) {
+  var a = ordem.slice();
+  var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  return a;
+}
+// ======================================================================
+// <<<PURO-FIM>>>
+// ======================================================================
+
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lista = function (nl) { return Array.prototype.slice.call(nl); };
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function n1(v) { return (Math.round(v * 10) / 10).toString(); }
+
+  var rng = criarRng(((Date.now() % 2147483647) ^ Math.floor(Math.random() * 2147483647)) >>> 0);
+  var estado = {
+    filtro: { politica: true, escravidao: true },
+    selecionado: null,
+    vistos: {},
+    modo: 'h',
+    larguraDesenhada: -1,
+    ordem: { selecao: [], ordem: [], resultado: null, revelada: false, tocado: null }
+  };
+
+  var tl = $('linha');
+  var ol = $('tl-marcadores');
+  var listaOrdem = $('lista-ordem');
+
+  // ---------------- linha do tempo ----------------
+  function montarMarcadores() {
+    ol.innerHTML = EVENTOS_CRONO.map(function (ev) {
+      return '<li class="tl-item" data-id="' + ev.id + '" data-cat="' + ev.cat + '">' +
+        '<button type="button" class="chip" data-id="' + ev.id + '" aria-controls="cartao">' +
+        '<span class="chip-ano"><span class="sw sw-' + ev.cat + '" aria-hidden="true"></span>' +
+        '<span class="sr-only">' + esc(dataLonga(ev).replace(/ de \d{4}$/, ' de ')) + '</span>' + ev.ano + '</span>' +
+        '<span class="chip-nome">' + esc(ev.rotulo) + '</span>' +
+        '<span class="sr-only">, ' + esc(nomeCategoria(ev.cat)) + '</span>' +
+        '</button></li>';
+    }).join('');
+  }
+  function itemDe(id) { return ol.querySelector('.tl-item[data-id="' + id + '"]'); }
+  function chipDe(id) { return ol.querySelector('.chip[data-id="' + id + '"]'); }
+
+  function desenhar(forcar) {
+    var W = tl.clientWidth;
+    if (!W) return;
+    if (!forcar && W === estado.larguraDesenhada) return;
+    var vis = idsVisiveis(estado.filtro);
+    var itens = lista(ol.querySelectorAll('.tl-item'));
+    // medir todos os cartões no estilo horizontal (escolha do modo não muda com o filtro)
+    tl.setAttribute('data-modo', 'h');
+    itens.forEach(function (li) { li.hidden = false; li.style.width = ''; li.style.left = '0px'; li.style.top = '0px'; });
+    var medidas = EVENTOS_CRONO.map(function (ev) {
+      var b = chipDe(ev.id);
+      return { id: ev.id, t: ev.t, cat: ev.cat, w: b.offsetWidth, h: b.offsetHeight };
+    });
+    var modo = escolherModo(W, medidas);
+    tl.setAttribute('data-modo', modo);
+    itens.forEach(function (li) { li.hidden = vis.indexOf(li.getAttribute('data-id')) < 0; });
+    if (modo === 'v') {
+      var largChip = W - LAYOUT_V.chipX;
+      itens.forEach(function (li) { li.style.width = largChip + 'px'; });
+      medidas.forEach(function (m) { m.w = largChip; m.h = chipDe(m.id).offsetHeight || 44; });
+    }
+    var visiveis = medidas.filter(function (m) { return vis.indexOf(m.id) >= 0; });
+    var modoAntes = estado.modo;
+    estado.modo = modo;
+    estado.layout = calcularLayout(W, modo, visiveis);
+    estado.larguraDesenhada = W;
+    pintar();
+    if (modoAntes !== modo) renderCartao();
+  }
+
+  function pintar() {
+    var lay = estado.layout;
+    if (!lay) return;
+    tl.style.height = Math.ceil(lay.altura) + 'px';
+    var svg = $('tl-svg');
+    svg.setAttribute('width', String(Math.ceil(lay.largura)));
+    svg.setAttribute('height', String(Math.ceil(lay.altura)));
+    var p = [];
+    lay.grades.forEach(function (g) {
+      p.push('<line class="tl-grade" x1="' + n1(g.x1) + '" y1="' + n1(g.y1) + '" x2="' + n1(g.x2) + '" y2="' + n1(g.y2) + '"/>');
+    });
+    lay.faixas.forEach(function (f) {
+      p.push('<rect class="tl-faixa" x="' + n1(f.x) + '" y="' + n1(f.y) + '" width="' + n1(f.w) + '" height="' + n1(f.h) + '" rx="3"/>');
+    });
+    var e = lay.eixo;
+    p.push('<line class="tl-eixo" x1="' + n1(e.x1) + '" y1="' + n1(e.y1) + '" x2="' + n1(e.x2) + '" y2="' + n1(e.y2) + '"/>');
+    lay.marcas.forEach(function (m) {
+      p.push(lay.modo === 'h'
+        ? '<line class="tl-tique" x1="' + n1(m.x) + '" y1="' + n1(m.y - 5) + '" x2="' + n1(m.x) + '" y2="' + n1(m.y + 5) + '"/>'
+        : '<line class="tl-tique" x1="' + n1(m.x - 5) + '" y1="' + n1(m.y) + '" x2="' + n1(m.x + 5) + '" y2="' + n1(m.y) + '"/>');
+    });
+    lay.conectores.forEach(function (c) {
+      p.push('<line class="tl-con ' + c.cat + '" x1="' + n1(c.x1) + '" y1="' + n1(c.y1) + '" x2="' + n1(c.x2) + '" y2="' + n1(c.y2) + '"/>');
+    });
+    lay.pontos.forEach(function (pt) {
+      if (pt.id === estado.selecionado) {
+        p.push('<circle class="tl-anel" cx="' + n1(pt.x) + '" cy="' + n1(pt.y) + '" r="10"/>');
+      }
+      p.push(pt.cat === 'politica'
+        ? '<circle class="tl-ponto politica" cx="' + n1(pt.x) + '" cy="' + n1(pt.y) + '" r="6"/>'
+        : '<rect class="tl-ponto escravidao" x="' + n1(pt.x - 5.5) + '" y="' + n1(pt.y - 5.5) + '" width="11" height="11" rx="1.5"/>');
+    });
+    lay.pontos.forEach(function (pt) {
+      p.push('<circle class="tl-alvo" data-id="' + pt.id + '" cx="' + n1(pt.x) + '" cy="' + n1(pt.y) + '" r="12"/>');
+    });
+    svg.innerHTML = p.join('');
+
+    var rot = [];
+    lay.marcas.forEach(function (m) {
+      var st = 'left:' + n1(m.rotulo.left) + 'px;top:' + n1(m.rotulo.top) + 'px;' + (m.rotulo.largura ? 'width:' + m.rotulo.largura + 'px;' : '');
+      rot.push('<span class="tl-marca" style="' + st + '">' + m.ano + '</span>');
+    });
+    lay.faixas.forEach(function (f) {
+      var fx = FAIXAS.filter(function (x) { return x.id === f.id; })[0];
+      var st = 'left:' + n1(f.rotulo.left) + 'px;top:' + n1(f.rotulo.top) + 'px;' + (f.rotulo.largura ? 'width:' + f.rotulo.largura + 'px;' : '');
+      rot.push('<div class="tl-faixa-rotulo" style="' + st + '"><span class="nome">' + esc(fx.nome) + '</span><span class="anos">' + fx.anoInicio + '–' + fx.anoFim + '</span></div>');
+    });
+    $('tl-rotulos').innerHTML = rot.join('');
+
+    lay.chips.forEach(function (c) {
+      var li = itemDe(c.id);
+      li.style.left = n1(c.left) + 'px';
+      li.style.top = n1(c.top) + 'px';
+    });
+    atualizarChips();
+  }
+
+  function atualizarChips() {
+    lista(ol.querySelectorAll('.chip')).forEach(function (b) {
+      var id = b.getAttribute('data-id');
+      b.classList.toggle('visto', !!estado.vistos[id]);
+      if (id === estado.selecionado) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    var n = Object.keys(estado.vistos).length;
+    $('contador').textContent = 'Marcos abertos: ' + n + ' de ' + EVENTOS.length;
+  }
+
+  function atualizarFiltro() {
+    lista($('filtros').querySelectorAll('.filtro')).forEach(function (b) {
+      var cat = b.getAttribute('data-cat');
+      b.setAttribute('aria-pressed', estado.filtro[cat] ? 'true' : 'false');
+    });
+    $('resumo-filtro').textContent = resumoFiltro(estado.filtro);
+  }
+
+  // ---------------- cartão ----------------
+  function fontesHtml(ev) {
+    if (!ev.fontes.length) return '';
+    var h = '<p class="fontes-titulo">' + (ev.fontes.length > 1 ? 'Fontes primárias' : 'Fonte primária') + '</p>';
+    ev.fontes.forEach(function (f) {
+      if (f.tipo === 'citacao') {
+        h += '<figure class="fonte"><blockquote><p class="texto">“' + esc(f.texto) + '”</p></blockquote>' +
+          '<figcaption>' + esc(f.referencia) + '</figcaption></figure>';
+      } else {
+        h += '<figure class="fonte parafrase"><span class="tipo">Paráfrase, não é citação literal</span>' +
+          '<p class="texto">' + esc(f.texto) + '</p>' +
+          '<figcaption>' + esc(f.referencia) + '</figcaption></figure>';
+      }
+    });
+    return h;
+  }
+
+  function renderCartao() {
+    var c = $('cartao');
+    var id = estado.selecionado;
+    var flutuante = estado.modo === 'v';
+    c.classList.toggle('flutuante', flutuante);
+    if (!id) {
+      $('cartao-corpo').hidden = true;
+      $('cartao-vazio').hidden = false;
+      c.hidden = flutuante;
+      return;
+    }
+    var ev = EVENTO[id];
+    c.hidden = false;
+    $('cartao-vazio').hidden = true;
+    $('cartao-corpo').hidden = false;
+    $('cartao-cat').innerHTML = '<span class="sw sw-' + ev.cat + '" aria-hidden="true"></span>' + esc(nomeCategoria(ev.cat));
+    $('cartao-data').textContent = dataLonga(ev);
+    $('cartao-titulo').textContent = ev.titulo;
+    $('cartao-contexto').textContent = ev.contexto;
+    $('cartao-fontes').innerHTML = fontesHtml(ev);
+    $('btn-anterior').disabled = !vizinho(id, estado.filtro, -1);
+    $('btn-proximo').disabled = !vizinho(id, estado.filtro, 1);
+  }
+
+  function abrir(id, focar) {
+    estado.selecionado = id;
+    estado.vistos[id] = true;
+    renderCartao();
+    pintar();
+    if (focar) {
+      var t = $('cartao-titulo');
+      try { t.focus({ preventScroll: estado.modo === 'v' }); } catch (err) { t.focus(); }
+    }
+  }
+
+  function fechar() {
+    var id = estado.selecionado;
+    estado.selecionado = null;
+    renderCartao();
+    pintar();
+    if (id && chipDe(id)) chipDe(id).focus();
+  }
+
+  // ---------------- explicar e reiniciar ----------------
+  function alternarExplicar(abrirPainel) {
+    var p = $('painel-explicar');
+    var abrirAgora = typeof abrirPainel === 'boolean' ? abrirPainel : p.hidden;
+    p.hidden = !abrirAgora;
+    $('btn-explicar').setAttribute('aria-expanded', abrirAgora ? 'true' : 'false');
+  }
+
+  function aplicarFiltro(novo) {
+    estado.filtro = novo;
+    if (estado.selecionado && !novo[EVENTO[estado.selecionado].cat]) estado.selecionado = null;
+    atualizarFiltro();
+    renderCartao();
+    desenhar(true);
+  }
+
+  // ---------------- abas ----------------
+  function selecionarAba(qual, focar) {
+    var linha = qual === 'linha';
+    $('aba-linha').setAttribute('aria-selected', linha ? 'true' : 'false');
+    $('aba-ordene').setAttribute('aria-selected', linha ? 'false' : 'true');
+    $('aba-linha').setAttribute('tabindex', linha ? '0' : '-1');
+    $('aba-ordene').setAttribute('tabindex', linha ? '-1' : '0');
+    $('painel-linha').hidden = !linha;
+    $('painel-ordene').hidden = linha;
+    if (focar) $(linha ? 'aba-linha' : 'aba-ordene').focus();
+    if (linha) desenhar(true);
+  }
+
+  // ---------------- modo ordene ----------------
+  function novaOrdem() {
+    var r = novaRodada(rng);
+    estado.ordem = { selecao: r.selecao, ordem: r.ordem, resultado: null, revelada: false, tocado: null };
+    $('ordem-resumo').textContent = '';
+    $('btn-mostrar-ordem').hidden = true;
+    renderOrdem();
+  }
+
+  function renderOrdem() {
+    var o = estado.ordem, n = o.ordem.length;
+    listaOrdem.innerHTML = o.ordem.map(function (id, i) {
+      var ev = EVENTO[id];
+      var r = o.resultado ? o.resultado[i] : null;
+      var cls = 'ordem-item';
+      if (r && !o.revelada) cls += r.certo ? ' ok' : ' nao';
+      if (o.tocado === id) cls += ' selecionado';
+      var status = '';
+      if (r && o.revelada) {
+        status = '<p class="ordem-status">Data: ' + r.dataCurta + '</p>';
+      } else if (r && r.certo) {
+        status = '<p class="ordem-status"><span class="rotulo">Correto</span> · ' + r.dataCurta + '</p>';
+      } else if (r) {
+        status = '<p class="ordem-status"><span class="rotulo">Fora do lugar</span> · data correta: <strong class="data-certa">' + r.dataCurta +
+          '</strong>. Pista: ' + esc(r.pista) + '</p>';
+      }
+      var t = esc(ev.tituloOrdem);
+      return '<li class="' + cls + '" data-id="' + id + '" data-cat="' + ev.cat + '">' +
+        '<span class="alca" aria-hidden="true" title="Arrastar"></span>' +
+        '<button type="button" class="ordem-corpo" data-acao="tocar" aria-pressed="' + (o.tocado === id ? 'true' : 'false') + '">' +
+          '<span class="ordem-pos">' + (i + 1) + '</span>' +
+          '<span class="sw sw-' + ev.cat + '" aria-hidden="true"></span>' +
+          '<span class="ordem-titulo">' + t + '<span class="sr-only">, ' + esc(nomeCategoria(ev.cat)) + '</span></span>' +
+        '</button>' +
+        '<span class="ordem-setas">' +
+          '<button type="button" class="seta" data-acao="subir" aria-label="Mover ' + t + ' para cima"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="seta" data-acao="descer" aria-label="Mover ' + t + ' para baixo"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+        '</span>' + status + '</li>';
+    }).join('');
+  }
+
+  function aposMudanca() {
+    var o = estado.ordem;
+    o.resultado = null;
+    o.revelada = false;
+    $('ordem-resumo').textContent = '';
+    $('btn-mostrar-ordem').hidden = true;
+  }
+  function focarNoItem(id, seletor) {
+    var li = listaOrdem.querySelector('.ordem-item[data-id="' + id + '"]');
+    if (!li) return;
+    var alvo = li.querySelector(seletor);
+    if (!alvo || alvo.disabled) alvo = li.querySelector('.ordem-corpo');
+    alvo.focus();
+  }
+  function avisar(txt) { $('ordem-aviso').textContent = txt; }
+
+  var arraste = null;
+  var suprimirClique = false;
+
+  function iniciarArraste() {
+    arraste.ativo = true;
+    arraste.topo0 = arraste.item.offsetTop;
+    arraste.item.classList.add('arrastando');
+    try { arraste.item.setPointerCapture(arraste.pid); } catch (err) { /* sem captura */ }
+    if (estado.ordem.tocado) {
+      estado.ordem.tocado = null;
+      lista(listaOrdem.querySelectorAll('.ordem-item.selecionado')).forEach(function (li) { li.classList.remove('selecionado'); });
+    }
+  }
+
+  function soltar(e) {
+    if (!arraste || e.pointerId !== arraste.pid) return;
+    var a = arraste;
+    arraste = null;
+    if (!a.ativo) return;
+    a.item.classList.remove('arrastando');
+    a.item.style.transform = '';
+    suprimirClique = true;
+    setTimeout(function () { suprimirClique = false; }, 0);
+    var nova = lista(listaOrdem.querySelectorAll('.ordem-item')).map(function (li) { return li.getAttribute('data-id'); });
+    if (a.mudou && nova.join() !== estado.ordem.ordem.join()) {
+      estado.ordem.ordem = nova;
+      aposMudanca();
+      avisar(EVENTO[a.id].tituloOrdem + ' agora está na posição ' + (nova.indexOf(a.id) + 1) + '.');
+    }
+    renderOrdem();
+    focarNoItem(a.id, '.ordem-corpo');
+  }
+
+  function ligarOrdem() {
+    listaOrdem.addEventListener('pointerdown', function (e) {
+      if (arraste) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      var item = e.target.closest ? e.target.closest('.ordem-item') : null;
+      if (!item || e.target.closest('.seta')) return;
+      var naAlca = !!e.target.closest('.alca');
+      if (!naAlca && e.pointerType !== 'mouse') return;
+      arraste = { item: item, id: item.getAttribute('data-id'), pid: e.pointerId, y0: e.clientY, ativo: false, topo0: 0, mudou: false };
+      if (naAlca) { e.preventDefault(); iniciarArraste(); }
+    });
+    listaOrdem.addEventListener('pointermove', function (e) {
+      if (!arraste || e.pointerId !== arraste.pid) return;
+      var dy = e.clientY - arraste.y0;
+      if (!arraste.ativo) {
+        if (Math.abs(dy) < 6) return;
+        iniciarArraste();
+      }
+      e.preventDefault();
+      var item = arraste.item, guarda = 0;
+      while (guarda++ < 12) {
+        var centro = arraste.topo0 + dy + item.offsetHeight / 2;
+        var ant = item.previousElementSibling, prox = item.nextElementSibling;
+        if (ant && centro < ant.offsetTop + ant.offsetHeight / 2) { listaOrdem.insertBefore(item, ant); arraste.mudou = true; }
+        else if (prox && centro > prox.offsetTop + prox.offsetHeight / 2) { listaOrdem.insertBefore(prox, item); arraste.mudou = true; }
+        else break;
+      }
+      item.style.transform = 'translateY(' + (arraste.topo0 + dy - item.offsetTop) + 'px)';
+    });
+    listaOrdem.addEventListener('pointerup', soltar);
+    listaOrdem.addEventListener('pointercancel', soltar);
+
+    listaOrdem.addEventListener('click', function (e) {
+      if (suprimirClique) { suprimirClique = false; return; }
+      var btn = e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.disabled) return;
+      var li = btn.closest('.ordem-item');
+      if (!li) return;
+      var id = li.getAttribute('data-id');
+      var acao = btn.getAttribute('data-acao');
+      var o = estado.ordem, i = o.ordem.indexOf(id);
+      if (acao === 'subir' || acao === 'descer') {
+        var j = acao === 'subir' ? i - 1 : i + 1;
+        if (j < 0 || j >= o.ordem.length) return;
+        o.ordem = mover(o.ordem, i, j);
+        o.tocado = null;
+        aposMudanca();
+        renderOrdem();
+        focarNoItem(id, '.seta[data-acao="' + acao + '"]');
+        avisar(EVENTO[id].tituloOrdem + ' agora está na posição ' + (j + 1) + '.');
+      } else if (acao === 'tocar') {
+        if (!o.tocado) {
+          o.tocado = id;
+          renderOrdem();
+          focarNoItem(id, '.ordem-corpo');
+          avisar('Selecionado: ' + EVENTO[id].tituloOrdem + '. Toque em outro cartão para trocar os dois de lugar.');
+        } else if (o.tocado === id) {
+          o.tocado = null;
+          renderOrdem();
+          focarNoItem(id, '.ordem-corpo');
+          avisar('Seleção desfeita.');
+        } else {
+          var a = o.ordem.indexOf(o.tocado), outro = o.tocado;
+          o.ordem = trocar(o.ordem, a, i);
+          o.tocado = null;
+          aposMudanca();
+          renderOrdem();
+          focarNoItem(outro, '.ordem-corpo');
+          avisar('Trocados: ' + EVENTO[outro].tituloOrdem + ' e ' + EVENTO[id].tituloOrdem + '.');
+        }
+      }
+    });
+
+    $('btn-conferir').addEventListener('click', function () {
+      var o = estado.ordem;
+      o.tocado = null;
+      o.revelada = false;
+      o.resultado = conferirOrdem(o.ordem);
+      var tudoCerto = o.resultado.every(function (r) { return r.certo; });
+      renderOrdem();
+      $('ordem-resumo').textContent = resumoConferencia(o.resultado);
+      $('btn-mostrar-ordem').hidden = tudoCerto;
+    });
+    $('btn-mostrar-ordem').addEventListener('click', function () {
+      var o = estado.ordem;
+      o.ordem = ordemCronologica(o.ordem);
+      o.resultado = conferirOrdem(o.ordem);
+      o.revelada = true;
+      o.tocado = null;
+      renderOrdem();
+      $('ordem-resumo').textContent = 'Esta é a ordem cronológica correta. Use Sortear outros 6 para tentar de novo.';
+      $('btn-mostrar-ordem').hidden = true;
+      $('btn-sortear').focus();
+    });
+    $('btn-sortear').addEventListener('click', function () { novaOrdem(); avisar('Novos 6 cartões sorteados.'); });
+  }
+
+  // ---------------- eventos ----------------
+  function ligar() {
+    ol.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if (b) abrir(b.getAttribute('data-id'), true);
+    });
+    $('tl-svg').addEventListener('click', function (e) {
+      var id = e.target && e.target.getAttribute ? e.target.getAttribute('data-id') : null;
+      if (id) abrir(id, false);
+    });
+    $('btn-fechar').addEventListener('click', fechar);
+    $('btn-anterior').addEventListener('click', function () {
+      var id = vizinho(estado.selecionado, estado.filtro, -1);
+      if (id) abrir(id, false);
+    });
+    $('btn-proximo').addEventListener('click', function () {
+      var id = vizinho(estado.selecionado, estado.filtro, 1);
+      if (id) abrir(id, false);
+    });
+    lista($('filtros').querySelectorAll('.filtro')).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cat = b.getAttribute('data-cat');
+        var novo = { politica: estado.filtro.politica, escravidao: estado.filtro.escravidao };
+        novo[cat] = !novo[cat];
+        aplicarFiltro(novo);
+      });
+    });
+    $('btn-explicar').addEventListener('click', function () { alternarExplicar(); });
+    $('btn-so-leis').addEventListener('click', function () {
+      selecionarAba('linha', false);
+      aplicarFiltro({ politica: false, escravidao: true });
+    });
+    $('btn-reiniciar').addEventListener('click', function () {
+      estado.selecionado = null;
+      estado.vistos = {};
+      alternarExplicar(false);
+      novaOrdem();
+      avisar('');
+      selecionarAba('linha', false);
+      aplicarFiltro({ politica: true, escravidao: true });
+    });
+    [$('aba-linha'), $('aba-ordene')].forEach(function (aba) {
+      aba.addEventListener('click', function () { selecionarAba(aba.id === 'aba-linha' ? 'linha' : 'ordene', false); });
+      aba.addEventListener('keydown', function (e) {
+        var k = e.key;
+        if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+          e.preventDefault();
+          var qual;
+          if (k === 'Home') qual = 'linha';
+          else if (k === 'End') qual = 'ordene';
+          else qual = aba.id === 'aba-linha' ? 'ordene' : 'linha';
+          selecionarAba(qual, true);
+        }
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && estado.selecionado && estado.modo === 'v') fechar();
+    });
+    var pendente = false;
+    function agendar() {
+      if (pendente) return;
+      pendente = true;
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      raf(function () {
+        pendente = false;
+        desenhar(false);
+      });
+    }
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(agendar).observe(tl);
+    }
+    window.addEventListener('resize', agendar);
+  }
+
+  montarMarcadores();
+  ligar();
+  ligarOrdem();
+  novaOrdem();
+  atualizarFiltro();
+  desenhar(true);
+  renderCartao();
+})();
+</script>
+</body>
+</html>

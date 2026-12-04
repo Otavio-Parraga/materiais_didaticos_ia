@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Princípios da Gestalt</title>
+<meta name="description" content="Quiz com sete figuras desenhadas em SVG para reconhecer os princípios da Gestalt: proximidade, semelhança, fechamento, continuidade, figura-fundo, destino comum e pregnância.">
+<style>
+/* Identidade: Bauhaus. Vermelho, amarelo e azul primários com preto sobre cinza frio;
+   sans geométrica; ângulos retos; formas puras (círculo, quadrado, triângulo) como sinais. */
+:root {
+  --bg: #e3e5e8;
+  --surface: #ffffff;
+  --soft: #f0f1f3;
+  --text: #111214;
+  --muted: #454a52;
+  --border: #111214;
+  --borda-controle: #111214;
+  --accent: #1d4b9b;
+  --accent-text: #ffffff;
+  --trilho: #ffffff;
+  --ok: #1d4b9b;
+  --bad: #b8241c;
+  --quadro: #ffffff;
+  --vermelho: #d02a1e;
+  --amarelo: #f2c200;
+  --azul: #1d4b9b;
+  --tinta: #111214;
+  --hover: #f2c200;
+  --hover-text: #111214;
+  --fonte-geo: Futura, "Futura PT", "Century Gothic", "URW Gothic", "URW Gothic L", "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
+  --fonte-texto: "Avenir Next", Avenir, "Century Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131518;
+    --surface: #1d2025;
+    --soft: #262a30;
+    --text: #eeede8;
+    --muted: #a8aeb7;
+    --border: #eeede8;
+    --borda-controle: #eeede8;
+    --accent: #f5c518;
+    --accent-text: #131518;
+    --trilho: #1d2025;
+    --ok: #8fb0ff;
+    --bad: #ff7b68;
+    --quadro: #ffffff;
+    --vermelho: #e5392a;
+    --amarelo: #f5c518;
+    --azul: #4a7ce0;
+    --tinta: #eeede8;
+    --hover: #f5c518;
+    --hover-text: #131518;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .8rem; font-family: var(--fonte-geo); text-transform: uppercase; letter-spacing: .14em; }
+.voltar a { color: var(--text); text-decoration: none; display: inline-block; padding: 10px 0; border-bottom: 3px solid transparent; }
+.voltar a:hover { border-bottom-color: var(--vermelho); }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
+
+/* Cabeçalho: título em minúsculas (como a tipografia de Herbert Bayer) e a composição de formas */
+header { padding: 8px 0 28px; margin-bottom: 28px; border-bottom: 6px solid var(--tinta); }
+.motivo { display: block; width: 112px; height: auto; margin: 10px 0 4px; }
+.motivo .m-circulo { fill: var(--azul); }
+.motivo .m-quadrado { fill: var(--vermelho); }
+.motivo .m-triangulo { fill: var(--amarelo); }
+.motivo .m-linha { fill: var(--tinta); }
+@media (min-width: 680px) {
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
+  header > :not(.motivo) { grid-column: 1; }
+  .motivo { grid-column: 2; grid-row: 1 / span 3; width: 228px; margin: 0; align-self: end; }
+}
+h1 {
+  font-family: var(--fonte-geo);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 7vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  margin: 14px 0 14px;
+}
+.disciplina {
+  margin: 0 0 18px; font-family: var(--fonte-geo); font-size: .8rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .14em; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+.disciplina::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--vermelho); }
+.lead { margin: 0; max-width: 40em; font-size: 1.05rem; }
+.nota { font-size: .875rem; color: var(--muted); margin: 0; }
+
+/* Palco: retângulo branco, contorno preto e uma faixa de três cores no topo */
+.palco {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--tinta);
+  border-top: 12px solid var(--amarelo);
+  border-radius: 0;
+  padding: 18px 16px 20px;
+}
+.palco::before, .palco::after { content: ""; position: absolute; top: -12px; height: 12px; }
+.palco::before { left: -2px; width: 44%; background: var(--vermelho); }
+.palco::after { right: -2px; width: 30%; background: var(--azul); }
+@media (min-width: 640px) { .palco { padding: 24px 28px 28px; } }
+
+button {
+  font: inherit;
+  font-family: var(--fonte-geo);
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 0;
+  border: 2px solid var(--borda-controle);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+}
+button:hover:not(:disabled) { background: var(--hover); color: var(--hover-text); }
+button.primario {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: .9rem;
+}
+button.primario:hover:not(:disabled) { background: var(--tinta); border-color: var(--tinta); color: var(--surface); }
+
+/* Situação: contador, placar e barra */
+.situacao-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.contador {
+  margin: 0; font-family: var(--fonte-geo); font-weight: 700; font-size: .85rem;
+  text-transform: uppercase; letter-spacing: .14em;
+}
+.placar { margin: 0; font-family: var(--fonte-geo); font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.barra {
+  height: 14px; border-radius: 0; background: var(--trilho);
+  border: 2px solid var(--tinta);
+  margin: 10px 0 20px; overflow: hidden;
+}
+.barra-preenchida {
+  display: block; height: 100%; width: 0;
+  background: var(--vermelho); border-radius: 0;
+  transition: width .3s ease;
+}
+
+/* Figura */
+.figura { margin: 0; }
+.fig-grande {
+  display: block;
+  width: min(100%, 600px, 72vh);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+  background: var(--quadro);
+}
+.controle-animacao {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 8px 14px; margin-top: 12px; text-align: center;
+}
+.controle-animacao button { min-width: 112px; }
+
+/* Pergunta e alternativas */
+.pergunta { font-family: var(--fonte-geo); font-weight: 600; font-size: 1.2rem; line-height: 1.35; margin: 24px 0 14px; }
+.alternativas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 640px) { .alternativas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.alt {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px;
+  width: 100%; min-height: 54px; padding: 10px 16px;
+  text-align: left; font-weight: 500; font-size: 1.02rem;
+}
+.alt-nome { min-width: 0; }
+.alt-marca {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.alt-marca:empty { display: none; }
+.alt:disabled { cursor: default; opacity: 1; }
+/* Estado depois da resposta: forma + texto, nunca só cor (círculo = certa, triângulo = marcada errada) */
+.alt.certa { color: var(--text); font-weight: 700; }
+.alt.certa .alt-marca { color: var(--ok); }
+.alt.certa .alt-marca::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); }
+.alt.errada .alt-marca { color: var(--bad); }
+.alt.errada .alt-marca::before { content: ""; flex: none; width: 13px; height: 12px; background: var(--bad); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.alt.apagada { color: var(--muted); font-weight: 400; border-color: var(--muted); }
+
+/* Feedback */
+.feedback { margin-top: 0; }
+.feedback.ativo {
+  margin-top: 22px;
+  padding: 2px 0 2px 18px;
+  border-left: 4px solid var(--tinta);
+}
+.feedback p { margin: 0 0 8px; max-width: 46em; }
+.feedback p:last-child { margin-bottom: 0; }
+.fb-rotulo {
+  font-family: var(--fonte-geo); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem;
+  display: flex; align-items: center; gap: 9px;
+}
+.feedback.ok .fb-rotulo { color: var(--ok); }
+.feedback.bad .fb-rotulo { color: var(--bad); }
+.feedback.ok .fb-rotulo::before { content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ok); }
+.feedback.bad .fb-rotulo::before { content: ""; flex: none; width: 14px; height: 13px; background: var(--bad); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.fb-exemplo strong { font-family: var(--fonte-geo); }
+.acoes { display: flex; justify-content: flex-end; margin-top: 20px; }
+.acoes:empty { display: none; }
+.acoes button { min-width: 150px; }
+
+/* Tela final */
+.resultado { font-family: var(--fonte-geo); font-size: clamp(1.3rem, 3.6vw, 1.7rem); font-weight: 700; line-height: 1.25; margin: 6px 0 16px; }
+.final-topo h2 { font-family: var(--fonte-geo); font-size: .85rem; text-transform: uppercase; letter-spacing: .14em; margin: 0 0 4px; }
+.final-topo { margin-bottom: 8px; }
+.resumo-titulo {
+  font-family: var(--fonte-geo); font-size: 1.15rem; font-weight: 700; text-transform: lowercase;
+  margin: 32px 0 14px; padding-top: 14px; border-top: 4px solid var(--tinta);
+}
+.resumo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.item-resumo {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start;
+  padding: 14px 30px 14px 14px; border: 2px solid var(--tinta); border-radius: 0; background: var(--surface);
+}
+/* cada cartão leva uma das três formas no canto, em rodízio */
+.item-resumo::after { content: ""; position: absolute; top: 10px; right: 10px; width: 12px; height: 12px; }
+.item-resumo:nth-child(3n+1)::after { background: var(--vermelho); }
+.item-resumo:nth-child(3n+2)::after { background: var(--amarelo); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.item-resumo:nth-child(3n)::after { background: var(--azul); border-radius: 50%; }
+.fig-mini {
+  display: block; width: 120px; height: auto; aspect-ratio: 4 / 3;
+  border: 2px solid var(--tinta); border-radius: 0; background: var(--quadro);
+}
+@media (max-width: 400px) { .fig-mini { width: 96px; } }
+.item-resumo h4 { margin: 0 0 4px; font-family: var(--fonte-geo); font-size: 1rem; line-height: 1.3; }
+.item-resumo p { margin: 0 0 6px; font-size: .925rem; line-height: 1.5; }
+.item-resumo p:last-child { margin-bottom: 0; }
+.situacao-item { font-weight: 600; }
+.situacao-item.ok { color: var(--ok); }
+.situacao-item.bad { color: var(--bad); }
+.final-acoes { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <svg class="motivo" viewBox="0 0 240 180" aria-hidden="true" focusable="false"><circle class="m-circulo" cx="184" cy="62" r="50"/><rect class="m-quadrado" x="104" y="80" width="80" height="80"/><polygon class="m-triangulo" points="8,160 66,46 124,160"/><rect class="m-linha" x="0" y="160" width="240" height="10"/><circle class="m-linha" cx="40" cy="22" r="8"/></svg>
+    <h1>Princípios da Gestalt</h1>
+    <p class="disciplina">Aspectos Visivos e Perceptuais do Design · Design</p>
+    <p class="lead">Sete figuras, uma por tela. Olhe a figura antes de ler as alternativas: primeiro perceba, depois dê nome ao princípio que explica o que você viu.</p>
+  </header>
+
+  <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+
+  <section id="quiz" class="palco" aria-label="Quiz">
+    <div class="situacao-topo">
+      <p id="contador" class="contador" tabindex="-1">Questão 1 de 7</p>
+      <p id="placar" class="placar">Acertos: 0 de 0</p>
+    </div>
+    <div id="barra" class="barra" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-valuetext="0 de 7 questões respondidas"><span id="barra-preenchida" class="barra-preenchida"></span></div>
+
+    <figure class="figura">
+      <div id="figura"></div>
+      <div id="controle-animacao" class="controle-animacao" hidden>
+        <button type="button" id="btn-animar">Animar</button>
+        <span id="aviso-movimento" class="nota" hidden>A figura começa parada porque seu dispositivo pede menos movimento.</span>
+      </div>
+    </figure>
+
+    <h2 id="titulo-questao" class="pergunta">O que você percebe primeiro? Qual princípio explica isso?</h2>
+    <div id="alternativas" class="alternativas" role="group" aria-labelledby="titulo-questao"></div>
+
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div class="acoes"><button type="button" id="btn-proxima" class="primario" hidden>Próxima</button></div>
+  </section>
+
+  <section id="final" class="palco" hidden aria-labelledby="titulo-final">
+    <div class="final-topo">
+      <h2 id="titulo-final" tabindex="-1">Resultado</h2>
+      <p id="resultado-texto" class="resultado"></p>
+      <button type="button" id="btn-refazer" class="primario">Refazer</button>
+    </div>
+    <h3 class="resumo-titulo">Resumo dos 7 princípios</h3>
+    <ol id="resumo" class="resumo"></ol>
+    <div class="final-acoes"><button type="button" id="btn-refazer-fim">Refazer o quiz</button></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== INÍCIO DO BLOCO PURO (dados e lógica; não acessa o DOM) ===== */
+
+  var LARGURA = 400;
+  var ALTURA = 300;
+  var CORES = {
+    fundo: '#ffffff',
+    cinza: '#8a8a8a',
+    azul: '#1d4b9b',
+    laranja: '#d2690e',
+    preto: '#111111',
+    traco: '#1d1d1d',
+    seta: '#5f5f5f'
+  };
+
+  var PRINCIPIOS = {
+    proximidade: {
+      nome: 'Proximidade',
+      resumo: 'Elementos próximos entre si são percebidos como um grupo.'
+    },
+    semelhanca: {
+      nome: 'Semelhança',
+      resumo: 'Elementos parecidos em cor, forma, tamanho ou textura são percebidos como um grupo.'
+    },
+    fechamento: {
+      nome: 'Fechamento',
+      resumo: 'Tendemos a completar formas incompletas e a vê-las como figuras fechadas.'
+    },
+    continuidade: {
+      nome: 'Continuidade',
+      resumo: 'O olhar segue linhas e curvas pelo caminho mais suave, evitando mudanças bruscas de direção.'
+    },
+    figuraFundo: {
+      nome: 'Figura-fundo',
+      resumo: 'Separamos o que se destaca (figura) do que fica atrás (fundo); em imagens ambíguas, os dois papéis se alternam.'
+    },
+    destinoComum: {
+      nome: 'Destino comum',
+      resumo: 'Elementos que se movem juntos, na mesma direção e velocidade, são percebidos como um grupo.'
+    },
+    pregnancia: {
+      nome: 'Pregnância (simplicidade)',
+      resumo: 'Entre as leituras possíveis de uma imagem, percebemos a mais simples, regular e estável.'
+    }
+  };
+  var ORDEM_PRINCIPIOS = ['proximidade', 'semelhanca', 'fechamento', 'continuidade', 'figuraFundo', 'destinoComum', 'pregnancia'];
+
+  /* --- Figuras: cada função devolve a lista de formas que serão desenhadas (viewBox 400 × 300) --- */
+
+  // 1. Proximidade: 12 círculos cinza iguais numa linha, 3 grupos de 4.
+  var PROX = { raio: 10, passo: 25, separacao: 60 };
+  function figuraProximidade() {
+    var larguraTotal = 3 * (3 * PROX.passo) + 2 * PROX.separacao;
+    var x0 = (LARGURA - larguraTotal) / 2;
+    var formas = [];
+    for (var g = 0; g < 3; g++) {
+      for (var i = 0; i < 4; i++) {
+        formas.push({
+          tipo: 'circle',
+          cx: x0 + g * (3 * PROX.passo + PROX.separacao) + i * PROX.passo,
+          cy: ALTURA / 2,
+          r: PROX.raio,
+          fill: CORES.cinza
+        });
+      }
+    }
+    return { formas: formas };
+  }
+
+  // 2. Semelhança: grade 6 × 6 com todas as distâncias iguais; colunas alternam azul e laranja.
+  var SEM = { n: 6, passo: 44, raio: 14 };
+  function figuraSemelhanca() {
+    var x0 = LARGURA / 2 - SEM.passo * (SEM.n - 1) / 2;
+    var y0 = ALTURA / 2 - SEM.passo * (SEM.n - 1) / 2;
+    var formas = [];
+    for (var lin = 0; lin < SEM.n; lin++) {
+      for (var col = 0; col < SEM.n; col++) {
+        formas.push({
+          tipo: 'circle',
+          cx: x0 + col * SEM.passo,
+          cy: y0 + lin * SEM.passo,
+          r: SEM.raio,
+          fill: col % 2 === 0 ? CORES.azul : CORES.laranja,
+          linha: lin,
+          coluna: col
+        });
+      }
+    }
+    return { formas: formas };
+  }
+
+  // 3. Fechamento (triângulo de Kanizsa): só três círculos pretos com uma fatia de 60° recortada.
+  // Os centros dos círculos são os vértices de um triângulo equilátero que NÃO é desenhado.
+  var KAN = { lado: 220, raio: 46, topo: 56 };
+  function verticesKanizsa() {
+    var h = KAN.lado * Math.sqrt(3) / 2;
+    return [
+      { x: LARGURA / 2, y: KAN.topo },
+      { x: LARGURA / 2 - KAN.lado / 2, y: KAN.topo + h },
+      { x: LARGURA / 2 + KAN.lado / 2, y: KAN.topo + h }
+    ];
+  }
+  function normalizarAngulo(a) {
+    while (a <= -Math.PI) a += 2 * Math.PI;
+    while (a > Math.PI) a -= 2 * Math.PI;
+    return a;
+  }
+  function figuraFechamento() {
+    var v = verticesKanizsa();
+    var formas = v.map(function (p, i) {
+      var o1 = v[(i + 1) % 3];
+      var o2 = v[(i + 2) % 3];
+      var t1 = Math.atan2(o1.y - p.y, o1.x - p.x);
+      var t2 = Math.atan2(o2.y - p.y, o2.x - p.x);
+      // a fatia recortada vai de a1 até a2 = a1 + 60° no sentido crescente do ângulo
+      var d = normalizarAngulo(t2 - t1);
+      var a1 = d > 0 ? t1 : t2;
+      var a2 = a1 + Math.abs(d);
+      return { tipo: 'pacman', cx: p.x, cy: p.y, r: KAN.raio, a1: a1, a2: a2, fill: CORES.preto };
+    });
+    return { formas: formas };
+  }
+
+  // 4. Continuidade: duas curvas suaves (Bézier cúbicas) que se cruzam formando um X.
+  var CONT = {
+    curvas: [
+      [[40, 250], [160, 250], [240, 50], [360, 50]],
+      [[40, 50], [160, 50], [240, 250], [360, 250]]
+    ],
+    espessura: 9
+  };
+  function figuraContinuidade() {
+    return {
+      formas: CONT.curvas.map(function (pts) {
+        return { tipo: 'bezier', pts: pts, stroke: CORES.traco, sw: CONT.espessura };
+      })
+    };
+  }
+
+  // 5. Figura-fundo: quatro quadrados pretos em 2 × 2, separados por uma faixa branca.
+  var FF = { lado: 115, faixa: 40 };
+  function figuraFiguraFundo() {
+    var total = 2 * FF.lado + FF.faixa;
+    var x0 = (LARGURA - total) / 2;
+    var y0 = (ALTURA - total) / 2;
+    var formas = [];
+    for (var lin = 0; lin < 2; lin++) {
+      for (var col = 0; col < 2; col++) {
+        formas.push({
+          tipo: 'rect',
+          x: x0 + col * (FF.lado + FF.faixa),
+          y: y0 + lin * (FF.lado + FF.faixa),
+          w: FF.lado,
+          h: FF.lado,
+          fill: CORES.preto
+        });
+      }
+    }
+    return { formas: formas };
+  }
+
+  // 6. Destino comum: 12 pontos iguais; 4 deles, espalhados, sobem e descem juntos.
+  // Os 4 pontos móveis ficam num único grupo <g class="movel">, deslocado por uma só transformação.
+  var DC = {
+    colunas: 4,
+    linhas: 3,
+    passo: 80,
+    raio: 12,
+    amplitude: 24,
+    periodo: 1.6,
+    moveis: [[0, 1], [0, 3], [2, 0], [2, 2]] // [linha, coluna]
+  };
+  function ehMovel(lin, col) {
+    for (var i = 0; i < DC.moveis.length; i++) {
+      if (DC.moveis[i][0] === lin && DC.moveis[i][1] === col) return true;
+    }
+    return false;
+  }
+  function figuraDestinoComum(opcoes) {
+    var setas = !!(opcoes && opcoes.setas);
+    var x0 = LARGURA / 2 - DC.passo * (DC.colunas - 1) / 2;
+    var y0 = ALTURA / 2 - DC.passo * (DC.linhas - 1) / 2;
+    var formas = [];
+    for (var lin = 0; lin < DC.linhas; lin++) {
+      for (var col = 0; col < DC.colunas; col++) {
+        var cx = x0 + col * DC.passo;
+        var cy = y0 + lin * DC.passo;
+        var movel = ehMovel(lin, col);
+        formas.push({ tipo: 'circle', cx: cx, cy: cy, r: DC.raio, fill: CORES.traco, movel: movel, linha: lin, coluna: col });
+        if (movel && setas) {
+          formas.push({ tipo: 'seta', x: cx + 29, y1: cy - 18, y2: cy + 18, stroke: CORES.seta, sw: 4, movel: true });
+        }
+      }
+    }
+    return { formas: formas };
+  }
+  // Deslocamento vertical (em unidades do viewBox) do grupo móvel no instante t (segundos).
+  function deslocamentoDestinoComum(t) {
+    return -DC.amplitude * Math.sin(2 * Math.PI * t / DC.periodo);
+  }
+
+  // 7. Pregnância: um quadrado e um círculo parcialmente sobrepostos, só com contorno.
+  var PREG = {
+    quadrado: { x: 68, y: 40, lado: 160 },
+    circulo: { cx: 253, cy: 180, r: 80 },
+    espessura: 6
+  };
+  function figuraPregnancia() {
+    return {
+      formas: [
+        { tipo: 'rect', x: PREG.quadrado.x, y: PREG.quadrado.y, w: PREG.quadrado.lado, h: PREG.quadrado.lado, stroke: CORES.traco, sw: PREG.espessura },
+        { tipo: 'circle', cx: PREG.circulo.cx, cy: PREG.circulo.cy, r: PREG.circulo.r, stroke: CORES.traco, sw: PREG.espessura }
+      ]
+    };
+  }
+
+  var FIGURAS = {
+    proximidade: figuraProximidade,
+    semelhanca: figuraSemelhanca,
+    fechamento: figuraFechamento,
+    continuidade: figuraContinuidade,
+    figuraFundo: figuraFiguraFundo,
+    destinoComum: figuraDestinoComum,
+    pregnancia: figuraPregnancia
+  };
+
+  /* --- Conversão das formas em marcação SVG (texto) --- */
+  function num(v) {
+    var r = Math.round(v * 100) / 100;
+    return String(r === 0 ? 0 : r);
+  }
+  function caminhoBezier(p) {
+    return 'M' + num(p[0][0]) + ' ' + num(p[0][1]) +
+      ' C' + num(p[1][0]) + ' ' + num(p[1][1]) + ' ' + num(p[2][0]) + ' ' + num(p[2][1]) + ' ' + num(p[3][0]) + ' ' + num(p[3][1]);
+  }
+  // Círculo com a fatia [a1, a2] recortada: centro → borda em a2 → arco longo (300°) até a1 → centro.
+  function caminhoPacman(cx, cy, r, a1, a2) {
+    var x1 = cx + r * Math.cos(a1);
+    var y1 = cy + r * Math.sin(a1);
+    var x2 = cx + r * Math.cos(a2);
+    var y2 = cy + r * Math.sin(a2);
+    return 'M' + num(cx) + ' ' + num(cy) + ' L' + num(x2) + ' ' + num(y2) +
+      ' A' + num(r) + ' ' + num(r) + ' 0 1 1 ' + num(x1) + ' ' + num(y1) + ' Z';
+  }
+  function caminhoSeta(x, y1, y2) {
+    var c = 7;
+    return 'M' + num(x) + ' ' + num(y1) + ' L' + num(x) + ' ' + num(y2) +
+      ' M' + num(x - c) + ' ' + num(y1 + c) + ' L' + num(x) + ' ' + num(y1) + ' L' + num(x + c) + ' ' + num(y1 + c) +
+      ' M' + num(x - c) + ' ' + num(y2 - c) + ' L' + num(x) + ' ' + num(y2) + ' L' + num(x + c) + ' ' + num(y2 - c);
+  }
+  function pintura(f, arredondar) {
+    var s = ' fill="' + (f.fill || 'none') + '"';
+    if (f.stroke) {
+      s += ' stroke="' + f.stroke + '" stroke-width="' + num(f.sw) + '"';
+      if (arredondar) s += ' stroke-linecap="round" stroke-linejoin="round"';
+    }
+    return s;
+  }
+  function formaParaSVG(f) {
+    switch (f.tipo) {
+      case 'circle':
+        return '<circle cx="' + num(f.cx) + '" cy="' + num(f.cy) + '" r="' + num(f.r) + '"' + pintura(f, false) + '/>';
+      case 'rect':
+        return '<rect x="' + num(f.x) + '" y="' + num(f.y) + '" width="' + num(f.w) + '" height="' + num(f.h) + '"' + pintura(f, false) + '/>';
+      case 'pacman':
+        return '<path d="' + caminhoPacman(f.cx, f.cy, f.r, f.a1, f.a2) + '"' + pintura(f, false) + '/>';
+      case 'bezier':
+        return '<path d="' + caminhoBezier(f.pts) + '"' + pintura(f, true) + '/>';
+      case 'seta':
+        return '<path d="' + caminhoSeta(f.x, f.y1, f.y2) + '"' + pintura(f, true) + '/>';
+      default:
+        return '';
+    }
+  }
+  function escaparHTML(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function figuraParaSVG(fig, rotulo, classe) {
+    var estaticas = '';
+    var moveis = '';
+    fig.formas.forEach(function (f) {
+      if (f.movel) moveis += formaParaSVG(f);
+      else estaticas += formaParaSVG(f);
+    });
+    return '<svg viewBox="0 0 ' + LARGURA + ' ' + ALTURA + '" class="' + (classe || '') + '" role="img" aria-label="' + escaparHTML(rotulo) + '" focusable="false">' +
+      '<rect class="fundo" x="0" y="0" width="' + LARGURA + '" height="' + ALTURA + '" fill="' + CORES.fundo + '"/>' +
+      estaticas +
+      (moveis ? '<g class="movel" transform="translate(0,0)">' + moveis + '</g>' : '') +
+      '</svg>';
+  }
+
+  /* --- Questões (ordem canônica 1 a 7 = ordem do enunciado) --- */
+  var QUESTOES = [
+    {
+      figura: 'proximidade',
+      correta: 'proximidade',
+      distratores: ['semelhanca', 'continuidade', 'figuraFundo'],
+      descricao: 'Doze círculos cinza iguais numa linha horizontal, com espaços maiores em dois pontos.',
+      percepcao: 'três grupos de quatro círculos.',
+      explicacao: [
+        'Os 12 círculos são iguais em cor, tamanho e forma, e a única coisa que muda é o espaço entre eles.',
+        'Elementos mais próximos entre si são percebidos como um grupo, por isso os espaços maiores dividem a linha em três grupos de quatro.'
+      ],
+      exemplo: 'aproximar o rótulo do seu campo num formulário e deixar um espaço maior antes do próximo par de rótulo e campo.'
+    },
+    {
+      figura: 'semelhanca',
+      correta: 'semelhanca',
+      distratores: ['proximidade', 'continuidade', 'destinoComum'],
+      descricao: 'Grade de seis por seis círculos, todos igualmente espaçados; as colunas alternam azul e laranja.',
+      percepcao: 'colunas azuis e colunas laranjas, e não linhas.',
+      explicacao: [
+        'Todos os círculos estão à mesma distância uns dos outros, na horizontal e na vertical, então a proximidade não favorece nem linhas nem colunas.',
+        'A única diferença é a cor, e agrupamos o que é parecido: por isso vemos colunas azuis e colunas laranjas.'
+      ],
+      exemplo: 'dar a mesma cor e o mesmo estilo a todos os links de um site, para que o usuário reconheça de imediato o que é clicável.'
+    },
+    {
+      figura: 'fechamento',
+      correta: 'fechamento',
+      distratores: ['proximidade', 'semelhanca', 'destinoComum'],
+      descricao: 'Três círculos pretos, cada um com uma fatia recortada; as fatias estão voltadas para o centro da figura.',
+      percepcao: 'um triângulo branco por cima de três círculos pretos.',
+      explicacao: [
+        'Nenhuma linha do triângulo foi desenhada: há só três círculos pretos, cada um com uma fatia de 60° recortada.',
+        'As bordas retas das fatias se alinham e o cérebro completa os trechos que faltam, fechando a forma num triângulo que parece até mais claro que o fundo.'
+      ],
+      exemplo: 'logotipos que sugerem uma forma sem desenhar todo o contorno, como o panda do WWF, e ícones de traço interrompido que continuam legíveis.'
+    },
+    {
+      figura: 'continuidade',
+      correta: 'continuidade',
+      distratores: ['fechamento', 'semelhanca', 'figuraFundo'],
+      descricao: 'Dois traços curvos que se cruzam no centro, formando um X.',
+      percepcao: 'duas linhas inteiras que se cruzam.',
+      explicacao: [
+        'No centro da figura, quatro trechos de curva se encontram no mesmo ponto e poderiam ser lidos como quatro pedaços que apenas se tocam.',
+        'O olhar, porém, segue cada traço pelo caminho mais suave, sem mudanças bruscas de direção, e liga os trechos em duas curvas inteiras que se cruzam.'
+      ],
+      exemplo: 'ligar as etapas de um cadastro com uma linha contínua, ou alinhar títulos, imagens e textos no mesmo eixo, para conduzir o olhar na ordem certa.'
+    },
+    {
+      figura: 'figuraFundo',
+      correta: 'figuraFundo',
+      distratores: ['proximidade', 'semelhanca', 'destinoComum'],
+      descricao: 'Quatro quadrados pretos em arranjo dois por dois, separados por uma faixa branca.',
+      percepcao: 'quatro quadrados pretos ou uma cruz branca, alternando.',
+      explicacao: [
+        'A mesma imagem tem duas leituras: quatro quadrados pretos sobre um fundo branco, ou uma cruz branca sobre um fundo preto.',
+        'O cérebro sempre separa o campo visual em figura e fundo, e como aqui os dois papéis são igualmente possíveis, a percepção alterna entre eles.'
+      ],
+      exemplo: 'usar o espaço negativo num logotipo, como a seta que aparece entre o E e o x da marca FedEx, e garantir contraste para que o texto se destaque do fundo.'
+    },
+    {
+      figura: 'destinoComum',
+      correta: 'destinoComum',
+      distratores: ['proximidade', 'semelhanca', 'figuraFundo'],
+      descricao: 'Doze pontos iguais numa grade de quatro por três; quatro deles, espalhados, sobem e descem ao mesmo tempo quando a figura está animada.',
+      percepcao: 'um grupo de quatro pontos que se movem juntos.',
+      explicacao: [
+        'Parados, os 12 pontos são idênticos e igualmente espaçados, e nada separa uns dos outros.',
+        'Quando 4 deles sobem e descem juntos, na mesma direção e velocidade, passamos a vê-los como um grupo, mesmo estando espalhados entre os demais.'
+      ],
+      exemplo: 'fazer todos os itens selecionados se moverem juntos quando o usuário os arrasta, mostrando que formam um conjunto.'
+    },
+    {
+      figura: 'pregnancia',
+      correta: 'pregnancia',
+      distratores: ['proximidade', 'semelhanca', 'figuraFundo'],
+      descricao: 'Contorno de um quadrado e contorno de um círculo que se sobrepõem parcialmente.',
+      percepcao: 'um quadrado e um círculo inteiros, sobrepostos.',
+      explicacao: [
+        'As linhas dividem o desenho em três regiões, que poderiam ser lidas como três formas recortadas e encaixadas.',
+        'Entre as leituras possíveis, o cérebro escolhe a mais simples e regular, e por isso vemos um quadrado e um círculo inteiros que se sobrepõem.'
+      ],
+      exemplo: 'construir ícones e logotipos com poucas formas geométricas simples, que ficam mais fáceis de reconhecer e de lembrar.'
+    }
+  ];
+
+  /* --- Rodadas, embaralhamento e avaliação --- */
+  // Semente escolhida para que, na 1ª rodada, a alternativa certa mude de posição entre as questões.
+  var SEMENTE_INICIAL = 27;
+
+  function geradorAleatorio(semente) {
+    var a = semente >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function embaralhar(lista, rng) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+  function mesmaOrdem(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function alternativasDe(q) {
+    return [q.correta].concat(q.distratores);
+  }
+  // Primeira rodada: questões na ordem 1 a 7 e alternativas embaralhadas com semente fixa.
+  // Botão "Refazer": embaralharQuestoes = true; a nova ordem nunca repete a anterior.
+  function montarRodada(semente, embaralharQuestoes, ordemAnterior) {
+    var rng = geradorAleatorio(semente);
+    var indices = QUESTOES.map(function (q, i) { return i; });
+    var ordem = indices;
+    if (embaralharQuestoes) {
+      var tentativas = 0;
+      do {
+        ordem = embaralhar(indices, rng);
+        tentativas++;
+      } while (mesmaOrdem(ordem, ordemAnterior) && tentativas < 50);
+    }
+    return ordem.map(function (i) {
+      return { indice: i, alternativas: embaralhar(alternativasDe(QUESTOES[i]), rng) };
+    });
+  }
+  function ordemDaRodada(rodada) {
+    return rodada.map(function (item) { return item.indice; });
+  }
+  function avaliar(q, escolha) {
+    return { correta: escolha === q.correta, marcada: escolha, certa: q.correta };
+  }
+  // Marca visual (classe + texto) de cada alternativa depois da resposta: nunca só cor.
+  function marcaAlternativa(chave, correta, marcada) {
+    if (chave === correta && chave === marcada) return { classe: 'certa', texto: 'Sua resposta · certa' };
+    if (chave === correta) return { classe: 'certa', texto: 'Resposta certa' };
+    if (chave === marcada) return { classe: 'errada', texto: 'Sua resposta' };
+    return { classe: 'apagada', texto: '' };
+  }
+  function minuscularInicio(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+  function montarFeedback(q, escolha) {
+    var ok = escolha === q.correta;
+    var certa = PRINCIPIOS[q.correta].nome;
+    var html = '<p class="fb-rotulo">' + (ok ? 'Correto' : 'Ainda não') + '</p>';
+    if (ok) {
+      html += '<p><strong>' + certa + '.</strong> O que se vê primeiro: ' + q.percepcao + '</p>';
+    } else {
+      html += '<p>Você marcou <strong>' + PRINCIPIOS[escolha].nome + '</strong>: ' + minuscularInicio(PRINCIPIOS[escolha].resumo) + ' ' +
+        'Nesta figura, a resposta é <strong>' + certa + '</strong>. O que se vê primeiro: ' + q.percepcao + '</p>';
+    }
+    html += '<p class="fb-explicacao">' + q.explicacao.join(' ') + '</p>';
+    html += '<p class="fb-exemplo"><strong>Exemplo em design:</strong> ' + q.exemplo + '</p>';
+    return html;
+  }
+  function contarAcertos(respostas) {
+    var n = 0;
+    for (var k in respostas) {
+      if (Object.prototype.hasOwnProperty.call(respostas, k) && respostas[k].correta) n++;
+    }
+    return n;
+  }
+  function textoContador(n, total) { return 'Questão ' + n + ' de ' + total; }
+  function textoPlacar(acertos, respondidas) { return 'Acertos: ' + acertos + ' de ' + respondidas; }
+  function textoProgresso(respondidas, total) { return respondidas + ' de ' + total + ' questões respondidas'; }
+  function percentualProgresso(respondidas, total) { return total ? Math.round(1000 * respondidas / total) / 10 : 0; }
+  function textoResultado(acertos, total) { return 'Você acertou ' + acertos + ' de ' + total + ' questões.'; }
+  function rotuloBotaoProxima(pos, total) { return pos === total - 1 ? 'Ver resultado' : 'Próxima'; }
+  function rotuloBotaoAnimacao(rodando) { return rodando ? 'Pausar' : 'Animar'; }
+  function animarAoAbrir(reduzMovimento) { return !reduzMovimento; }
+
+  // Item do resumo final (ordem canônica), com a figura em miniatura.
+  function montarItemResumo(i, resposta) {
+    var q = QUESTOES[i];
+    var p = PRINCIPIOS[q.correta];
+    var fig = FIGURAS[q.figura]({ setas: true });
+    var situacao = '';
+    if (resposta) {
+      situacao = resposta.correta
+        ? '<p class="situacao-item ok">Você acertou esta.</p>'
+        : '<p class="situacao-item bad">Você marcou ' + PRINCIPIOS[resposta.marcada].nome + '.</p>';
+    }
+    return '<li class="item-resumo">' +
+      figuraParaSVG(fig, 'Miniatura da figura ' + (i + 1) + ': ' + q.descricao, 'fig-mini') +
+      '<div><h4>' + (i + 1) + '. ' + p.nome + '</h4>' +
+      '<p>' + p.resumo + '</p>' +
+      '<p class="nota">Em design: ' + q.exemplo + '</p>' +
+      situacao + '</div></li>';
+  }
+
+  /* ===== FIM DO BLOCO PURO ===== */
+
+  /* ===== Interface (DOM) ===== */
+  var TOTAL = QUESTOES.length;
+  var dom = {
+    quiz: document.getElementById('quiz'),
+    final: document.getElementById('final'),
+    contador: document.getElementById('contador'),
+    placar: document.getElementById('placar'),
+    barra: document.getElementById('barra'),
+    barraPreenchida: document.getElementById('barra-preenchida'),
+    figura: document.getElementById('figura'),
+    controleAnimacao: document.getElementById('controle-animacao'),
+    btnAnimar: document.getElementById('btn-animar'),
+    avisoMovimento: document.getElementById('aviso-movimento'),
+    alternativas: document.getElementById('alternativas'),
+    feedback: document.getElementById('feedback'),
+    btnProxima: document.getElementById('btn-proxima'),
+    tituloFinal: document.getElementById('titulo-final'),
+    resultado: document.getElementById('resultado-texto'),
+    resumo: document.getElementById('resumo'),
+    btnRefazer: document.getElementById('btn-refazer'),
+    btnRefazerFim: document.getElementById('btn-refazer-fim')
+  };
+
+  var estado = {
+    rodada: montarRodada(SEMENTE_INICIAL, false, null),
+    pos: 0,
+    respostas: {},
+    respondida: false
+  };
+
+  var consultaMovimento = null;
+  try { consultaMovimento = window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) { consultaMovimento = null; }
+  function prefereMenosMovimento() {
+    return !!(consultaMovimento && consultaMovimento.matches);
+  }
+
+  /* Animação do destino comum: um único deslocamento aplicado a cada grupo .movel */
+  // limite (s): 0 = até o usuário pausar (questão 6); nas miniaturas, 3 ciclos (< 5 s) e para no repouso.
+  // geracao: cada início cria um laço novo; um quadro de um laço antigo nunca continua.
+  var anim = { ativo: false, id: 0, t0: 0, grupos: [], limite: 0, geracao: 0 };
+  function iniciarAnimacao(grupos, limite) {
+    pararAnimacao();
+    if (!grupos.length) return;
+    var geracao = ++anim.geracao;
+    anim.grupos = grupos;
+    anim.limite = limite || 0;
+    anim.ativo = true;
+    anim.t0 = 0;
+    function quadro(ts) {
+      if (!anim.ativo || geracao !== anim.geracao) return;
+      if (!anim.t0) anim.t0 = ts;
+      var t = (ts - anim.t0) / 1000;
+      if (anim.limite && t >= anim.limite) { pararAnimacao(); return; }
+      // um único deslocamento para o grupo inteiro: os 4 pontos se movem exatamente juntos
+      var tr = 'translate(0,' + num(deslocamentoDestinoComum(t)) + ')';
+      for (var i = 0; i < anim.grupos.length; i++) anim.grupos[i].setAttribute('transform', tr);
+      anim.id = window.requestAnimationFrame(quadro);
+    }
+    anim.id = window.requestAnimationFrame(quadro);
+  }
+  function pararAnimacao() {
+    anim.ativo = false;
+    anim.geracao++;
+    if (anim.id) window.cancelAnimationFrame(anim.id);
+    anim.id = 0;
+    for (var i = 0; i < anim.grupos.length; i++) anim.grupos[i].setAttribute('transform', 'translate(0,0)');
+    anim.grupos = [];
+  }
+  function gruposMoveis(raiz) {
+    return Array.prototype.slice.call(raiz.querySelectorAll('g.movel'));
+  }
+  function atualizarBotaoAnimar() {
+    dom.btnAnimar.textContent = rotuloBotaoAnimacao(anim.ativo);
+  }
+
+  function respondidas() {
+    return Object.keys(estado.respostas).length;
+  }
+  function atualizarPlacar() {
+    var r = respondidas();
+    dom.placar.textContent = textoPlacar(contarAcertos(estado.respostas), r);
+    dom.barraPreenchida.style.width = percentualProgresso(r, TOTAL) + '%';
+    dom.barra.setAttribute('aria-valuenow', String(r));
+    dom.barra.setAttribute('aria-valuetext', textoProgresso(r, TOTAL));
+  }
+
+  function mostrarQuestao() {
+    pararAnimacao();
+    var item = estado.rodada[estado.pos];
+    var q = QUESTOES[item.indice];
+    estado.respondida = false;
+
+    dom.contador.textContent = textoContador(estado.pos + 1, TOTAL);
+    atualizarPlacar();
+
+    dom.figura.innerHTML = figuraParaSVG(FIGURAS[q.figura](), q.descricao, 'fig-grande');
+
+    if (q.figura === 'destinoComum') {
+      var reduz = prefereMenosMovimento();
+      dom.controleAnimacao.hidden = false;
+      dom.avisoMovimento.hidden = !reduz;
+      if (animarAoAbrir(reduz)) iniciarAnimacao(gruposMoveis(dom.figura));
+      atualizarBotaoAnimar();
+    } else {
+      dom.controleAnimacao.hidden = true;
+    }
+
+    dom.alternativas.innerHTML = '';
+    item.alternativas.forEach(function (chave) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'alt';
+      b.setAttribute('data-chave', chave);
+      var nome = document.createElement('span');
+      nome.className = 'alt-nome';
+      nome.textContent = PRINCIPIOS[chave].nome;
+      var marca = document.createElement('span');
+      marca.className = 'alt-marca';
+      b.appendChild(nome);
+      b.appendChild(marca);
+      b.addEventListener('click', function () { responder(chave); });
+      dom.alternativas.appendChild(b);
+    });
+
+    dom.feedback.innerHTML = '';
+    dom.feedback.className = 'feedback';
+    dom.btnProxima.hidden = true;
+    dom.btnProxima.textContent = rotuloBotaoProxima(estado.pos, TOTAL);
+  }
+
+  function responder(chave) {
+    if (estado.respondida) return;
+    estado.respondida = true;
+    var item = estado.rodada[estado.pos];
+    var q = QUESTOES[item.indice];
+    var res = avaliar(q, chave);
+    estado.respostas[item.indice] = { marcada: chave, correta: res.correta };
+
+    var botoes = dom.alternativas.querySelectorAll('button.alt');
+    for (var i = 0; i < botoes.length; i++) {
+      var b = botoes[i];
+      var m = marcaAlternativa(b.getAttribute('data-chave'), q.correta, chave);
+      b.disabled = true;
+      b.classList.add(m.classe);
+      b.querySelector('.alt-marca').textContent = m.texto;
+    }
+
+    dom.feedback.className = 'feedback ativo ' + (res.correta ? 'ok' : 'bad');
+    dom.feedback.innerHTML = montarFeedback(q, chave);
+    atualizarPlacar();
+
+    dom.btnProxima.hidden = false;
+    dom.btnProxima.focus();
+  }
+
+  function rolarPara(el) {
+    try {
+      var topo = el.getBoundingClientRect().top;
+      if (topo < 0 || topo > window.innerHeight * 0.5) {
+        el.scrollIntoView({ block: 'start', behavior: prefereMenosMovimento() ? 'auto' : 'smooth' });
+      }
+    } catch (e) { /* rolagem é opcional */ }
+  }
+  function focarSemRolar(el) {
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+
+  function proxima() {
+    if (estado.pos < TOTAL - 1) {
+      estado.pos++;
+      mostrarQuestao();
+      rolarPara(dom.quiz);
+      focarSemRolar(dom.contador);
+    } else {
+      mostrarFinal();
+    }
+  }
+
+  function mostrarFinal() {
+    pararAnimacao();
+    dom.quiz.hidden = true;
+    dom.final.hidden = false;
+    dom.resultado.textContent = textoResultado(contarAcertos(estado.respostas), TOTAL);
+    var html = '';
+    for (var i = 0; i < TOTAL; i++) html += montarItemResumo(i, estado.respostas[i]);
+    dom.resumo.innerHTML = html;
+    if (animarAoAbrir(prefereMenosMovimento())) iniciarAnimacao(gruposMoveis(dom.resumo), 3 * DC.periodo);
+    rolarPara(dom.final);
+    focarSemRolar(dom.tituloFinal);
+  }
+
+  function refazer() {
+    pararAnimacao();
+    var semente = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+    estado.rodada = montarRodada(semente, true, ordemDaRodada(estado.rodada));
+    estado.pos = 0;
+    estado.respostas = {};
+    estado.respondida = false;
+    dom.final.hidden = true;
+    dom.resumo.innerHTML = '';
+    dom.quiz.hidden = false;
+    mostrarQuestao();
+    rolarPara(dom.quiz);
+    focarSemRolar(dom.contador);
+  }
+
+  dom.btnProxima.addEventListener('click', proxima);
+  dom.btnRefazer.addEventListener('click', refazer);
+  dom.btnRefazerFim.addEventListener('click', refazer);
+  dom.btnAnimar.addEventListener('click', function () {
+    if (anim.ativo) pararAnimacao();
+    else iniciarAnimacao(gruposMoveis(dom.figura));
+    atualizarBotaoAnimar();
+  });
+
+  // Se a preferência de movimento mudar durante o uso, para a animação automática.
+  function aoMudarMovimento() {
+    if (prefereMenosMovimento() && anim.ativo) {
+      pararAnimacao();
+      if (!dom.controleAnimacao.hidden) {
+        dom.avisoMovimento.hidden = false;
+        atualizarBotaoAnimar();
+      }
+    }
+  }
+  try {
+    if (consultaMovimento) {
+      if (consultaMovimento.addEventListener) consultaMovimento.addEventListener('change', aoMudarMovimento);
+      else if (consultaMovimento.addListener) consultaMovimento.addListener(aoMudarMovimento);
+    }
+  } catch (e) { /* opcional */ }
+
+  mostrarQuestao();
+})();
+</script>
+</body>
+</html>

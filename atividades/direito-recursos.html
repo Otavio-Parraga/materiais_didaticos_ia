@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contagem de prazo recursal em dias úteis</title>
+<meta name="description" content="Calendário interativo da contagem de prazos recursais em dias úteis no CPC/2015: disponibilização no DJe, publicação, início, dias pulados, suspensão de 20/12 a 20/1 e vencimento.">
+<style>
+/* Identidade: calendário oficial de tribunal / diário oficial. Azul-ardósia
+   institucional, cabeçalho com filetes grosso e fino, seções como formulários
+   oficiais, grade forte e numerais tabulares. Cada estado do dia tem cor própria
+   e também padrão ou rótulo: fim de semana riscado na diagonal, feriado com risco
+   duplo, suspensão com barras em cima e embaixo, publicação com borda pontilhada.
+   (Sem gradientes: os padrões usam bordas, sombras internas e pseudo-elementos.) */
+  :root {
+    color-scheme: light;
+    --cond: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --bg: #edf0f4;
+    --surface: #ffffff;
+    --surface-2: #f3f5f8;
+    --ink: #17202b;
+    --ink-2: #3b4655;
+    --muted: #5d6877;
+    --line: #d3d9e1;
+    --line-strong: #7d8a9a;
+    --grade: #7d8a9a;
+    --inst: #24364d;
+    --regua: #24364d;
+    --faixa-texto: #ffffff;
+    --accent: #1d4f8c;
+    --accent-soft: rgba(29, 79, 140, 0.09);
+    --on-accent: #ffffff;
+    --focus: #b44700;
+    --ok: #1f6f3a;
+    --no: #8a4b00;
+    --fora-veu: rgba(255, 255, 255, 0.55);
+    --fora-ink: #4a5462;
+    /* categorias do calendário: fundo, tinta e listra do padrão */
+    --k-disp-bg: #f5e5a8; --k-disp-ink: #4d3a00;
+    --k-pub-bg: #d2ece6;  --k-pub-ink: #0e4a40;
+    --k-conta-bg: #d9e5f5; --k-conta-ink: #123a6b;
+    --k-venc-bg: #173d70; --k-venc-ink: #ffffff;
+    --k-fds-bg: #eef0f3;  --k-fds-ink: #4f5966; --k-fds-lis: #7f8a98;
+    --k-fer-bg: #f8dde0;  --k-fer-ink: #84202e; --k-fer-lis: #b8606e;
+    --k-susp-bg: #e8e2f6; --k-susp-ink: #2c1f5e; --k-susp-lis: #b3a6e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #10161e;
+      --surface: #18212c;
+      --surface-2: #212c39;
+      --ink: #e8edf3;
+      --ink-2: #c3ccd7;
+      --muted: #9aa5b2;
+      --line: #2c3846;
+      --line-strong: #6f7f92;
+      --grade: #6f7f92;
+      --inst: #2b3f5a;
+      --regua: #5b7aa3;
+      --faixa-texto: #e8edf3;
+      --accent: #8fb8ee;
+      --accent-soft: rgba(143, 184, 238, 0.13);
+      --on-accent: #0b1a2e;
+      --focus: #ffb070;
+      --ok: #74c690;
+      --no: #e6a85e;
+      --fora-veu: rgba(24, 33, 44, 0.55);
+      --fora-ink: #aab4c0;
+      --k-disp-bg: #4a3d0f; --k-disp-ink: #f5df9a;
+      --k-pub-bg: #123a35;  --k-pub-ink: #b5e8dd;
+      --k-conta-bg: #1b3354; --k-conta-ink: #cfe0f7;
+      --k-venc-bg: #9cc0ef; --k-venc-ink: #0b1a2e;
+      --k-fds-bg: #1c232c;  --k-fds-ink: #a3adb9; --k-fds-lis: #6e7b8b;
+      --k-fer-bg: #4a1f26;  --k-fer-ink: #f6c6cc; --k-fer-lis: #b56a77;
+      --k-susp-bg: #2e2650; --k-susp-ink: #e6dffb; --k-susp-lis: #5a4d95;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+  .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .voltar { padding-top: 8px; font-size: 0.875rem; }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
+  .voltar a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* cabeçalho de diário oficial: filete grosso + fino em cima, duplo embaixo */
+  header { padding-top: 4px; padding-bottom: 0; }
+  header::before {
+    content: "";
+    display: block;
+    height: 10px;
+    margin: 6px 0 12px;
+    border-top: 6px solid var(--regua);
+    border-bottom: 1px solid var(--regua);
+  }
+  header::after {
+    content: "";
+    display: block;
+    height: 5px;
+    margin-top: 18px;
+    border-top: 1px solid var(--regua);
+    border-bottom: 1px solid var(--regua);
+  }
+  h1 {
+    font-family: var(--cond);
+    font-size: clamp(1.6rem, 1.1rem + 2.1vw, 2.35rem);
+    line-height: 1.12;
+    margin: 0 0 8px;
+    letter-spacing: -0.005em;
+    font-weight: 700;
+  }
+  .disciplina { margin: 0; color: var(--ink-2); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .intro { margin: 12px 0 0; color: var(--ink-2); max-width: 68ch; }
+
+  h2 { font-family: var(--cond); font-size: 1.2rem; line-height: 1.25; margin: 0 0 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  h3 { font-family: var(--cond); font-size: 1.05rem; line-height: 1.3; margin: 0 0 6px; font-weight: 700; letter-spacing: 0.01em; }
+  p { margin: 0 0 10px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  main { padding-top: 10px; padding-bottom: 24px; }
+  /* seções como quadros de formulário oficial */
+  .painel {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-top: 5px solid var(--regua);
+    border-radius: 0;
+    padding: 14px 16px 16px;
+    margin-top: 18px;
+  }
+  .entrada { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+  .entrada .painel { margin-top: 0; }
+  @media (min-width: 860px) { .entrada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+  /* ---------- campos e botões ---------- */
+  .campo { margin-bottom: 12px; min-width: 0; }
+  .campo label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+  input[type="date"], input[type="text"], select {
+    display: block; width: 100%; max-width: 100%; min-width: 0;
+    font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface);
+    min-height: 44px; padding: 8px 10px;
+    border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 0;
+  }
+  input[type="date"] { -webkit-appearance: none; appearance: none; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+  .erro-campo { color: var(--no); font-size: 0.9rem; margin: 6px 0 0; }
+
+  .botao {
+    font: inherit; font-size: 0.95rem; line-height: 1.3;
+    min-height: 44px; padding: 9px 14px;
+    border-radius: 0; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover { background: var(--surface-2); border-color: var(--ink-2); }
+  .botao-principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .botao-principal:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.1); }
+  .botao[aria-pressed="true"], .botao[aria-expanded="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 700; filter: none; }
+  .botao-pequeno { font-size: 0.875rem; min-height: 40px; padding: 7px 11px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .acoes .botao { flex: 1 1 auto; }
+
+  .exemplos { border: 0; padding: 0; margin: 4px 0 12px; min-width: 0; }
+  .exemplos legend { font-weight: 700; padding: 0; margin-bottom: 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+  .lista-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nota { color: var(--ink-2); font-size: 0.9rem; margin: 0; }
+
+  /* ---------- feriados ---------- */
+  .form-feriado { display: grid; gap: 0 12px; grid-template-columns: minmax(0, 1fr); align-items: end; }
+  @media (min-width: 520px) { .form-feriado { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .form-feriado .campo-largo { grid-column: 1 / -1; } }
+  .form-feriado .botao { margin-bottom: 12px; }
+  .msg { min-height: 1.6em; font-size: 0.9rem; color: var(--ink-2); margin: 0 0 8px; }
+  details summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+  .lista-nacionais { margin: 4px 0 8px; padding-left: 20px; font-size: 0.9rem; color: var(--ink-2); }
+  .atalhos { margin: 4px 0 12px; }
+  .atalhos p { font-size: 0.9rem; color: var(--ink-2); margin-bottom: 6px; }
+  .lista-locais { list-style: none; margin: 0; padding: 0; }
+  .lista-locais li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+  .lista-locais li:first-child { border-top: 0; }
+  .lista-locais .vazio { color: var(--muted); font-size: 0.9rem; }
+
+  /* ---------- resultado ---------- */
+  .resumo { margin-bottom: 10px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+  .resumo-venc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 4px; }
+  .resumo-rotulo { color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .resumo-venc strong { font-family: var(--cond); font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+  .resumo-sub { color: var(--ink-2); font-size: 0.92rem; margin: 0; }
+
+  .explicar { margin: 12px 0 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .sequencia { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
+  .sequencia li { position: relative; background: var(--surface-2); border-left: 4px solid var(--regua); border-radius: 0; padding: 10px 12px; }
+  .sequencia li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); color: var(--muted); font-size: 1.05rem; line-height: 1; }
+  .seq-rotulo { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
+  .seq-data { display: block; font-weight: 700; margin: 2px 0 4px; }
+  .seq-regra { display: block; font-size: 0.9rem; color: var(--ink-2); }
+  @media (min-width: 760px) {
+    .sequencia { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+    .sequencia li:not(:last-child)::after { content: "→"; left: auto; right: -20px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  }
+
+  .teste { margin: 12px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .teste p { margin-bottom: 8px; }
+
+  .legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 0; margin: 12px 0 16px; font-size: 0.875rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .legenda li { display: flex; align-items: center; gap: 8px; }
+  .amostra { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 28px; border-radius: 0; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--grade); flex: none; }
+
+  .dica-cal { margin: -6px 0 12px; }
+  .calendario { display: grid; gap: 22px 26px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+  .mes { max-width: 480px; min-width: 0; }
+  /* grade forte: células coladas, linhas de 1 px, cabeçalho dos dias em faixa institucional */
+  .cal { width: 100%; table-layout: fixed; border-collapse: collapse; border: 2px solid var(--regua); }
+  .cal caption { text-align: left; font-family: var(--cond); font-size: 1.02rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 0 4px; }
+  .cal th { font-size: 0.72rem; font-weight: 700; color: var(--faixa-texto); background: var(--inst); padding: 3px 0; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid var(--inst); }
+  .cal td { padding: 0; border: 1px solid var(--grade); }
+  .cal td:empty { background: var(--surface-2); }
+  .dia {
+    position: relative; display: block; width: 100%; height: 48px; padding: 0; margin: 0;
+    font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background-color: var(--surface);
+    border: 2px solid transparent; border-radius: 0; cursor: pointer;
+  }
+  .dia .dnum { position: absolute; z-index: 1; top: 2px; left: 4px; font-size: 0.7rem; font-weight: 600; line-height: 1; color: inherit; }
+  .dia .tag { position: absolute; z-index: 1; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 0.78rem; font-weight: 700; line-height: 1.1; }
+  .dia:hover { filter: brightness(0.95); }
+  .dia:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; z-index: 2; }
+  @media (min-width: 700px) { .dia { height: 52px; } .dia .tag { font-size: 0.82rem; } }
+  @media (prefers-color-scheme: dark) { .dia:hover { filter: brightness(1.18); } }
+
+  /* disponibilização: amarelo de diário, com tarja no alto */
+  .c-disp, .amostra.c-disp { background-color: var(--k-disp-bg); color: var(--k-disp-ink); border-color: transparent; box-shadow: inset 0 3px 0 var(--k-disp-ink); }
+  /* publicação: verde-água, borda pontilhada */
+  .c-pub, .amostra.c-pub { background-color: var(--k-pub-bg); color: var(--k-pub-ink); border: 2px dotted var(--k-pub-ink); }
+  /* dia contado: azul liso, número grande */
+  .c-conta, .amostra.c-conta { background-color: var(--k-conta-bg); color: var(--k-conta-ink); border-color: transparent; }
+  .c-conta .tag { font-size: 0.95rem; }
+  /* vencimento: carimbo azul-marinho com moldura dupla */
+  .c-venc, .amostra.c-venc { background-color: var(--k-venc-bg); color: var(--k-venc-ink); border-color: var(--k-venc-bg); font-weight: 700; box-shadow: inset 0 0 0 2px var(--k-venc-bg), inset 0 0 0 4px var(--surface); }
+  .c-venc .tag { font-size: 1rem; font-weight: 800; }
+  .c-venc .dnum { top: 6px; left: 7px; }
+  /* dias pulados: riscados. Fim de semana com um risco diagonal, feriado com risco duplo */
+  .c-fds, .amostra.c-fds { background-color: var(--k-fds-bg); color: var(--k-fds-ink); border-color: transparent; }
+  .c-fer, .amostra.c-fer { background-color: var(--k-fer-bg); color: var(--k-fer-ink); border-color: transparent; }
+  .dia.c-fds, .dia.c-fer, .amostra.c-fds, .amostra.c-fer { position: relative; overflow: hidden; }
+  .c-fds::after, .c-fer::after {
+    content: ""; position: absolute; left: -25%; top: 50%; width: 150%; pointer-events: none;
+    transform: translateY(-50%) rotate(-40deg);
+  }
+  .c-fds::after { height: 0; border-top: 1.5px solid var(--k-fds-lis); }
+  .c-fer::after { height: 6px; border-top: 1.5px solid var(--k-fer-lis); border-bottom: 1.5px solid var(--k-fer-lis); }
+  .amostra.c-fds::after, .amostra.c-fer::after { transform: translateY(-50%) rotate(-30deg); }
+  /* halo na cor do dia: os riscos nunca atravessam o texto sem contraste */
+  .c-fds .dnum, .c-fds .tag { text-shadow: 0 0 2px var(--k-fds-bg), 0 0 3px var(--k-fds-bg), 0 0 4px var(--k-fds-bg); }
+  .c-fer .dnum, .c-fer .tag, .amostra.c-fer { text-shadow: 0 0 2px var(--k-fer-bg), 0 0 3px var(--k-fer-bg), 0 0 4px var(--k-fer-bg); }
+  /* suspensão (20/12 a 20/1): violeta com barras em cima e embaixo */
+  .c-susp, .amostra.c-susp { background-color: var(--k-susp-bg); color: var(--k-susp-ink); border-color: transparent; box-shadow: inset 0 5px 0 var(--k-susp-lis), inset 0 -5px 0 var(--k-susp-lis); }
+  .amostra.c-fds, .amostra.c-fer, .amostra.c-susp, .amostra.c-disp, .amostra.c-conta { border: 1px solid var(--grade); }
+  .c-util { background-color: var(--surface); }
+  .c-util.c-fora { background-color: var(--surface-2); }
+  /* fora do período: véu sobre o fundo, rótulos continuam legíveis */
+  .c-fora::before { content: ""; position: absolute; inset: 0; background: var(--fora-veu); pointer-events: none; }
+  .c-fora .dnum, .c-fora .tag { color: var(--fora-ink); }
+  .c-sel { border: 2px solid var(--ink); }
+  .c-escolha, .amostra.c-escolha { border: 2px dashed var(--ink); opacity: 1; }
+  .amostra.c-escolha { background: var(--surface); }
+
+  .detalhe { margin-top: 16px; padding: 10px 0 0 14px; border-left: 3px solid var(--regua); }
+  .detalhe p { margin-bottom: 8px; }
+
+  .feedback { margin-top: 16px; padding: 4px 0 4px 14px; border-left: 3px solid var(--line-strong); }
+  .feedback.ok { border-left-color: var(--ok); }
+  .feedback.nao { border-left-color: var(--no); }
+  .feedback .rotulo { font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.92rem; }
+  .feedback.ok .rotulo { color: var(--ok); }
+  .feedback.nao .rotulo { color: var(--no); }
+  .feedback ul { margin: 0 0 10px; padding-left: 20px; }
+  .feedback li { margin-bottom: 6px; }
+  .feedback .dica { color: var(--muted); font-size: 0.9rem; }
+
+  .passos { margin: 0; padding-left: 26px; }
+  .passos li { margin-bottom: 14px; padding-left: 4px; }
+  .passos li::marker { font-weight: 700; color: var(--ink-2); }
+  .passos li p { margin: 0 0 2px; }
+  .passos .artigo { color: var(--muted); font-size: 0.875rem; }
+  .lista-contados { margin: 4px 0 0; padding-left: 26px; font-size: 0.92rem; color: var(--ink-2); columns: 2 220px; }
+
+  footer { padding-top: 14px; padding-bottom: 24px; border-top: 3px double var(--regua); color: var(--muted); font-size: 0.85rem; }
+  footer p { margin: 0; }
+
+  .aviso-fixo {
+    position: sticky; bottom: 0; z-index: 5;
+    background: var(--surface); border-top: 2px solid var(--regua);
+    color: var(--ink-2); font-size: 0.82rem; line-height: 1.4;
+    padding: 8px 16px; text-align: center; margin: 0;
+  }
+
+  @media (max-width: 400px) {
+    .painel { padding: 12px 10px; }
+    .botao { padding-left: 10px; padding-right: 10px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dia { transition: filter 0.12s ease; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<header>
+  <h1>Contagem de prazo recursal em dias úteis</h1>
+  <p class="disciplina">Recursos e Demais Meios de Impugnação nos Tribunais · Direito</p>
+  <p class="intro">Informe a data em que a decisão foi disponibilizada no Diário da Justiça eletrônico (DJe) e o recurso. O calendário mostra, dia a dia, o que é contado, pulado ou suspenso até o vencimento, segundo o CPC/2015.</p>
+</header>
+
+<main>
+  <div class="entrada">
+    <section class="painel" aria-labelledby="t-caso">
+      <h2 id="t-caso">Dados do caso</h2>
+      <div class="campo">
+        <label for="data-disp">Disponibilização no DJe</label>
+        <input type="date" id="data-disp" value="2026-03-02" min="2016-01-01" max="2099-12-31" aria-describedby="erro-data">
+        <p class="erro-campo" id="erro-data" hidden>Informe uma data válida.</p>
+      </div>
+      <div class="campo">
+        <label for="recurso">Recurso</label>
+        <select id="recurso"></select>
+      </div>
+      <div class="acoes">
+        <button type="button" class="botao botao-principal" id="btn-explicar" aria-expanded="false" aria-controls="painel-explicar">Explicar</button>
+        <button type="button" class="botao" id="btn-teste" aria-pressed="false">Teste-se</button>
+        <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+      </div>
+      <fieldset class="exemplos">
+        <legend>Exemplos</legend>
+        <div class="lista-botoes" id="exemplos"></div>
+      </fieldset>
+      <p class="nota">Prazo em dobro e intimação pessoal têm regras próprias e ficam fora desta ferramenta.</p>
+    </section>
+
+    <section class="painel" aria-labelledby="t-feriados">
+      <h2 id="t-feriados">Feriados e dias sem expediente</h2>
+      <p>Sábados, domingos e os feriados nacionais (1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11 e 25/12) já são pulados.</p>
+      <p>Carnaval, Sexta-feira Santa, Corpus Christi e feriados locais dependem do calendário de cada tribunal e devem ser adicionados por você.</p>
+      <details>
+        <summary>Feriados nacionais pré-carregados</summary>
+        <ul class="lista-nacionais" id="lista-nacionais"></ul>
+      </details>
+      <div class="form-feriado">
+        <div class="campo">
+          <label for="feriado-data">Data</label>
+          <input type="date" id="feriado-data" min="2016-01-01" max="2099-12-31">
+        </div>
+        <div class="campo">
+          <label for="feriado-tipo">Tipo</label>
+          <select id="feriado-tipo">
+            <option value="feriado">Feriado local</option>
+            <option value="sem-expediente">Dia sem expediente</option>
+          </select>
+        </div>
+        <div class="campo campo-largo">
+          <label for="feriado-nome">Descrição (opcional)</label>
+          <input type="text" id="feriado-nome" maxlength="60" autocomplete="off">
+        </div>
+        <button type="button" class="botao" id="btn-add-feriado">Adicionar</button>
+      </div>
+      <p class="msg" id="msg-feriado" role="status"></p>
+      <div class="atalhos" id="atalhos"></div>
+      <h3>Adicionados por você</h3>
+      <ul class="lista-locais" id="lista-locais"></ul>
+    </section>
+  </div>
+
+  <section class="painel" id="secao-contagem" aria-labelledby="t-contagem">
+    <h2 id="t-contagem">Calendário do prazo</h2>
+    <div class="resumo" id="resumo" aria-live="polite"></div>
+
+    <div class="explicar" id="painel-explicar" hidden>
+      <h3>Sequência da contagem</h3>
+      <ol class="sequencia" id="sequencia"></ol>
+    </div>
+
+    <div class="teste" id="painel-teste" hidden>
+      <h3>Teste-se</h3>
+      <p id="teste-instrucao"></p>
+      <div class="acoes">
+        <button type="button" class="botao" id="btn-sortear">Sortear outro caso</button>
+        <button type="button" class="botao" id="btn-revelar">Ver a contagem correta</button>
+      </div>
+    </div>
+
+    <ul class="legenda" id="legenda" aria-label="Legenda do calendário"></ul>
+    <p class="nota dica-cal" id="dica-calendario">Toque em um dia para ver por que ele conta ou não; nele você também pode marcar um dia sem expediente.</p>
+    <div class="calendario" id="calendario"></div>
+
+    <div class="feedback" id="feedback" aria-live="polite" hidden></div>
+
+    <div class="detalhe" id="detalhe" hidden>
+      <p id="detalhe-texto" aria-live="polite"></p>
+      <button type="button" class="botao botao-pequeno" id="btn-detalhe-alternar">Marcar como dia sem expediente</button>
+    </div>
+  </section>
+
+  <section class="painel" id="secao-passos" aria-labelledby="t-passos">
+    <h2 id="t-passos">Passo a passo</h2>
+    <p class="nota" id="passos-oculto" hidden>O passo a passo fica oculto enquanto o modo Teste-se estiver ativo.</p>
+    <div id="passos-conteudo">
+      <ol class="passos" id="passos"></ol>
+      <details>
+        <summary>Todos os dias contados</summary>
+        <ol class="lista-contados" id="lista-contados"></ol>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Base legal: Código de Processo Civil (Lei nº 13.105/2015), arts. 216, 219, 220, 224, 1.003, § 5º, e 1.023.</p>
+</footer>
+<p class="aviso-fixo" role="note">Ferramenta didática: não substitui a conferência no sistema do tribunal.</p>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+
+const DIA_MS = 86400000;
+const DIAS_SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const DIAS_SEMANA_ABREV = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/* Prazos — CPC/2015 (Lei nº 13.105/2015) */
+const ART_15 = "art. 1.003, § 5º";
+const ART_ED = "art. 1.023";
+const CITACAO_1003 = "Excetuados os embargos de declaração, o prazo para interpor os recursos e para responder-lhes é de 15 (quinze) dias.";
+const RECURSOS = [
+  { id: "apelacao", nome: "Apelação", dias: 15, artigo: ART_15 },
+  { id: "agravo-instrumento", nome: "Agravo de instrumento", dias: 15, artigo: ART_15 },
+  { id: "agravo-interno", nome: "Agravo interno", dias: 15, artigo: ART_15 },
+  { id: "recurso-especial", nome: "Recurso especial", dias: 15, artigo: ART_15 },
+  { id: "recurso-extraordinario", nome: "Recurso extraordinário", dias: 15, artigo: ART_15 },
+  { id: "embargos-declaracao", nome: "Embargos de declaração", dias: 5, artigo: ART_ED }
+];
+
+/* Feriados nacionais pré-carregados (20/11 é feriado nacional a partir de 2024) */
+const FERIADOS_NACIONAIS = [
+  { d: 1, m: 1, nome: "Confraternização Universal" },
+  { d: 21, m: 4, nome: "Tiradentes" },
+  { d: 1, m: 5, nome: "Dia do Trabalho" },
+  { d: 7, m: 9, nome: "Independência do Brasil" },
+  { d: 12, m: 10, nome: "Nossa Senhora Aparecida" },
+  { d: 2, m: 11, nome: "Finados" },
+  { d: 15, m: 11, nome: "Proclamação da República" },
+  { d: 20, m: 11, nome: "Dia Nacional de Zumbi e da Consciência Negra", desde: 2024 },
+  { d: 25, m: 12, nome: "Natal" }
+];
+
+/* Casos prontos (os exemplos de validação do enunciado) */
+const EXEMPLOS = [
+  { rotulo: "02/03/2026 · Apelação", data: "2026-03-02", recurso: "apelacao" },
+  { rotulo: "02/03/2026 · Embargos de declaração", data: "2026-03-02", recurso: "embargos-declaracao" },
+  { rotulo: "17/04/2026 · Embargos de declaração", data: "2026-04-17", recurso: "embargos-declaracao" },
+  { rotulo: "15/12/2026 · Embargos de declaração", data: "2026-12-15", recurso: "embargos-declaracao" },
+  { rotulo: "17/04/2026 · Apelação", data: "2026-04-17", recurso: "apelacao" }
+];
+
+/* Legenda do calendário; "revela" = some no modo Teste-se */
+const LEGENDA = [
+  { classe: "c-disp", tag: "disp.", texto: "Disponibilização no DJe" },
+  { classe: "c-pub", tag: "pub.", texto: "Publicação (dia do começo, não conta)", revela: true },
+  { classe: "c-conta", tag: "1, 2…", texto: "Dia útil contado", revela: true },
+  { classe: "c-venc", tag: "N", texto: "Vencimento", revela: true },
+  { classe: "c-fds", tag: "", texto: "Sábado ou domingo" },
+  { classe: "c-fer", tag: "fer.", texto: "Feriado ou dia sem expediente (s/exp.)" },
+  { classe: "c-susp", tag: "susp.", texto: "Suspensão de 20/12 a 20/1" },
+  { classe: "c-escolha", tag: "", texto: "Sua resposta", soComEscolha: true }
+];
+
+/* ---------- datas (número de dias desde 1/1/1970, em UTC: sem fuso nem horário de verão) ---------- */
+function dois(x) { return (x < 10 ? "0" : "") + x; }
+function diaNum(a, m, d) { return Math.round(Date.UTC(a, m - 1, d) / DIA_MS); }
+function partes(n) {
+  const t = new Date(n * DIA_MS);
+  return { a: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), sem: t.getUTCDay() };
+}
+function deISO(s) {
+  const r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? "" : s).trim());
+  if (!r) return null;
+  const a = Number(r[1]), m = Number(r[2]), d = Number(r[3]);
+  if (a < 1900 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const n = diaNum(a, m, d);
+  const p = partes(n);
+  return (p.a === a && p.m === m && p.d === d) ? n : null;
+}
+function paraISO(n) { const p = partes(n); return p.a + "-" + dois(p.m) + "-" + dois(p.d); }
+function fmtData(n) { const p = partes(n); return dois(p.d) + "/" + dois(p.m) + "/" + p.a; }
+function fmtCurta(n) { const p = partes(n); return dois(p.d) + "/" + dois(p.m); }
+function fmtLonga(n) { return DIAS_SEMANA[partes(n).sem] + ", " + fmtData(n); }
+function fmtNa(n) { const s = partes(n).sem; return (s === 0 || s === 6 ? "no " : "na ") + fmtLonga(n); }
+function fmtExtenso(n) { const p = partes(n); return DIAS_SEMANA[p.sem] + ", " + p.d + " de " + MESES[p.m - 1] + " de " + p.a; }
+function maiuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function ordinal(k) { return k + "º"; }
+function juntar(lista) {
+  if (lista.length <= 1) return lista.join("");
+  return lista.slice(0, -1).join(", ") + " e " + lista[lista.length - 1];
+}
+function plural(k, um, varios) { return k + " " + (k === 1 ? um : varios); }
+
+/* ---------- calendário forense ---------- */
+function feriadoNacional(n) {
+  const p = partes(n);
+  for (let i = 0; i < FERIADOS_NACIONAIS.length; i++) {
+    const f = FERIADOS_NACIONAIS[i];
+    if (f.d === p.d && f.m === p.m && (!f.desde || p.a >= f.desde)) return f.nome;
+  }
+  return null;
+}
+/* Art. 220: curso do prazo suspenso de 20 de dezembro a 20 de janeiro, inclusive */
+function emSuspensao(n) {
+  const p = partes(n);
+  return (p.m === 12 && p.d >= 20) || (p.m === 1 && p.d <= 20);
+}
+function normalizarLocais(lista) {
+  const vistos = {};
+  const out = [];
+  (Array.isArray(lista) ? lista : []).forEach(function (x) {
+    const n = deISO(x && x.iso);
+    if (n === null || vistos[n]) return;
+    vistos[n] = true;
+    out.push({
+      iso: paraISO(n),
+      tipo: x.tipo === "sem-expediente" ? "sem-expediente" : "feriado",
+      nome: String(x.nome == null ? "" : x.nome).trim().slice(0, 60)
+    });
+  });
+  out.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0; });
+  return out;
+}
+function mapaLocais(locais) {
+  const mapa = {};
+  normalizarLocais(locais).forEach(function (x) { mapa[deISO(x.iso)] = x; });
+  return mapa;
+}
+/* Art. 216: sábados, domingos e dias sem expediente forense são feriados para efeito forense.
+   Art. 219: só se computam os dias úteis. */
+function classificar(n, mapa) {
+  const p = partes(n);
+  const fds = p.sem === 0 || p.sem === 6;
+  const nacional = feriadoNacional(n);
+  const local = mapa && mapa[n] ? mapa[n] : null;
+  const suspenso = emSuspensao(n);
+  const util = !fds && !nacional && !local;
+  return { n: n, sem: p.sem, fds: fds, nacional: nacional, local: local, feriado: !!(nacional || local), suspenso: suspenso, util: util, contavel: util && !suspenso };
+}
+function proximoContavel(n, mapa) {
+  let k = 0;
+  while (!classificar(n, mapa).contavel && k < 4000) { n++; k++; }
+  return n;
+}
+
+/* ---------- contagem ----------
+   mod = null → regra correta. Os campos de mod simulam erros comuns (usados no Teste-se):
+   pubNaDisp: trata a disponibilização como publicação; inicio: "incluiComeco" | "excluiDuasVezes";
+   contaFds / contaFeriados / ignoraSuspensao: conta dias que não deveriam contar; prazo: outro número de dias. */
+function contar(disp, dias, mapa, mod) {
+  mod = mod || {};
+  const util = function (c) { return (mod.contaFds || !c.fds) && (mod.contaFeriados || !c.feriado); };
+  const conta = function (c) { return util(c) && (mod.ignoraSuspensao || !c.suspenso); };
+  const LIMITE = 4000;
+  let passos = 0;
+  let n;
+  /* Art. 224, § 2º: publicação = primeiro dia útil seguinte ao da disponibilização */
+  const puladosPub = [];
+  let pub;
+  if (mod.pubNaDisp) pub = disp;
+  else {
+    n = disp + 1;
+    while (!util(classificar(n, mapa))) { puladosPub.push(n); n++; if (++passos > LIMITE) return null; }
+    pub = n;
+  }
+  /* Art. 224, caput e § 3º: exclui-se o dia do começo; a contagem começa no primeiro dia útil seguinte */
+  const puladosInicio = [];
+  n = mod.inicio === "incluiComeco" ? pub : pub + 1;
+  while (!conta(classificar(n, mapa))) { if (n !== pub) puladosInicio.push(n); n++; if (++passos > LIMITE) return null; }
+  if (mod.inicio === "excluiDuasVezes") {
+    n++;
+    while (!conta(classificar(n, mapa))) { n++; if (++passos > LIMITE) return null; }
+  }
+  const dia1 = n;
+  /* Arts. 219, 216 e 220: só dias úteis fora da suspensão; inclui-se o dia do vencimento */
+  const total = mod.prazo || dias;
+  const contados = [];
+  const pulados = [];
+  while (contados.length < total) {
+    if (conta(classificar(n, mapa))) contados.push(n); else pulados.push(n);
+    n++;
+    if (++passos > LIMITE) return null;
+  }
+  return { disp: disp, pub: pub, dia1: dia1, venc: contados[contados.length - 1], contados: contados, puladosPub: puladosPub, puladosInicio: puladosInicio, pulados: pulados, total: total };
+}
+function recursoPorId(id) {
+  for (let i = 0; i < RECURSOS.length; i++) if (RECURSOS[i].id === id) return RECURSOS[i];
+  return null;
+}
+function calcularPrazo(dataISO, recursoId, locais) {
+  const disp = deISO(dataISO);
+  if (disp === null || partes(disp).a > 2199) return { erro: "data" };
+  const recurso = recursoPorId(recursoId);
+  if (!recurso) return { erro: "recurso" };
+  const mapa = mapaLocais(locais);
+  const r = contar(disp, recurso.dias, mapa, null);
+  if (!r) return { erro: "limite" };
+  r.recurso = recurso;
+  r.mapa = mapa;
+  r.indice = {};
+  r.contados.forEach(function (n, i) { r.indice[n] = i + 1; });
+  return r;
+}
+
+/* ---------- textos ---------- */
+function motivoTexto(c, comSuspensao) {
+  if (comSuspensao !== false && c.suspenso) return "está no período de 20/12 a 20/1, em que o curso do prazo fica suspenso (art. 220)";
+  if (c.nacional) return "é feriado nacional (" + c.nacional + ") e não é dia útil (arts. 216 e 219)";
+  if (c.local) {
+    const nome = c.local.nome ? " (" + c.local.nome + ")" : "";
+    return c.local.tipo === "sem-expediente"
+      ? "está na lista como dia sem expediente forense" + nome + " e não é dia útil (arts. 216 e 219)"
+      : "está na lista como feriado local" + nome + " e não é dia útil (arts. 216 e 219)";
+  }
+  if (c.fds) return "cai em fim de semana, e sábados e domingos são feriados para efeito forense (arts. 216 e 219)";
+  return "é dia útil";
+}
+function motivoCurto(c, comSuspensao) {
+  if (comSuspensao !== false && c.suspenso) return "suspensão do art. 220";
+  if (c.nacional) return "feriado nacional: " + c.nacional;
+  if (c.local) return (c.local.tipo === "sem-expediente" ? "sem expediente" : "feriado local") + (c.local.nome ? ": " + c.local.nome : "");
+  if (c.fds) return DIAS_SEMANA[c.sem];
+  return "dia útil";
+}
+function resumirDias(lista, mapa, comSuspensao) {
+  const cs = lista.map(function (n) { return classificar(n, mapa); });
+  const temSusp = comSuspensao !== false && cs.some(function (c) { return c.suspenso; });
+  if (lista.length <= 3 && !temSusp) {
+    return juntar(cs.map(function (c) { return fmtCurta(c.n) + " (" + motivoCurto(c, false) + ")"; }));
+  }
+  let fds = 0;
+  const fer = [];
+  const susp = [];
+  cs.forEach(function (c) {
+    if (comSuspensao !== false && c.suspenso) susp.push(c.n);
+    else if (c.feriado) fer.push(fmtCurta(c.n) + " (" + motivoCurto(c, false) + ")");
+    else if (c.fds) fds++;
+  });
+  const itens = [];
+  if (fds) itens.push(plural(fds, "dia de fim de semana", "dias de fim de semana"));
+  fer.forEach(function (t) { itens.push(t); });
+  if (susp.length) itens.push(plural(susp.length, "dia", "dias") + " do período de suspensão (" + fmtData(susp[0]) + " a " + fmtData(susp[susp.length - 1]) + ")");
+  return juntar(itens);
+}
+function textoPrazo(recurso) {
+  return recurso.dias === 5
+    ? "Embargos de declaração: prazo de 5 (cinco) dias. São a exceção à regra geral de 15 dias."
+    : recurso.nome + ": prazo de 15 dias. “" + CITACAO_1003 + "”";
+}
+
+/* Passo a passo exibido abaixo do calendário */
+function passosCalculo(calc) {
+  const r = calc.recurso;
+  const N = r.dias;
+  const mapa = calc.mapa;
+  const passos = [];
+  passos.push({
+    titulo: "Disponibilização no DJe",
+    texto: "A decisão foi disponibilizada " + fmtNa(calc.disp) + ". Esse dia ainda não é a publicação e não entra na contagem.",
+    artigo: ""
+  });
+  let t = "Considera-se data da publicação o primeiro dia útil seguinte ao da disponibilização: " + fmtLonga(calc.pub) + ".";
+  if (calc.puladosPub.length) t += " Antes dela, não são dias úteis: " + resumirDias(calc.puladosPub, mapa, false) + ".";
+  if (emSuspensao(calc.pub)) t += " A publicação caiu dentro do período de 20/12 a 20/1; o curso do prazo fica suspenso até 20/1 (art. 220).";
+  passos.push({ titulo: "Publicação", texto: t, artigo: "art. 224, § 2º" });
+  t = "Exclui-se o dia do começo, que é a publicação; a contagem começa no primeiro dia útil seguinte: " + fmtLonga(calc.dia1) + ".";
+  if (calc.puladosInicio.length) t += " Pulados entre a publicação e o 1º dia: " + resumirDias(calc.puladosInicio, mapa, true) + ".";
+  passos.push({ titulo: "1º dia da contagem", texto: t, artigo: "art. 224, caput e § 3º" });
+  passos.push({ titulo: "Prazo do recurso", texto: textoPrazo(r), artigo: r.artigo });
+  const corridos = calc.venc - calc.dia1 + 1;
+  t = "Computam-se somente os dias úteis; sábados, domingos e dias sem expediente forense são feriados para efeito forense. Do 1º dia (" + fmtCurta(calc.dia1) + ") ao vencimento (" + fmtCurta(calc.venc) + ") há " + plural(corridos, "dia corrido", "dias corridos") + ": " + N + " contados e " + (calc.pulados.length ? plural(calc.pulados.length, "pulado", "pulados") : "nenhum pulado");
+  t += calc.pulados.length ? ": " + resumirDias(calc.pulados, mapa, true) + "." : ".";
+  passos.push({ titulo: "Contagem em dias úteis", texto: t, artigo: "arts. 219 e 216" });
+  /* suspensão do art. 220 entre a publicação e o vencimento */
+  let primeiroSusp = null;
+  for (let n = calc.pub + 1; n <= calc.venc; n++) { if (emSuspensao(n)) { primeiroSusp = n; break; } }
+  if (primeiroSusp !== null) {
+    let K = 0;
+    while (K < calc.contados.length && calc.contados[K] < primeiroSusp) K++;
+    t = "O curso do prazo fica suspenso de 20 de dezembro a 20 de janeiro, inclusive. ";
+    t += K > 0
+      ? "A contagem parou no " + ordinal(K) + " dia (" + fmtCurta(calc.contados[K - 1]) + ") e recomeçou em " + fmtCurta(calc.contados[K]) + ", com o " + ordinal(K + 1) + " dia."
+      : "Por isso, o 1º dia só veio " + fmtNa(calc.dia1) + ".";
+    passos.push({ titulo: "Suspensão de 20/12 a 20/1", texto: t, artigo: "art. 220" });
+  }
+  passos.push({
+    titulo: "Vencimento",
+    texto: ordinal(N) + " dia útil: " + fmtLonga(calc.venc) + ". Inclui-se o dia do vencimento, que é o último dia do prazo.",
+    artigo: "art. 224, caput"
+  });
+  return passos;
+}
+
+/* Botão "Explicar": disponibilização → publicação → 1º dia → vencimento */
+function sequenciaExplicacao(calc, ocultar) {
+  const N = calc.recurso.dias;
+  const data = function (n) { return ocultar ? "?" : maiuscula(fmtLonga(n)); };
+  return [
+    { chave: "disp", rotulo: "Disponibilização", data: maiuscula(fmtLonga(calc.disp)), regra: "A decisão aparece no DJe. Esse dia ainda não é a publicação." },
+    { chave: "pub", rotulo: "Publicação", data: data(calc.pub), regra: "Primeiro dia útil seguinte ao da disponibilização (art. 224, § 2º)." },
+    { chave: "dia1", rotulo: "1º dia", data: data(calc.dia1), regra: "Exclui-se o dia do começo; a contagem começa no primeiro dia útil seguinte ao da publicação (art. 224, caput e § 3º)." },
+    { chave: "venc", rotulo: "Vencimento", data: data(calc.venc), regra: ordinal(N) + " dia útil (" + calc.recurso.artigo + "; art. 219), pulando fins de semana, feriados (art. 216) e o período de 20/12 a 20/1 (art. 220). Inclui-se o dia do vencimento (art. 224, caput)." }
+  ];
+}
+
+/* Meses exibidos: da disponibilização ao vencimento; no Teste-se, pelo menos 3 meses e um mês além do vencimento */
+function mesesExibidos(calc, ocultar) {
+  const ini = partes(calc.disp);
+  const fim = partes(calc.venc);
+  let total = (fim.a - ini.a) * 12 + (fim.m - ini.m) + 1;
+  if (ocultar) total = Math.max(3, total + 1);
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const mm = ini.m - 1 + i;
+    out.push({ a: ini.a + Math.floor(mm / 12), m: (mm % 12) + 1 });
+  }
+  return out;
+}
+function diasDoMes(a, m) {
+  const primeiro = diaNum(a, m, 1);
+  const ultimo = (m === 12 ? diaNum(a + 1, 1, 1) : diaNum(a, m + 1, 1)) - 1;
+  return { primeiro: primeiro, ultimo: ultimo };
+}
+
+/* Conteúdo de cada célula do calendário */
+function celulaCalendario(n, calc, opts) {
+  opts = opts || {};
+  const oc = !!opts.ocultar;
+  const c = classificar(n, calc.mapa);
+  const k = oc ? 0 : (calc.indice[n] || 0);
+  let tipo;
+  let tag = "";
+  const fatos = [];
+  if (n === calc.disp) { tipo = "disp"; tag = "disp."; fatos.push("disponibilização no DJe"); }
+  else if (!oc && n === calc.pub) { tipo = "pub"; tag = "pub."; fatos.push("publicação, dia do começo, não conta"); }
+  else if (k) { tipo = n === calc.venc ? "venc" : "conta"; tag = String(k); fatos.push(ordinal(k) + " dia contado" + (n === calc.venc ? ", vencimento" : "")); }
+  else if (c.suspenso) { tipo = "susp"; tag = c.feriado ? (c.local && !c.nacional && c.local.tipo === "sem-expediente" ? "s/exp." : "fer.") : "susp."; }
+  else if (c.feriado) { tipo = "fer"; tag = c.local && !c.nacional && c.local.tipo === "sem-expediente" ? "s/exp." : "fer."; }
+  else if (c.fds) tipo = "fds";
+  else tipo = "util";
+  if (c.nacional) fatos.push("feriado nacional: " + c.nacional);
+  if (c.local) fatos.push((c.local.tipo === "sem-expediente" ? "dia sem expediente" : "feriado local") + (c.local.nome ? ": " + c.local.nome : ""));
+  if (c.fds) fatos.push("fim de semana");
+  if (c.suspenso) fatos.push("prazo suspenso, 20/12 a 20/1");
+  const antes = n < calc.disp;
+  const depois = !oc && n > calc.venc;
+  if (antes) fatos.push("antes da disponibilização");
+  if (depois) fatos.push("depois do vencimento");
+  const classes = ["c-" + tipo];
+  if (antes || depois) classes.push("c-fora");
+  if (opts.escolha === n) { classes.push("c-escolha"); fatos.push("sua resposta"); }
+  if (opts.selecionado === n) classes.push("c-sel");
+  return { tipo: tipo, tag: tag, numero: k, classes: classes, aria: fmtExtenso(n) + (fatos.length ? ": " + fatos.join("; ") : "") };
+}
+
+/* Texto do painel que aparece ao tocar num dia (fora do Teste-se) */
+function descreverDia(n, calc) {
+  const c = classificar(n, calc.mapa);
+  const k = calc.indice[n] || 0;
+  const seg = [];
+  if (n === calc.disp) seg.push("disponibilização da decisão no DJe; ainda não é a publicação (art. 224, § 2º).");
+  if (n === calc.pub) seg.push("publicação, o primeiro dia útil seguinte à disponibilização (art. 224, § 2º). É o dia do começo, que fica fora da contagem (art. 224, caput).");
+  if (k) seg.push(ordinal(k) + " dia útil contado (art. 219)." + (n === calc.venc ? " É o vencimento: inclui-se o dia do vencimento (art. 224, caput)." : ""));
+  if (c.suspenso) seg.push("dentro do período de 20/12 a 20/1, em que o curso do prazo fica suspenso (art. 220).");
+  if (c.nacional) seg.push("feriado nacional (" + c.nacional + "), que não é dia útil (arts. 216 e 219).");
+  if (c.local) seg.push((c.local.tipo === "sem-expediente" ? "dia sem expediente forense" : "feriado local") + (c.local.nome ? " (" + c.local.nome + ")" : "") + " incluído na lista, que não é dia útil (arts. 216 e 219).");
+  if (c.fds) seg.push("fim de semana, que não é dia útil (arts. 216 e 219).");
+  if (!seg.length) seg.push("dia útil" + (n < calc.disp ? " anterior à disponibilização." : n > calc.venc ? " posterior ao vencimento." : "."));
+  else if (!k && n !== calc.disp && n !== calc.pub && n > calc.disp && n < calc.venc) seg.push("Por isso foi pulado.");
+  return maiuscula(fmtLonga(n)) + ": " + seg.map(function (s, i) { return i ? maiuscula(s) : s; }).join(" ");
+}
+
+/* ---------- Teste-se: diagnóstico do primeiro ponto de divergência ---------- */
+function modelosDeErro(dias) {
+  const outro = dias === 15 ? 5 : 15;
+  const lista = [];
+  [false, true].forEach(function (pubNaDisp) {
+    ["correto", "incluiComeco", "excluiDuasVezes"].forEach(function (inicio) {
+      [false, true].forEach(function (contaFds) {
+        [false, true].forEach(function (contaFeriados) {
+          [false, true].forEach(function (ignoraSuspensao) {
+            [null, outro].forEach(function (prazo) {
+              const desvios = (pubNaDisp ? 1 : 0) + (inicio !== "correto" ? 1 : 0) + (contaFds ? 1 : 0) + (contaFeriados ? 1 : 0) + (ignoraSuspensao ? 1 : 0) + (prazo ? 1 : 0);
+              if (desvios) lista.push({ pubNaDisp: pubNaDisp, inicio: inicio, contaFds: contaFds, contaFeriados: contaFeriados, ignoraSuspensao: ignoraSuspensao, prazo: prazo, desvios: desvios });
+            });
+          });
+        });
+      });
+    });
+  });
+  return lista;
+}
+/* Compara uma contagem alternativa com a correta e devolve o primeiro ponto em que elas se separam */
+function primeiraDivergencia(cor, alt) {
+  if (alt.pub !== cor.pub) {
+    if (alt.pub === cor.disp) return { etapa: 1, tipo: "pub-na-disp", dia: alt.pub };
+    return { etapa: 1, tipo: alt.pub < cor.pub ? "pub-nao-util" : "pub-tarde", dia: alt.pub };
+  }
+  if (alt.dia1 !== cor.dia1) {
+    if (alt.dia1 === cor.pub) return { etapa: 2, tipo: "inclui-comeco", dia: alt.dia1 };
+    return { etapa: 2, tipo: alt.dia1 < cor.dia1 ? "dia1-nao-contavel" : "dia1-tarde", dia: alt.dia1 };
+  }
+  const lim = Math.min(alt.contados.length, cor.contados.length);
+  for (let i = 0; i < lim; i++) {
+    if (alt.contados[i] !== cor.contados[i]) {
+      return { etapa: 3, tipo: alt.contados[i] < cor.contados[i] ? "contou-nao-util" : "pulou-util", indice: i + 1, dia: Math.min(alt.contados[i], cor.contados[i]), correto: cor.contados[i], anterior: cor.contados[i - 1] };
+    }
+  }
+  if (alt.contados.length !== cor.contados.length) {
+    return { etapa: 4, tipo: alt.contados.length > cor.contados.length ? "prazo-maior" : "prazo-menor", dia: 0, contou: alt.contados.length };
+  }
+  return null;
+}
+/* Nunca revela a data do vencimento correto */
+function textoDivergencia(div, calc) {
+  const mapa = calc.mapa;
+  const N = calc.recurso.dias;
+  const c = div.dia ? classificar(div.dia, mapa) : null;
+  switch (div.tipo) {
+    case "pub-na-disp":
+      return "Você tratou a disponibilização (" + fmtLonga(calc.disp) + ") como se fosse a publicação. Considera-se data da publicação o primeiro dia útil seguinte ao da disponibilização no DJe (art. 224, § 2º): " + fmtLonga(calc.pub) + ".";
+    case "pub-nao-util":
+      return "Você considerou a decisão publicada " + fmtNa(div.dia) + ", mas esse dia " + motivoTexto(c, false) + ". A publicação é o primeiro dia útil seguinte ao da disponibilização (art. 224, § 2º): " + fmtLonga(calc.pub) + ".";
+    case "pub-tarde":
+      return "Você considerou a decisão publicada só " + fmtNa(div.dia) + ". A publicação é o primeiro dia útil seguinte ao da disponibilização (art. 224, § 2º): " + fmtLonga(calc.pub) + ".";
+    case "inclui-comeco":
+      return "Você contou o dia da publicação (" + fmtLonga(calc.pub) + ") como 1º dia. Exclui-se o dia do começo (art. 224, caput); a contagem começa no primeiro dia útil seguinte ao da publicação (art. 224, § 3º): " + fmtLonga(calc.dia1) + ".";
+    case "dia1-nao-contavel":
+      return "Você começou a contar " + fmtNa(div.dia) + ", mas esse dia " + motivoTexto(c) + ". O 1º dia é o primeiro dia útil seguinte ao da publicação em que o prazo corre (art. 224, § 3º): " + fmtLonga(calc.dia1) + ".";
+    case "dia1-tarde":
+      return "Você começou a contar só " + fmtNa(div.dia) + ". Exclui-se apenas o dia do começo, que é a própria publicação, " + fmtCurta(calc.pub) + " (art. 224, caput); o 1º dia é o primeiro dia útil seguinte (art. 224, § 3º): " + fmtLonga(calc.dia1) + ".";
+    case "contou-nao-util":
+      return "Até o " + ordinal(div.indice - 1) + " dia (" + fmtCurta(div.anterior) + ") sua contagem coincide com a correta. A divergência está " + fmtNa(div.dia) + ": esse dia " + motivoTexto(c) + ", então não entra na contagem." + (div.indice < N ? " O " + ordinal(div.indice) + " dia é " + fmtLonga(div.correto) + "." : "");
+    case "pulou-util":
+      return "Até o " + ordinal(div.indice - 1) + " dia (" + fmtCurta(div.anterior) + ") sua contagem coincide com a correta. Depois disso, você deixou de contar " + (div.indice < N ? fmtLonga(div.dia) + ", que é dia útil" : "um dia útil") + ": computam-se todos os dias úteis (art. 219).";
+    case "prazo-maior":
+      return N === 5
+        ? "Sua contagem segue a correta, mas você contou " + div.contou + " dias. Os embargos de declaração são a exceção do art. 1.003, § 5º: o prazo deles é de 5 dias (art. 1.023)."
+        : "Sua contagem segue a correta, mas você contou " + div.contou + " dias. O prazo de " + calc.recurso.nome.toLowerCase() + " é de " + N + " dias (" + calc.recurso.artigo + ").";
+    case "prazo-menor":
+      return N === 15 && div.contou === 5
+        ? "Sua contagem segue a correta, mas você parou no 5º dia. O prazo de 5 dias é só dos embargos de declaração (art. 1.023); para " + calc.recurso.nome.toLowerCase() + " vale o prazo de 15 dias (art. 1.003, § 5º)."
+        : "Sua contagem segue a correta, mas você contou só " + div.contou + " dias. O prazo de " + calc.recurso.nome.toLowerCase() + " é de " + N + " dias (" + calc.recurso.artigo + ").";
+    default:
+      return "";
+  }
+}
+function textoAcerto(calc) {
+  return maiuscula(fmtLonga(calc.venc)) + " é o " + ordinal(calc.recurso.dias) + " dia útil. A publicação é " + fmtLonga(calc.pub) + " (art. 224, § 2º), a contagem começa " + fmtNa(calc.dia1) + " (art. 224, § 3º) e o dia do vencimento entra na contagem (art. 224, caput).";
+}
+function diagnosticar(calc, escolha) {
+  const mapa = calc.mapa;
+  const N = calc.recurso.dias;
+  const marcado = "Você marcou " + fmtLonga(escolha) + ".";
+  if (escolha === calc.venc) {
+    return { acertou: true, rotulo: "Correto", marcado: marcado, chamada: "", principal: textoAcerto(calc), alternativas: [], observacao: "", tipos: [] };
+  }
+  const cEsc = classificar(escolha, mapa);
+  const candidatos = [];
+  modelosDeErro(N).forEach(function (mod) {
+    const alt = contar(calc.disp, N, mapa, mod);
+    if (!alt) return;
+    let bate = alt.venc === escolha;
+    if (!bate && !classificar(alt.venc, mapa).contavel) bate = proximoContavel(alt.venc, mapa) === escolha;
+    if (!bate) return;
+    const div = primeiraDivergencia(calc, alt);
+    if (div) candidatos.push({ mod: mod, div: div });
+  });
+  candidatos.sort(function (x, y) {
+    return (x.mod.desvios - y.mod.desvios) || (x.div.etapa - y.div.etapa) || (x.div.dia - y.div.dia);
+  });
+  if (candidatos.length) {
+    const min = candidatos[0].mod.desvios;
+    const vistos = {};
+    const escolhidos = [];
+    candidatos.forEach(function (cand) {
+      const chave = cand.div.tipo + ":" + cand.div.dia;
+      if (cand.mod.desvios !== min || vistos[chave] || escolhidos.length >= 3) return;
+      vistos[chave] = true;
+      escolhidos.push(cand);
+    });
+    return {
+      acertou: false,
+      rotulo: "Ainda não",
+      marcado: marcado,
+      chamada: "Primeiro ponto em que sua contagem divergiu:",
+      principal: textoDivergencia(escolhidos[0].div, calc),
+      alternativas: escolhidos.slice(1).map(function (cand) { return textoDivergencia(cand.div, calc); }),
+      observacao: cEsc.contavel ? "" : "Repare também: " + fmtLonga(escolha) + " " + motivoTexto(cEsc) + ". O prazo nunca termina num dia que não conta.",
+      tipos: escolhidos.map(function (cand) { return cand.div.tipo; })
+    };
+  }
+  /* Nenhum erro típico explica o dia marcado: aponta o primeiro ponto a conferir */
+  let tipo, chamada, principal;
+  if (escolha <= calc.disp) {
+    tipo = "antes-disp"; chamada = "Primeiro ponto a corrigir:";
+    principal = "O dia marcado não é posterior à disponibilização (" + fmtLonga(calc.disp) + "). O prazo só começa a correr depois da publicação, que é o primeiro dia útil seguinte à disponibilização (art. 224, § 2º).";
+  } else if (escolha < calc.dia1) {
+    tipo = "antes-inicio"; chamada = "Primeiro ponto a corrigir:";
+    principal = "Nesse dia o prazo ainda não começou a correr. A publicação é " + fmtLonga(calc.pub) + " (art. 224, § 2º); exclui-se esse dia (art. 224, caput) e a contagem começa no primeiro dia útil seguinte, " + fmtLonga(calc.dia1) + " (art. 224, § 3º).";
+  } else if (!cEsc.contavel) {
+    tipo = "nao-contavel"; chamada = "Primeiro ponto a corrigir:";
+    principal = "O dia marcado " + motivoTexto(cEsc) + ". Como o prazo não corre nesse dia, ele não pode ser o último dia da contagem. Confira se você pulou todos os sábados, domingos, feriados e, se for o caso, o período de 20/12 a 20/1.";
+  } else if (escolha < calc.venc) {
+    tipo = "cedo"; chamada = "Onde procurar a divergência:";
+    let p = null;
+    for (let i = 0; i < calc.pulados.length; i++) { if (calc.pulados[i] < escolha) { p = calc.pulados[i]; break; } }
+    principal = "Sua contagem terminou antes da correta: entrou algum dia que não conta, ou ela começou cedo demais. Confira, nesta ordem: a publicação é " + fmtLonga(calc.pub) + " (art. 224, § 2º); o 1º dia é " + fmtLonga(calc.dia1) + " (art. 224, § 3º)" + (p !== null ? "; depois disso, o primeiro dia que não conta é " + fmtLonga(p) + ", que " + motivoTexto(classificar(p, mapa)) : "") + ".";
+  } else {
+    tipo = "tarde"; chamada = "Onde procurar a divergência:";
+    let temSusp = false;
+    for (let n = calc.dia1; n <= escolha; n++) { if (emSuspensao(n)) { temSusp = true; break; } }
+    principal = "Sua contagem passou do vencimento: você deixou de contar algum dia útil ou começou depois do correto. Confira, nesta ordem: a publicação é " + fmtLonga(calc.pub) + " (art. 224, § 2º); o 1º dia é " + fmtLonga(calc.dia1) + " (art. 224, § 3º); a partir daí, todo dia útil conta (art. 219) e só se pulam sábados, domingos, feriados e dias sem expediente da lista" + (temSusp ? ", além do período de 20/12 a 20/1 (art. 220)" : "") + ". O prazo de " + calc.recurso.nome.toLowerCase() + " é de " + N + " dias (" + calc.recurso.artigo + ").";
+  }
+  return { acertou: false, rotulo: "Ainda não", marcado: marcado, chamada: chamada, principal: principal, alternativas: [], observacao: "", tipos: [tipo] };
+}
+
+/* ---------- feriados locais e datas móveis ---------- */
+function adicionarLocal(locais, item) {
+  const n = deISO(item && item.iso);
+  if (n === null) return { ok: false, locais: locais, mensagem: "Escolha uma data válida." };
+  const iso = paraISO(n);
+  if (locais.some(function (x) { return x.iso === iso; })) return { ok: false, locais: locais, mensagem: fmtData(n) + " já está na lista." };
+  const nac = feriadoNacional(n);
+  if (nac) return { ok: false, locais: locais, mensagem: fmtData(n) + " já é feriado nacional (" + nac + ")." };
+  const p = partes(n);
+  if (p.sem === 0 || p.sem === 6) return { ok: false, locais: locais, mensagem: fmtData(n) + " cai em " + DIAS_SEMANA[p.sem] + ", que já não conta." };
+  return { ok: true, locais: normalizarLocais(locais.concat([{ iso: iso, tipo: item.tipo, nome: item.nome }])), mensagem: "Incluído: " + fmtLonga(n) + "." };
+}
+function removerLocal(locais, iso) {
+  return normalizarLocais(locais.filter(function (x) { return x.iso !== iso; }));
+}
+/* Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher, calendário gregoriano) */
+function pascoa(ano) {
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31);
+  const dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return diaNum(ano, mes, dia);
+}
+function datasMoveis(ano) {
+  const p = pascoa(ano);
+  return [
+    { chave: "carnaval-" + ano, nome: "Carnaval", tipo: "sem-expediente", datas: [p - 48, p - 47], rotulo: "Carnaval " + ano + " (" + fmtCurta(p - 48) + " e " + fmtCurta(p - 47) + ")" },
+    { chave: "sexta-santa-" + ano, nome: "Sexta-feira Santa", tipo: "feriado", datas: [p - 2], rotulo: "Sexta-feira Santa " + ano + " (" + fmtCurta(p - 2) + ")" },
+    { chave: "corpus-christi-" + ano, nome: "Corpus Christi", tipo: "feriado", datas: [p + 60], rotulo: "Corpus Christi " + ano + " (" + fmtCurta(p + 60) + ")" }
+  ];
+}
+/* Datas móveis depois da disponibilização e dentro dos meses exibidos */
+function atalhosNoPeriodo(meses, disp) {
+  if (!meses.length) return [];
+  const ini = Math.max(diasDoMes(meses[0].a, meses[0].m).primeiro, disp == null ? -Infinity : disp + 1);
+  const fim = diasDoMes(meses[meses.length - 1].a, meses[meses.length - 1].m).ultimo;
+  const out = [];
+  for (let ano = partes(ini).a; ano <= partes(fim).a; ano++) {
+    datasMoveis(ano).forEach(function (x) {
+      if (x.datas.some(function (n) { return n >= ini && n <= fim; })) out.push(x);
+    });
+  }
+  return out;
+}
+
+/* Sorteio de um caso para o Teste-se (rng = função que devolve número em [0, 1)) */
+function sortearCaso(rng, mapa, evitarISO) {
+  const anos = [2026, 2027];
+  for (let tentativa = 0; tentativa < 40; tentativa++) {
+    const r = rng();
+    const ano = anos[Math.floor(rng() * anos.length)];
+    let n;
+    if (r < 0.3) n = diaNum(ano, 12, 8) + Math.floor(rng() * 12);
+    else if (r < 0.6) {
+      const f = FERIADOS_NACIONAIS[Math.floor(rng() * FERIADOS_NACIONAIS.length)];
+      n = diaNum(ano, f.m, f.d) - 1 - Math.floor(rng() * 7);
+    } else n = diaNum(ano, 1, 1) + Math.floor(rng() * 365);
+    if (!classificar(n, mapa || {}).util) continue;
+    const iso = paraISO(n);
+    if (iso === evitarISO) continue;
+    return { data: iso, recurso: RECURSOS[Math.floor(rng() * RECURSOS.length)].id };
+  }
+  return { data: "2026-04-17", recurso: "apelacao" };
+}
+
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+/* ==================== INTERFACE ==================== */
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const PADRAO = { data: "2026-03-02", recurso: "apelacao" };
+  const CHAVE_LOCAIS = "prazo-recursal-cpc2015:locais";
+
+  function carregarLocais() {
+    try {
+      const bruto = window.localStorage ? window.localStorage.getItem(CHAVE_LOCAIS) : null;
+      return bruto ? normalizarLocais(JSON.parse(bruto)) : [];
+    } catch (e) { return []; }
+  }
+  function salvarLocais() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(CHAVE_LOCAIS, JSON.stringify(estado.locais));
+    } catch (e) { /* armazenamento é opcional */ }
+  }
+
+  const estado = {
+    data: PADRAO.data, recurso: PADRAO.recurso, locais: carregarLocais(),
+    teste: false, escolha: null, explicar: false, foco: null, detalhe: null
+  };
+  let calc = null;
+
+  function el(tag, cls, texto) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  /* ---------- montagem inicial ---------- */
+  function montar() {
+    const sel = $("recurso");
+    RECURSOS.forEach(function (r) {
+      const o = el("option", null, r.nome + " (" + r.dias + " dias úteis)");
+      o.value = r.id;
+      sel.appendChild(o);
+    });
+    sel.value = estado.recurso;
+    $("data-disp").value = estado.data;
+
+    const ex = $("exemplos");
+    EXEMPLOS.forEach(function (x, i) {
+      const b = el("button", "botao botao-pequeno", x.rotulo);
+      b.setAttribute("type", "button");
+      b.setAttribute("data-exemplo", String(i));
+      ex.appendChild(b);
+    });
+
+    const ln = $("lista-nacionais");
+    FERIADOS_NACIONAIS.forEach(function (f) {
+      ln.appendChild(el("li", null, f.d + "/" + f.m + " · " + f.nome + (f.desde ? " (nacional desde " + f.desde + ")" : "")));
+    });
+  }
+
+  /* ---------- renderização ---------- */
+  function render(focarDia) {
+    calc = calcularPrazo(estado.data, estado.recurso, estado.locais);
+    const ok = !calc.erro;
+    $("erro-data").hidden = ok;
+    $("secao-contagem").hidden = !ok;
+    $("secao-passos").hidden = !ok;
+    $("btn-teste").setAttribute("aria-pressed", estado.teste ? "true" : "false");
+    $("btn-explicar").setAttribute("aria-expanded", estado.explicar ? "true" : "false");
+    renderLocais();
+    if (!ok) { $("atalhos").textContent = ""; return; }
+    renderResumo();
+    renderExplicar();
+    renderTeste();
+    renderLegenda();
+    renderCalendario(focarDia);
+    renderFeedback();
+    renderDetalhe();
+    renderPassos();
+    renderAtalhos();
+  }
+
+  function renderResumo() {
+    const box = $("resumo");
+    box.textContent = "";
+    box.hidden = estado.teste;
+    if (estado.teste) return;
+    const p1 = el("p", "resumo-venc");
+    p1.appendChild(el("span", "resumo-rotulo", "Vencimento"));
+    p1.appendChild(el("strong", null, maiuscula(fmtLonga(calc.venc))));
+    box.appendChild(p1);
+    box.appendChild(el("p", "resumo-sub",
+      calc.recurso.nome + " · " + calc.recurso.dias + " dias úteis · publicação em " + fmtData(calc.pub) +
+      " · 1º dia em " + fmtData(calc.dia1) + " · " + plural(calc.venc - calc.disp, "dia corrido", "dias corridos") + " após a disponibilização"));
+  }
+
+  function renderExplicar() {
+    $("painel-explicar").hidden = !estado.explicar;
+    const ol = $("sequencia");
+    ol.textContent = "";
+    if (!estado.explicar) return;
+    sequenciaExplicacao(calc, estado.teste).forEach(function (s) {
+      const li = el("li");
+      li.appendChild(el("span", "seq-rotulo", s.rotulo));
+      li.appendChild(el("span", "seq-data", s.data));
+      li.appendChild(el("span", "seq-regra", s.regra));
+      ol.appendChild(li);
+    });
+  }
+
+  function renderTeste() {
+    $("painel-teste").hidden = !estado.teste;
+    $("dica-calendario").hidden = estado.teste;
+    if (!estado.teste) return;
+    $("teste-instrucao").textContent = "Conte o prazo de " + calc.recurso.nome.toLowerCase() + " (" + calc.recurso.dias + " dias úteis) a partir da disponibilização " + fmtNa(calc.disp) + ", e toque no dia em que ele vence. A publicação, a numeração e o vencimento ficam ocultos.";
+  }
+
+  function renderLegenda() {
+    const ul = $("legenda");
+    ul.textContent = "";
+    LEGENDA.forEach(function (item) {
+      if (estado.teste && item.revela) return;
+      if (item.soComEscolha && estado.escolha == null) return;
+      const li = el("li");
+      const am = el("span", "amostra " + item.classe, item.tag === "N" ? String(calc.recurso.dias) : item.tag);
+      am.setAttribute("aria-hidden", "true");
+      li.appendChild(am);
+      li.appendChild(el("span", null, item.texto));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderCalendario(focarDia) {
+    const box = $("calendario");
+    box.textContent = "";
+    const visiveis = {};
+    mesesExibidos(calc, estado.teste).forEach(function (mes) {
+      const lim = diasDoMes(mes.a, mes.m);
+      const wrap = el("div", "mes");
+      const tab = el("table", "cal");
+      tab.appendChild(el("caption", null, maiuscula(MESES[mes.m - 1]) + " de " + mes.a));
+      const thead = el("thead");
+      const trh = el("tr");
+      DIAS_SEMANA_ABREV.forEach(function (s, i) {
+        const th = el("th", null, s);
+        th.setAttribute("scope", "col");
+        th.setAttribute("abbr", DIAS_SEMANA[i]);
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      tab.appendChild(thead);
+      const tbody = el("tbody");
+      let tr = el("tr");
+      for (let i = 0; i < partes(lim.primeiro).sem; i++) tr.appendChild(el("td"));
+      for (let n = lim.primeiro; n <= lim.ultimo; n++) {
+        if (n !== lim.primeiro && partes(n).sem === 0) { tbody.appendChild(tr); tr = el("tr"); }
+        const info = celulaCalendario(n, calc, { ocultar: estado.teste, escolha: estado.escolha, selecionado: estado.teste ? null : estado.detalhe });
+        const b = el("button", "dia " + info.classes.join(" "));
+        b.setAttribute("type", "button");
+        b.setAttribute("data-n", String(n));
+        b.setAttribute("aria-label", info.aria);
+        b.setAttribute("tabindex", "-1");
+        const dn = el("span", "dnum", String(partes(n).d));
+        dn.setAttribute("aria-hidden", "true");
+        const tg = el("span", "tag", info.tag);
+        tg.setAttribute("aria-hidden", "true");
+        b.appendChild(dn);
+        b.appendChild(tg);
+        const td = el("td");
+        td.appendChild(b);
+        tr.appendChild(td);
+        visiveis[n] = b;
+      }
+      for (let i = partes(lim.ultimo).sem; i < 6; i++) tr.appendChild(el("td"));
+      tbody.appendChild(tr);
+      tab.appendChild(tbody);
+      wrap.appendChild(tab);
+      box.appendChild(wrap);
+    });
+    /* foco itinerante: um único dia entra na ordem de tabulação; as setas movem entre os dias */
+    const candidatos = [focarDia, estado.foco, estado.escolha, estado.detalhe, calc.disp];
+    let alvo = null;
+    for (let i = 0; i < candidatos.length; i++) {
+      if (candidatos[i] != null && visiveis[candidatos[i]]) { alvo = candidatos[i]; break; }
+    }
+    if (alvo == null) alvo = Number(Object.keys(visiveis)[0]);
+    visiveis[alvo].setAttribute("tabindex", "0");
+    if (focarDia != null && visiveis[focarDia]) visiveis[focarDia].focus();
+  }
+
+  function renderFeedback() {
+    const box = $("feedback");
+    box.textContent = "";
+    if (!estado.teste || estado.escolha == null) { box.hidden = true; return; }
+    const d = diagnosticar(calc, estado.escolha);
+    box.hidden = false;
+    box.className = "feedback " + (d.acertou ? "ok" : "nao");
+    box.appendChild(el("p", "rotulo", d.rotulo));
+    box.appendChild(el("p", null, d.marcado));
+    if (d.acertou) {
+      box.appendChild(el("p", null, d.principal));
+      box.appendChild(el("p", "dica", "Use “Ver a contagem correta” para conferir cada dia ou “Sortear outro caso” para praticar mais."));
+      return;
+    }
+    const p = el("p");
+    p.appendChild(el("strong", null, d.chamada + " "));
+    p.appendChild(document.createTextNode(d.principal));
+    box.appendChild(p);
+    if (d.alternativas.length) {
+      box.appendChild(el("p", null, d.alternativas.length === 1 ? "O mesmo dia também resulta deste outro desvio:" : "O mesmo dia também resulta destes outros desvios:"));
+      const ul = el("ul");
+      d.alternativas.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+      box.appendChild(ul);
+    }
+    if (d.observacao) box.appendChild(el("p", null, d.observacao));
+    box.appendChild(el("p", "dica", "Toque em outro dia para tentar de novo."));
+  }
+
+  function renderDetalhe() {
+    const box = $("detalhe");
+    if (estado.teste || estado.detalhe == null) { box.hidden = true; return; }
+    box.hidden = false;
+    $("detalhe-texto").textContent = descreverDia(estado.detalhe, calc);
+    const c = classificar(estado.detalhe, calc.mapa);
+    const btn = $("btn-detalhe-alternar");
+    if (c.local) {
+      btn.hidden = false;
+      btn.textContent = c.local.tipo === "sem-expediente" ? "Retirar dos dias sem expediente" : "Retirar dos feriados locais";
+    } else if (c.fds || c.nacional) {
+      btn.hidden = true;
+    } else {
+      btn.hidden = false;
+      btn.textContent = "Marcar como dia sem expediente";
+    }
+  }
+
+  function renderPassos() {
+    $("passos-oculto").hidden = !estado.teste;
+    $("passos-conteudo").hidden = estado.teste;
+    const ol = $("passos");
+    const lc = $("lista-contados");
+    ol.textContent = "";
+    lc.textContent = "";
+    if (estado.teste) return;
+    passosCalculo(calc).forEach(function (passo) {
+      const li = el("li");
+      li.appendChild(el("h3", null, passo.titulo));
+      li.appendChild(el("p", null, passo.texto));
+      if (passo.artigo) li.appendChild(el("p", "artigo", "CPC/2015, " + passo.artigo));
+      ol.appendChild(li);
+    });
+    calc.contados.forEach(function (n, i) {
+      lc.appendChild(el("li", null, ordinal(i + 1) + " dia: " + fmtLonga(n) + (n === calc.venc ? " (vencimento)" : "")));
+    });
+  }
+
+  function renderLocais() {
+    const ul = $("lista-locais");
+    ul.textContent = "";
+    if (!estado.locais.length) { ul.appendChild(el("li", "vazio", "Nenhum dia adicionado.")); return; }
+    estado.locais.forEach(function (x) {
+      const n = deISO(x.iso);
+      const li = el("li");
+      li.appendChild(el("span", null, fmtLonga(n) + " · " + (x.tipo === "sem-expediente" ? "sem expediente" : "feriado local") + (x.nome ? " · " + x.nome : "")));
+      const b = el("button", "botao botao-pequeno", "Remover");
+      b.setAttribute("type", "button");
+      b.setAttribute("data-iso", x.iso);
+      b.setAttribute("aria-label", "Remover " + fmtData(n));
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function renderAtalhos() {
+    const box = $("atalhos");
+    box.textContent = "";
+    const lista = atalhosNoPeriodo(mesesExibidos(calc, estado.teste), calc.disp);
+    if (!lista.length) {
+      box.appendChild(el("p", null, "Não há Carnaval, Sexta-feira Santa nem Corpus Christi no período exibido."));
+      return;
+    }
+    box.appendChild(el("p", null, "Datas móveis no período exibido (toque para incluir ou retirar):"));
+    const div = el("div", "lista-botoes");
+    lista.forEach(function (x) {
+      const isos = x.datas.map(paraISO);
+      const marcado = isos.every(function (iso) { return estado.locais.some(function (l) { return l.iso === iso; }); });
+      const b = el("button", "botao botao-pequeno", x.rotulo);
+      b.setAttribute("type", "button");
+      b.setAttribute("data-atalho", x.chave);
+      b.setAttribute("aria-pressed", marcado ? "true" : "false");
+      div.appendChild(b);
+    });
+    box.appendChild(div);
+  }
+
+  /* ---------- ações ---------- */
+  function novoCaso() {
+    estado.escolha = null;
+    estado.detalhe = null;
+    estado.foco = null;
+    render();
+  }
+  function aplicarCaso(data, recurso) {
+    estado.data = data;
+    estado.recurso = recurso;
+    $("data-disp").value = data;
+    $("recurso").value = recurso;
+    novoCaso();
+  }
+  function aoMudarData() { estado.data = $("data-disp").value; novoCaso(); }
+
+  $("data-disp").addEventListener("change", aoMudarData);
+  $("data-disp").addEventListener("input", aoMudarData);
+  $("recurso").addEventListener("change", function () { estado.recurso = $("recurso").value; novoCaso(); });
+
+  $("exemplos").addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || b.getAttribute("data-exemplo") == null) return;
+    const x = EXEMPLOS[Number(b.getAttribute("data-exemplo"))];
+    if (x) aplicarCaso(x.data, x.recurso);
+  });
+
+  $("btn-explicar").addEventListener("click", function () { estado.explicar = !estado.explicar; render(); });
+
+  $("btn-teste").addEventListener("click", function () {
+    estado.teste = !estado.teste;
+    estado.escolha = null;
+    estado.detalhe = null;
+    estado.foco = null;
+    render();
+  });
+
+  $("btn-reiniciar").addEventListener("click", function () {
+    estado.data = PADRAO.data;
+    estado.recurso = PADRAO.recurso;
+    estado.locais = [];
+    estado.teste = false;
+    estado.escolha = null;
+    estado.explicar = false;
+    estado.foco = null;
+    estado.detalhe = null;
+    salvarLocais();
+    $("data-disp").value = PADRAO.data;
+    $("recurso").value = PADRAO.recurso;
+    $("feriado-data").value = "";
+    $("feriado-nome").value = "";
+    $("feriado-tipo").value = "feriado";
+    $("msg-feriado").textContent = "";
+    render();
+  });
+
+  $("btn-sortear").addEventListener("click", function () {
+    const caso = sortearCaso(Math.random, mapaLocais(estado.locais), estado.data);
+    aplicarCaso(caso.data, caso.recurso);
+  });
+
+  $("btn-revelar").addEventListener("click", function () {
+    estado.teste = false;
+    estado.detalhe = null;
+    estado.foco = calc.venc;
+    render(calc.venc);
+  });
+
+  $("calendario").addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("button.dia") : null;
+    if (!b) return;
+    const n = Number(b.getAttribute("data-n"));
+    estado.foco = n;
+    if (estado.teste) {
+      estado.escolha = n;
+      render(n);
+      const fb = $("feedback");
+      try { if (fb.scrollIntoView) fb.scrollIntoView({ block: "nearest" }); } catch (err) { /* opcional */ }
+    } else {
+      estado.detalhe = n;
+      render(n);
+    }
+  });
+
+  $("calendario").addEventListener("keydown", function (e) {
+    const b = e.target.closest ? e.target.closest("button.dia") : null;
+    if (!b) return;
+    const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!passo) return;
+    const n = Number(b.getAttribute("data-n")) + passo;
+    const alvo = $("calendario").querySelector('button.dia[data-n="' + n + '"]');
+    if (!alvo) return;
+    e.preventDefault();
+    b.setAttribute("tabindex", "-1");
+    alvo.setAttribute("tabindex", "0");
+    alvo.focus();
+    estado.foco = n;
+  });
+
+  $("btn-detalhe-alternar").addEventListener("click", function () {
+    const n = estado.detalhe;
+    if (n == null || !calc || calc.erro) return;
+    const iso = paraISO(n);
+    if (classificar(n, calc.mapa).local) estado.locais = removerLocal(estado.locais, iso);
+    else estado.locais = adicionarLocal(estado.locais, { iso: iso, tipo: "sem-expediente", nome: "" }).locais;
+    salvarLocais();
+    render();
+  });
+
+  $("btn-add-feriado").addEventListener("click", function () {
+    const r = adicionarLocal(estado.locais, { iso: $("feriado-data").value, tipo: $("feriado-tipo").value, nome: $("feriado-nome").value });
+    $("msg-feriado").textContent = r.mensagem;
+    if (!r.ok) return;
+    estado.locais = r.locais;
+    $("feriado-nome").value = "";
+    salvarLocais();
+    estado.escolha = null;
+    render();
+  });
+
+  $("lista-locais").addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || !b.getAttribute("data-iso")) return;
+    const iso = b.getAttribute("data-iso");
+    estado.locais = removerLocal(estado.locais, iso);
+    $("msg-feriado").textContent = "Retirado: " + fmtData(deISO(iso)) + ".";
+    salvarLocais();
+    estado.escolha = null;
+    render();
+    $("feriado-data").focus();
+  });
+
+  $("atalhos").addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || !b.getAttribute("data-atalho") || !calc || calc.erro) return;
+    const x = atalhosNoPeriodo(mesesExibidos(calc, estado.teste), calc.disp).filter(function (a) { return a.chave === b.getAttribute("data-atalho"); })[0];
+    if (!x) return;
+    const chave = x.chave;
+    if (b.getAttribute("aria-pressed") === "true") {
+      x.datas.forEach(function (n) { estado.locais = removerLocal(estado.locais, paraISO(n)); });
+      $("msg-feriado").textContent = "Retirado: " + x.rotulo + ".";
+    } else {
+      x.datas.forEach(function (n) {
+        const r = adicionarLocal(estado.locais, { iso: paraISO(n), tipo: x.tipo, nome: x.nome });
+        if (r.ok) estado.locais = r.locais;
+      });
+      $("msg-feriado").textContent = "Incluído: " + x.rotulo + ".";
+    }
+    salvarLocais();
+    estado.escolha = null;
+    render();
+    const novo = $("atalhos").querySelector('button[data-atalho="' + chave + '"]');
+    if (novo) novo.focus();
+  });
+
+  montar();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo cardíaco e bulhas B1 e B2</title>
+<meta name="description" content="Passo a passo do ciclo cardíaco do coração esquerdo: fases, valvas mitral e aórtica, curvas de pressão e volume e as bulhas B1 e B2.">
+<style>
+  /* Identidade: monitor cardíaco de beira de leito. Tela escura nos dois esquemas
+     de cor; traçados e leituras nas cores do monitor (verde, amarelo, ciano, magenta). */
+  :root {
+    color-scheme: dark;
+    --bg: #05080d;
+    --surface: #0c131d;
+    --surface-2: #121c29;
+    --screen: #060b11;
+    --ink: #e4ebf2;
+    --muted: #97a8ba;
+    --line: #243349;
+    --line-soft: #172333;
+    --line-strong: #5f7591;
+    --accent: #3fd8f2;
+    --accent-ink: #03161b;
+    --accent-soft: rgba(63, 216, 242, 0.14);
+    --banda: rgba(63, 216, 242, 0.13);
+    --banda-hover: rgba(228, 235, 242, 0.06);
+    --s-ao: #f35fd9;
+    --s-ve: #2ee6a0;
+    --s-ae: #ffc94d;
+    --sangue: #3a1420;
+    --parede: #a9566b;
+    --valva: #f2f6fa;
+    --fluxo: #ff9a7a;
+    --ok: #2ee6a0;
+    --nao: #ffc94d;
+    --ui: "DIN Alternate", Bahnschrift, "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --texto: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--texto);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .voltar { max-width: 960px; margin: 0 auto; padding: 6px 16px 0; font: 0.8rem/1.4 var(--mono); letter-spacing: 0.02em; }
+  .voltar a {
+    display: inline-flex; align-items: center; min-height: 40px;
+    color: var(--accent); text-decoration: none;
+  }
+  .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  .tracado { display: block; width: 100%; height: 46px; margin: 4px 0 6px; overflow: visible; }
+  .tracado path { fill: none; stroke: var(--s-ve); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .tracado line { stroke: var(--line-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  h1 { font-family: var(--ui); font-size: clamp(1.5rem, 4.2vw, 2.15rem); line-height: 1.15; margin: 4px 0 6px; letter-spacing: 0.005em; font-weight: 700; }
+  .disciplina { margin: 0 0 14px; font: 600 0.78rem/1.4 var(--mono); color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; }
+  .intro { margin: 0 0 18px; max-width: 70ch; color: var(--ink); }
+  h2 { font-family: var(--ui); font-size: 1.2rem; line-height: 1.3; margin: 0 0 8px; font-weight: 700; letter-spacing: 0.01em; }
+  a { color: var(--accent); }
+
+  .painel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  /* Controles: teclas do monitor */
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -2px 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .separa { flex: 1 1 auto; }
+  button {
+    font: inherit; font-size: 0.93rem;
+    min-height: 44px; padding: 0 14px;
+    border-radius: 4px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primario { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  button.primario:hover { filter: brightness(1.08); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .vel {
+    display: flex; max-width: 100%; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; background: var(--screen);
+  }
+  .vel label { position: relative; display: flex; flex: 1 1 auto; min-width: 0; cursor: pointer; }
+  .vel input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .vel span {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 42px; padding: 4px 12px; line-height: 1.25; text-align: center;
+    font-size: 0.88rem; color: var(--muted);
+  }
+  .vel label + label span { border-left: 1px solid var(--line-strong); }
+  .vel input:checked + span { background: var(--accent-soft); color: var(--accent); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent); }
+  .vel input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  /* Passos (fases) */
+  .passos {
+    list-style: none; margin: 0 0 14px; padding: 0;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+  }
+  .passo {
+    width: 100%; min-height: 50px; padding: 6px 8px;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    text-align: left; line-height: 1.25; font-size: 0.78rem; color: var(--muted);
+    background: var(--screen); border-color: var(--line);
+  }
+  .passo-num { font: 700 1rem/1.2 var(--mono); color: var(--ink); }
+  .passo[aria-current="step"] {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--ink);
+    box-shadow: inset 0 3px 0 var(--accent);
+  }
+  .passo[aria-current="step"] .passo-num { color: var(--accent); }
+  @media (max-width: 520px) {
+    .passo { align-items: center; padding: 6px 2px; }
+    .passo-nome { display: none; }
+    .vel span { padding: 4px 6px; font-size: 0.8rem; }
+  }
+
+  /* Área principal: módulos do monitor */
+  .area { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .area { grid-template-columns: minmax(0, 1fr); } }
+  .coluna-esq { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  #esquema { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
+  .e-parede { fill: var(--parede); stroke: var(--parede); stroke-linejoin: round; }
+  .e-cav { fill: var(--sangue); }
+  .e-valva { stroke: var(--valva); stroke-width: 5; stroke-linecap: round; fill: none; }
+  .e-rot { fill: var(--ink); font-size: 12px; font-family: var(--texto); }
+  .e-rot-fora { fill: var(--muted); font-size: 12px; font-family: var(--texto); }
+  .e-pequeno { fill: var(--muted); font-size: 10.5px; font-family: var(--texto); }
+  .e-bulha { fill: var(--accent); font-size: 16px; font-weight: 700; font-family: var(--mono); }
+  .e-seta { stroke: var(--fluxo); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .e-seta-ponta { fill: var(--fluxo); }
+
+  .estado {
+    margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 0.9rem;
+    padding: 8px 12px; background: var(--screen); border: 1px solid var(--line); border-radius: 4px;
+  }
+  .estado dt { color: var(--muted); font-family: var(--ui); }
+  .estado dd { margin: 0; font: 700 0.92rem/1.6 var(--mono); color: var(--ink); }
+  .estado dd#st-bulha { color: var(--accent); }
+
+  .fase { border-top: 0; padding: 10px 12px; min-height: 12.5em; background: var(--screen); border: 1px solid var(--line); border-radius: 4px; }
+  .fase-meta { margin: 0 0 2px; font: 0.8rem/1.4 var(--mono); color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+  .fase p.texto { margin: 0; font-size: 0.95rem; }
+
+  .area > div:last-child { min-width: 0; padding: 8px 8px 10px; background: var(--screen); border: 1px solid var(--line); border-radius: 4px; }
+  #grafico-caixa { width: 100%; min-width: 0; }
+  #grafico { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  #grafico text { font-family: var(--mono); }
+  .g-grade { stroke: var(--line-soft); stroke-width: 1; }
+  .g-limite { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+  .g-eixo { stroke: var(--line-strong); stroke-width: 1; }
+  .g-rot { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .g-tit { fill: var(--ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
+  .g-num { fill: var(--muted); font-size: 11.5px; }
+  .g-num.atual { fill: var(--accent); font-weight: 700; }
+  .g-b { fill: var(--accent); font-size: 12px; font-weight: 700; }
+  .g-chave { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+  .g-halo { stroke: var(--screen); stroke-width: 5; fill: none; stroke-linejoin: round; }
+  .g-curva { stroke-width: 2.25; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .c-ao { stroke: var(--s-ao); }
+  .c-ve { stroke: var(--s-ve); }
+  .c-ae { stroke: var(--s-ae); stroke-dasharray: 6 4; }
+  .g-banda { fill: var(--banda); }
+  .g-banda-hover { fill: var(--banda-hover); }
+  .g-cursor { stroke: var(--ink); stroke-width: 1.5; }
+  .g-ponto { stroke: var(--screen); stroke-width: 2; }
+  .p-ao { fill: var(--s-ao); }
+  .p-ve { fill: var(--s-ve); }
+  .p-ae { fill: var(--s-ae); }
+
+  /* Legenda como leituras numéricas do monitor */
+  .legenda {
+    list-style: none; margin: 8px 0 0; padding: 8px 4px 0; border-top: 1px solid var(--line-soft);
+    display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; color: var(--muted);
+  }
+  .legenda li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legenda svg { flex: none; }
+  .legenda .valor { font: 700 1rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+  .legenda li:nth-child(1) .valor { color: var(--s-ao); }
+  .legenda li:nth-child(2) .valor, .legenda li:nth-child(4) .valor { color: var(--s-ve); }
+  .legenda li:nth-child(3) .valor { color: var(--s-ae); }
+  .legenda .tempo { color: var(--muted); }
+  .legenda .tempo .valor { color: var(--accent); }
+
+  /* Explicação */
+  .explicacao { margin-top: 14px; }
+  .explicacao ul { margin: 0 0 12px; padding-left: 1.2em; }
+  .explicacao li { margin-bottom: 4px; }
+  .explicacao li::marker { color: var(--accent); }
+  .rolagem { overflow-x: auto; background: var(--screen); border: 1px solid var(--line); border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  th { color: var(--muted); font: 700 0.78rem/1.4 var(--mono); letter-spacing: 0.02em; border-bottom-color: var(--line); }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--s-ve); }
+  .fonte { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+  /* Quiz */
+  .quiz { margin-top: 14px; }
+  .quiz h2:focus, .explicacao h2:focus { outline: none; }
+  .pergunta { border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px 14px; margin: 0 0 12px; min-width: 0; background: var(--screen); }
+  .pergunta legend { font-weight: 700; padding: 0 6px; font-family: var(--ui); font-size: 1.02rem; }
+  .opcoes { display: grid; gap: 8px; margin-top: 6px; }
+  .opcao { text-align: left; padding: 8px 12px; line-height: 1.35; width: 100%; background: var(--surface); }
+  .opcao[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .retorno { margin: 10px 0 0; padding: 2px 0 2px 10px; border-left: 3px solid transparent; }
+  .retorno:empty { display: none; }
+  .retorno.ok { border-left-color: var(--ok); }
+  .retorno.nao { border-left-color: var(--nao); }
+  .retorno .rotulo { font-weight: 700; font-family: var(--mono); }
+  .retorno.ok .rotulo { color: var(--ok); }
+  .retorno.nao .rotulo { color: var(--nao); }
+  .placar { margin: 4px 0 0; font: 700 0.95rem/1.5 var(--mono); color: var(--accent); }
+  .placar:empty { display: none; }
+
+  footer { max-width: 960px; margin: 28px auto 0; padding: 14px 16px 32px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+  footer p { margin: 0; }
+  .visualmente-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <svg class="tracado" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,28 L18,28 Q24,19 30,28 L44,28 L47,33 L52,3 L57,41 L61,28 L76,28 Q88,13 100,28 L150,28 L168,28 Q174,19 180,28 L194,28 L197,33 L202,3 L207,41 L211,28 L226,28 Q238,13 250,28 L300,28 L318,28 Q324,19 330,28 L344,28 L347,33 L352,3 L357,41 L361,28 L376,28 Q388,13 400,28 L450,28 L468,28 Q474,19 480,28 L494,28 L497,33 L502,3 L507,41 L511,28 L526,28"/></svg>
+  <h1>Ciclo cardíaco e bulhas B1 e B2</h1>
+  <p class="disciplina">Semiologia I · Medicina</p>
+  <p class="intro">Percorra as cinco fases do ciclo do coração esquerdo e observe, ao mesmo tempo, as valvas mitral e aórtica, as curvas de pressão e de volume e o momento de B1 e B2. Você também pode tocar numa fase do gráfico para ir direto a ela.</p>
+
+  <section class="painel" aria-label="Ciclo cardíaco passo a passo">
+    <div class="controles">
+      <div class="grupo">
+        <button type="button" id="btn-anterior">← Anterior</button>
+        <button type="button" id="btn-proximo" class="primario">Próximo →</button>
+      </div>
+      <div class="grupo">
+        <button type="button" id="btn-play">Reproduzir</button>
+        <div class="vel" role="radiogroup" aria-label="Velocidade da animação">
+          <label><input type="radio" name="velocidade" value="real"><span>Tempo real (≈ 0,8 s)</span></label>
+          <label><input type="radio" name="velocidade" value="lenta" checked><span>Câmera lenta (≈ 8 s)</span></label>
+        </div>
+      </div>
+      <span class="separa" aria-hidden="true"></span>
+      <div class="grupo">
+        <button type="button" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+        <button type="button" id="btn-reiniciar">Reiniciar</button>
+      </div>
+    </div>
+
+    <ol class="passos" id="passos" aria-label="Fases do ciclo"></ol>
+
+    <div class="area">
+      <div class="coluna-esq">
+        <svg id="esquema" viewBox="0 0 300 330" role="img" aria-labelledby="esquema-titulo esquema-desc">
+          <title id="esquema-titulo">Esquema do coração esquerdo</title>
+          <desc id="esquema-desc">Átrio esquerdo acima do ventrículo esquerdo, ligado a ele pela valva mitral; a aorta sai do ventrículo pela valva aórtica.</desc>
+          <g>
+            <path class="e-parede" stroke-width="6" d="M178,156 L178,58 C178,30 196,22 222,22 L306,22 L306,52 L240,52 C230,52 226,60 226,70 L226,156 Z"/>
+            <ellipse id="ae-parede" class="e-parede" stroke-width="6" cx="92" cy="78" rx="68" ry="46"/>
+            <rect class="e-parede" stroke-width="6" x="78" y="104" width="58" height="52"/>
+            <path id="ve-parede" class="e-parede" stroke-width="16" d="M50,150 Z"/>
+          </g>
+          <g>
+            <path class="e-cav" d="M178,156 L178,58 C178,30 196,22 222,22 L306,22 L306,52 L240,52 C230,52 226,60 226,70 L226,156 Z"/>
+            <ellipse id="ae-cav" class="e-cav" cx="92" cy="78" rx="68" ry="46"/>
+            <rect class="e-cav" x="78" y="104" width="58" height="52"/>
+            <path id="ve-cav" class="e-cav" d="M50,150 Z"/>
+          </g>
+          <text class="e-rot" x="92" y="72" text-anchor="middle">Átrio esquerdo</text>
+          <text class="e-rot" x="92" y="88" text-anchor="middle">(AE)</text>
+          <text class="e-rot" x="150" y="222" text-anchor="middle">Ventrículo esquerdo</text>
+          <text class="e-rot" x="150" y="238" text-anchor="middle">(VE)</text>
+          <text class="e-rot-fora" x="262" y="90" text-anchor="middle">Aorta</text>
+          <text class="e-pequeno" x="107" y="141" text-anchor="middle">mitral</text>
+          <text class="e-pequeno" x="202" y="141" text-anchor="middle">aórtica</text>
+          <g id="fluxo-ao" opacity="0">
+            <path class="e-seta" d="M202,124 L202,62 Q202,37 228,37 L280,37"/>
+            <path class="e-seta-ponta" d="M278,30 L292,37 L278,44 Z"/>
+          </g>
+          <g id="fluxo-mi" opacity="0">
+            <path class="e-seta" d="M107,166 L107,190"/>
+            <path class="e-seta-ponta" d="M100,188 L107,201 L114,188 Z"/>
+          </g>
+          <line id="mitral-e" class="e-valva" x1="78" y1="150" x2="108" y2="154"/>
+          <line id="mitral-d" class="e-valva" x1="136" y1="150" x2="106" y2="154"/>
+          <line id="aortica-e" class="e-valva" x1="178" y1="150" x2="203" y2="153"/>
+          <line id="aortica-d" class="e-valva" x1="226" y1="150" x2="201" y2="153"/>
+          <text id="som-b1" class="e-bulha" x="107" y="124" text-anchor="middle" visibility="hidden">B1</text>
+          <text id="som-b2" class="e-bulha" x="202" y="116" text-anchor="middle" visibility="hidden">B2</text>
+        </svg>
+
+        <dl class="estado">
+          <dt>Valva mitral</dt><dd id="st-mitral">fechada</dd>
+          <dt>Valva aórtica</dt><dd id="st-aortica">fechada</dd>
+          <dt>Bulha</dt><dd id="st-bulha">B1</dd>
+        </dl>
+
+        <section class="fase" id="fase-painel" aria-live="polite">
+          <p class="fase-meta"><span id="fase-num">Fase 1 de 5</span> · <span id="fase-periodo">sístole</span></p>
+          <h2 id="fase-titulo">Contração isovolumétrica</h2>
+          <p class="texto" id="fase-texto"></p>
+        </section>
+      </div>
+
+      <div>
+        <div id="grafico-caixa">
+          <svg id="grafico" role="img" aria-label="Gráfico de pressão (aorta, VE e átrio esquerdo) e de volume do VE ao longo de um ciclo de 0,8 s, com B1 em 0 s e B2 em 0,3 s. Toque numa fase para ir até ela."></svg>
+        </div>
+        <ul class="legenda" aria-label="Legenda e valores no cursor">
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" class="g-curva c-ao"/></svg>Aorta <span class="valor" id="l-ao">–</span></li>
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" class="g-curva c-ve"/></svg>VE <span class="valor" id="l-ve">–</span></li>
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" class="g-curva c-ae"/></svg>Átrio esquerdo <span class="valor" id="l-ae">–</span></li>
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" class="g-curva c-ve"/></svg>Volume do VE <span class="valor" id="l-vol">–</span></li>
+          <li class="tempo">cursor em <span class="valor" id="l-t">–</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel explicacao" id="explicacao" hidden aria-labelledby="explicacao-titulo">
+    <h2 id="explicacao-titulo" tabindex="-1">Resumo do ciclo</h2>
+    <ul>
+      <li><strong>B1</strong> = fechamento das valvas atrioventriculares (mitral e tricúspide). Marca o início da contração isovolumétrica; é mais audível no foco mitral (5º espaço intercostal esquerdo, linha hemiclavicular) e coincide com o pulso carotídeo.</li>
+      <li><strong>B2</strong> = fechamento das valvas semilunares (aórtica e pulmonar). Marca o início do relaxamento isovolumétrico; é mais audível na base (2º espaço intercostal direito e esquerdo, junto ao esterno).</li>
+      <li><strong>Sístole</strong> = entre B1 e B2 (pequeno silêncio). <strong>Diástole</strong> = entre B2 e B1 (grande silêncio). A 75 bpm o ciclo dura 60/75 = 0,8 s: ≈ 0,3 s de sístole e ≈ 0,5 s de diástole.</li>
+      <li><strong>Volumes do VE:</strong> ≈ 120 mL no fim da diástole e ≈ 50 mL no fim da sístole. Volume sistólico = 120 − 50 = 70 mL; fração de ejeção = 70/120 ≈ 58% (cerca de 60%). A contração atrial contribui com cerca de 20% do enchimento.</li>
+      <li><strong>Pressões:</strong> na aorta, entre ≈ 80 e ≈ 120 mmHg, sem cair muito abaixo de ≈ 80 mmHg; no VE, pico de ≈ 120 mmHg na sístole e ≈ 0 a 10 mmHg na diástole; no átrio esquerdo, ≈ 5 a 10 mmHg.</li>
+      <li>Cada valva abre ou fecha conforme a diferença de pressão entre as câmaras. As bulhas normais correspondem ao fechamento das valvas, não à abertura. Nas duas fases isovolumétricas todas as valvas estão fechadas e o volume não muda.</li>
+    </ul>
+    <div class="rolagem">
+      <table>
+        <caption class="visualmente-oculto">Resumo por fase do modelo</caption>
+        <thead>
+          <tr><th scope="col">Fase</th><th scope="col">Tempo (s)</th><th scope="col">Mitral</th><th scope="col">Aórtica</th><th scope="col">Volume do VE (mL)</th><th scope="col">Bulha</th></tr>
+        </thead>
+        <tbody id="tabela-fases"></tbody>
+      </table>
+    </div>
+    <p class="fonte">Valores típicos de adulto em repouso, simplificados, conforme Guyton &amp; Hall. Os tempos de cada fase são aproximados.</p>
+  </section>
+
+  <section class="painel quiz" id="quiz" aria-labelledby="quiz-titulo">
+    <h2 id="quiz-titulo" tabindex="-1">Mini-quiz</h2>
+    <div id="quiz-perguntas"></div>
+    <p class="placar" id="placar" aria-live="polite"></p>
+  </section>
+</main>
+<footer>
+  <p>Esquema simplificado do coração esquerdo. Uso exclusivamente didático; não substitui protocolo clínico.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==== INÍCIO DA LÓGICA PURA (sem DOM) ==== */
+  // Valores típicos de adulto em repouso, simplificados (Guyton & Hall).
+  var FC_BPM = 75;
+  var CICLO_S = 60 / FC_BPM;            // 0,8 s por ciclo a 75 bpm
+  var SISTOLE_S = 0.30;                 // de B1 a B2
+  var DIASTOLE_S = CICLO_S - SISTOLE_S; // de B2 ao B1 seguinte (0,5 s)
+  var VDF_ML = 120;                     // volume diastólico final
+  var VSF_ML = 50;                      // volume sistólico final
+  var VS_ML = VDF_ML - VSF_ML;          // volume sistólico = 70 mL
+  var FE = VS_ML / VDF_ML;              // fração de ejeção = 0,583...
+  var CONTRIB_ATRIAL = 0.20;            // parte do enchimento devida à contração atrial
+  var VOL_ANTES_ATRIO = VDF_ML - CONTRIB_ATRIAL * VS_ML; // 106 mL no fim do enchimento passivo
+  var PA_DIASTOLICA = 80;               // mmHg: pressão aórtica quando a aórtica abre
+  var PICO_VE = 120;                    // mmHg
+  var VELOCIDADES = { real: CICLO_S, lenta: 8 }; // duração de um ciclo na animação (s)
+
+  var FASES = [
+    {
+      n: 1, nome: 'Contração isovolumétrica', curto: 'Contração isovol.',
+      inicio: 0.00, fim: 0.05, periodo: 'sístole',
+      mitral: false, aortica: false, bulha: 'B1',
+      bulhaTexto: 'B1, no início da fase (fechamento da mitral)',
+      texto: 'O VE começa a contrair e sua pressão supera a do átrio esquerdo: a valva mitral fecha e produz B1, mais audível no foco mitral (5º espaço intercostal esquerdo, linha hemiclavicular) e coincidente com o pulso carotídeo. A pressão do VE sobe rápido, mas ainda não alcança a da aorta (≈ 80 mmHg), então a aórtica continua fechada. Com todas as valvas fechadas, o volume do VE fica constante em ≈ 120 mL.'
+    },
+    {
+      n: 2, nome: 'Ejeção', curto: 'Ejeção',
+      inicio: 0.05, fim: 0.30, periodo: 'sístole',
+      mitral: false, aortica: true, bulha: null,
+      bulhaTexto: 'nenhuma (pequeno silêncio)',
+      texto: 'Quando a pressão do VE supera a da aorta (≈ 80 mmHg), a valva aórtica abre e o sangue é ejetado; a pressão chega ao pico de ≈ 120 mmHg. A mitral segue fechada e o volume do VE cai de ≈ 120 para ≈ 50 mL: volume sistólico ≈ 70 mL e fração de ejeção ≈ 58% (cerca de 60%). Normalmente não há bulha nesta fase: é o pequeno silêncio, entre B1 e B2.'
+    },
+    {
+      n: 3, nome: 'Relaxamento isovolumétrico', curto: 'Relaxamento isovol.',
+      inicio: 0.30, fim: 0.38, periodo: 'diástole',
+      mitral: false, aortica: false, bulha: 'B2',
+      bulhaTexto: 'B2, no início da fase (fechamento da aórtica)',
+      texto: 'O VE relaxa e sua pressão cai abaixo da aórtica: a valva aórtica fecha e produz B2, mais audível na base (2º espaço intercostal direito e esquerdo, junto ao esterno). A pressão do VE despenca, mas continua acima da do átrio, então a mitral segue fechada. Com todas as valvas fechadas, o volume do VE fica constante em ≈ 50 mL.'
+    },
+    {
+      n: 4, nome: 'Enchimento ventricular rápido e lento', curto: 'Enchimento',
+      inicio: 0.38, fim: 0.70, periodo: 'diástole',
+      mitral: true, aortica: false, bulha: null,
+      bulhaTexto: 'nenhuma (grande silêncio)',
+      texto: 'Quando a pressão do VE cai abaixo da do átrio (≈ 5 a 10 mmHg), a valva mitral abre e o VE se enche, primeiro rápido e depois devagar (diástase). A aórtica permanece fechada e a pressão na aorta cai lentamente, sem descer muito abaixo de ≈ 80 mmHg. Normalmente não há bulha nesta fase: é o grande silêncio, entre B2 e B1.'
+    },
+    {
+      n: 5, nome: 'Contração atrial', curto: 'Contração atrial',
+      inicio: 0.70, fim: 0.80, periodo: 'diástole',
+      mitral: true, aortica: false, bulha: null,
+      bulhaTexto: 'nenhuma (grande silêncio)',
+      texto: 'No fim da diástole, o átrio esquerdo contrai e empurra mais sangue pela mitral, ainda aberta, contribuindo com cerca de 20% do enchimento. O volume do VE chega a ≈ 120 mL (volume diastólico final), e a aórtica continua fechada. Logo em seguida o VE contrai, a mitral fecha e o próximo ciclo começa com B1.'
+    }
+  ];
+
+  // Marcas no eixo do tempo (s)
+  var BULHAS = [
+    { nome: 'B1', t: 0.00, valva: 'mitral' },
+    { nome: 'B2', t: 0.30, valva: 'aortica' },
+    { nome: 'B1', t: 0.80, valva: 'mitral' }
+  ];
+
+  // Pontos de controle das curvas [tempo (s), valor]
+  var PONTOS_VE = [
+    [0.000, 9], [0.015, 22], [0.035, 60], [0.050, PA_DIASTOLICA], [0.100, 113], [0.150, PICO_VE],
+    [0.220, 115], [0.300, 100], [0.320, 68], [0.350, 27], [0.380, 10], [0.420, 4], [0.480, 3],
+    [0.600, 5], [0.700, 6], [0.760, 8.5], [0.800, 9]
+  ];
+  var PONTOS_AE = [
+    [0.000, 9], [0.030, 10.5], [0.080, 6.5], [0.150, 4], [0.300, 8], [0.380, 10], [0.440, 6.5],
+    [0.480, 5.5], [0.600, 6], [0.700, 7], [0.750, 11], [0.800, 9]
+  ];
+  // Aorta fora da ejeção: do fechamento (0,30 s) até a abertura seguinte (0,85 s = 0,05 s do próximo ciclo)
+  var PONTOS_AO = [
+    [0.300, 100], [0.315, 96], [0.335, 99.5], [0.380, 97.5], [0.500, 92], [0.650, 86],
+    [0.800, 82], [0.850, PA_DIASTOLICA]
+  ];
+  var PONTOS_VOL = [
+    [0.000, VDF_ML], [0.050, VDF_ML], [0.120, 82], [0.200, 60], [0.300, VSF_ML], [0.380, VSF_ML],
+    [0.450, 84], [0.520, 97], [0.700, VOL_ANTES_ATRIO], [0.750, 114], [0.800, VDF_ML]
+  ];
+
+  // Interpolação cúbica monotônica (PCHIP): passa pelos pontos e não cria picos falsos.
+  function criarCurva(pontos) {
+    var n = pontos.length, x = [], y = [], h = [], d = [], m = [], i;
+    for (i = 0; i < n; i++) { x.push(pontos[i][0]); y.push(pontos[i][1]); }
+    for (i = 0; i < n - 1; i++) { h.push(x[i + 1] - x[i]); d.push((y[i + 1] - y[i]) / h[i]); }
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (i = 1; i < n - 1; i++) {
+      if (d[i - 1] * d[i] <= 0) { m[i] = 0; }
+      else {
+        var w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+        m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+      }
+    }
+    return function (t) {
+      if (t <= x[0]) return y[0];
+      if (t >= x[n - 1]) return y[n - 1];
+      var k = 0;
+      while (k < n - 2 && t > x[k + 1]) k++;
+      var s = (t - x[k]) / h[k], s2 = s * s, s3 = s2 * s;
+      return (2 * s3 - 3 * s2 + 1) * y[k] + (s3 - 2 * s2 + s) * h[k] * m[k] +
+             (-2 * s3 + 3 * s2) * y[k + 1] + (s3 - s2) * h[k] * m[k + 1];
+    };
+  }
+
+  var curvaVE = criarCurva(PONTOS_VE);
+  var curvaAE = criarCurva(PONTOS_AE);
+  var curvaAo = criarCurva(PONTOS_AO);
+  var curvaVol = criarCurva(PONTOS_VOL);
+
+  var T_ABRE_AO = FASES[1].inicio;   // 0,05 s
+  var T_FECHA_AO = FASES[2].inicio;  // 0,30 s (B2)
+  var T_ABRE_MI = FASES[3].inicio;   // 0,38 s
+
+  function cicloT(t) {
+    var r = t % CICLO_S;
+    if (r < 0) r += CICLO_S;
+    return r;
+  }
+  function limitar(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  function pressaoVE(t) { return curvaVE(cicloT(t)); }
+  function pressaoAE(t) { return curvaAE(cicloT(t)); }
+  function pressaoAo(t) {
+    t = cicloT(t);
+    if (t < T_ABRE_AO) return curvaAo(t + CICLO_S);
+    if (t <= T_FECHA_AO) {
+      // Durante a ejeção a aorta acompanha o VE, um pouco abaixo dele.
+      return curvaVE(t) - 2.5 * Math.sin(Math.PI * (t - T_ABRE_AO) / (T_FECHA_AO - T_ABRE_AO));
+    }
+    return curvaAo(t);
+  }
+  function volumeVE(t) { return curvaVol(cicloT(t)); }
+
+  function faseNoTempo(t) {
+    t = cicloT(t);
+    for (var i = 0; i < FASES.length; i++) {
+      if (t >= FASES[i].inicio && t < FASES[i].fim) return FASES[i];
+    }
+    return FASES[FASES.length - 1];
+  }
+  function meioDaFase(n) {
+    var f = FASES[n - 1];
+    return (f.inicio + f.fim) / 2;
+  }
+  // Toque no gráfico: fases estreitas ganham uma área de toque mínima de ± tol (s) em torno do centro.
+  function faseNoToque(t, tol) {
+    t = limitar(t, 0, CICLO_S - 1e-9);
+    var escolhida = null, menor = Infinity;
+    for (var i = 0; i < FASES.length; i++) {
+      var f = FASES[i], meio = (f.inicio + f.fim) / 2, meia = (f.fim - f.inicio) / 2;
+      if (meia < tol) {
+        var dist = Math.abs(t - meio);
+        if (dist <= tol && dist < menor) { menor = dist; escolhida = f; }
+      }
+    }
+    return escolhida || faseNoTempo(t);
+  }
+
+  function suave(x) { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); }
+  // Abertura da valva de 0 (fechada) a 1 (aberta). Fecha exatamente em B1 (mitral) e B2 (aórtica).
+  function abertura(valva, t) {
+    t = cicloT(t);
+    if (valva === 'mitral') {
+      if (t < T_ABRE_MI) return 0;
+      return Math.min(suave((t - T_ABRE_MI) / 0.03), suave((CICLO_S - t) / 0.012));
+    }
+    if (t < T_ABRE_AO || t >= T_FECHA_AO) return 0;
+    return Math.min(suave((t - T_ABRE_AO) / 0.015), suave((T_FECHA_AO - t) / 0.012));
+  }
+  // Fator de escala do átrio (contração atrial na fase 5).
+  function contracaoAtrial(t) {
+    t = cicloT(t);
+    var f = FASES[4];
+    if (t < f.inicio) return 1;
+    return 1 - 0.06 * Math.sin(Math.PI * limitar((t - f.inicio) / (f.fim - f.inicio), 0, 1));
+  }
+  // Forma da cavidade do VE: menor e com parede mais espessa quando o volume cai.
+  function geometriaVE(vol) {
+    var f = limitar((vol - VSF_ML) / (VDF_ML - VSF_ML), 0, 1);
+    var a = 100, cx = 150, y0 = 150;
+    var h = 120 + 40 * f, bul = 4 + 16 * f;
+    function p(x, y) { return x.toFixed(1) + ',' + y.toFixed(1); }
+    var d = 'M' + p(cx - a, y0) +
+      ' C' + p(cx - a - bul, y0 + 0.38 * h) + ' ' + p(cx - 0.62 * a, y0 + 0.97 * h) + ' ' + p(cx, y0 + h) +
+      ' C' + p(cx + 0.62 * a, y0 + 0.97 * h) + ' ' + p(cx + a + bul, y0 + 0.38 * h) + ' ' + p(cx + a, y0) + ' Z';
+    return { d: d, espessura: 6 + 6 * (1 - f) };
+  }
+  // Folhetos no esquema: ângulo em graus (positivo = para baixo, rumo ao VE).
+  var GEO_VALVAS = {
+    mitral: { xe: 78, xd: 136, y: 150, L: 30, fechado: 8, aberto: 80 },
+    aortica: { xe: 178, xd: 226, y: 150, L: 25, fechado: 8, aberto: -78 }
+  };
+  function folhetos(valva, ab) {
+    var g = GEO_VALVAS[valva];
+    var ang = (g.fechado + (g.aberto - g.fechado) * limitar(ab, 0, 1)) * Math.PI / 180;
+    var dx = g.L * Math.cos(ang), dy = g.L * Math.sin(ang);
+    return {
+      esq: { x1: g.xe, y1: g.y, x2: g.xe + dx, y2: g.y + dy },
+      dir: { x1: g.xd, y1: g.y, x2: g.xd - dx, y2: g.y + dy }
+    };
+  }
+  function estadoNoTempo(t) {
+    t = cicloT(t);
+    return {
+      t: t,
+      fase: faseNoTempo(t),
+      pVE: pressaoVE(t),
+      pAo: pressaoAo(t),
+      pAE: pressaoAE(t),
+      volume: volumeVE(t),
+      mitral: abertura('mitral', t),
+      aortica: abertura('aortica', t)
+    };
+  }
+  // Número com vírgula decimal.
+  function fmt(x, casas) {
+    casas = casas || 0;
+    var v = Number(x.toFixed(casas));
+    if (v === 0) v = 0; // evita "-0"
+    return v.toFixed(casas).replace('.', ',');
+  }
+
+  var QUIZ = [
+    {
+      pergunta: 'Qual valva do coração esquerdo fecha em B2?',
+      opcoes: ['Mitral', 'Aórtica', 'Nenhuma: B2 é a abertura da aórtica'],
+      correta: 1,
+      explicacao: 'B2 é o fechamento das valvas semilunares (a aórtica e, no coração direito, a pulmonar), no início do relaxamento isovolumétrico. É mais audível na base (2º espaço intercostal direito e esquerdo, junto ao esterno).',
+      dica: 'Veja a fase 3: B2 marca o fechamento de uma valva no momento em que a pressão do VE cai abaixo da pressão na aorta.'
+    },
+    {
+      pergunta: 'Logo após B1, na contração isovolumétrica, como estão as valvas mitral e aórtica?',
+      opcoes: ['Mitral aberta e aórtica fechada', 'Mitral fechada e aórtica aberta', 'Ambas fechadas', 'Ambas abertas'],
+      correta: 2,
+      explicacao: 'A mitral acabou de fechar (B1) e a pressão do VE ainda não superou a da aorta (≈ 80 mmHg). Com as duas valvas fechadas, o volume fica constante em ≈ 120 mL: por isso a curva de volume é plana nessa fase.',
+      dica: 'Observe a curva de volume na fase 1: se o volume não muda, o sangue não está entrando nem saindo do VE.'
+    },
+    {
+      pergunta: 'Em que intervalo da ausculta ocorre a ejeção ventricular?',
+      opcoes: ['Entre B1 e B2 (pequeno silêncio)', 'Entre B2 e B1 (grande silêncio)', 'Exatamente no momento de B2'],
+      correta: 0,
+      explicacao: 'A sístole fica entre B1 e B2 (pequeno silêncio, ≈ 0,3 s a 75 bpm) e inclui a contração isovolumétrica e a ejeção. A diástole fica entre B2 e B1 (grande silêncio, ≈ 0,5 s).',
+      dica: 'Compare as marcas B1 e B2 no eixo do tempo com a faixa da fase 2 (ejeção) no gráfico.'
+    }
+  ];
+  function respostaCorreta(q, opcao) { return QUIZ[q].correta === opcao; }
+  function contarAcertos(respostas) {
+    var n = 0;
+    for (var i = 0; i < QUIZ.length; i++) if (respostas[i] != null && respostaCorreta(i, respostas[i])) n++;
+    return n;
+  }
+  /* ==== FIM DA LÓGICA PURA ==== */
+
+  /* ==== INTERFACE (DOM) ==== */
+  var NS = document.getElementById('esquema').namespaceURI;
+  var dom = {
+    aeParede: document.getElementById('ae-parede'),
+    aeCav: document.getElementById('ae-cav'),
+    veParede: document.getElementById('ve-parede'),
+    veCav: document.getElementById('ve-cav'),
+    mitralE: document.getElementById('mitral-e'),
+    mitralD: document.getElementById('mitral-d'),
+    aorticaE: document.getElementById('aortica-e'),
+    aorticaD: document.getElementById('aortica-d'),
+    fluxoAo: document.getElementById('fluxo-ao'),
+    fluxoMi: document.getElementById('fluxo-mi'),
+    somB1: document.getElementById('som-b1'),
+    somB2: document.getElementById('som-b2'),
+    stMitral: document.getElementById('st-mitral'),
+    stAortica: document.getElementById('st-aortica'),
+    stBulha: document.getElementById('st-bulha'),
+    fasePainel: document.getElementById('fase-painel'),
+    faseNum: document.getElementById('fase-num'),
+    fasePeriodo: document.getElementById('fase-periodo'),
+    faseTitulo: document.getElementById('fase-titulo'),
+    faseTexto: document.getElementById('fase-texto'),
+    graficoCaixa: document.getElementById('grafico-caixa'),
+    grafico: document.getElementById('grafico'),
+    lAo: document.getElementById('l-ao'),
+    lVe: document.getElementById('l-ve'),
+    lAe: document.getElementById('l-ae'),
+    lVol: document.getElementById('l-vol'),
+    lT: document.getElementById('l-t'),
+    btnAnterior: document.getElementById('btn-anterior'),
+    btnProximo: document.getElementById('btn-proximo'),
+    btnPlay: document.getElementById('btn-play'),
+    btnExplicar: document.getElementById('btn-explicar'),
+    btnReiniciar: document.getElementById('btn-reiniciar'),
+    passos: document.getElementById('passos'),
+    explicacao: document.getElementById('explicacao'),
+    explicacaoTitulo: document.getElementById('explicacao-titulo'),
+    tabelaFases: document.getElementById('tabela-fases'),
+    quizTitulo: document.getElementById('quiz-titulo'),
+    quizPerguntas: document.getElementById('quiz-perguntas'),
+    placar: document.getElementById('placar'),
+    velocidades: document.querySelectorAll('input[name="velocidade"]')
+  };
+
+  var estado = {
+    t: meioDaFase(1),
+    tocando: false,
+    duracao: VELOCIDADES.lenta,
+    raf: 0,
+    ultimo: 0,
+    faseMostrada: 0,
+    respostas: [null, null, null]
+  };
+  var botoesPasso = [];
+  var graf = { W: 0 };
+
+  function reduzirMovimento() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function no(tag, attrs, pai, texto) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]);
+    if (texto != null) e.textContent = texto;
+    if (pai) pai.appendChild(e);
+    return e;
+  }
+
+  /* ---- Passos ---- */
+  FASES.forEach(function (f) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'passo';
+    b.setAttribute('aria-label', 'Fase ' + f.n + ': ' + f.nome);
+    var sn = document.createElement('span');
+    sn.className = 'passo-num';
+    sn.textContent = String(f.n);
+    var so = document.createElement('span');
+    so.className = 'passo-nome';
+    so.textContent = f.curto;
+    b.appendChild(sn);
+    b.appendChild(so);
+    b.addEventListener('click', function () { irParaFase(f.n); });
+    li.appendChild(b);
+    dom.passos.appendChild(li);
+    botoesPasso.push(b);
+  });
+
+  /* ---- Gráfico ---- */
+  function desenharGrafico() {
+    var svg = dom.grafico;
+    var W = Math.max(260, Math.floor(dom.graficoCaixa.clientWidth || 0));
+    if (W === graf.W && svg.firstChild) return false;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var estreito = W < 480;
+    var ml = 36, mr = 18, pw = W - ml - mr;
+    var faixaTopo = 20, pTop = 42;
+    var pH = Math.round(Math.max(150, Math.min(220, W * 0.36)));
+    var vTit = pTop + pH + 24, vTop = vTit + 8, vH = estreito ? 78 : 96;
+    var eixo = vTop + vH;
+    var yTick = eixo + 15, yB = eixo + 33, yChave = yB + 10, yChaveTxt = yChave + 15;
+    var H = yChaveTxt + 6;
+
+    function xT(t) { return ml + (t / CICLO_S) * pw; }
+    function yP(p) { return pTop + (1 - p / 130) * pH; }
+    function yV(v) { return vTop + (1 - (v - 40) / 90) * vH; }
+    graf = { W: W, ml: ml, pw: pw, xT: xT, yP: yP, yV: yV, faixaTopo: faixaTopo, eixo: eixo };
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+
+    graf.bandaHover = no('rect', { 'class': 'g-banda-hover', x: 0, y: faixaTopo, width: 0, height: eixo - faixaTopo, visibility: 'hidden' }, svg);
+    graf.banda = no('rect', { 'class': 'g-banda', x: 0, y: faixaTopo, width: 0, height: eixo - faixaTopo }, svg);
+
+    // Títulos dos painéis
+    no('text', { 'class': 'g-tit', x: 2, y: 13 }, svg, 'Pressão (mmHg)');
+    no('text', { 'class': 'g-tit', x: 2, y: vTit }, svg, 'Volume do VE (mL)');
+
+    // Grades e rótulos do eixo y
+    [0, 40, 80, 120].forEach(function (p) {
+      no('line', { 'class': 'g-grade', x1: ml, x2: ml + pw, y1: yP(p), y2: yP(p) }, svg);
+      no('text', { 'class': 'g-rot', x: ml - 6, y: yP(p) + 4, 'text-anchor': 'end' }, svg, String(p));
+    });
+    [VSF_ML, VDF_ML].forEach(function (v) {
+      no('line', { 'class': 'g-grade', x1: ml, x2: ml + pw, y1: yV(v), y2: yV(v) }, svg);
+      no('text', { 'class': 'g-rot', x: ml - 6, y: yV(v) + 4, 'text-anchor': 'end' }, svg, String(v));
+    });
+
+    // Limites entre as fases
+    for (var i = 1; i < FASES.length; i++) {
+      var xb = xT(FASES[i].inicio);
+      no('line', { 'class': 'g-limite', x1: xb, x2: xb, y1: faixaTopo, y2: eixo }, svg);
+    }
+
+    // Curvas
+    function caminho(fn, escalaY) {
+      var passos = 400, d = '';
+      for (var j = 0; j <= passos; j++) {
+        var t = CICLO_S * j / passos;
+        d += (j ? 'L' : 'M') + xT(t).toFixed(1) + ',' + escalaY(fn(t)).toFixed(1);
+      }
+      return d;
+    }
+    function curva(fn, escalaY, classe) {
+      var d = caminho(fn, escalaY);
+      no('path', { 'class': 'g-halo', d: d }, svg);
+      no('path', { 'class': 'g-curva ' + classe, d: d }, svg);
+    }
+    function fnAoGrafico(t) { return t >= CICLO_S ? pressaoAo(t - 1e-9) : pressaoAo(t); }
+    // Ordem: VE embaixo; aorta por cima na ejeção e átrio por cima no enchimento.
+    curva(pressaoVE, yP, 'c-ve');
+    curva(fnAoGrafico, yP, 'c-ao');
+    curva(pressaoAE, yP, 'c-ae');
+    curva(volumeVE, yV, 'c-ve');
+
+    // Eixo do tempo
+    no('line', { 'class': 'g-eixo', x1: ml, x2: ml + pw, y1: eixo, y2: eixo }, svg);
+    var passo = estreito ? 0.2 : 0.1;
+    for (var k = 0; k <= Math.round(CICLO_S / passo); k++) {
+      var tt = Math.round(k * passo * 100) / 100;
+      var xt = xT(tt);
+      no('line', { 'class': 'g-eixo', x1: xt, x2: xt, y1: eixo, y2: eixo + 4 }, svg);
+      var rot = tt === 0 ? '0' : fmt(tt, 1);
+      if (Math.abs(tt - CICLO_S) < 1e-9) rot += ' s';
+      no('text', { 'class': 'g-rot', x: xt, y: yTick, 'text-anchor': 'middle' }, svg, rot);
+    }
+
+    // Marcas B1 e B2 no eixo do tempo
+    BULHAS.forEach(function (b) {
+      var xb2 = xT(b.t);
+      no('line', { 'class': 'g-eixo', x1: xb2, x2: xb2, y1: yB - 14, y2: yB - 11 }, svg);
+      no('text', { 'class': 'g-b', x: xb2, y: yB, 'text-anchor': 'middle' }, svg, b.nome);
+    });
+
+    // Chaves de sístole e diástole
+    var chaves = [
+      { t0: BULHAS[0].t, t1: BULHAS[1].t, opcoes: ['sístole (pequeno silêncio) ≈ 0,3 s', 'sístole (pequeno silêncio)', 'sístole ≈ 0,3 s', 'sístole'] },
+      { t0: BULHAS[1].t, t1: BULHAS[2].t, opcoes: ['diástole (grande silêncio) ≈ 0,5 s', 'diástole (grande silêncio)', 'diástole ≈ 0,5 s', 'diástole'] }
+    ];
+    // Mesmo nível de detalhe nas duas chaves: o mais completo que caiba em ambas.
+    var nivel = 3;
+    for (var q = 0; q < 4; q++) {
+      var cabe = chaves.every(function (c) { return c.opcoes[q].length * 6 <= (xT(c.t1) - xT(c.t0)) - 10; });
+      if (cabe) { nivel = q; break; }
+    }
+    chaves.forEach(function (c) {
+      var x0 = xT(c.t0) + 2, x1 = xT(c.t1) - 2;
+      no('path', { 'class': 'g-chave', d: 'M' + x0 + ',' + (yChave - 4) + ' L' + x0 + ',' + yChave + ' L' + x1 + ',' + yChave + ' L' + x1 + ',' + (yChave - 4) }, svg);
+      no('text', { 'class': 'g-rot', x: (x0 + x1) / 2, y: yChaveTxt, 'text-anchor': 'middle' }, svg, c.opcoes[nivel]);
+    });
+
+    // Números das fases
+    graf.nums = FASES.map(function (f) {
+      return no('text', { 'class': 'g-num', x: xT((f.inicio + f.fim) / 2), y: 35, 'text-anchor': 'middle' }, svg, String(f.n));
+    });
+
+    // Cursor e pontos
+    graf.cursor = no('line', { 'class': 'g-cursor', x1: 0, x2: 0, y1: faixaTopo, y2: pTop + pH }, svg);
+    graf.cursorVol = no('line', { 'class': 'g-cursor', x1: 0, x2: 0, y1: vTop, y2: eixo }, svg);
+    graf.pAE = no('circle', { 'class': 'g-ponto p-ae', r: 4, cx: 0, cy: 0 }, svg);
+    graf.pAo = no('circle', { 'class': 'g-ponto p-ao', r: 4, cx: 0, cy: 0 }, svg);
+    graf.pVE = no('circle', { 'class': 'g-ponto p-ve', r: 4, cx: 0, cy: 0 }, svg);
+    graf.pVol = no('circle', { 'class': 'g-ponto p-ve', r: 4, cx: 0, cy: 0 }, svg);
+
+    // Área de toque (cobre o gráfico inteiro)
+    no('rect', { x: 0, y: 0, width: W, height: H, fill: 'transparent' }, svg);
+    return true;
+  }
+
+  function tempoDoPonteiro(ev) {
+    var r = dom.grafico.getBoundingClientRect();
+    if (!r.width) return null;
+    var x = (ev.clientX - r.left) * (graf.W / r.width);
+    if (x < graf.ml - 12 || x > graf.ml + graf.pw + 12) return null;
+    return limitar((x - graf.ml) / graf.pw, 0, 1) * CICLO_S;
+  }
+  function toleranciaToque() { return (22 / graf.pw) * CICLO_S; }
+
+  dom.grafico.addEventListener('click', function (ev) {
+    var t = tempoDoPonteiro(ev);
+    if (t == null) return;
+    irParaFase(faseNoToque(t, toleranciaToque()).n);
+  });
+  dom.grafico.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType && ev.pointerType !== 'mouse') return;
+    var t = tempoDoPonteiro(ev);
+    if (t == null || !graf.bandaHover) { esconderHover(); return; }
+    var f = faseNoToque(t, toleranciaToque());
+    graf.bandaHover.setAttribute('x', graf.xT(f.inicio));
+    graf.bandaHover.setAttribute('width', graf.xT(f.fim) - graf.xT(f.inicio));
+    graf.bandaHover.setAttribute('visibility', 'visible');
+  });
+  function esconderHover() { if (graf.bandaHover) graf.bandaHover.setAttribute('visibility', 'hidden'); }
+  dom.grafico.addEventListener('pointerleave', esconderHover);
+
+  function atualizarGrafico(s) {
+    if (!graf.cursor) return;
+    var f = s.fase, x = graf.xT(s.t);
+    graf.banda.setAttribute('x', graf.xT(f.inicio));
+    graf.banda.setAttribute('width', graf.xT(f.fim) - graf.xT(f.inicio));
+    [graf.cursor, graf.cursorVol].forEach(function (c) {
+      c.setAttribute('x1', x);
+      c.setAttribute('x2', x);
+    });
+    [[graf.pAE, graf.yP(s.pAE)], [graf.pAo, graf.yP(s.pAo)], [graf.pVE, graf.yP(s.pVE)], [graf.pVol, graf.yV(s.volume)]].forEach(function (par) {
+      par[0].setAttribute('cx', x);
+      par[0].setAttribute('cy', par[1]);
+    });
+    for (var i = 0; i < graf.nums.length; i++) {
+      graf.nums[i].setAttribute('class', 'g-num' + (FASES[i] === f ? ' atual' : ''));
+    }
+  }
+
+  /* ---- Esquema ---- */
+  function porFolhetos(eEsq, eDir, g) {
+    eEsq.setAttribute('x1', g.esq.x1); eEsq.setAttribute('y1', g.esq.y1);
+    eEsq.setAttribute('x2', g.esq.x2.toFixed(1)); eEsq.setAttribute('y2', g.esq.y2.toFixed(1));
+    eDir.setAttribute('x1', g.dir.x1); eDir.setAttribute('y1', g.dir.y1);
+    eDir.setAttribute('x2', g.dir.x2.toFixed(1)); eDir.setAttribute('y2', g.dir.y2.toFixed(1));
+  }
+  function atualizarEsquema(s) {
+    var geo = geometriaVE(s.volume);
+    dom.veCav.setAttribute('d', geo.d);
+    dom.veParede.setAttribute('d', geo.d);
+    dom.veParede.setAttribute('stroke-width', (2 * geo.espessura).toFixed(1));
+    var k = contracaoAtrial(s.t);
+    var tr = 'translate(92 78) scale(' + k.toFixed(3) + ') translate(-92 -78)';
+    dom.aeParede.setAttribute('transform', tr);
+    dom.aeCav.setAttribute('transform', tr);
+    porFolhetos(dom.mitralE, dom.mitralD, folhetos('mitral', s.mitral));
+    porFolhetos(dom.aorticaE, dom.aorticaD, folhetos('aortica', s.aortica));
+    dom.fluxoAo.setAttribute('opacity', s.aortica.toFixed(2));
+    dom.fluxoMi.setAttribute('opacity', s.mitral.toFixed(2));
+    dom.somB1.setAttribute('visibility', s.fase.bulha === 'B1' ? 'visible' : 'hidden');
+    dom.somB2.setAttribute('visibility', s.fase.bulha === 'B2' ? 'visible' : 'hidden');
+  }
+
+  /* ---- Texto da fase ---- */
+  function mostrarFase(f) {
+    estado.faseMostrada = f.n;
+    dom.faseNum.textContent = 'Fase ' + f.n + ' de ' + FASES.length;
+    dom.fasePeriodo.textContent = f.periodo;
+    dom.faseTitulo.textContent = f.nome;
+    dom.faseTexto.textContent = f.texto;
+    dom.stMitral.textContent = f.mitral ? 'aberta' : 'fechada';
+    dom.stAortica.textContent = f.aortica ? 'aberta' : 'fechada';
+    dom.stBulha.textContent = f.bulhaTexto;
+    botoesPasso.forEach(function (b, i) {
+      if (i === f.n - 1) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    atualizarBotoes();
+  }
+  function atualizarBotoes() {
+    var n = estado.faseMostrada;
+    dom.btnAnterior.disabled = !estado.tocando && n === 1;
+    dom.btnProximo.textContent = (!estado.tocando && n === FASES.length) ? 'Ir ao mini-quiz' : 'Próximo →';
+  }
+
+  function render(forcar) {
+    var s = estadoNoTempo(estado.t);
+    atualizarEsquema(s);
+    atualizarGrafico(s);
+    dom.lAo.textContent = fmt(s.pAo) + ' mmHg';
+    dom.lVe.textContent = fmt(s.pVE) + ' mmHg';
+    dom.lAe.textContent = fmt(s.pAE) + ' mmHg';
+    dom.lVol.textContent = fmt(s.volume) + ' mL';
+    dom.lT.textContent = fmt(s.t, 2) + ' s';
+    if (forcar || s.fase.n !== estado.faseMostrada) mostrarFase(s.fase);
+  }
+
+  /* ---- Navegação e animação ---- */
+  function irParaFase(n) {
+    parar();
+    estado.t = meioDaFase(limitar(n, 1, FASES.length));
+    render(true);
+  }
+  function quadro(ts) {
+    if (!estado.tocando) return;
+    if (!estado.ultimo) estado.ultimo = ts;
+    var dt = Math.min(0.1, Math.max(0, (ts - estado.ultimo) / 1000));
+    estado.ultimo = ts;
+    estado.t = cicloT(estado.t + dt * CICLO_S / estado.duracao);
+    render(false);
+    estado.raf = window.requestAnimationFrame(quadro);
+  }
+  function tocar() {
+    if (estado.tocando) return;
+    estado.tocando = true;
+    estado.ultimo = 0;
+    dom.btnPlay.textContent = 'Pausar';
+    dom.fasePainel.setAttribute('aria-live', 'off');
+    atualizarBotoes();
+    estado.raf = window.requestAnimationFrame(quadro);
+  }
+  function parar() {
+    if (!estado.tocando) return;
+    estado.tocando = false;
+    window.cancelAnimationFrame(estado.raf);
+    dom.btnPlay.textContent = 'Reproduzir';
+    dom.fasePainel.setAttribute('aria-live', 'polite');
+    atualizarBotoes();
+  }
+  function irAoQuiz() {
+    parar();
+    dom.quizTitulo.focus();
+    try { dom.quizTitulo.scrollIntoView({ behavior: reduzirMovimento() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* opcional */ }
+  }
+
+  dom.btnAnterior.addEventListener('click', function () {
+    var n = faseNoTempo(estado.t).n;
+    irParaFase(n === 1 ? FASES.length : n - 1);
+  });
+  dom.btnProximo.addEventListener('click', function () {
+    var n = faseNoTempo(estado.t).n;
+    if (!estado.tocando && n === FASES.length) { irAoQuiz(); return; }
+    irParaFase(n === FASES.length ? 1 : n + 1);
+  });
+  dom.btnPlay.addEventListener('click', function () {
+    if (estado.tocando) parar(); else tocar();
+  });
+  Array.prototype.forEach.call(dom.velocidades, function (r) {
+    r.addEventListener('change', function () {
+      if (r.checked) estado.duracao = VELOCIDADES[r.value] || VELOCIDADES.lenta;
+    });
+  });
+
+  /* ---- Explicar ---- */
+  function abrirExplicacao(abrir) {
+    dom.explicacao.hidden = !abrir;
+    dom.btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    dom.btnExplicar.textContent = abrir ? 'Ocultar explicação' : 'Explicar';
+  }
+  dom.btnExplicar.addEventListener('click', function () {
+    var abrir = dom.explicacao.hidden;
+    abrirExplicacao(abrir);
+    if (abrir) {
+      dom.explicacaoTitulo.focus();
+      try { dom.explicacaoTitulo.scrollIntoView({ behavior: reduzirMovimento() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* opcional */ }
+    }
+  });
+  FASES.forEach(function (f) {
+    var tr = document.createElement('tr');
+    var v0 = Math.round(volumeVE(f.inicio)), v1 = Math.round(f.fim >= CICLO_S ? volumeVE(f.fim - 1e-9) : volumeVE(f.fim));
+    var celulas = [
+      f.n + '. ' + f.nome,
+      fmt(f.inicio, 2) + '–' + fmt(f.fim, 2),
+      f.mitral ? 'aberta' : 'fechada',
+      f.aortica ? 'aberta' : 'fechada',
+      v0 === v1 ? v0 + ' (constante)' : v0 + ' → ' + v1,
+      f.bulha ? f.bulha + ' (início)' : '—'
+    ];
+    celulas.forEach(function (c, i) {
+      var td = document.createElement('td');
+      if (i === 1 || i === 4) td.className = 'num';
+      td.textContent = c;
+      tr.appendChild(td);
+    });
+    dom.tabelaFases.appendChild(tr);
+  });
+
+  /* ---- Mini-quiz ---- */
+  var quizUI = [];
+  QUIZ.forEach(function (q, qi) {
+    var fs = document.createElement('fieldset');
+    fs.className = 'pergunta';
+    var lg = document.createElement('legend');
+    lg.textContent = (qi + 1) + '. ' + q.pergunta;
+    fs.appendChild(lg);
+    var box = document.createElement('div');
+    box.className = 'opcoes';
+    var botoes = [];
+    q.opcoes.forEach(function (op, oi) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcao';
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = op;
+      b.addEventListener('click', function () { responder(qi, oi); });
+      box.appendChild(b);
+      botoes.push(b);
+    });
+    fs.appendChild(box);
+    var ret = document.createElement('p');
+    ret.className = 'retorno';
+    ret.setAttribute('aria-live', 'polite');
+    fs.appendChild(ret);
+    dom.quizPerguntas.appendChild(fs);
+    quizUI.push({ botoes: botoes, retorno: ret });
+  });
+  function responder(qi, oi) {
+    estado.respostas[qi] = oi;
+    var ui = quizUI[qi], certo = respostaCorreta(qi, oi);
+    ui.botoes.forEach(function (b, i) { b.setAttribute('aria-pressed', i === oi ? 'true' : 'false'); });
+    ui.retorno.className = 'retorno ' + (certo ? 'ok' : 'nao');
+    ui.retorno.textContent = '';
+    var r = document.createElement('span');
+    r.className = 'rotulo';
+    r.textContent = certo ? 'Correto. ' : 'Ainda não. ';
+    ui.retorno.appendChild(r);
+    ui.retorno.appendChild(document.createTextNode(certo ? QUIZ[qi].explicacao : QUIZ[qi].dica + ' Tente outra opção.'));
+    atualizarPlacar();
+  }
+  function atualizarPlacar() {
+    var respondidas = estado.respostas.filter(function (r) { return r != null; }).length;
+    dom.placar.textContent = respondidas === QUIZ.length
+      ? 'Acertos: ' + contarAcertos(estado.respostas) + ' de ' + QUIZ.length + '.'
+      : '';
+  }
+  function limparQuiz() {
+    estado.respostas = QUIZ.map(function () { return null; });
+    quizUI.forEach(function (ui) {
+      ui.botoes.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      ui.retorno.className = 'retorno';
+      ui.retorno.textContent = '';
+    });
+    atualizarPlacar();
+  }
+
+  /* ---- Reiniciar ---- */
+  dom.btnReiniciar.addEventListener('click', function () {
+    parar();
+    estado.duracao = VELOCIDADES.lenta;
+    Array.prototype.forEach.call(dom.velocidades, function (r) { r.checked = (r.value === 'lenta'); });
+    abrirExplicacao(false);
+    limparQuiz();
+    irParaFase(1);
+  });
+
+  /* ---- Início e redimensionamento ---- */
+  var agendado = false;
+  function agendarRedesenho() {
+    if (agendado) return;
+    agendado = true;
+    window.requestAnimationFrame(function () {
+      agendado = false;
+      if (desenharGrafico()) render(false);
+    });
+  }
+  desenharGrafico();
+  render(true);
+  if (window.ResizeObserver) {
+    new window.ResizeObserver(agendarRedesenho).observe(dom.graficoCaixa);
+  } else {
+    window.addEventListener('resize', agendarRedesenho);
+  }
+})();
+</script>
+</body>
+</html>

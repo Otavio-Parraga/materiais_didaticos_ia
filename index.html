@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividades interativas por área</title>
+<meta name="description" content="28 atividades interativas em HTML, cada uma gerada por IA a partir de um prompt para uma disciplina de graduação.">
+<style>
+:root {
+  --papel: #F5F7FA; --tinta: #17202B; --suave: #586373; --linha: #D6DCE3;
+  --acento: #1B5A96; --superficie: #FFFFFF; --codigo: #EEF2F6;
+  --serifa: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #14191F; --tinta: #E4E8ED; --suave: #9AA5B2; --linha: #2C3540;
+    --acento: #82B4E6; --superficie: #1A2028; --codigo: #1F2731;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 17px/1.55 var(--sans); }
+a { color: var(--acento); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+.pagina { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
+
+header { padding: 64px 0 28px; }
+h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; max-width: 16ch; }
+.intro { font-size: 1.08rem; color: var(--suave); max-width: 60ch; margin: 0 0 32px; }
+
+.escolas { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.escolas a { font-weight: 600; text-decoration: none; }
+.escolas a:hover { text-decoration: underline; }
+.escolas .n { color: var(--suave); font-variant-numeric: tabular-nums; font-size: .9em; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 16px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.filtros .rotulo { color: var(--suave); font-size: .92rem; margin-right: 4px; }
+.f { font: inherit; font-size: .92rem; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+.f[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.contagem { margin: 14px 0 0; color: var(--suave); font-size: .92rem; }
+
+.escola { margin-top: 52px; scroll-margin-top: 16px; }
+.escola h2 { font: 600 1.55rem/1.2 var(--serifa); margin: 0 0 4px; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.item { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--linha); }
+.item:last-child { border-bottom: 0; }
+.cab { grid-column: 1; }
+.item h3 { font: 600 1.22rem/1.3 var(--serifa); margin: 0 0 4px; }
+.item h3 a { color: var(--tinta); text-decoration: none; }
+.item h3 a:hover { color: var(--acento); text-decoration: underline; }
+.curso { margin: 0; color: var(--suave); font-size: .95rem; }
+.tipo { display: inline-block; margin-left: 8px; padding: 1px 10px; border: 1px solid var(--linha); border-radius: 12px; font-size: .84rem; color: var(--tinta); white-space: nowrap; }
+.abrir { grid-column: 2; grid-row: 1; align-self: start; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border-radius: 8px; background: var(--acento); color: var(--papel); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.abrir:hover { filter: brightness(1.1); }
+.resumo { grid-column: 1 / -1; margin: 10px 0 0; max-width: 68ch; }
+details { grid-column: 1 / -1; margin-top: 10px; }
+summary { cursor: pointer; color: var(--acento); font-size: .95rem; min-height: 32px; padding: 4px 0; }
+.det { padding: 8px 0 4px; }
+pre { margin: 6px 0 10px; padding: 14px 16px; background: var(--codigo); border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; font: .86rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; max-height: 340px; overflow: auto; }
+.copiar { font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+.det h4 { font: 600 1rem/1.3 var(--sans); margin: 20px 0 6px; }
+.conf { margin: 0; padding-left: 1.3em; font-size: .95rem; max-width: 70ch; }
+.conf li { margin-bottom: 6px; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+[hidden] { display: none !important; }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: .92rem; }
+footer p { max-width: 70ch; }
+
+@media (max-width: 600px) {
+  header { padding-top: 40px; }
+  .item { grid-template-columns: 1fr; }
+  .abrir { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+<header>
+  <h1>Atividades interativas por área</h1>
+  <p class="intro">Cada página foi gerada por IA a partir de um prompt para uma disciplina real de graduação da PUCRS. Abra a atividade ou veja o prompt que a gerou, junto com as checagens para conferir o resultado.</p>
+  <nav aria-label="Escolas"><ul class="escolas"><li><a href="#saudeevida">Saúde e Vida</a> <span class="n">5</span></li><li><a href="#medicina">Medicina</a> <span class="n">2</span></li><li><a href="#famecos">Famecos</a> <span class="n">7</span></li><li><a href="#direito">Direito</a> <span class="n">2</span></li><li><a href="#humanidades">Humanidades</a> <span class="n">5</span></li><li><a href="#negocios">Negócios</a> <span class="n">3</span></li><li><a href="#politecnica">Politécnica</a> <span class="n">4</span></li></ul></nav>
+  <div class="filtros" role="group" aria-label="Filtrar por tipo de atividade"><span class="rotulo">Tipo de atividade</span><button type="button" class="f" aria-pressed="true" data-tipo="">Todas</button><button type="button" class="f" aria-pressed="false" data-tipo="simulaoco">Simulação</button><button type="button" class="f" aria-pressed="false" data-tipo="calculadora">Calculadora</button><button type="button" class="f" aria-pressed="false" data-tipo="casoramific">Caso ramificado</button><button type="button" class="f" aria-pressed="false" data-tipo="linhadotem">Linha do tempo</button><button type="button" class="f" aria-pressed="false" data-tipo="passoapass">Passo a passo</button><button type="button" class="f" aria-pressed="false" data-tipo="quizcomfee">Quiz</button><button type="button" class="f" aria-pressed="false" data-tipo="arrastares">Arrastar e soltar</button></div>
+  <p class="contagem" aria-live="polite">28 atividades</p>
+</header>
+<main>
+<section class="escola" id="saudeevida" aria-labelledby="h-saudeevida">
+<h2 id="h-saudeevida">Escola de Ciências da Saúde e da Vida</h2>
+<ul class="lista">
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/farmacia-ciencias-farmacologicas.html">Ciências Farmacológicas I</a></h3>
+    <p class="curso">Farmácia, 3º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/farmacia-ciencias-farmacologicas.html">Abrir atividade</a>
+  <p class="resumo">O aluno ajusta dose, meia-vida, Vd e intervalo e vê o fármaco se acumular até o equilíbrio, com pico e vale na faixa terapêutica.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p1">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como a meia-vida e o intervalo entre doses determinam o acúmulo do fármaco, o tempo até o estado de equilíbrio e a oscilação entre pico e vale.
+Público: curso de Farmácia, 3º semestre (disciplina Ciências Farmacológicas I).
+Interação: controles deslizantes para dose (100 a 1000 mg, passo 50), meia-vida t½ (1 a 24 h, passo 1) e volume de distribuição Vd (10 a 100 L, passo 5; padrão 50 L); botões para o intervalo τ (3, 4, 6, 8, 12 e 24 h). Simule 96 h. Três botões de cenário com a mesma dose diária de 2000 mg: 250 mg a cada 3 h, 500 mg a cada 6 h e 1000 mg a cada 12 h (com t½ = 6 h e Vd = 50 L).
+Mostre: gráfico (SVG ou canvas) de concentração (mg/L) × tempo (h) que se redesenha a cada mudança; faixa terapêutica de um &quot;Fármaco X&quot; hipotético (8 a 24 mg/L) sombreada em verde; linhas tracejadas em Cmax,ss e Cmin,ss; painel com k, C0, fator de acúmulo R, Cmax,ss, Cmin,ss, Cmédia,ss e tempo até ~94% do equilíbrio (4 × t½).
+Feedback: frase automática sob o gráfico: &quot;pico acima da faixa: risco de toxicidade&quot;, &quot;vale abaixo da faixa: risco de perda de efeito&quot; ou &quot;pico e vale dentro da faixa&quot;.
+Conteúdo correto que você deve usar (modelo didático de um compartimento, bolus intravenoso, eliminação de 1ª ordem):
+k = ln2 / t½ = 0,693 / t½ (em h⁻¹); C0 = Dose / Vd (mg/L); C(t) = soma, para cada dose n já administrada (n = 0, 1, 2...), de C0 · e^(−k·(t − n·τ)).
+R = 1 / (1 − e^(−k·τ)); Cmax,ss = C0 · R; Cmin,ss = Cmax,ss · e^(−k·τ); depuração CL = k · Vd (L/h); Cmédia,ss = Dose / (CL · τ).
+O tempo até o estado de equilíbrio depende só da meia-vida (4 t½ ≈ 93,8%; 5 t½ ≈ 96,9%), não da dose nem do intervalo. Mesma dose diária = mesma Cmédia,ss; intervalos maiores = maior oscilação.
+Inclua também: botão &quot;Dose de ataque&quot; que faz a primeira dose valer Dose × R (o equilíbrio é atingido já na primeira dose); botão &quot;Explicar&quot; com resumo de 5 linhas; desafio final com 3 perguntas de múltipla escolha com correção e explicação; botão reiniciar. No rodapé: &quot;Modelo didático simplificado com fármaco fictício. Uso exclusivamente didático; não substitui protocolo clínico.&quot;</pre>
+      <button type="button" class="copiar" data-alvo="p1">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Com 500 mg, Vd 50 L, t½ 6 h e τ 6 h: C0 = 10 mg/L, R = 2, Cmax,ss = 20 mg/L, Cmin,ss = 10 mg/L e Cmédia,ss ≈ 14,4 mg/L.</li><li>Nos três cenários de 2000 mg/dia a Cmédia,ss deve ser ≈ 14,4 mg/L em todos, mas pico/vale ≈ 17,1/12,1 (τ 3 h), 20/10 (τ 6 h) e 26,7/6,7 mg/L (τ 12 h, fora da faixa dos dois lados).</li><li>Em dose única com t½ 6 h, após 12 h a concentração deve cair a 25% (10 → 2,5 mg/L); dobrar a dose não pode mudar o tempo até o equilíbrio.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/nutricao-tecnica-dietetica.html">Bases da Técnica Dietética</a></h3>
+    <p class="curso">Nutrição, 2º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/nutricao-tecnica-dietetica.html">Abrir atividade</a>
+  <p class="resumo">O aluno calcula FC e IC a partir de uma pesagem, planeja a compra com controles deslizantes e resolve 3 situações de compra.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p2">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a diferença entre peso bruto (PB), peso líquido (PL) e peso cozido (PC), e usar o fator de correção (FC) e o índice de cocção (IC) para calcular quanto comprar.
+Público: curso de Nutrição, 2º semestre (disciplina Bases da Técnica Dietética).
+Interação: duas abas. Aba &quot;Laboratório&quot;: o aluno digita PB, PL e PC (em g) de um alimento pesado em aula e a ferramenta calcula FC e IC. Aba &quot;Planejar compra&quot;: o aluno escolhe número de porções (1 a 200), porção pronta (20 a 300 g), FC (1,00 a 3,00) e IC (0,30 a 3,00) por controles deslizantes e vê quanto comprar.
+Mostre: barras horizontais lado a lado PB → PL → PC, com a parte descartada no pré-preparo em cinza e o ganho ou a perda no cozimento em outra cor; resultados em g e kg; a fórmula usada com os valores substituídos.
+Feedback: se IC &lt; 1, &quot;o alimento perde peso ao cozinhar (ex.: perda de água em carnes)&quot;; se IC &gt; 1, &quot;o alimento ganha peso (ex.: absorção de água por arroz e massas)&quot;; se FC = 1, &quot;não há perdas no pré-preparo&quot;.
+Conteúdo correto que você deve usar:
+FC = PB / PL (também chamado indicador de parte comestível); FC é sempre maior ou igual a 1.
+IC = PC / PL, em que PL é o peso do alimento cru já limpo (também chamado fator de cocção).
+Planejamento: PC total = nº de porções × porção pronta; PL necessário = PC total / IC; PB a comprar = PL × FC.
+FC e IC variam com o alimento, o corte, a técnica de preparo e o manipulador; nos exemplos use só valores ilustrativos e avise isso na tela (ex.: carne bovina grelhada FC 1,20 e IC 0,70; arroz branco FC 1,00 e IC 2,50).
+Inclua também: desafio com 3 situações de compra em que o aluno digita a resposta e recebe correção (tolerância de ±2%) com a conta passo a passo; botão &quot;Explicar&quot; com resumo do conceito; botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p2">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>PB 1000 g e PL 800 g devem dar FC = 1,25.</li><li>20 porções de 100 g de carne pronta com IC 0,70 e FC 1,20: PC = 2000 g, PL ≈ 2857 g, PB ≈ 3429 g (≈ 3,4 kg).</li><li>50 porções de 120 g de arroz pronto com IC 2,5 e FC 1,0: PC = 6000 g e PB = PL = 2400 g de arroz cru; se a IA multiplicar pelo IC em vez de dividir, a conta está errada.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="casoramific">
+  <div class="cab">
+    <h3><a href="atividades/enfermagem-primeiros-socorros.html">Primeiros Socorros</a></h3>
+    <p class="curso">Enfermagem, 1º semestre <span class="tipo">Caso ramificado</span></p>
+  </div>
+  <a class="abrir" href="atividades/enfermagem-primeiros-socorros.html">Abrir atividade</a>
+  <p class="resumo">O aluno atende uma parada cardiorrespiratória num corredor, em 7 decisões com consequências, da cena segura ao uso do DEA.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p3">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve reconhecer uma parada cardiorrespiratória em adulto e aplicar, na ordem certa, a sequência do suporte básico de vida com RCP de alta qualidade e uso do DEA.
+Público: curso de Enfermagem, 1º semestre (disciplina Primeiros Socorros).
+Interação: caso ramificado em 7 etapas. Cenário: no corredor da universidade, um homem de cerca de 55 anos cai subitamente. Cada etapa mostra a situação e 3 opções; a certa avança; as erradas mostram a consequência e permitem tentar de novo.
+Mostre: esquema simples em SVG da cena (vítima, socorrista e, depois, o DEA), barra de progresso das etapas e um contador de &quot;segundos sem compressões&quot; que aumenta a cada escolha errada a partir da etapa 4.
+Feedback: cada opção tem explicação curta (por que está certa ou errada). No final, mostre acertos, tempo sem compressões acumulado e um resumo da sequência correta.
+Conteúdo correto que você deve usar (etapas e resposta certa):
+1) Antes de tocar na vítima: verificar se o local é seguro. 2) Checar responsividade: tocar nos ombros e chamar em voz alta (não sacudir a cabeça nem o pescoço).
+3) Sem resposta: gritar por ajuda, pedir que alguém ligue 192 (SAMU) e traga um DEA. 4) Observar a respiração por no máximo 10 segundos: a vítima tem respiração agônica (gasping), que NÃO é respiração normal; tratar como parada.
+5) Compressões: mãos no centro do tórax (metade inferior do esterno), 100 a 120 por minuto, profundidade de 5 a 6 cm, deixar o tórax voltar totalmente, mínimo de interrupções; quem é treinado e tem dispositivo de barreira faz 30 compressões : 2 ventilações; quem não é faz compressões contínuas.
+6) O DEA chega: ligar e seguir os comandos de voz; colar as pás no tórax despido enquanto outra pessoa continua as compressões; ninguém toca na vítima durante a análise e o choque.
+7) Após o choque: reiniciar as compressões imediatamente (sem parar para checar pulso) e seguir os comandos do DEA até a equipe do SAMU assumir ou a vítima mostrar sinais claros de vida (acordar, mover-se, respirar normalmente).
+Distratores a usar: iniciar compressões sem olhar a cena; jogar água no rosto; esperar para ver se acorda; colocar em posição lateral de segurança quem está em gasping; compressões a 60 por minuto com 3 cm; procurar pulso por 1 minuto; parar a RCP para ler o manual do DEA.
+Inclua também: botão &quot;Explicar&quot; com a sequência resumida em 5 linhas; botão reiniciar. No rodapé: &quot;Baseado nas diretrizes internacionais de ressuscitação de 2025 para adultos. Uso exclusivamente didático; não substitui protocolo clínico nem treinamento prático certificado.&quot;</pre>
+      <button type="button" class="copiar" data-alvo="p3">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Escolher "posição lateral de segurança" na etapa do gasping tem de ser marcado como erro.</li><li>Os números exibidos devem ser 100–120 compressões/min, 5–6 cm de profundidade, 30:2 e 192 (SAMU). Corrija se a IA trouxer valores de RCP pediátrica ou "pelo menos 4 cm".</li><li>Depois do choque, a resposta certa é retomar as compressões na hora. Se a IA mandar checar pulso antes, está errado.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="linhadotem">
+  <div class="cab">
+    <h3><a href="atividades/psicologia-historia-da-psicologia.html">História da Psicologia</a></h3>
+    <p class="curso">Psicologia, 1º semestre <span class="tipo">Linha do tempo</span></p>
+  </div>
+  <a class="abrir" href="atividades/psicologia-historia-da-psicologia.html">Abrir atividade</a>
+  <p class="resumo">O aluno explora 12 marcos da psicologia numa linha do tempo filtrável, ordena 5 cartões sorteados e responde 3 perguntas.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p4">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve situar no tempo os principais marcos da psicologia científica e da regulamentação da profissão no Brasil, ligando cada marco à sua escola ou abordagem.
+Público: curso de Psicologia, 1º semestre (disciplina História da Psicologia).
+Interação: linha do tempo de 1870 a 1980 (horizontal no computador, vertical no celular) com marcadores clicáveis; botões coloridos para filtrar por abordagem; ao clicar num marcador abre um cartão com ano, pessoa, obra ou evento e &quot;por que importa&quot; (2 frases).
+Mostre: marcadores coloridos por abordagem com legenda; o cartão do evento selecionado; contador &quot;eventos explorados: x de 12&quot;.
+Feedback: depois de explorar os 12 eventos, liberar o desafio &quot;arraste 5 cartões para a ordem cronológica&quot; (sorteados entre os 12), com correção item a item; depois, 3 perguntas de múltipla escolha com explicação.
+Conteúdo correto que você deve usar (use somente estes 12 eventos, sem inventar outros):
+1879: Wilhelm Wundt funda o laboratório de psicologia experimental em Leipzig (marco convencional da psicologia científica). Abordagem: psicologia experimental.
+1885: Hermann Ebbinghaus publica &quot;Sobre a memória&quot; (curva do esquecimento). Abordagem: psicologia experimental.
+1890: William James publica &quot;Princípios de Psicologia&quot;. Abordagem: funcionalismo (precursor).
+1900: Sigmund Freud publica &quot;A interpretação dos sonhos&quot; (lançado no fim de 1899, com data de 1900). Abordagem: psicanálise.
+1905: Alfred Binet e Théodore Simon publicam a primeira escala de inteligência. Abordagem: avaliação psicológica.
+1912: Max Wertheimer publica o estudo do movimento aparente (fenômeno phi), marco da Gestalt. Abordagem: Gestalt.
+1913: John B. Watson publica &quot;A psicologia como o behaviorista a vê&quot;. Abordagem: behaviorismo.
+1938: B. F. Skinner publica &quot;O comportamento dos organismos&quot;. Abordagem: behaviorismo radical / análise do comportamento.
+1951: Carl Rogers publica &quot;Terapia centrada no cliente&quot;. Abordagem: humanismo.
+1962: a Lei nº 4.119, de 27 de agosto, regulamenta a profissão de psicólogo no Brasil (27 de agosto é o Dia do Psicólogo). Categoria: profissão no Brasil.
+1967: Ulric Neisser publica &quot;Psicologia Cognitiva&quot;. Abordagem: cognitivismo.
+1971: a Lei nº 5.766 cria o Conselho Federal e os Conselhos Regionais de Psicologia. Categoria: profissão no Brasil.
+Inclua também: botão &quot;Explicar&quot; com um parágrafo sobre por que 1879 é um marco convencional (houve antecedentes na filosofia e na fisiologia); botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p4">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Devem aparecer exatamente 12 eventos, de Wundt (1879) à Lei 5.766 (1971); apague qualquer evento ou data que a IA tenha acrescentado.</li><li>A Gestalt (1912) vem antes do manifesto de Watson (1913), e a Lei 4.119 traz a data de 27/08/1962.</li><li>No desafio de ordenar, teste uma ordem errada de propósito e veja se a correção aponta o cartão fora do lugar.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/odontologia-microbiologia-bucal.html">Microbiologia Bucal</a></h3>
+    <p class="curso">Odontologia, 2º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/odontologia-microbiologia-bucal.html">Abrir atividade</a>
+  <p class="resumo">O aluno adiciona exposições ao açúcar na faixa do dia, muda o fluxo salivar e vê os minutos com pH do biofilme abaixo de 5,5.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p5">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a curva de Stephan: após cada ingestão de açúcar, bactérias acidogênicas do biofilme (como Streptococcus mutans e lactobacilos) fermentam o açúcar e o pH cai; abaixo do pH crítico do esmalte (≈ 5,5) predomina a desmineralização; a saliva tampona e o pH se recupera.
+Público: curso de Odontologia, 2º semestre (disciplina Microbiologia Bucal).
+Interação: uma faixa do dia, das 6h às 24h, em que o aluno toca num horário para adicionar ou remover uma exposição ao açúcar; seletor de fluxo salivar &quot;normal&quot; ou &quot;reduzido&quot;; botões de cenário: &quot;3 refeições (7h, 12h, 19h)&quot;, &quot;3 refeições + 4 lanches (10h, 15h, 17h, 21h)&quot; e &quot;3 refeições + refrigerante aos golinhos a cada 15 min das 14h às 16h&quot;.
+Mostre: gráfico de pH × hora (eixo de pH de 4,5 a 7,0), linha vermelha tracejada em 5,5, área abaixo de 5,5 pintada de vermelho; contadores &quot;minutos por dia abaixo de pH 5,5&quot; e &quot;número de exposições&quot;.
+Feedback: frase automática comparando com o cenário de 3 refeições, ex.: &quot;com 7 exposições, o esmalte passa cerca de 2,3 vezes mais tempo abaixo do pH crítico&quot;.
+Conteúdo correto que você deve usar (modelo didático simplificado; valores aproximados):
+pH de repouso do biofilme = 6,8. A cada exposição o pH cai em linha reta até 5,0 em 5 min (0,36 unidade de pH por minuto) e depois sobe em linha reta até 6,8: em 55 min com saliva normal e em 115 min com saliva reduzida.
+Se uma nova exposição ocorrer antes da recuperação, o pH volta a cair a partir do valor atual, na mesma velocidade, até 5,0, e a recuperação recomeça.
+pH crítico do esmalte (hidroxiapatita) ≈ 5,5: abaixo dele predomina desmineralização; acima, remineralização. A frequência das exposições pesa mais que a quantidade de açúcar em cada uma.
+Inclua também: botão &quot;Explicar&quot; (papel do biofilme, da saliva como tampão por meio do bicarbonato e do flúor, que favorece a remineralização); desafio final com 3 perguntas de múltipla escolha com explicação; botão reiniciar. No rodapé: &quot;Modelo didático simplificado; curvas reais variam entre pessoas. Uso exclusivamente didático; não substitui protocolo clínico.&quot;</pre>
+      <button type="button" class="copiar" data-alvo="p5">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Com 3 refeições e saliva normal, o contador deve dar ≈ 50 min/dia abaixo de 5,5 (≈ 16,7 min por exposição isolada); com 3 refeições + 4 lanches, ≈ 117 min.</li><li>Com saliva reduzida, o tempo por exposição deve dobrar para ≈ 33 min (≈ 100 min/dia com 3 refeições).</li><li>No cenário dos golinhos, o pH não pode voltar acima de 5,5 entre 14h e 16h; o total do dia fica em ≈ 183 min.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="medicina" aria-labelledby="h-medicina">
+<h2 id="h-medicina">Escola de Medicina</h2>
+<ul class="lista">
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/medicina-epidemiologia.html">Fundamentos em Pesquisa Médica e Epidemiologia</a></h3>
+    <p class="curso">Medicina, 4º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/medicina-epidemiologia.html">Abrir atividade</a>
+  <p class="resumo">O aluno ajusta prevalência, sensibilidade e especificidade e vê, em 1000 pessoas, como VPP e VPN mudam.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p6">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender sensibilidade, especificidade, valor preditivo positivo (VPP) e negativo (VPN), e por que o VPP de um mesmo teste depende da prevalência.
+Público: curso de Medicina, 4º semestre (disciplina Fundamentos em Pesquisa Médica e Epidemiologia).
+Interação: três controles: prevalência (passos 0,1; 0,5; 1; 2; 5; 10; 20; 30; 50%), sensibilidade (50% a 99,9%) e especificidade (50% a 99,9%); botões de cenário &quot;rastreamento na população geral (prevalência 1%)&quot; e &quot;paciente com quadro sugestivo (prevalência 30%)&quot;.
+Mostre: grade de 1000 ícones de pessoas em 4 cores com legenda (verdadeiro positivo, falso positivo, falso negativo, verdadeiro negativo); a tabela 2×2 com os números; em destaque VPP, VPN, razão de verossimilhança positiva (RV+) e negativa (RV−).
+Feedback: frase automática &quot;de cada 100 pessoas com teste positivo, X realmente têm a doença&quot; e &quot;de cada 100 com teste negativo, Y realmente não têm&quot;.
+Conteúdo correto que você deve usar (população de 1000 pessoas):
+Doentes = 1000 × prevalência; VP = Doentes × sensibilidade; FN = Doentes − VP; Sadios = 1000 − Doentes; VN = Sadios × especificidade; FP = Sadios − VN.
+Sensibilidade = VP/(VP+FN); Especificidade = VN/(VN+FP); VPP = VP/(VP+FP); VPN = VN/(VN+FN).
+RV+ = sensibilidade/(1 − especificidade); RV− = (1 − sensibilidade)/especificidade. Sensibilidade e especificidade não mudam com a prevalência; VPP e VPN mudam.
+Mostre os números da tabela com 1 casa decimal (podem surgir frações de pessoa); arredonde só para pintar a grade de ícones.
+Inclua também: botão &quot;Explicar&quot; com o exemplo de um teste com 90% de sensibilidade e 90% de especificidade aplicado com prevalência de 1% e de 50%; desafio final com 3 perguntas de múltipla escolha com correção; botão reiniciar. No rodapé: &quot;Teste e doença hipotéticos. Uso exclusivamente didático; não substitui protocolo clínico.&quot;</pre>
+      <button type="button" class="copiar" data-alvo="p6">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Prevalência 1%, sensibilidade 90% e especificidade 90%: VP = 9, FP = 99, FN = 1, VN = 891; VPP ≈ 8,3% e VPN ≈ 99,9%.</li><li>Com o mesmo teste e prevalência de 50%, VPP = VPN = 90%; com 10%, VPP = 50%.</li><li>RV+ = 9 e RV− ≈ 0,11 em todos esses casos, porque não dependem da prevalência.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="passoapass">
+  <div class="cab">
+    <h3><a href="atividades/medicina-semiologia.html">Semiologia I</a></h3>
+    <p class="curso">Medicina, 3º semestre <span class="tipo">Passo a passo</span></p>
+  </div>
+  <a class="abrir" href="atividades/medicina-semiologia.html">Abrir atividade</a>
+  <p class="resumo">O aluno percorre as 5 fases do ciclo do coração esquerdo, vê as valvas, as curvas de pressão e volume e B1/B2, e faz um mini-quiz.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p7">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve relacionar as fases do ciclo cardíaco (coração esquerdo) com a abertura e o fechamento das valvas e com as bulhas B1 e B2 da ausculta.
+Público: curso de Medicina, 3º semestre (disciplina Semiologia I).
+Interação: botões &quot;Anterior&quot; e &quot;Próximo&quot; percorrem 5 fases; botão &quot;Reproduzir&quot; anima o ciclo em loop, com seletor de velocidade (tempo real ≈ 0,8 s por ciclo ou câmera lenta ≈ 8 s); o aluno também pode tocar numa fase do gráfico para ir direto a ela.
+Mostre: à esquerda, esquema simples em SVG de átrio esquerdo, ventrículo esquerdo (VE) e aorta, com as valvas mitral e aórtica abrindo e fechando; à direita, gráfico simplificado de pressão (mmHg) × tempo com 3 curvas (aorta, VE, átrio esquerdo) e, abaixo, a curva de volume do VE (mL); cursor vertical na fase atual e marcas &quot;B1&quot; e &quot;B2&quot; no eixo do tempo.
+Feedback: em cada fase, texto de 2 a 3 frases dizendo o que acontece, quais valvas estão abertas e se há bulha; ao final, mini-quiz.
+Conteúdo correto que você deve usar (valores típicos de adulto em repouso, simplificados, conforme Guyton &amp; Hall):
+1) Contração isovolumétrica: a pressão do VE supera a do átrio, a mitral fecha (B1); todas as valvas fechadas; volume constante ≈ 120 mL.
+2) Ejeção: a pressão do VE supera a da aorta (≈ 80 mmHg), a aórtica abre; pico ≈ 120 mmHg; volume cai até ≈ 50 mL (volume sistólico ≈ 70 mL; fração de ejeção ≈ 60%).
+3) Relaxamento isovolumétrico: a pressão do VE cai abaixo da aórtica, a aórtica fecha (B2); todas as valvas fechadas; volume constante ≈ 50 mL.
+4) Enchimento ventricular rápido e depois lento: a pressão do VE cai abaixo da do átrio (≈ 5 a 10 mmHg), a mitral abre e o VE se enche.
+5) Contração atrial (fim da diástole): contribui com cerca de 20% do enchimento; o volume chega a ≈ 120 mL.
+Ausculta: B1 = fechamento das valvas atrioventriculares (mitral e tricúspide), mais audível no foco mitral (5º espaço intercostal esquerdo, linha hemiclavicular) e coincidente com o pulso carotídeo; B2 = fechamento das valvas semilunares (aórtica e pulmonar), mais audível na base (2º espaço intercostal direito e esquerdo, junto ao esterno). Sístole = entre B1 e B2 (pequeno silêncio); diástole = entre B2 e B1 (grande silêncio). A 75 bpm o ciclo dura 0,8 s (≈ 0,3 s de sístole e ≈ 0,5 s de diástole).
+Inclua também: botão &quot;Explicar&quot; com resumo; mini-quiz de 3 perguntas (ex.: &quot;qual valva fecha em B2?&quot;); botão reiniciar. No rodapé: &quot;Esquema simplificado do coração esquerdo. Uso exclusivamente didático; não substitui protocolo clínico.&quot;</pre>
+      <button type="button" class="copiar" data-alvo="p7">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>B1 deve estar no início da contração isovolumétrica (fechamento da mitral) e B2 no início do relaxamento isovolumétrico (fechamento da aórtica).</li><li>Nas duas fases isovolumétricas a curva de volume tem de ficar plana, com as duas valvas fechadas no esquema.</li><li>Volume sistólico = 120 − 50 = 70 mL (FE ≈ 58%); a pressão aórtica nunca cai muito abaixo de ~80 mmHg, enquanto a do VE vai a ~0–10 mmHg na diástole.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="famecos" aria-labelledby="h-famecos">
+<h2 id="h-famecos">Escola de Comunicação, Artes e Design – Famecos</h2>
+<ul class="lista">
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/design-ux.html">Design de Interação e Experiência do Usuário (UX Design)</a></h3>
+    <p class="curso">Design, 5º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/design-ux.html">Abrir atividade</a>
+  <p class="resumo">O aluno ajusta as cores do texto e do fundo, vê a razão de contraste e os selos AA/AAA e procura um laranja acessível sobre branco.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p8">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como se calcula a razão de contraste entre texto e fundo (WCAG 2.2) e quando uma combinação de cores é acessível.
+Público: Design, 5º semestre (disciplina Design de Interação e Experiência do Usuário).
+Interação: dois seletores de cor (texto e fundo), cada um com campo hexadecimal (#RRGGBB) e um controle deslizante de &quot;claridade&quot; (0–100%, em HSL) que escurece ou clareia a cor sem mudar o matiz; botão &quot;Inverter cores&quot;; 6 combinações prontas para testar.
+Mostre: uma prévia com um título de 24px, um parágrafo de 16px e um botão; a razão de contraste com 2 casas decimais (ex.: &quot;4,54:1&quot;); as luminâncias relativas das duas cores; e uma tabela com 5 selos aprova/reprova: AA texto normal, AA texto grande, AAA texto normal, AAA texto grande, componentes de interface e gráficos.
+Feedback: abaixo da tabela, uma frase simples (ex.: &quot;Serve para títulos grandes, mas não para texto corrido&quot;); o botão &quot;Explicar&quot; mostra o cálculo passo a passo com os números da cor atual.
+Conteúdo correto que você deve usar:
+- Para cada canal R, G, B (0–255): c = valor/255; se c ≤ 0,04045, c_lin = c/12,92; senão c_lin = ((c + 0,055)/1,055)^2,4.
+- Luminância relativa: L = 0,2126·R_lin + 0,7152·G_lin + 0,0722·B_lin (0 = preto, 1 = branco).
+- Razão de contraste = (L_mais_clara + 0,05) / (L_mais_escura + 0,05); vai de 1:1 a 21:1.
+- Limites: AA texto normal ≥ 4,5:1; AA texto grande ≥ 3:1; AAA texto normal ≥ 7:1; AAA texto grande ≥ 4,5:1; componentes de interface e gráficos (critério 1.4.11) ≥ 3:1.
+- Texto grande = pelo menos 18pt (24px), ou 14pt (cerca de 18,66px) em negrito.
+- Combinações prontas (texto/fundo): #000000/#FFFFFF = 21:1; #767676/#FFFFFF = 4,54:1; #777777/#FFFFFF = 4,48:1; #595959/#FFFFFF = 7,0:1; #FF0000/#FFFFFF = 4,0:1; #0000FF/#000000 = 2,44:1.
+- Nunca arredonde para cima ao decidir: 4,48 reprova em AA texto normal.
+Inclua também: botão &quot;Sugerir ajuste&quot; que escurece ou clareia só a cor do texto, mantendo o matiz, até atingir 4,5:1; desafio final &quot;Encontre um laranja que passe em AA texto normal sobre branco&quot;; botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p8">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>preto sobre branco deve dar 21:1 e branco sobre branco 1:1. #767676 sobre branco deve passar em AA (4,54) e #777777 deve reprovar em AA texto normal (4,48), mas passar em texto grande. No desafio, o laranja #FF8C00 sobre branco deve reprovar (2,33:1) e #B35900 deve passar (4,83:1). Inverter as cores não pode mudar a razão.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="quizcomfee">
+  <div class="cab">
+    <h3><a href="atividades/design-aspectos-visivos.html">Aspectos Visivos e Perceptuais do Design</a></h3>
+    <p class="curso">Design, 1º semestre <span class="tipo">Quiz</span></p>
+  </div>
+  <a class="abrir" href="atividades/design-aspectos-visivos.html">Abrir atividade</a>
+  <p class="resumo">O aluno vê sete figuras em SVG, escolhe o princípio da Gestalt que explica o que percebe e recebe explicação e exemplo de design.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p9">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve reconhecer os princípios da Gestalt na percepção visual e saber aplicá-los em layouts.
+Público: Design, 1º semestre (disciplina Aspectos Visivos e Perceptuais do Design).
+Interação: quiz de 7 questões, uma por tela; cada questão mostra uma figura desenhada em SVG e pergunta &quot;O que você percebe primeiro? Qual princípio explica isso?&quot;, com 4 alternativas; depois de responder, aparece o botão &quot;Próxima&quot;.
+Mostre: a figura grande no topo; ao responder, a alternativa certa em verde e a errada (se for o caso) em vermelho; barra de progresso e placar.
+Feedback: após cada resposta, explique em 2 frases por que a figura ativa aquele princípio e dê 1 exemplo de uso em design (ex.: proximidade → aproximar o rótulo do seu campo num formulário).
+Conteúdo correto que você deve usar (figura → resposta certa):
+1. 12 círculos cinza iguais numa linha, em 3 grupos de 4 separados por espaços maiores → Proximidade.
+2. Grade 6×6 de círculos com TODAS as distâncias iguais, colunas alternando azul e laranja → Semelhança (vemos colunas, não linhas).
+3. Três círculos pretos, cada um com uma fatia de 60° recortada, posicionados de modo que as fatias formem os cantos de um triângulo branco que não está desenhado (triângulo de Kanizsa; NÃO desenhe as linhas do triângulo) → Fechamento.
+4. Duas curvas suaves que se cruzam formando um X → Continuidade (vemos duas linhas inteiras, não quatro pedaços que se tocam).
+5. Quatro quadrados pretos em arranjo 2×2, separados por uma faixa branca → Figura-fundo (dá para ver quatro quadrados pretos ou uma cruz branca).
+6. 12 pontos parados; 4 deles, espalhados, sobem e descem juntos, mesma direção e velocidade, em animação → Destino comum.
+7. Um quadrado e um círculo parcialmente sobrepostos, só com contorno → Pregnância/simplicidade (vemos duas formas simples sobrepostas, não três formas recortadas).
+Use como alternativas erradas outros princípios desta mesma lista.
+Inclua também: tela final com acertos e um resumo dos 7 princípios com a figura em miniatura; botão &quot;Refazer&quot; que embaralha a ordem das questões e das alternativas; respeite &quot;prefers-reduced-motion&quot; (na questão 6, ofereça um botão &quot;Animar&quot;).</pre>
+      <button type="button" class="copiar" data-alvo="p9">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>na questão 2, todos os círculos precisam estar igualmente espaçados, ou a figura passa a testar proximidade. Na questão 3 não pode haver nenhuma linha do triângulo, só os três círculos "mordidos". Na questão 6, os 4 pontos precisam se mover exatamente juntos. Responda errado de propósito uma vez para ver se a explicação aparece.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="arrastares">
+  <div class="cab">
+    <h3><a href="atividades/jornalismo-reportagem-entrevista.html">Reportagem e Entrevista</a></h3>
+    <p class="curso">Jornalismo, 2º semestre <span class="tipo">Arrastar e soltar</span></p>
+  </div>
+  <a class="abrir" href="atividades/jornalismo-reportagem-entrevista.html">Abrir atividade</a>
+  <p class="resumo">O aluno ordena seis parágrafos de uma notícia em pirâmide invertida, vê o lide destacado e corta o texto pelo pé.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p10">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a pirâmide invertida: a notícia começa pelo lide (o mais importante) e segue em ordem decrescente de importância, para poder ser cortada pelo final sem perder o essencial.
+Público: Jornalismo, 2º semestre (disciplina Reportagem e Entrevista).
+Interação: 6 parágrafos embaralhados de uma notícia fictícia; o aluno arrasta para ordenar (no celular, também com botões ↑/↓ em cada parágrafo); botão &quot;Conferir&quot;.
+Mostre: uma pirâmide invertida desenhada ao lado (acima, no celular), com 3 faixas, &quot;Lide&quot;, &quot;Detalhes e falas&quot; e &quot;Contexto&quot;, que se acendem quando os parágrafos ocupam a posição certa.
+Feedback: ao conferir, marque cada parágrafo como certo ou errado e explique por quê; quando o lide estiver no lugar, destaque nele, cada um com uma cor e uma legenda, os trechos que respondem quem, o quê, quando, onde, como e por quê.
+Conteúdo correto que você deve usar (município e pessoas são fictícios; avise isso na tela):
+P1 (lide): &quot;A Câmara de Vereadores de Arroio Claro (RS) aprovou nesta segunda-feira (9), por 11 votos a 4, passe livre no transporte coletivo para estudantes da rede pública, com o objetivo de reduzir a evasão escolar. A medida passa a valer em março.&quot;
+P2: &quot;O benefício deve atender cerca de 8 mil alunos do ensino fundamental e médio. O custo estimado, de R$ 4 milhões por ano, sairá do orçamento da Secretaria de Educação.&quot;
+P3: &quot;&#x27;Muitos alunos faltam porque não têm dinheiro para a passagem&#x27;, afirmou a autora do projeto, vereadora Lúcia Prado.&quot;
+P4: &quot;Os quatro vereadores contrários argumentaram que a lei não indica de onde virá o dinheiro a partir do segundo ano.&quot;
+P5: &quot;Para receber o cartão, o estudante deve apresentar atestado de matrícula em um posto da empresa de ônibus a partir de 15 de fevereiro.&quot;
+P6: &quot;O tema é discutido na cidade desde 2019, quando um estudo apontou que 1 em cada 10 alunos abandonava o ensino médio.&quot;
+Regra de correção: P1 em 1º, P2 em 2º e P6 em 6º são obrigatórios; P3, P4 e P5 podem ficar em qualquer ordem entre si. Explique que a ordem do meio é decisão editorial (ex.: a informação de serviço, P5, pode subir).
+Trechos do lide: quem = &quot;A Câmara de Vereadores&quot;; o quê = &quot;aprovou passe livre no transporte coletivo para estudantes da rede pública&quot;; quando = &quot;nesta segunda-feira (9)&quot;; onde = &quot;de Arroio Claro (RS)&quot;; como = &quot;por 11 votos a 4&quot;; por quê = &quot;reduzir a evasão escolar&quot;.
+Inclua também: botão &quot;Cortar pelo pé&quot; que remove o último parágrafo a cada clique, mostrando que a notícia continua compreensível; botão reiniciar que embaralha de novo.</pre>
+      <button type="button" class="copiar" data-alvo="p10">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>a ordem P1-P2-P5-P3-P4-P6 precisa ser aceita como certa, e qualquer ordem com P6 fora do fim precisa ser marcada como errada. O destaque de "por quê" deve cair em "reduzir a evasão escolar". No celular, confira se dá para reordenar só com os botões ↑/↓, sem arrastar.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/publicidade-planejamento-de-midia.html">Planejamento de Mídia</a></h3>
+    <p class="curso">Publicidade e Propaganda, 6º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/publicidade-planejamento-de-midia.html">Abrir atividade</a>
+  <p class="resumo">O aluno monta um plano com TV, rádio e painel e vê custo, GRP, alcance, frequência, CPM e custo por ponto mudarem em tempo real.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p11">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender os indicadores básicos de um plano de mídia (GRP, alcance, frequência média, impressões, CPM e custo por ponto) e como eles se relacionam.
+Público: Publicidade e Propaganda, 6º semestre (disciplina Planejamento de Mídia).
+Interação: três veículos fictícios, cada um com um controle de quantidade: &quot;TV aberta&quot; (audiência de 8% do público-alvo por inserção, R$ 12.000 por inserção, 0 a 10 inserções), &quot;Rádio&quot; (2%, R$ 800 por inserção, 0 a 20 inserções), &quot;Painel digital de rua&quot; (5% por semana, R$ 6.000 por semana, 0 a 4 semanas). Público-alvo: 1.000.000 de pessoas.
+Mostre: em tempo real, custo total, GRP, alcance (%), frequência média, impressões, CPM e custo por ponto; uma tabela com o CPM de cada veículo; e um gráfico simples em SVG de alcance × GRP que mostre a curva achatando à medida que se somam inserções.
+Feedback: frases curtas que interpretam os números (ex.: &quot;Você dobrou o GRP, mas o alcance subiu só X pontos: as novas inserções estão atingindo, em boa parte, quem já tinha sido atingido&quot;).
+Conteúdo correto que você deve usar:
+- GRP = soma da audiência (%) de todas as inserções (ex.: 5 inserções de 8% = 40 GRP). Quando a audiência é medida só no público-alvo, o mercado também chama de TRP.
+- Alcance estimado (modelo simplificado, que supõe exposições independentes): alcance = 1 − (0,92^nTV × 0,98^nRádio × 0,95^nPainel). Mostre o aviso: &quot;modelo simplificado; na prática o público se repete e o alcance real tende a ser menor&quot;.
+- Frequência média = GRP ÷ alcance (%). Portanto, GRP = alcance (%) × frequência média.
+- Impressões = (GRP ÷ 100) × público-alvo.
+- CPM (custo por mil impressões) = custo total ÷ (impressões ÷ 1000).
+- Custo por ponto = custo total ÷ GRP.
+- Valores de controle: 1 inserção de TV → GRP 8, alcance 8%, frequência 1,0, CPM R$ 150; 5 inserções de TV → GRP 40, alcance 34,1%, frequência 1,17, CPM R$ 150, custo por ponto R$ 1.500.
+Inclua também: botão &quot;Explicar&quot; que mostra cada conta com os números atuais; desafio &quot;Com no máximo R$ 50.000, atinja pelo menos 45% de alcance&quot; (só com TV não dá: 4 inserções custam R$ 48.000 e alcançam 28,4%; 20 inserções de rádio + 4 semanas de painel custam R$ 40.000 e alcançam 45,6%); botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p11">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>com 5 inserções de TV e nada mais, a tela deve mostrar GRP 40, alcance de cerca de 34,1%, frequência de cerca de 1,17 e CPM de R$ 150. Os CPMs por veículo devem ser TV R$ 150, rádio R$ 40 e painel R$ 120. Com cada veículo no máximo dos controles (4 TV + 20 rádio + 4 painel = R$ 88.000, acima do orçamento do desafio), o GRP deve ser 92 e o alcance de cerca de 61,0%, e o desafio deve acusar que o plano estourou o orçamento.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="casoramific">
+  <div class="cab">
+    <h3><a href="atividades/comunicacao-empresarial-gestao-de-crise.html">Prevenção de Risco e Gestão de Crise</a></h3>
+    <p class="curso">Comunicação Empresarial, 3º semestre <span class="tipo">Caso ramificado</span></p>
+  </div>
+  <a class="abrir" href="atividades/comunicacao-empresarial-gestao-de-crise.html">Abrir atividade</a>
+  <p class="resumo">O aluno conduz a comunicação de uma crise em 3 decisões e vê os medidores de confiança e de proteção subirem ou caírem a cada escolha.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p12">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como as decisões de comunicação nas primeiras horas e dias de uma crise afetam a segurança do público e a confiança na organização.
+Público: Comunicação Empresarial (curso superior de tecnologia), 3º semestre (disciplina Prevenção de Risco e Gestão de Crise).
+Interação: caso ramificado com 3 decisões; em cada uma o aluno escolhe entre 3 opções e vê a consequência antes de seguir. A cena seguinte muda conforme a escolha anterior (ex.: depois de &quot;esperar o laudo&quot;, a decisão 2 começa com a manchete &quot;Empresa se cala sobre iogurte estufado&quot;).
+Mostre: dois medidores de 0 a 100, &quot;Confiança do público&quot; e &quot;Proteção dos consumidores&quot; (ambos começam em 50), que sobem ou descem com animação; uma linha do tempo no topo marcando &quot;Sábado 9h → 11h → 18h → 3º dia&quot;.
+Feedback: após cada escolha, 2–3 frases explicando a consequência e o princípio de gestão de crise envolvido; no final, tela de resultado com as 3 escolhas feitas, os medidores e a resposta modelo.
+Conteúdo correto que você deve usar (empresa e pessoas fictícias; avise isso na tela; entre colchetes, a variação de [confiança, proteção]):
+Situação: sábado, 9h. Um vídeo de cliente mostrando um iogurte da Laticínios Serra Verde com embalagem estufada viraliza; três pessoas relatam mal-estar; o lote L-2311 é suspeito; a imprensa pede posicionamento.
+Decisão 1 (até 11h): A) nota curta reconhecendo os relatos, dizendo que está apurando, orientando a não consumir o lote L-2311 e informando um canal de atendimento [+15, +25]; B) esperar o laudo do laboratório (3 dias) para falar [−20, −15: o vazio é ocupado por boatos e mais gente consome o lote]; C) dizer que o vídeo é falso e ameaçar processar o cliente [−30, −10: efeito contrário, o vídeo se espalha mais].
+Decisão 2 (18h, imprensa e redes): A) porta-voz único e preparado, com mensagens-chave alinhadas, falando só o que foi confirmado e demonstrando preocupação com os afetados [+15, +5]; B) cada área responde do seu jeito (SAC, gerente da fábrica, perfil oficial) [−15, −5: informações contraditórias]; C) &quot;sem comentários&quot; para a imprensa [−20, 0: costuma ser lido como culpa ou descaso].
+Decisão 3 (3º dia, o laudo confirma falha de vedação no lote): A) recolhimento (recall) imediato, comunicado às autoridades e aos consumidores, com instruções de troca ou reembolso, apoio aos afetados e explicação da causa e da correção [+20, +25]; B) retirar o lote das lojas sem anunciar [−25, −15: descumpre o dever legal de informar]; C) culpar a transportadora [−20, −5: contradiz o laudo].
+Princípios a citar nas explicações: proteger as pessoas vem antes de proteger a imagem; primeiro, informações que orientem o público sobre o que fazer e mostrem preocupação e ação corretiva (W. T. Coombs, Teoria Situacional de Comunicação de Crise); dizer o que se sabe, o que ainda não se sabe e quando haverá novidade; não especular; o silêncio abre espaço para boatos; Código de Defesa do Consumidor, art. 10, § 1º: o fornecedor que, depois de colocar o produto no mercado, souber que ele é perigoso deve comunicar o fato imediatamente às autoridades competentes e aos consumidores, mediante anúncios publicitários.
+Mantenha os medidores sempre entre 0 e 100. A resposta modelo é a opção A de cada decisão, mas embaralhe a ordem das opções na tela.
+Inclua também: botão &quot;Voltar e testar outra opção&quot; em cada decisão; botão &quot;Explicar&quot; com a resposta modelo e o porquê; botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p12">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>o caminho A-A-A precisa terminar com os dois medidores em 100 (sem passar de 100), e o caminho C-C-B com a confiança em 0 (sem ficar negativa). Confira se as opções aparecem embaralhadas e se a cena da decisão 2 muda quando a escolha 1 é B ou C. O texto do art. 10, § 1º do CDC deve corresponder ao do Planalto.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/audiovisual-cameras-e-objetivas.html">Imagem: Câmeras e Objetivas</a></h3>
+    <p class="curso">Produção Audiovisual, 1º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/audiovisual-cameras-e-objetivas.html">Abrir atividade</a>
+  <p class="resumo">O aluno ajusta a focal e a distância até o personagem e vê o ângulo de visão, a altura enquadrada e o nome do plano.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p13">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como a distância focal da objetiva e a distância da câmera ao personagem determinam o ângulo de visão e a escala do plano (plano geral, plano médio, primeiro plano etc.).
+Público: Produção Audiovisual (curso superior de tecnologia), 1º semestre (disciplina Imagem: Câmeras e Objetivas).
+Interação: dois controles deslizantes: distância focal (16 a 200 mm, com marcas em 16, 24, 35, 50, 85, 135 e 200) e distância câmera–personagem (0,5 a 15 m). Considere câmera full frame (sensor de 36 × 24 mm, quadro 3:2) e um personagem de pé com 1,75 m.
+Mostre: (1) uma vista de cima em SVG com a câmera, o cone do ângulo de visão horizontal e o personagem; (2) o &quot;visor&quot;: um retângulo 3:2 com a silhueta do personagem (desenhada em SVG, sem fotos) cortada conforme o enquadramento, diante de uma parede quadriculada que dá a escala; (3) os valores: ângulo horizontal, altura enquadrada e nome do plano.
+Feedback: uma frase que explica o resultado (ex.: &quot;Com 85 mm a 1 m, o quadro tem 28 cm de altura: só cabe o rosto, primeiríssimo plano&quot;).
+Conteúdo correto que você deve usar:
+- Ângulo de visão horizontal = 2 × arctan(36 ÷ (2 × f)); vertical = 2 × arctan(24 ÷ (2 × f)), com f em mm. Referências horizontais: 16 mm ≈ 96,7°; 24 mm ≈ 73,7°; 50 mm ≈ 39,6°; 85 mm ≈ 23,9°; 200 mm ≈ 10,3°.
+- Altura enquadrada (m) = distância (m) × 24 ÷ f (mm). Ex.: 3 m com 50 mm → 1,44 m.
+- Para nomear o plano, ponha o topo do quadro 10 cm acima da cabeça; a borda de baixo fica a (1,85 − altura enquadrada) metros do chão. Regras, nesta ordem: borda ≤ 0 e altura enquadrada &gt; 4 m → plano geral; borda ≤ 0 → plano inteiro (corpo todo); borda até 0,60 → plano americano (corta perto dos joelhos); até 1,10 → plano médio (da cintura para cima); até 1,40 → primeiro plano (do peito para cima); até 1,65 → primeiríssimo plano (rosto); acima disso → plano detalhe.
+- Convenção usual em full frame: abaixo de ~35 mm, grande-angular; ~40–60 mm, normal; acima de ~70 mm, teleobjetiva.
+- Avise na tela que os limites entre planos são uma convenção didática e variam entre autores.
+Inclua também: desafio &quot;Faça um plano médio de dois jeitos: com 50 mm e com 200 mm&quot; (resposta: cerca de 2 m com 50 mm e cerca de 8 m com 200 mm dão a mesma altura enquadrada, 0,96 m); botão &quot;Explicar&quot; com as contas atuais; botão reiniciar.</pre>
+      <button type="button" class="copiar" data-alvo="p13">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>50 mm deve mostrar cerca de 39,6° na horizontal e 24 mm cerca de 73,7°. A 3 m com 50 mm, a altura enquadrada deve ser 1,44 m e o plano, americano. 2 m com 50 mm e 8 m com 200 mm devem dar 0,96 m e plano médio. O cone da vista de cima precisa estreitar quando a distância focal aumenta.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="linhadotem">
+  <div class="cab">
+    <h3><a href="atividades/audiovisual-roteiro.html">Roteiro: Elementos da Narrativa</a></h3>
+    <p class="curso">Produção Audiovisual, 1º semestre <span class="tipo">Linha do tempo</span></p>
+  </div>
+  <a class="abrir" href="atividades/audiovisual-roteiro.html">Abrir atividade</a>
+  <p class="resumo">O aluno escolhe a duração do filme, explora atos e marcos na linha do tempo e posiciona 7 eventos de uma história no ato certo.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p14">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a estrutura em três atos (paradigma de Syd Field) e onde ficam, em proporção, os principais pontos de uma história.
+Público: Produção Audiovisual (curso superior de tecnologia), 1º semestre (disciplina Roteiro: Elementos da Narrativa).
+Interação: (1) uma linha do tempo clicável de um longa-metragem (horizontal no computador, vertical no celular), com seletor de duração de 90, 100 ou 120 minutos; cada marco é um botão que abre um cartão de explicação. (2) Modo desafio: 7 cartões de eventos de uma história; o aluno toca num cartão e depois no trecho da linha do tempo onde acha que ele acontece.
+Mostre: os três atos como faixas coloridas proporcionais e cada marco com o minuto calculado para a duração escolhida (ex.: em 120 min, ponto de virada 1 por volta dos minutos 20–30).
+Feedback: no desafio, ao posicionar cada cartão, diga se ele está no ato certo e explique a função daquele evento na história; no fim, mostre o placar.
+Conteúdo correto que você deve usar (convenção: 1 página de roteiro ≈ 1 minuto de tela; valores para um roteiro de 120 páginas):
+- Ato I (apresentação): primeiro ¼ (págs. 1–30). Incidente incitante: dentro do Ato I, em geral nas primeiras 10–15 páginas; algo tira o protagonista da rotina. Ponto de virada 1: perto do fim do Ato I (por volta das págs. 20–30); lança a história no Ato II.
+- Ato II (confrontação): metade central (págs. 30–90). Ponto central (midpoint): por volta da pág. 60, um acontecimento que reorienta o conflito. Ponto de virada 2: perto do fim do Ato II (por volta das págs. 85–90).
+- Ato III (resolução): último ¼ (págs. 90–120), com clímax e desfecho.
+- Para outras durações, mantenha as proporções ¼ – ½ – ¼ e diga na tela que são referências aproximadas, não regras rígidas.
+História do desafio (original; use exatamente): 1) Ana, técnica de som, mantém viva a rádio comunitária do bairro (Ato I, apresentação). 2) Chega um aviso de despejo: a rádio tem 30 dias para sair (incidente incitante). 3) Ana decide organizar um festival ao vivo para arrecadar o dinheiro (ponto de virada 1). 4) O vídeo do ensaio viraliza, mas o dono do prédio dobra o valor exigido (ponto central). 5) Na véspera, a mesa de som queima e os voluntários desistem (ponto de virada 2). 6) Ana transmite o festival do telhado só com um celular e o bairro inteiro sintoniza (clímax, Ato III). 7) Os moradores compram o prédio em cooperativa e a rádio continua (desfecho).
+Considere certo se o cartão cair no ato correto: eventos 1–3 no Ato I, 4–5 no Ato II, 6–7 no Ato III; dê um elogio extra se cair a até 5% da duração do seu marco.
+Inclua também: botão &quot;Mostrar resposta&quot;; botão reiniciar que embaralha os cartões.</pre>
+      <button type="button" class="copiar" data-alvo="p14">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>em 120 min, os atos devem ocupar 30, 60 e 30 minutos e o ponto central deve cair no minuto 60. Trocando para 90 min, os atos devem passar a 22,5, 45 e 22,5 minutos. O cartão 4 (vídeo viraliza) colocado no Ato I precisa ser marcado como errado.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="direito" aria-labelledby="h-direito">
+<h2 id="h-direito">Escola de Direito</h2>
+<ul class="lista">
+<li class="item" data-tipo="casoramific">
+  <div class="cab">
+    <h3><a href="atividades/direito-teoria-do-crime.html">Teoria do Crime</a></h3>
+    <p class="curso">Direito, 3º semestre <span class="tipo">Caso ramificado</span></p>
+  </div>
+  <a class="abrir" href="atividades/direito-teoria-do-crime.html">Abrir atividade</a>
+  <p class="resumo">O aluno analisa o caso de Ana pelos portões tipicidade, ilicitude e culpabilidade e compara os vereditos de três variações.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p15">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender o conceito analítico de crime na teoria tripartida, majoritária na doutrina (fato típico, ilícito e culpável), e por que a legítima defesa afasta a ilicitude, mas não a tipicidade.
+Público: Direito, 3º semestre (disciplina Teoria do Crime).
+Interação: caso ramificado. Caso-base: &quot;À noite, um homem tenta esfaquear Ana; ela o empurra com força, ele cai e sofre um corte na cabeça.&quot; Em cada nó, o aluno escolhe uma entre 2 ou 3 opções. Depois do veredito do caso-base, ele escolhe qual variação explorar: Ramo A, B ou C.
+Mostre: no topo, três &quot;portões&quot; (Tipicidade → Ilicitude → Culpabilidade) que ficam verdes (presente), vermelhos (afastado) ou cinza (não analisado). Embaixo, o texto do nó atual e as opções. No fim de cada ramo, mostre um veredito (&quot;Não há crime&quot;, &quot;Há crime&quot; ou &quot;Responde pelo excesso&quot;) com os artigos aplicados.
+Feedback: cada escolha mostra 2 ou 3 linhas de explicação com o artigo. As escolhas erradas explicam o erro e permitem voltar ao nó.
+Conteúdo correto que você deve usar (cite só estes dispositivos, com este texto):
+- Nó 1, Tipicidade. Pergunta: a conduta de Ana se enquadra em lesão corporal? Certo: sim, art. 129 do CP (&quot;Ofender a integridade corporal ou a saúde de outrem&quot;). Errado: &quot;não, porque ela se defendeu&quot;, pois isso confunde tipicidade com ilicitude; a defesa é analisada no portão seguinte.
+- Nó 2, Ilicitude. Art. 23 do CP: &quot;Não há crime quando o agente pratica o fato: I - em estado de necessidade; II - em legítima defesa; III - em estrito cumprimento de dever legal ou no exercício regular de direito.&quot; Certo: legítima defesa, art. 25 (&quot;Entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem.&quot;). Errado: estado de necessidade, pois o art. 24 trata de &quot;perigo atual&quot; que o agente não provocou e não podia evitar de outro modo, e aqui há agressão humana injusta. Veredito: não há crime.
+- Ramo A, excesso: &quot;Depois que o agressor cai desacordado, Ana continua a chutá-lo.&quot; A agressão deixou de ser atual. Art. 23, parágrafo único: &quot;O agente, em qualquer das hipóteses deste artigo, responderá pelo excesso doloso ou culposo.&quot; Veredito: responde pelo excesso.
+- Ramo B, vingança: &quot;O agressor fugiu; no dia seguinte, Ana o encontra na rua e o golpeia.&quot; Como não há agressão atual nem iminente, não há legítima defesa: o fato é típico e ilícito. Ana é adulta, imputável e sabia que a conduta era proibida, então é culpável. Veredito: há crime (lesão corporal, art. 129).
+- Ramo C, culpabilidade: igual ao Ramo B, mas quem golpeia é João, de 16 anos. Art. 27 do CP: &quot;Os menores de 18 (dezoito) anos são penalmente inimputáveis, ficando sujeitos às normas estabelecidas na legislação especial&quot; (no mesmo sentido, art. 228 da CF). O fato é típico e ilícito, mas falta a culpabilidade, então não há crime para o CP. A conduta é tratada como ato infracional pelo ECA.
+Inclua também: botão &quot;Explicar&quot; com o esquema tripartido em 3 linhas; mapa final com os ramos já percorridos; botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p15">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Percorra o caso-base e os ramos A, B e C e confira os quatro vereditos.</li><li>Compare as citações dos arts. 23, 25 e 27 com o Código Penal no Planalto e veja se a IA não acrescentou outros artigos.</li><li>No Ramo C, confirme que o portão Tipicidade fica verde e que só a Culpabilidade fica vermelha, sem a afirmação de que "o fato não é típico".</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/direito-recursos.html">Recursos e Demais Meios de Impugnação nos Tribunais</a></h3>
+    <p class="curso">Direito, 5º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/direito-recursos.html">Abrir atividade</a>
+  <p class="resumo">O aluno informa a data do DJe e o recurso e vê no calendário cada dia contado, pulado ou suspenso até o vencimento.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p16">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como se conta um prazo recursal em dias úteis no CPC/2015 a partir da disponibilização da decisão no Diário da Justiça eletrônico (DJe).
+Público: Direito, 5º semestre (disciplina Recursos e Demais Meios de Impugnação nos Tribunais).
+Interação: o aluno informa a data de disponibilização no DJe em um seletor de data, escolhe o recurso (apelação, agravo de instrumento, agravo interno, recurso especial, recurso extraordinário ou embargos de declaração) e pode adicionar ou remover feriados locais e dias sem expediente.
+Mostre: um calendário mensal com cores e legenda para o dia da disponibilização, o dia da publicação, os dias contados (numerados 1, 2, 3...), os fins de semana e feriados pulados, o período suspenso de 20/12 a 20/1 e o dia do vencimento em destaque. Abaixo, mostre o cálculo passo a passo com os artigos.
+Feedback: um modo &quot;Teste-se&quot; esconde o vencimento; o aluno clica no dia que acha correto e recebe a explicação do primeiro ponto em que a contagem dele divergiu.
+Conteúdo correto que você deve usar (CPC/2015, Lei nº 13.105/2015; não cite outros artigos):
+- Art. 224, § 2º: considera-se data da publicação o primeiro dia útil seguinte ao da disponibilização no DJe. Art. 224, § 3º: a contagem começa no primeiro dia útil seguinte ao da publicação. Art. 224, caput: exclui-se o dia do começo e inclui-se o dia do vencimento.
+- Art. 219: na contagem de prazo em dias, computam-se somente os dias úteis (só para prazos processuais). Art. 216: sábados, domingos e dias sem expediente forense são feriados para efeito forense.
+- Art. 220: o curso do prazo processual fica suspenso de 20 de dezembro a 20 de janeiro, inclusive.
+- Art. 1.003, § 5º: &quot;Excetuados os embargos de declaração, o prazo para interpor os recursos e para responder-lhes é de 15 (quinze) dias.&quot; Art. 1.023: embargos de declaração em 5 dias.
+- Feriados nacionais pré-carregados: 1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11 e 25/12. Avise na tela que Carnaval, Sexta-feira Santa, Corpus Christi e feriados locais dependem do calendário de cada tribunal e devem ser adicionados pelo usuário.
+- Não trate prazo em dobro nem intimação pessoal: avise que esses casos têm regras próprias e ficam fora desta ferramenta.
+- Exemplos para validar o código: (a) disponibilização em 02/03/2026, apelação: publicação 03/03, 1º dia 04/03, vencimento 24/03/2026; (b) mesma data, embargos de declaração: vencimento 10/03/2026; (c) disponibilização em 17/04/2026, embargos de declaração: publicação 20/04, 1º dia 22/04 (21/04 é feriado), vencimento 28/04/2026; (d) disponibilização em 15/12/2026, embargos de declaração: dias 1 e 2 em 17 e 18/12, suspensão de 20/12 a 20/1, dias 3 a 5 em 21, 22 e 25/01/2027, vencimento 25/01/2027.
+Inclua também: aviso fixo &quot;Ferramenta didática: não substitui a conferência no sistema do tribunal&quot;; botão &quot;Explicar&quot; com a sequência disponibilização → publicação → 1º dia → vencimento; botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p16">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Rode os 4 exemplos do prompt e confira cada vencimento.</li><li>Teste um prazo com feriado nacional no meio: disponibilização em 17/04/2026, apelação, deve vencer em 13/05/2026, pulando 21/04 e 01/05.</li><li>Confira se o calendário nunca numera sábado, domingo, feriado ou dia entre 20/12 e 20/1.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="humanidades" aria-labelledby="h-humanidades">
+<h2 id="h-humanidades">Escola de Humanidades</h2>
+<ul class="lista">
+<li class="item" data-tipo="passoapass">
+  <div class="cab">
+    <h3><a href="atividades/letras-sintaxe-da-oracao.html">Sintaxe da Oração</a></h3>
+    <p class="curso">Letras – Língua Portuguesa, 2º semestre <span class="tipo">Passo a passo</span></p>
+  </div>
+  <a class="abrir" href="atividades/letras-sintaxe-da-oracao.html">Abrir atividade</a>
+  <p class="resumo">O aluno analisa 6 orações em 5 passos: clica no verbo e no sujeito, escolhe a predicação e classifica complementos e adjuntos.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p17">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender o roteiro da análise sintática da oração simples: achar o verbo, achar o sujeito, classificar a predicação do verbo, achar os complementos e, por último, os adjuntos adverbiais.
+Público: Letras – Língua Portuguesa, 2º semestre (disciplina Sintaxe da Oração).
+Interação: uma frase por vez, com cada termo em um bloco clicável. O aluno passa por 5 passos: (1) clicar no verbo ou locução verbal; (2) clicar no sujeito ou usar os botões &quot;sujeito oculto&quot; e &quot;oração sem sujeito&quot;; (3) escolher a predicação: intransitivo, transitivo direto, transitivo indireto, transitivo direto e indireto, de ligação ou &quot;voz passiva analítica&quot;; (4) clicar em cada complemento e escolher a função (objeto direto, objeto indireto, predicativo do sujeito, predicativo do objeto, agente da passiva) ou usar o botão &quot;não há complemento&quot;; (5) classificar os termos restantes como adjunto adverbial de tempo, de lugar ou de intensidade.
+Mostre: cada termo analisado ganha uma cor por função e um rótulo embaixo; uma barra indica em qual dos 5 passos o aluno está; ao terminar a frase, mostre a análise completa em uma tabela.
+Feedback: em cada passo, mostre a pergunta-guia (&quot;Quem ou o que + verbo?&quot;, &quot;O verbo pede complemento? Com ou sem preposição?&quot;, &quot;O termo indica uma circunstância?&quot;). No erro, explique em uma frase por que a opção não serve e deixe tentar de novo. No acerto, confirme brevemente.
+Conteúdo correto que você deve usar (use só estas frases, com exatamente esta análise):
+- &quot;Os alunos entregaram o trabalho ao professor ontem.&quot; → sujeito simples: Os alunos; verbo transitivo direto e indireto: entregaram; objeto direto: o trabalho; objeto indireto: ao professor; adjunto adverbial de tempo: ontem.
+- &quot;A prova parecia difícil.&quot; → sujeito: A prova; verbo de ligação: parecia; predicativo do sujeito: difícil.
+- &quot;Choveu muito em Porto Alegre.&quot; → oração sem sujeito (verbo impessoal, fenômeno da natureza); verbo intransitivo: choveu; não há complemento; adjunto adverbial de intensidade: muito; adjunto adverbial de lugar: em Porto Alegre.
+- &quot;Precisamos de mais tempo.&quot; → sujeito oculto (nós, indicado pela desinência -mos); verbo transitivo indireto: precisamos; objeto indireto: de mais tempo.
+- &quot;Os jurados consideraram o réu inocente.&quot; → sujeito: Os jurados; verbo transitivo direto: consideraram; objeto direto: o réu; predicativo do objeto: inocente.
+- &quot;O livro foi escrito por Machado de Assis.&quot; → sujeito paciente: O livro; voz passiva analítica (locução foi escrito; escrever é transitivo direto na voz ativa); agente da passiva: por Machado de Assis.
+Inclua também: botão &quot;Explicar&quot; com o roteiro dos 5 passos; contador de acertos na primeira tentativa; um &quot;modo desafio&quot; que repete as 6 frases em ordem aleatória, sem as perguntas-guia; botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p17">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Classifique "difícil" como objeto direto de propósito e veja se a explicação fala em verbo de ligação e predicativo.</li><li>Em "Choveu muito em Porto Alegre", confira se a atividade aceita "oração sem sujeito" e "não há complemento".</li><li>Compare as 6 análises da tabela final com a lista do prompt e veja se a IA não inventou frases.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="linhadotem">
+  <div class="cab">
+    <h3><a href="atividades/historia-brasil-monarquico.html">História do Brasil Monárquico</a></h3>
+    <p class="curso">História (bacharelado), 4º semestre <span class="tipo">Linha do tempo</span></p>
+  </div>
+  <a class="abrir" href="atividades/historia-brasil-monarquico.html">Abrir atividade</a>
+  <p class="resumo">O aluno abre os 10 marcos de 1822 a 1889, filtra política ou abolição, lê fontes primárias e ordena 6 cartões embaralhados.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p18">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a cronologia do Brasil monárquico (1822–1889) e relacionar os marcos políticos ao processo gradual da abolição da escravidão.
+Público: História (bacharelado), 4º semestre (disciplina História do Brasil Monárquico).
+Interação: linha do tempo de 1822 a 1889 (horizontal no computador, vertical no celular) com marcadores clicáveis em duas cores, &quot;Política e Estado&quot; e &quot;Escravidão e abolição&quot;, e um filtro que liga e desliga cada cor. Há também o modo &quot;Ordene os eventos&quot;, em que o aluno arrasta 6 cartões embaralhados para a ordem cronológica.
+Mostre: ao clicar em um marcador, abra um cartão com data, título, 2 ou 3 linhas de contexto e, quando houver, o trecho da fonte primária entre aspas, com a referência. Desenhe como faixas o Período Regencial (1831–1840), a Revolução Farroupilha (1835–1845) e a Guerra do Paraguai (1864–1870).
+Feedback: no modo &quot;Ordene&quot;, ao conferir, os cartões fora do lugar ficam vermelhos e mostram a data correta e uma pista de contexto.
+Conteúdo correto que você deve usar (não acrescente eventos nem citações; mantenha a grafia original das citações, como &quot;extincta&quot; e &quot;Brazil&quot;):
+- 7/9/1822: Independência do Brasil.
+- 25/3/1824: Constituição outorgada por D. Pedro I. Art. 10: &quot;Os Poderes Politicos reconhecidos pela Constituição do Imperio do Brazil são quatro: o Poder Legislativo, o Poder Moderador, o Poder Executivo, e o Poder Judicial.&quot; Art. 98: &quot;O Poder Moderador é a chave de toda a organisação Politica, e é delegado privativamente ao Imperador [...]&quot;.
+- 7/4/1831: abdicação de D. Pedro I em favor do filho, de 5 anos; começa o Período Regencial.
+- 20/9/1835: começa a Revolução Farroupilha no Rio Grande do Sul, que termina em 1845 com a Paz de Ponche Verde.
+- 23/7/1840: Golpe da Maioridade: D. Pedro II, com 14 anos, é declarado maior e assume o governo.
+- 4/9/1850: Lei Eusébio de Queirós (Lei nº 581). Ementa: &quot;Estabelece medidas para a repressão do trafico de africanos neste Imperio.&quot;
+- 28/9/1871: Lei do Ventre Livre (Lei nº 2.040). Art. 1º: &quot;Os filhos de mulher escrava que nascerem no Imperio desde a data desta lei, serão considerados de condição livre.&quot;
+- 28/9/1885: Lei dos Sexagenários (Lei nº 3.270). Paráfrase do art. 3º, § 10: liberta os escravizados com 60 anos ou mais, mas os obriga a prestar serviços aos ex-senhores por mais 3 anos, como indenização pela alforria.
+- 13/5/1888: Lei Áurea (Lei nº 3.353). Art. 1º: &quot;É declarada extincta, desde a data desta Lei, a escravidão no Brazil.&quot;
+- 15/11/1889: Proclamação da República. Decreto nº 1, art. 1º: &quot;Fica proclamada provisoriamente e decretada como a fórma de governo da nação brazileira - a República Federativa.&quot;
+Inclua também: botão &quot;Explicar&quot; com a pergunta de discussão &quot;Por que a abolição no Brasil foi feita por etapas (1850, 1871, 1885, 1888)?&quot;, sem resposta pronta; botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p18">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Abra todos os marcadores e confira datas e citações com a lista do prompt. A IA costuma "corrigir" a grafia histórica ("extinta", "Brasil").</li><li>Veja se não apareceram eventos ou citações que não estavam no prompt.</li><li>No modo "Ordene", erre de propósito e veja se o cartão mostra a data certa.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="quizcomfee">
+  <div class="cab">
+    <h3><a href="atividades/filosofia-introducao-a-logica.html">Introdução à Lógica</a></h3>
+    <p class="curso">Filosofia (bacharelado), 1º semestre <span class="tipo">Quiz</span></p>
+  </div>
+  <a class="abrir" href="atividades/filosofia-introducao-a-logica.html">Abrir atividade</a>
+  <p class="resumo">O aluno classifica 8 argumentos como válidos ou inválidos, escolhe a forma lógica e vê o esquema P/Q colorido e contraexemplos.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p19">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender que a validade de um argumento depende da forma e não da verdade das frases. Um argumento é válido quando é impossível que as premissas sejam verdadeiras e a conclusão falsa.
+Público: Filosofia (bacharelado), 1º semestre (disciplina Introdução à Lógica).
+Interação: quiz com 8 argumentos, um por tela. Em cada um, o aluno (1) clica em &quot;Válido&quot; ou &quot;Inválido&quot; e (2) escolhe a forma lógica entre modus ponens, modus tollens, silogismo disjuntivo, silogismo hipotético, afirmação do consequente e negação do antecedente.
+Mostre: as premissas em cartões numerados e a conclusão separada por uma linha com &quot;Logo,&quot;. Depois da resposta, mostre ao lado o esquema com letras (ex.: &quot;Se P, então Q. P. Logo, Q.&quot;) e pinte com a mesma cor a frase que corresponde a P e a que corresponde a Q.
+Feedback: imediato a cada resposta. Nos argumentos inválidos, mostre sempre um contraexemplo com a mesma forma, premissas verdadeiras e conclusão falsa. Nos itens 3 e 6, explique que o argumento é válido mesmo com premissa falsa, ou seja, é válido mas não sólido.
+Conteúdo correto que você deve usar (só estes itens, com estas respostas):
+1. &quot;Se está chovendo, a rua está molhada. Está chovendo. Logo, a rua está molhada.&quot; → válido, modus ponens.
+2. &quot;Se está chovendo, a rua está molhada. A rua está molhada. Logo, está chovendo.&quot; → inválido, afirmação do consequente. Contraexemplo: um caminhão-pipa molhou a rua sem chover.
+3. &quot;Se Sócrates é homem, então Sócrates é mortal. Sócrates não é mortal. Logo, Sócrates não é homem.&quot; → válido, modus tollens (a 2ª premissa é falsa).
+4. &quot;Se o aluno estudou, foi aprovado. O aluno não estudou. Logo, não foi aprovado.&quot; → inválido, negação do antecedente. Contraexemplo: ele já dominava o conteúdo e foi aprovado sem estudar.
+5. &quot;O livro está na mesa ou na estante. Não está na mesa. Logo, está na estante.&quot; → válido, silogismo disjuntivo.
+6. &quot;Se Porto Alegre fica na Bahia, então fica no Nordeste. Porto Alegre fica na Bahia. Logo, Porto Alegre fica no Nordeste.&quot; → válido, modus ponens (premissa e conclusão falsas).
+7. &quot;Se moro em Porto Alegre, moro no Rio Grande do Sul. Se moro no Rio Grande do Sul, moro no Brasil. Logo, se moro em Porto Alegre, moro no Brasil.&quot; → válido, silogismo hipotético.
+8. &quot;Se Porto Alegre é a capital do RS, então Porto Alegre fica no Brasil. Porto Alegre fica no Brasil. Logo, Porto Alegre é a capital do RS.&quot; → inválido, afirmação do consequente, embora as premissas e a conclusão sejam verdadeiras. Contraexemplo de mesma forma: &quot;Se Rex é um gato, Rex é um mamífero. Rex (um cachorro) é um mamífero. Logo, Rex é um gato.&quot;
+Inclua também: botão &quot;Explicar&quot; com a definição de validade e uma tabela das 6 formas (4 válidas e 2 falácias formais); placar final separado para &quot;válido/inválido&quot; e para &quot;forma&quot;; pergunta-desafio final &quot;Um argumento válido pode ter conclusão falsa?&quot; (resposta: sim, desde que ao menos uma premissa seja falsa, como no item 6); botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p19">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Responda "Válido" no item 8 e veja se o feedback traz o contraexemplo do Rex.</li><li>Confira se os itens 3 e 6 aparecem como válidos, e não como inválidos por terem frase falsa, que é o erro mais comum.</li><li>Veja se a tabela do "Explicar" lista exatamente 4 formas válidas e 2 falácias.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/pedagogia-didatica.html">Didática</a></h3>
+    <p class="curso">Pedagogia, 3º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/pedagogia-didatica.html">Abrir atividade</a>
+  <p class="resumo">O aluno escolhe verbo do objetivo, atividade e avaliação e vê na escada de Bloom se o plano está alinhado; depois corrige o plano pronto.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p20">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender o alinhamento construtivo (John Biggs): o objetivo de aprendizagem, a atividade e a avaliação de uma sequência didática precisam exigir o mesmo nível de processo cognitivo.
+Público: Pedagogia, 3º semestre (disciplina Didática).
+Interação: planejador em 3 etapas. O aluno digita o tema e o ano escolar e depois escolhe, em listas suspensas, (1) o verbo do objetivo (&quot;O aluno será capaz de ___&quot;), (2) a atividade principal e (3) o instrumento de avaliação.
+Mostre: uma escada com os 6 níveis da Taxonomia de Bloom revisada, de baixo para cima, e três marcadores (Objetivo, Atividade, Avaliação) que sobem ou descem a cada escolha. Mostre também um indicador &quot;Alinhado&quot; (três no mesmo nível), &quot;Parcialmente alinhado&quot; (a atividade ou a avaliação no nível do objetivo) ou &quot;Desalinhado&quot; (nenhuma das duas no nível do objetivo, mesmo que sejam iguais entre si) e, ao final, um resumo do plano em texto, pronto para copiar.
+Feedback: se a avaliação estiver abaixo do objetivo, explique que ela não verifica o que se pretendia ensinar. Se a atividade estiver abaixo do objetivo, explique que os alunos serão cobrados por algo que não praticaram. Se atividade ou avaliação estiverem acima do objetivo, explique que se exige algo que não foi planejado.
+Conteúdo correto que você deve usar (Taxonomia de Bloom revisada, Anderson e Krathwohl, 2001; use apenas estes itens e níveis):
+- Níveis, do mais simples ao mais complexo: 1 Lembrar, 2 Entender, 3 Aplicar, 4 Analisar, 5 Avaliar, 6 Criar.
+- Verbos do objetivo: Lembrar: reconhecer, listar, nomear. Entender: explicar, resumir, exemplificar, classificar. Aplicar: executar, resolver, usar um procedimento. Analisar: diferenciar, organizar, identificar o ponto de vista do autor. Avaliar: verificar, criticar, julgar com critérios. Criar: gerar hipóteses, planejar, produzir.
+- Atividades: completar lista de nomes ou datas (1); explicar um texto com as próprias palavras (2); resolver exercícios com um procedimento já ensinado (3); montar um mapa conceitual separando ideias principais e secundárias (4); debater com critérios para escolher entre duas propostas (5); criar um produto autoral, como livro ilustrado, maquete ou jogo (6).
+- Avaliações: prova de múltipla escolha sobre definições (1); questão dissertativa do tipo &quot;explique&quot; (2); situação-problema nova para resolver (3); estudo de caso com análise de causas (4); parecer crítico corrigido com rubrica (5); projeto ou portfólio autoral corrigido com rubrica (6).
+- Pré-carregue este plano desalinhado: tema &quot;Ciclo da água&quot;, 3º ano do Ensino Fundamental, objetivo &quot;produzir&quot;, atividade &quot;completar lista&quot;, avaliação &quot;prova de múltipla escolha&quot;.
+Inclua também: botão &quot;Explicar&quot; com 3 linhas sobre alinhamento construtivo; desafio final &quot;Corrija o plano pré-carregado&quot;. Aceite qualquer solução com os três no mesmo nível, mas, se o aluno alinhar baixando o objetivo para o nível 1, comente que o plano ficou alinhado e pouco ambicioso. Inclua também um botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p20">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Ao abrir, o exemplo deve aparecer como "Desalinhado", com o Objetivo no topo (Criar) e os outros dois na base.</li><li>Mude a atividade e a avaliação para o nível 6 e confira se o indicador vira "Alinhado".</li><li>Verifique se a IA não mudou verbos de nível. Por exemplo, "classificar" fica em Entender na taxonomia revisada.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="arrastares">
+  <div class="cab">
+    <h3><a href="atividades/teologia-evangelhos-sinoticos.html">Exegese do Novo Testamento: Evangelhos Sinóticos</a></h3>
+    <p class="curso">Teologia, 5º semestre <span class="tipo">Arrastar e soltar</span></p>
+  </div>
+  <a class="abrir" href="atividades/teologia-evangelhos-sinoticos.html">Abrir atividade</a>
+  <p class="resumo">O aluno arrasta dez perícopes para tripla tradição, Q, M ou L e vê no diagrama de qual fonte cada uma viria.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p21">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a questão sinótica e a Teoria das Duas Fontes: Mateus e Lucas teriam usado o Evangelho de Marcos e uma coleção hipotética de ditos chamada Q, além de material próprio de cada um (M e L).
+Público: Teologia, 5º semestre (disciplina Exegese do Novo Testamento: Evangelhos Sinóticos).
+Interação: 10 cartões de perícopes para arrastar (no celular: tocar no cartão e depois na caixa) até 4 caixas: &quot;Tripla tradição (Mt, Mc, Lc)&quot;, &quot;Dupla tradição (Mt e Lc, sem Mc) – Q&quot;, &quot;Só em Mateus – M&quot; e &quot;Só em Lucas – L&quot;. Um interruptor &quot;Mostrar referências&quot; exibe ou esconde as citações bíblicas nos cartões.
+Mostre: ao soltar certo, o cartão revela as referências. Ao lado, um diagrama simples com setas de Marcos e de Q para Mateus e Lucas, de M só para Mateus e de L só para Lucas; a seta da fonte do cartão recém-classificado acende.
+Feedback: no acerto, diga em uma frase em quais evangelhos o episódio aparece. No erro, devolva o cartão e dê uma pista (ex.: &quot;Procure este episódio em Marcos&quot;).
+Conteúdo correto que você deve usar (só estes cartões, com estas referências e categorias):
+- Tripla tradição: Batismo de Jesus (Mt 3,13-17; Mc 1,9-11; Lc 3,21-22); Parábola do semeador (Mt 13,1-9; Mc 4,1-9; Lc 8,4-8); Cura da sogra de Pedro (Mt 8,14-15; Mc 1,29-31; Lc 4,38-39).
+- Dupla tradição (Q): Pai-Nosso (Mt 6,9-13; Lc 11,2-4); Parábola da ovelha perdida (Mt 18,12-14; Lc 15,4-7).
+- Só em Mateus (M): Visita dos magos (Mt 2,1-12); Parábola das dez virgens (Mt 25,1-13).
+- Só em Lucas (L): Parábola do bom samaritano (Lc 10,29-37); Parábola do filho pródigo (Lc 15,11-32); O rico e Lázaro (Lc 16,19-31).
+- Deixe claro na tela que Q é uma fonte hipotética, porque nenhum manuscrito de Q foi encontrado, e que a Teoria das Duas Fontes é a hipótese mais aceita, mas não a única (há também, por exemplo, as hipóteses de Griesbach e de Farrer).
+Inclua também: botão &quot;Explicar&quot; sobre o que é a questão sinótica; placar; pergunta-desafio final &quot;Por que o Pai-Nosso é atribuído a Q e não a Marcos?&quot; (resposta: porque aparece em Mateus e Lucas, mas não em Marcos); botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p21">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Arraste o Pai-Nosso para "Tripla tradição" e veja se ele é recusado com a pista.</li><li>Confira as referências na Bíblia que a turma usa, porque a divisão de versículos pode variar um pouco entre edições.</li><li>Leia o texto do "Explicar" e veja se a IA não apresentou Q como um documento encontrado.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="negocios" aria-labelledby="h-negocios">
+<h2 id="h-negocios">Escola de Negócios</h2>
+<ul class="lista">
+<li class="item" data-tipo="casoramific">
+  <div class="cab">
+    <h3><a href="atividades/administracao-desafios-da-lideranca.html">Desafios da Liderança</a></h3>
+    <p class="curso">Administração: Administração de Empresas, 8º semestre <span class="tipo">Caso ramificado</span></p>
+  </div>
+  <a class="abrir" href="atividades/administracao-desafios-da-lideranca.html">Abrir atividade</a>
+  <p class="resumo">O aluno lidera a analista Júlia em cinco cenas, escolhe uma ação por cena e vê o efeito no desempenho e no engajamento dela.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p22">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a liderança situacional de Hersey e Blanchard: o estilo do líder deve se ajustar à maturidade do liderado PARA AQUELA TAREFA.
+Público: Administração (Administração de Empresas), 8º semestre (disciplina Desafios da Liderança).
+Interação: um caso ramificado em 5 cenas. O aluno é coordenador(a) de atendimento de um e-commerce e acompanha a analista Júlia. Em cada cena, lê a situação e escolhe 1 entre 4 ações concretas, uma por estilo, em ordem embaralhada e SEM mostrar o nome do estilo antes da resposta.
+Mostre: um cartão por cena com o texto da situação; dois medidores, Desempenho e Engajamento da Júlia, de 0 a 100 (sempre limitados a essa faixa), começando em 50; uma trilha das cenas no topo. No fim, a matriz 2×2 (comportamento de tarefa × comportamento de relacionamento) com os quadrantes E1–E4 e as escolhas do aluno marcadas.
+Ramificação e feedback: a escolha certa soma +15 aos dois medidores e leva direto à cena seguinte. A escolha errada abre uma &quot;cena de consequência&quot; curta, específica para aquele erro. Nela, se o estilo escolhido tinha menos orientação para a tarefa do que o necessário, o Desempenho cai 10; em qualquer outro descompasso, o Engajamento cai 10. Em seguida, a cena explica o estilo adequado e só então passa para a próxima.
+Conteúdo correto que você deve usar (modelo original de Hersey e Blanchard, com os termos usados no Brasil):
+- E1 Determinar: muita tarefa, pouco relacionamento (dizer o quê, como e quando; supervisão próxima). Serve para M1: baixa capacidade e baixa disposição ou insegurança.
+- E2 Persuadir: muita tarefa, muito relacionamento (explicar o porquê, treinar, abrir para perguntas). Serve para M2: baixa capacidade, mas disposição e confiança.
+- E3 Compartilhar: pouca tarefa, muito relacionamento (ouvir, decidir junto, encorajar). Serve para M3: capaz, mas inseguro ou desmotivado.
+- E4 Delegar: pouca tarefa, pouco relacionamento (passar a responsabilidade e acompanhar de longe). Serve para M4: capaz e disposto.
+- Cena 1 (1º dia): Júlia nunca usou o sistema de chamados, está nervosa e com medo de errar com clientes. Resposta: M1, E1.
+- Cena 2 (1º mês): já sabe o básico, está animada e pede mais casos, mas ainda erra procedimentos de reembolso. Resposta: M2, E2.
+- Cena 3 (6º mês): resolve qualquer chamado sem erro, mas depois de uma reestruturação ficou desanimada e hesita em dar opinião. Resposta: M3, E3.
+- Cena 4 (1 ano): é a melhor da equipe, está motivada e propõe reorganizar a escala do plantão. Resposta: M4, E4.
+- Cena 5: a empresa adota um CRM novo que Júlia nunca usou; ela está confiante e quer começar logo. Resposta: M2 para essa tarefa, E2. Mostre que a maturidade é medida por tarefa, e não pela pessoa.
+Inclua também: um botão &quot;Explicar&quot; com um resumo do modelo em 5 linhas; uma tela final com a pontuação, a matriz 2×2 e uma pergunta de reflexão aberta (&quot;Lembre de uma situação em que você recebeu o estilo errado de liderança. O que teria funcionado?&quot;); um botão &quot;Recomeçar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p22">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Jogando sempre a resposta certa, os medidores devem terminar em 50 + 5 × 15 = 125, limitados a 100, e a matriz final deve marcar E1, E2, E3, E4 e E2.</li><li>Na Cena 1, escolher "delegar" deve derrubar o Desempenho. Na Cena 4, escolher "determinar" (dizer exatamente o que e como fazer) deve derrubar o Engajamento.</li><li>O nome do estilo (E1 a E4) só pode aparecer depois da escolha. Confira também se as 4 ações de cada cena estão em ordem diferente a cada vez.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="arrastares">
+  <div class="cab">
+    <h3><a href="atividades/contabilidade-introdutoria.html">Contabilidade Introdutória</a></h3>
+    <p class="curso">Ciências Contábeis, 1º semestre <span class="tipo">Arrastar e soltar</span></p>
+  </div>
+  <a class="abrir" href="atividades/contabilidade-introdutoria.html">Abrir atividade</a>
+  <p class="resumo">O aluno arrasta 15 contas para Ativo, Passivo, PL, Receita e Despesa, vê o balanço montado e responde a 3 perguntas.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p23">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a diferença entre contas patrimoniais (Ativo, Passivo, Patrimônio Líquido) e contas de resultado (Receita, Despesa), a natureza do saldo de cada grupo e a equação Ativo = Passivo + PL.
+Público: Ciências Contábeis, 1º semestre (disciplina Contabilidade Introdutória).
+Interação: 15 cartões de contas, embaralhados, para arrastar até 5 caixas: Ativo, Passivo, Patrimônio Líquido, Receita e Despesa. Use pointer events para que funcione com o dedo. Como alternativa, o aluno pode tocar no cartão e depois na caixa. Um cartão colocado na caixa errada volta para a área inicial.
+Mostre: as 5 caixas com contador de acertos. Cada caixa ganha o selo &quot;natureza devedora&quot; ou &quot;natureza credora&quot; quando recebe o primeiro cartão certo. No fim, aparece um mini balanço patrimonial em duas colunas, montado automaticamente com os valores, com os totais e a verificação Ativo = Passivo + PL.
+Feedback: a cada cartão, uma mensagem curta de acerto ou erro com o motivo (ex.: &quot;Salários a pagar é Passivo, porque é uma obrigação. A Despesa de salários é o consumo do período e vai para a DRE&quot;). No fim, mostre o número de tentativas.
+Conteúdo correto que você deve usar (valores em R$):
+- Ativo: Caixa 5.000; Clientes (duplicatas a receber) 8.000; Estoque de mercadorias 12.000; Aluguel pago antecipadamente 2.000; Veículos 30.000. Total: 57.000.
+- Passivo: Fornecedores 10.000; Salários a pagar 4.000; Empréstimos bancários a pagar 18.000; Adiantamento de clientes 2.000. Total: 34.000.
+- Patrimônio Líquido: Capital social 20.000; Reservas de lucros 3.000. Total: 23.000. Passivo + PL = 57.000 = Ativo.
+- Receita (sem valor, vai para a DRE): Receita de vendas; Receita de serviços. Despesa (sem valor, vai para a DRE): Despesa de salários; Despesa de aluguel.
+- Natureza do saldo: Ativo e Despesa são devedoras; Passivo, PL e Receita são credoras.
+- Explicações-chave: aluguel pago antecipadamente é Ativo, porque é o direito de usar o imóvel no futuro. Adiantamento de clientes é Passivo, porque a empresa ainda deve entregar a mercadoria. Receitas e despesas não aparecem no balanço: no encerramento do exercício, o resultado vai para o PL.
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas sobre patrimônio e resultado.
+Um desafio final com 3 perguntas de múltipla escolha com explicação: (1) se a empresa paga R$ 4.000 de salários a pagar com dinheiro do caixa, o que acontece? [Ativo e Passivo diminuem 4.000; o PL não muda]; (2) qual é a natureza do saldo de Receita de vendas? [credora]; (3) a compra de um veículo à vista muda o total do Ativo? [não: troca Caixa por Veículos].
+Um botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p23">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>O balanço final deve mostrar Ativo = 57.000, Passivo = 34.000, PL = 23.000 e a mensagem "57.000 = 34.000 + 23.000".</li><li>Teste os cartões traiçoeiros: "Aluguel pago antecipadamente" só deve ser aceito em Ativo, e "Adiantamento de clientes" só em Passivo. As quatro contas de resultado não devem aparecer no balanço.</li><li>Abra no celular e confira se dá para mover os cartões com o dedo ou tocando no cartão e depois na caixa.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="quizcomfee">
+  <div class="cab">
+    <h3><a href="atividades/economia-introducao.html">Introdução à Economia</a></h3>
+    <p class="curso">Ciências Econômicas: Economia, 1º semestre <span class="tipo">Quiz</span></p>
+  </div>
+  <a class="abrir" href="atividades/economia-introducao.html">Abrir atividade</a>
+  <p class="resumo">O aluno classifica seis acontecimentos no mercado de sorvete e vê no gráfico a curva certa se deslocar até o novo equilíbrio.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p24">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a diferença entre o deslocamento da curva de demanda ou de oferta e o movimento ao longo da curva, e prever o efeito sobre o preço e a quantidade de equilíbrio.
+Público: Ciências Econômicas (Economia), 1º semestre (disciplina Introdução à Economia).
+Interação: um quiz de 6 perguntas sobre o mercado de sorvete em Porto Alegre. Cada pergunta descreve um acontecimento, e o aluno escolhe uma de 5 opções: &quot;Demanda desloca para a direita&quot;, &quot;Demanda desloca para a esquerda&quot;, &quot;Oferta desloca para a direita&quot;, &quot;Oferta desloca para a esquerda&quot; ou &quot;Nenhuma curva desloca (movimento ao longo da curva)&quot;.
+Mostre: um gráfico em SVG, com o preço P em R$ por pote no eixo vertical (0 a 50) e a quantidade Q em mil potes por semana no eixo horizontal (0 a 100), mostrando as curvas iniciais e o equilíbrio E0. Depois da resposta, anime a curva que se desloca, marque o novo equilíbrio E1 e mostre setas com a variação de P e de Q.
+Feedback: logo após cada resposta, diga se está certa ou errada, dê a explicação em 2 a 3 frases (qual determinante mudou e por quê) e mostre os números do novo equilíbrio. Inclua uma barra de progresso e o placar.
+Conteúdo correto que você deve usar (cada pergunta parte da situação inicial):
+- Curvas iniciais: demanda Qd = 100 − 2P; oferta Qs = 10 + P. Equilíbrio inicial: P = 30, Q = 40.
+- (1) Onda de calor de 38 °C → demanda para a direita (Qd = 115 − 2P): P = 35, Q = 45.
+- (2) O preço do leite, principal insumo, sobe → oferta para a esquerda (Qs = −5 + P): P = 35, Q = 30.
+- (3) Uma nova máquina reduz o custo de produção → oferta para a direita (Qs = 25 + P): P = 25, Q = 50.
+- (4) O açaí, um substituto, fica bem mais barato → demanda para a esquerda (Qd = 85 − 2P): P = 25, Q = 35.
+- (5) O preço do pote sobe de R$ 30 para R$ 35, e nada mais muda → nenhuma curva desloca, há só movimento ao longo das curvas. A quantidade demandada cai para 30, a quantidade ofertada sobe para 45, e o excesso de oferta de 15 pressiona o preço de volta a 30. Destaque a diferença entre &quot;demanda&quot; e &quot;quantidade demandada&quot;.
+- (6) O governo cria um imposto de R$ 7,50 por pote, cobrado dos vendedores → oferta para a esquerda, subindo 7,50 na vertical (Qs = 10 + (P − 7,5)). O consumidor paga P = 32,50, o vendedor recebe 25,00 e Q = 35.
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas sobre os determinantes da demanda e da oferta, lembrando que o preço do próprio bem só causa movimento ao longo da curva.
+Uma tela final com os acertos, a revisão das perguntas erradas e um botão &quot;Refazer&quot; que embaralha a ordem das perguntas.</pre>
+      <button type="button" class="copiar" data-alvo="p24">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>O equilíbrio inicial deve aparecer em P = 30 e Q = 40, no cruzamento das curvas, e não em outro ponto do gráfico.</li><li>Confira os novos equilíbrios: (1) 35 e 45; (2) 35 e 30; (3) 25 e 50; (4) 25 e 35; (6) consumidor paga 32,50, vendedor recebe 25,00 e Q = 35.</li><li>Na pergunta 5, nenhuma curva pode se mover na animação. A tela deve mostrar o excesso de oferta (30 demandados contra 45 ofertados a R$ 35).</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+<section class="escola" id="politecnica" aria-labelledby="h-politecnica">
+<h2 id="h-politecnica">Escola Politécnica</h2>
+<ul class="lista">
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/engenharia-civil-estruturas-isostaticas.html">Estruturas Isostáticas</a></h3>
+    <p class="curso">Engenharia Civil, 3º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/engenharia-civil-estruturas-isostaticas.html">Abrir atividade</a>
+  <p class="resumo">Ajuste vão, carga e posição (ou arraste a carga) e veja reações, DEC e DMF da viga biapoiada; desafio final com 3 cálculos.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p25">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como o valor e a posição de uma carga mudam as reações de apoio, o esforço cortante e o momento fletor de uma viga biapoiada.
+Público: Engenharia Civil, 3º semestre (disciplina Estruturas Isostáticas).
+Interação: controles deslizantes para o vão L (2 a 10 m, passo 0,5 m), a carga concentrada P (1 a 50 kN, passo 1 kN) e a posição a da carga, medida a partir do apoio A (0 a L, passo 0,1 m). O aluno também pode arrastar a seta da carga sobre a viga. Um seletor troca para &quot;carga distribuída uniforme&quot;, com q de 1 a 20 kN/m em todo o vão.
+Mostre: em SVG, de cima para baixo: a viga com apoio fixo em A (x = 0) e apoio móvel em B (x = L), a carga e as reações R_A e R_B como setas de tamanho proporcional ao valor. Abaixo, alinhados com a viga, o diagrama de esforço cortante (DEC) e o de momento fletor (DMF), com os valores nos pontos notáveis. Tudo se atualiza em tempo real.
+Feedback: um painel mostra as contas com os números atuais (ex.: &quot;R_A = P·b/L = 12·4/6 = 8 kN&quot;) e confere o equilíbrio (R_A + R_B = P e ΣM_A = 0). Ao soltar a carga, aparece uma frase curta de interpretação (ex.: &quot;a carga está mais perto de A, por isso A recebe a maior parte&quot;).
+Conteúdo correto que você deve usar:
+- b = L − a; R_A = P·b/L; R_B = P·a/L.
+- Cortante: V = +R_A para 0 &lt; x &lt; a e V = −R_B para a &lt; x &lt; L (salto de valor P sob a carga).
+- Momento: M(x) = R_A·x para x ≤ a e M(x) = R_B·(L − x) para x ≥ a. O máximo é M = P·a·b/L, sob a carga. Com a carga no meio, M = P·L/4.
+- Carga distribuída: R_A = R_B = q·L/2; V(x) = q·L/2 − q·x; M(x) = q·x·(L − x)/2; máximo q·L²/8 no meio do vão, onde V = 0.
+- Convenção: momento positivo traciona a fibra inferior e é desenhado abaixo do eixo, do lado tracionado. Escreva isso numa legenda. Unidades: m, kN, kN/m, kN·m.
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas sobre a relação entre carga, cortante e momento (dM/dx = V; o momento é máximo onde o cortante troca de sinal).
+Um desafio final com 3 perguntas de resposta numérica, corrigidas automaticamente com tolerância de 1%: (1) com P = 20 kN, L = 5 m e a = 1 m, quanto vale R_B? [4 kN]; (2) no mesmo caso, qual é o momento máximo? [16 kN·m]; (3) com q = 5 kN/m e L = 4 m, qual é o momento máximo? [10 kN·m].
+Um botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p25">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Com P = 10 kN, L = 4 m e a = 2 m, a tela deve mostrar R_A = R_B = 5 kN e M_máx = 10 kN·m no meio.</li><li>Com P = 12 kN, L = 6 m e a = 2 m, deve dar R_A = 8 kN, R_B = 4 kN e M_máx = 16 kN·m em x = 2 m. Com a = 0, o momento zera e R_A = P.</li><li>Com carga distribuída q = 5 kN/m e L = 4 m, as reações devem ser 10 kN cada, o DMF uma parábola com 10 kN·m no meio e o DEC uma reta que cruza zero em x = 2 m.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="calculadora">
+  <div class="cab">
+    <h3><a href="atividades/arquitetura-conforto-ambiental.html">Conforto Ambiental e Eficiência Energética</a></h3>
+    <p class="curso">Arquitetura e Urbanismo, 4º semestre <span class="tipo">Calculadora</span></p>
+  </div>
+  <a class="abrir" href="atividades/arquitetura-conforto-ambiental.html">Abrir atividade</a>
+  <p class="resumo">O aluno muda cidade, data, janela e beiral, vê no corte a sombra ao meio-dia e calcula o beiral mínimo.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p26">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender como a altura do sol ao meio-dia varia ao longo do ano e usar isso para dimensionar um beiral (protetor solar horizontal) sobre uma janela voltada para o norte.
+Público: Arquitetura e Urbanismo, 4º semestre (disciplina Conforto Ambiental e Eficiência Energética).
+Interação: o aluno escolhe a cidade (Porto Alegre −30,0°; Curitiba −25,4°; São Paulo −23,5°; Brasília −15,8°) e a data, num controle deslizante de 1 a 365 que mostra dia e mês, com atalhos &quot;21/jun&quot;, &quot;21/mar&quot; e &quot;21/dez&quot;. Também ajusta a altura da janela H (0,5 a 2,5 m, passo 0,1 m) e a profundidade do beiral d (0 a 2,0 m, passo 0,05 m). O beiral fica rente ao topo da janela.
+Mostre: um corte esquemático em SVG da parede norte com a janela, o beiral, o raio de sol do meio-dia com o ângulo h indicado e a parte sombreada da janela. Mostre também os números: declinação, altura solar h, altura da sombra na parede e % da janela sombreada. Abaixo, um gráfico pequeno de h ao meio-dia ao longo do ano, com um marcador na data escolhida.
+Modo calculadora: o aluno escolhe uma data, e a ferramenta calcula o beiral mínimo para sombrear 100% da janela ao meio-dia dessa data, d = H / tan(h), mostrando a conta.
+Feedback: uma frase muda conforme o resultado (ex.: &quot;No inverno o sol está baixo: 70% da janela recebe sol direto, o que ajuda no aquecimento passivo&quot;). Se d for tão grande que a janela fica sombreada também em 21/jun, avise que o ganho de sol desejado no inverno se perdeu.
+Conteúdo correto que você deve usar:
+- Declinação solar (fórmula de Cooper): δ = 23,45° · sen[360° · (284 + n) / 365], com n = dia do ano.
+- Altura solar ao meio-dia solar: h = 90° − |φ − δ|, com φ = latitude (negativa no hemisfério sul).
+- Se δ &gt; φ, o sol do meio-dia está ao norte e bate na fachada norte. Se δ &lt; φ (acontece no verão em Brasília), o sol está ao sul e a fachada norte não recebe sol direto ao meio-dia: mostre essa mensagem. Trate h perto de 90° sem dividir por zero.
+- Altura sombreada na parede abaixo do beiral = d · tan(h); fração sombreada = mín(1; d · tan(h) / H).
+- Referência para Porto Alegre: h ≈ 83,4° em 21/dez, ≈ 60,4° em 21/mar e ≈ 36,6° em 21/jun.
+- Avise na tela que o cálculo vale só para o meio-dia solar. Nos outros horários o sol fica mais baixo e mais de lado, e por isso também se usam brises verticais.
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas sobre por que o beiral funciona bem na fachada norte no Sul do Brasil.
+Um desafio final com 3 perguntas, corrigidas automaticamente com tolerância de ±0,02 m nas duas primeiras e de ±3 pontos percentuais na terceira: (1) beiral mínimo para sombrear 100% de uma janela de 1,5 m ao meio-dia de 21/dez em Porto Alegre [≈ 0,17 m]; (2) o mesmo para 21/mar [≈ 0,85 m]; (3) com d = 0,60 m e H = 1,5 m, que % da janela fica ao sol ao meio-dia de 21/jun? [≈ 70%].
+Um botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p26">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>Porto Alegre em 21/dez deve dar δ ≈ −23,4° e h ≈ 83,4°. Em 21/jun, δ ≈ +23,4° e h ≈ 36,6°. Em 21/mar, h ≈ 60,4°.</li><li>Com d = 0,60 m e H = 1,5 m em Porto Alegre, a janela deve ficar 100% sombreada em 21/dez, cerca de 70% em 21/mar e cerca de 30% em 21/jun.</li><li>Com Brasília em 21/dez, deve aparecer a mensagem de sol ao sul, sem sol direto na fachada norte. Em São Paulo o sol do meio-dia fica ao norte o ano todo, quase a pino em 21/dez.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="simulaoco">
+  <div class="cab">
+    <h3><a href="atividades/engenharia-quimica-quimica-analitica.html">Química Analítica Aplicada</a></h3>
+    <p class="curso">Engenharia Química, 5º semestre <span class="tipo">Simulação</span></p>
+  </div>
+  <a class="abrir" href="atividades/engenharia-quimica-quimica-analitica.html">Abrir atividade</a>
+  <p class="resumo">O aluno titula HCl ou ácido acético com NaOH, acompanha a cor e a curva de pH e confere se o indicador acerta a equivalência.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p27">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender a forma da curva de titulação ácido-base, o ponto de equivalência e como escolher o indicador.
+Público: Engenharia Química, 5º semestre (disciplina Química Analítica Aplicada).
+Interação: um seletor define o ácido no erlenmeyer: HCl (forte) ou ácido acético (fraco, Ka = 1,8 × 10⁻⁵). Há controles para o volume do ácido Va (10 a 50 mL, padrão 25,00 mL) e para as concentrações do ácido Ca e do NaOH Cb (0,010 a 0,200 mol/L, padrão 0,100). Outro seletor define o indicador: fenolftaleína, azul de bromotimol ou alaranjado de metila. O aluno adiciona NaOH pelos botões &quot;+0,1 mL&quot;, &quot;+1 mL&quot; e &quot;+5 mL&quot; ou por um controle deslizante de 0 a 2 × Veq.
+Mostre: um desenho em SVG da bureta e do erlenmeyer, com a solução na cor que o indicador teria no pH atual. Mostre também o gráfico pH × volume de NaOH (eixo de pH de 0 a 14), traçado conforme a base é adicionada, com uma linha vertical tracejada em Veq e uma faixa colorida na zona de viragem do indicador. Um painel traz os mmol de ácido inicial, os mmol de base adicionada, o volume total e o pH com 2 casas.
+Feedback: o ponto final é o volume em que o pH passa do limite superior da faixa de viragem (cor final). Nesse momento, mostre &quot;ponto final em V = ... mL; Veq = ... mL; erro = ... mL&quot; e classifique: |erro| ≤ 0,10 mL é adequado; acima disso, inadequado. Explique por que o pH quase não muda longe da equivalência e salta perto dela.
+Conteúdo correto que você deve usar:
+- Veq = Ca·Va / Cb.
+- Calcule o pH resolvendo numericamente (bisseção em pH entre 0 e 14) o balanço de cargas [H⁺] + [Na⁺] = [A⁻] + [OH⁻], com Kw = 1,0 × 10⁻¹⁴, [Na⁺] = Cb·Vb/(Va + Vb) e C_T = Ca·Va/(Va + Vb). Para HCl, [A⁻] = C_T. Para ácido acético, [A⁻] = C_T·Ka/(Ka + [H⁺]). Não use fórmulas por trechos.
+- Faixas de viragem: fenolftaleína pH 8,2–10,0 (incolor → rosa); azul de bromotimol 6,0–7,6 (amarelo → azul, verde no meio); alaranjado de metila 3,1–4,4 (vermelho → amarelo-alaranjado).
+- Ácido acético: pKa ≈ 4,74. Na meia-equivalência, pH ≈ pKa (região tampão). Na equivalência, o pH é básico (≈ 8,72 com 0,100 mol/L): por isso a fenolftaleína é adequada e o alaranjado de metila não.
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas (ácido forte × fraco, tampão, equivalência).
+Um desafio final com 3 perguntas de múltipla escolha, com correção e explicação: (1) pH na equivalência HCl × NaOH [7,00]; (2) pH na meia-equivalência do ácido acético [≈ 4,74, igual ao pKa]; (3) indicador adequado para ácido acético × NaOH, entre fenolftaleína, alaranjado de metila e &quot;qualquer um serve&quot; [fenolftaleína, porque sua faixa contém o pH de equivalência ≈ 8,7].
+Um botão &quot;Reiniciar&quot;.</pre>
+      <button type="button" class="copiar" data-alvo="p27">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>HCl 0,100 mol/L (25,00 mL) com NaOH 0,100 mol/L: o pH deve dar 1,00 com 0 mL, 1,48 com 12,50 mL, 7,00 com 25,00 mL e 11,29 com 26,00 mL.</li><li>Ácido acético nas mesmas condições: o pH deve dar ≈ 2,88 com 0 mL, ≈ 4,74–4,75 com 12,50 mL, ≈ 8,72 com 25,00 mL e 11,29 com 26,00 mL.</li><li>Ácido acético com alaranjado de metila: o ponto final deve sair por volta de 7,8 mL, com erro de cerca de 17 mL (inadequado). Com fenolftaleína, o erro deve ficar abaixo de 0,1 mL.</li></ol>
+    </div>
+  </details>
+</li>
+<li class="item" data-tipo="passoapass">
+  <div class="cab">
+    <h3><a href="atividades/computacao-sistemas-operacionais.html">Sistemas Operacionais</a></h3>
+    <p class="curso">Ciência da Computação, 5º semestre <span class="tipo">Passo a passo</span></p>
+  </div>
+  <a class="abrir" href="atividades/computacao-sistemas-operacionais.html">Abrir atividade</a>
+  <p class="resumo">O aluno avança FCFS, SJF e Round Robin decisão a decisão, prevê quem vai para a CPU e compara o Gantt e a espera média.</p>
+  <details>
+    <summary>Ver o prompt que gerou a página</summary>
+    <div class="det">
+      <pre id="p28">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve entender, passo a passo, como os escalonadores de CPU FCFS, SJF (não preemptivo) e Round Robin escolhem o próximo processo, e como isso muda o tempo médio de espera.
+Público: Ciência da Computação, 5º semestre (disciplina Sistemas Operacionais).
+Interação: uma tabela editável com até 5 processos (nome, instante de chegada de 0 a 30 e tempo de CPU, ou burst, de 1 a 30, em inteiros), já preenchida com o Exemplo A. Há botões &quot;Exemplo A&quot; e &quot;Exemplo B&quot;, um seletor de algoritmo e um campo de quantum (1 a 10) para o Round Robin. Os botões de controle são &quot;Próximo passo&quot;, &quot;Passo anterior&quot;, &quot;Executar tudo&quot; e &quot;Reiniciar&quot;. Cada passo é uma decisão do escalonador, ou seja, o início de uma fatia na CPU.
+Mostre: a fila de prontos (caixinhas na ordem), o processo na CPU, o relógio e um diagrama de Gantt que cresce a cada passo, com uma cor por processo e os instantes marcados embaixo. No fim, uma tabela com término, turnaround e espera de cada processo, mais as médias.
+Feedback: a cada passo, uma frase explica a decisão (ex.: &quot;t = 4: P1 esgotou o quantum e voltou para o fim da fila; P2 é o primeiro da fila&quot;). No modo &quot;Prever&quot;, antes de cada passo o aluno toca no processo que acha que vai para a CPU e recebe acerto ou erro com a explicação.
+Conteúdo correto que você deve usar:
+- FCFS: ordem de chegada.
+- SJF não preemptivo: quando a CPU fica livre, escolhe, entre os processos que já chegaram, o de menor burst. Em caso de empate, vai quem chegou antes e, depois, o de menor número.
+- Round Robin: fila circular; cada processo roda no máximo um quantum e, se não terminou, volta para o fim da fila. Processos que chegam no mesmo instante em que um quantum termina entram na fila ANTES do processo que saiu da CPU.
+- Se a fila estiver vazia, a CPU fica ociosa até a próxima chegada. Ignore o tempo de troca de contexto.
+- Turnaround = término − chegada; espera = turnaround − burst.
+- Exemplo A (todos chegam em 0): P1 = 24, P2 = 3, P3 = 3. Espera média: FCFS = 17; SJF = 3; RR com quantum 4 = 17/3 ≈ 5,67 (Gantt: P1 0–4, P2 4–7, P3 7–10, P1 10–30).
+- Exemplo B (chegada, burst): P1 (0, 5), P2 (1, 3), P3 (2, 1), P4 (3, 2). Espera média: FCFS = 4,0; SJF = 3,25 (ordem P1, P3, P4, P2); RR com quantum 2 = 4,5 (Gantt: P1 0–2, P2 2–4, P3 4–5, P1 5–7, P4 7–9, P2 9–10, P1 10–11).
+Inclua também: um botão &quot;Explicar&quot; com um resumo de 5 linhas: efeito comboio no FCFS; SJF minimiza a espera média, mas exige conhecer o burst e pode causar inanição; RR com quantum grande vira FCFS.
+Um desafio final com 3 perguntas de múltipla escolha com explicação: (1) qual algoritmo minimiza a espera média no Exemplo A? [SJF]; (2) o que acontece com o RR se o quantum for maior que todos os bursts? [funciona como FCFS]; (3) por que a espera média do FCFS é alta no Exemplo A? [efeito comboio: os processos curtos esperam o longo].</pre>
+      <button type="button" class="copiar" data-alvo="p28">Copiar prompt</button>
+      <h4>Como conferir antes de usar</h4>
+      <ol class="conf"><li>No Exemplo A, a espera média deve dar 17 com FCFS, 3 com SJF e 5,67 com RR de quantum 4. No Exemplo B (todos os bursts ≤ 5), o RR de quantum 5 deve dar o mesmo Gantt do FCFS, com espera média de 4,0.</li><li>No Exemplo B com RR de quantum 2, o Gantt deve ser exatamente P1, P2, P3, P1, P4, P2, P1, terminando em t = 11, com espera média de 4,5.</li><li>No Exemplo B com SJF, em t = 5 a CPU deve ir para P3 (burst 1), e não para P2, que chegou antes.</li></ol>
+    </div>
+  </details>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+  <p>Páginas de HTML único, sem bibliotecas externas; funcionam no navegador, no celular e no Moodle (Recurso Arquivo ou Recurso URL). Disciplinas conferidas na grade curricular oficial da PUCRS em novembro de 2026.</p>
+</footer>
+</div>
+<script>
+(function () {
+  var botoes = document.querySelectorAll('.f');
+  var itens = document.querySelectorAll('.item');
+  var escolas = document.querySelectorAll('.escola');
+  var contagem = document.querySelector('.contagem');
+  function filtrar(tipo) {
+    var n = 0;
+    itens.forEach(function (li) {
+      var ok = !tipo || li.getAttribute('data-tipo') === tipo;
+      li.hidden = !ok;
+      if (ok) n++;
+    });
+    escolas.forEach(function (s) { s.hidden = !s.querySelector('.item:not([hidden])'); });
+    botoes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tipo') === tipo)); });
+    contagem.textContent = n === 1 ? '1 atividade' : n + ' atividades';
+  }
+  botoes.forEach(function (b) {
+    b.addEventListener('click', function () { filtrar(b.getAttribute('data-tipo')); });
+  });
+  document.querySelectorAll('.copiar').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var texto = document.getElementById(b.getAttribute('data-alvo')).textContent;
+      function feito() { b.textContent = 'Prompt copiado'; setTimeout(function () { b.textContent = 'Copiar prompt'; }, 2000); }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(feito, function () { selecionar(); });
+      } else { selecionar(); }
+      function selecionar() {
+        var area = document.createElement('textarea');
+        area.value = texto; document.body.appendChild(area); area.select();
+        try { document.execCommand('copy'); feito(); } catch (e) {}
+        document.body.removeChild(area);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

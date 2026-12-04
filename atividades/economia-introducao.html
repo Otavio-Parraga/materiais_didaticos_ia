@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado de sorvete: qual curva se desloca?</title>
+<meta name="description" content="Quiz com feedback sobre deslocamento das curvas de demanda e de oferta versus movimento ao longo da curva, com gráfico animado do novo equilíbrio.">
+<style>
+  /* Identidade: livro-texto de economia em papel milimetrado.
+     Demanda em azul, oferta em laranja, matemática em serifa, notas de margem. */
+  :root {
+    color-scheme: light;
+    --bg: #f7f8f8;
+    --surface: #ffffff;
+    --surface-2: #f0f3f3;
+    --ink: #1b1f24;
+    --ink-2: #434a52;
+    --muted: #5c646c;
+    --line: #dfe4e5;
+    --line-strong: #7f898e;
+    --accent: #0f5e6b;
+    --accent-soft: #e3eff0;
+    --on-accent: #ffffff;
+    --focus: #0f5e6b;
+    --track: #d5dfe0;
+    --ok: #1f6f3a;
+    --no: #8f4c00;
+    /* curvas do gráfico: par azul/laranja, seguro para daltonismo */
+    --demanda: #2a78d6;
+    --oferta: #d9581f;
+    /* papel milimetrado do gráfico */
+    --papel: #fcfdfc;
+    --mm: #e2eeea;
+    --mm-grade: #bfd6cf;
+    --nota: #0f5e6b;
+    --texto: "Seravek", "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", Ubuntu, "Noto Sans", sans-serif;
+    --mat: "Cambria Math", "STIX Two Math", "STIX Two Text", "Latin Modern Math", Cambria, "Times New Roman", "Noto Serif", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #111416;
+      --surface: #181c1f;
+      --surface-2: #20262a;
+      --ink: #eef1f2;
+      --ink-2: #c2cacd;
+      --muted: #9aa4a9;
+      --line: #2c3337;
+      --line-strong: #66727a;
+      --accent: #6cc4cf;
+      --accent-soft: #1d3236;
+      --on-accent: #0b1a1d;
+      --focus: #8fd6de;
+      --track: #2f383c;
+      --ok: #6cc38a;
+      --no: #e8a35c;
+      --demanda: #4f95ec;
+      --oferta: #ef7a45;
+      --papel: #161b1d;
+      --mm: #20292b;
+      --mm-grade: #33433f;
+      --nota: #6cc4cf;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--texto);
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .voltar { padding-top: 8px; font-size: 0.875rem; }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
+  .voltar a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Cabeçalho como abertura de capítulo: filete curto na cor do capítulo */
+  header { padding-top: 14px; padding-bottom: 12px; }
+  header::before { content: ""; display: block; width: 56px; height: 5px; background: var(--accent); margin: 0 0 14px; }
+  h1 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.35rem); line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.005em; font-weight: 600; }
+  .disciplina { margin: 0; color: var(--accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+  .intro { margin: 16px 0 0; color: var(--ink-2); max-width: 66ch; }
+  .eq { white-space: nowrap; font-family: var(--mat); font-size: 1.06em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+
+  h2 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 8px; font-weight: 600; }
+  h3 { font-size: 1.02rem; line-height: 1.35; margin: 0 0 6px; font-weight: 600; }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  main { padding-top: 8px; padding-bottom: 28px; }
+  .painel { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+
+  /* ---------- botões ---------- */
+  .botao {
+    font: inherit; font-size: 0.95rem; line-height: 1.3;
+    min-height: 44px; padding: 9px 16px;
+    border-radius: 4px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover { background: var(--surface-2); }
+  .botao-principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; letter-spacing: .01em; }
+  .botao-principal:hover { background: var(--accent); filter: brightness(1.1); }
+  .botao-leve { min-height: 40px; padding: 7px 12px; font-size: 0.9rem; }
+  .botao[aria-expanded="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+  /* ---------- barra de progresso e placar ---------- */
+  .barra {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+    padding: 14px 0 6px; border-top: 2px solid var(--ink);
+  }
+  .progresso { flex: 1 1 220px; min-width: 0; }
+  .progresso-texto { margin: 0 0 6px; font-size: 0.9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .trilho { height: 6px; border-radius: 0; background: var(--track); overflow: hidden; }
+  .preenchimento { height: 100%; width: 0; background: var(--accent); border-radius: 0; transition: width 0.35s ease; }
+  .placar { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Explicar: nota de margem de livro-texto, filete fino e texto menor */
+  .painel.explicar {
+    margin-top: 14px; background: transparent; border: 0; border-left: 3px solid var(--nota); border-radius: 0;
+    padding: 2px 0 2px 16px; max-width: 62ch; font-size: 0.94rem; color: var(--ink-2);
+  }
+  .explicar h2 { font-size: 0.85rem; color: var(--nota); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 6px; }
+  .explicar ul { margin: 0; padding-left: 1.1em; }
+  .explicar li { margin: 4px 0; }
+  .explicar li::marker { color: var(--nota); }
+  .explicar li strong { font-weight: 600; color: var(--ink); }
+
+  /* ---------- quiz ---------- */
+  .quiz {
+    display: grid; gap: 16px; margin-top: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "pergunta" "opcoes" "grafico" "retorno";
+  }
+  .q-pergunta { grid-area: pergunta; }
+  .q-opcoes { grid-area: opcoes; display: grid; gap: 8px; align-content: start; }
+  .q-grafico { grid-area: grafico; margin: 0; padding: 12px; }
+  .q-retorno { grid-area: retorno; }
+  @media (min-width: 860px) {
+    .quiz {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: "pergunta grafico" "opcoes grafico" "retorno grafico";
+      column-gap: 28px; align-items: start;
+    }
+    .q-grafico { position: sticky; top: 12px; }
+  }
+  @media (max-width: 420px) { .q-grafico { padding: 8px 6px; } }
+
+  .rotulo-pergunta { margin: 0 0 6px; font-size: 0.82rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+  .acontecimento { margin: 0 0 8px; font-size: 1.2rem; line-height: 1.4; font-weight: 600; }
+  .comando { margin: 0; color: var(--ink-2); }
+
+  .opcao {
+    width: 100%; text-align: left; min-height: 48px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px;
+    border-left-width: 4px; border-left-color: var(--line-strong);
+  }
+  .opcao .marca { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+  .opcao.certa { border-left-color: var(--ok); }
+  .opcao.certa .marca { color: var(--ok); }
+  .opcao.errada { border-left-color: var(--no); }
+  .opcao.errada .marca { color: var(--no); }
+  .opcao[aria-disabled="true"] { cursor: default; }
+  .opcao[aria-disabled="true"]:hover { background: var(--surface); }
+  .opcao[aria-disabled="true"]:not(.certa):not(.errada) { color: var(--muted); }
+
+  /* ---------- gráfico em papel milimetrado ---------- */
+  .q-grafico.painel {
+    background-color: var(--papel);
+    background-image:
+      linear-gradient(to right, var(--mm) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--mm) 1px, transparent 1px);
+    background-size: 6px 6px;
+    border: 1px solid var(--mm-grade);
+    border-radius: 2px;
+  }
+  .grafico { display: block; width: 100%; height: auto; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--mm-grade); font-size: 0.85rem; color: var(--ink-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .amostra { display: inline-block; width: 22px; height: 0; border-top: 3px solid; }
+  .amostra-d { border-color: var(--demanda); }
+  .amostra-s { border-color: var(--oferta); }
+  .amostra-antes { border-top: 3px dashed var(--muted); opacity: 0.8; }
+  .graf-acoes { margin-top: 8px; }
+
+  .g-grade { stroke: var(--mm-grade); stroke-width: 1; }
+  .g-eixo { stroke: var(--ink); stroke-width: 1.5; }
+  .g-tick { fill: var(--muted); font-size: 14px; font-family: var(--mat); }
+  .g-tick.forte { fill: var(--ink); font-weight: 700; }
+  .g-titulo { fill: var(--ink-2); font-size: 13px; font-family: var(--mat); font-style: italic; }
+  .g-curva { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .g-d { stroke: var(--demanda); }
+  .g-s { stroke: var(--oferta); }
+  .g-fantasma { stroke-dasharray: 7 6; stroke-width: 2.5; opacity: 0.6; stroke-linecap: butt; }
+  .g-trilha { fill: none; stroke-width: 9; stroke-linecap: round; opacity: 0.28; }
+  .g-guia { stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 3 4; }
+  .g-linha-preco { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .g-faixa { stroke: var(--ink); stroke-width: 3.5; }
+  .g-seta { stroke: var(--ink); stroke-width: 1.75; }
+  .g-ponta { fill: var(--ink); }
+  .g-seta.leve { stroke: var(--ink-2); }
+  .g-ponta.leve { fill: var(--ink-2); }
+  .g-ponto { fill: var(--ink); stroke: var(--papel); stroke-width: 2.5; }
+  .g-ponto.vazio { fill: var(--papel); stroke: var(--ink); stroke-width: 2; }
+  .g-ponto.movel { fill: var(--ink-2); }
+  .g-rot {
+    fill: var(--ink); font-size: 16px; font-weight: 400; font-family: var(--mat); font-style: italic;
+    paint-order: stroke; stroke: var(--papel); stroke-width: 4px; stroke-linejoin: round;
+  }
+  .g-rot.leve { fill: var(--ink-2); font-weight: 400; font-size: 14px; }
+  .g-marca {
+    fill: var(--ink); font-size: 14px; font-weight: 700; font-family: var(--mat);
+    paint-order: stroke; stroke: var(--papel); stroke-width: 4px; stroke-linejoin: round;
+  }
+  .g-sub { font-size: 11px; font-style: normal; }
+
+  /* ---------- retorno (feedback) ---------- */
+  .retorno { border-left: 3px solid var(--line-strong); padding: 4px 0 4px 14px; }
+  .retorno.certo { border-left-color: var(--ok); }
+  .retorno.errado { border-left-color: var(--no); }
+  .status { margin: 0 0 4px; font-weight: 700; font-size: 1.05rem; }
+  .retorno.certo .status { color: var(--ok); }
+  .retorno.errado .status { color: var(--no); }
+  .retorno p { margin: 0 0 8px; }
+  .escolha { color: var(--ink-2); }
+  .explicacao strong { font-weight: 600; }
+  /* tabela no estilo de livro: só filetes horizontais, números em serifa matemática */
+  .numeros { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 0.92rem; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .numeros caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+  .numeros th, .numeros td { padding: 6px 8px 6px 0; vertical-align: top; }
+  .numeros thead th { font-weight: 600; color: var(--muted); font-size: 0.8rem; border-bottom: 1px solid var(--ink-2); }
+  .numeros tbody th { text-align: left; font-weight: 400; }
+  .numeros td { text-align: right; white-space: nowrap; font-family: var(--mat); font-size: 1.06em; font-variant-numeric: lining-nums tabular-nums; }
+  .numeros thead th:not(:first-child) { text-align: right; }
+  /* equação da curva nova: nota de margem */
+  .equacao { font-size: 0.92rem; color: var(--ink-2); font-family: var(--mat); font-style: italic; border-left: 1px solid var(--nota); padding-left: 10px; }
+  .retorno .botao-principal { margin-top: 4px; }
+
+  /* ---------- tela final ---------- */
+  .final { margin-top: 18px; }
+  .final-resumo { font-size: 1.15rem; margin: 0 0 12px; }
+  .final-acoes { margin: 0 0 22px; }
+  .revisao-item { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  @media (min-width: 760px) { .revisao-item { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; } }
+  .revisao-item p { margin: 0 0 6px; }
+  .rev-resposta { color: var(--ink-2); }
+  .rev-resposta b { color: var(--ink); font-weight: 600; }
+  .revisao-item .grafico {
+    background-color: var(--papel);
+    background-image:
+      linear-gradient(to right, var(--mm) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--mm) 1px, transparent 1px);
+    background-size: 6px 6px;
+    border: 1px solid var(--mm-grade);
+  }
+
+  /* rodapé como nota de pé de página */
+  footer { padding-top: 12px; padding-bottom: 36px; color: var(--muted); font-size: 0.85rem; font-style: italic; }
+  footer::before { content: ""; display: block; width: 72px; border-top: 1px solid var(--line-strong); margin: 0 0 8px; }
+  footer p { margin: 0; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preenchimento { transition: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header>
+  <h1>Mercado de sorvete: qual curva se desloca?</h1>
+  <p class="disciplina">Introdução à Economia · Ciências Econômicas: Economia</p>
+  <p class="intro">Seis acontecimentos no mercado de sorvete de Porto Alegre. Em cada um, diga se a demanda ou a oferta se desloca, e para que lado, ou se não há deslocamento. Todas as perguntas partem da mesma situação inicial: demanda <span class="eq">Qd = 100 − 2P</span>, oferta <span class="eq">Qs = 10 + P</span> e equilíbrio em P = R$ 30,00 e Q = 40 mil potes por semana.</p>
+</header>
+
+<main>
+  <div class="barra" id="barra">
+    <div class="progresso">
+      <p class="progresso-texto" id="progressoTexto">Pergunta 1 de 6 · 0 respondidas</p>
+      <div class="trilho" id="progressoTrilho" role="progressbar" aria-label="Perguntas respondidas" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+        <div class="preenchimento" id="progressoBarra"></div>
+      </div>
+    </div>
+    <p class="placar" id="placar">Placar: 0 acertos</p>
+    <button type="button" class="botao" id="btnExplicar" aria-expanded="false" aria-controls="painelExplicar">Explicar</button>
+  </div>
+
+  <section class="painel explicar" id="painelExplicar" hidden aria-labelledby="explicarTitulo">
+    <h2 id="explicarTitulo">O que desloca cada curva</h2>
+    <ul id="listaExplicar"></ul>
+  </section>
+
+  <section class="quiz" id="quiz" aria-labelledby="perguntaTitulo">
+    <div class="q-pergunta">
+      <h2 class="rotulo-pergunta" id="perguntaTitulo" tabindex="-1">Pergunta 1 de 6</h2>
+      <p class="acontecimento" id="acontecimento"></p>
+      <p class="comando" id="comando">O que acontece com as curvas de demanda e de oferta?</p>
+    </div>
+
+    <div class="q-opcoes" id="opcoes" role="group" aria-labelledby="comando"></div>
+
+    <figure class="q-grafico painel" id="figuraGrafico">
+      <svg class="grafico" id="grafico" viewBox="0 0 440 372" role="img" aria-label="Gráfico de demanda e oferta"></svg>
+      <figcaption class="legenda">
+        <span><i class="amostra amostra-d" aria-hidden="true"></i>D: demanda</span>
+        <span><i class="amostra amostra-s" aria-hidden="true"></i>S: oferta</span>
+        <span><i class="amostra amostra-antes" aria-hidden="true"></i>tracejada: curva antes do acontecimento</span>
+      </figcaption>
+      <div class="graf-acoes">
+        <button type="button" class="botao botao-leve" id="btnRepetir" hidden>Repetir animação</button>
+      </div>
+    </figure>
+
+    <div class="q-retorno" id="retorno" hidden>
+      <div class="retorno" id="retornoCaixa" tabindex="-1">
+        <p class="status" id="retornoStatus"></p>
+        <p class="escolha" id="retornoEscolha"></p>
+        <p class="diagnostico" id="retornoDiagnostico"></p>
+        <p class="explicacao" id="retornoExplicacao"></p>
+        <table class="numeros">
+          <caption id="retornoLegendaTabela">Números</caption>
+          <thead>
+            <tr><th scope="col">Situação</th><th scope="col">P (R$ por pote)</th><th scope="col">Q (mil potes por semana)</th></tr>
+          </thead>
+          <tbody id="retornoTabela"></tbody>
+        </table>
+        <p class="equacao" id="retornoEquacao"></p>
+        <button type="button" class="botao botao-principal" id="btnProxima">Próxima pergunta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="final" hidden aria-labelledby="finalTitulo">
+    <h2 id="finalTitulo" tabindex="-1">Resultado</h2>
+    <p class="final-resumo" id="finalResumo"></p>
+    <div class="final-acoes">
+      <button type="button" class="botao botao-principal" id="btnRefazer">Refazer</button>
+    </div>
+    <h3 id="revisaoTitulo">Revisão das perguntas erradas</h3>
+    <div id="revisao"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Mercado hipotético, com curvas lineares escolhidas para fins didáticos.</p>
+</footer>
+<noscript><p style="max-width:960px;margin:0 auto;padding:0 16px 24px">Este quiz precisa de JavaScript ativado.</p></noscript>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+
+/* Curvas lineares na forma Q = a + b·P (P em R$ por pote; Q em mil potes por semana). */
+var EIXOS = { pMax: 50, qMax: 100 };
+var TICKS_P = [0, 10, 20, 30, 40, 50];
+var TICKS_Q = [0, 20, 40, 60, 80, 100];
+var INICIAL = {
+  demanda: { a: 100, b: -2 },   // Qd = 100 − 2P
+  oferta: { a: 10, b: 1 }       // Qs = 10 + P
+};
+var EQ_INICIAL = { demanda: "Qd = 100 − 2P", oferta: "Qs = 10 + P" };
+
+var OPCOES = [
+  { id: "demanda-direita", texto: "Demanda desloca para a direita", curva: "demanda", sentido: 1 },
+  { id: "demanda-esquerda", texto: "Demanda desloca para a esquerda", curva: "demanda", sentido: -1 },
+  { id: "oferta-direita", texto: "Oferta desloca para a direita", curva: "oferta", sentido: 1 },
+  { id: "oferta-esquerda", texto: "Oferta desloca para a esquerda", curva: "oferta", sentido: -1 },
+  { id: "nenhuma", texto: "Nenhuma curva desloca (movimento ao longo da curva)", curva: null, sentido: 0 }
+];
+
+/* Cada pergunta parte da situação inicial. */
+var PERGUNTAS = [
+  {
+    id: 1,
+    acontecimento: "Chega uma onda de calor, e os termômetros de Porto Alegre marcam 38 °C.",
+    correta: "demanda-direita",
+    tipo: "deslocamento", curva: "demanda", nova: { a: 115, b: -2 },
+    equacao: "Qd = 115 − 2P",
+    explicacao: [
+      "O calor muda as preferências dos consumidores, um determinante da demanda que não é o preço do sorvete: a cada preço, as pessoas querem comprar mais potes.",
+      "A demanda desloca para a direita (Qd = 115 − 2P), e o novo equilíbrio tem preço e quantidade maiores."
+    ]
+  },
+  {
+    id: 2,
+    acontecimento: "O preço do leite, principal insumo do sorvete, sobe.",
+    correta: "oferta-esquerda",
+    tipo: "deslocamento", curva: "oferta", nova: { a: -5, b: 1 },
+    equacao: "Qs = −5 + P",
+    explicacao: [
+      "O custo dos insumos é um determinante da oferta: com o leite mais caro, produzir cada pote custa mais, e os vendedores oferecem menos a cada preço.",
+      "A oferta desloca para a esquerda (Qs = −5 + P): o preço sobe e a quantidade cai."
+    ]
+  },
+  {
+    id: 3,
+    acontecimento: "As sorveterias passam a usar uma nova máquina, que reduz o custo de produção de cada pote.",
+    correta: "oferta-direita",
+    tipo: "deslocamento", curva: "oferta", nova: { a: 25, b: 1 },
+    equacao: "Qs = 25 + P",
+    explicacao: [
+      "A tecnologia é um determinante da oferta: a nova máquina reduz o custo de cada pote, e os vendedores passam a oferecer mais a cada preço.",
+      "A oferta desloca para a direita (Qs = 25 + P): o preço cai e a quantidade aumenta."
+    ]
+  },
+  {
+    id: 4,
+    acontecimento: "O açaí, um substituto do sorvete, fica bem mais barato.",
+    correta: "demanda-esquerda",
+    tipo: "deslocamento", curva: "demanda", nova: { a: 85, b: -2 },
+    equacao: "Qd = 85 − 2P",
+    explicacao: [
+      "O preço de um bem substituto é um determinante da demanda: com o açaí bem mais barato, parte dos consumidores troca o sorvete pelo açaí.",
+      "A demanda por sorvete desloca para a esquerda (Qd = 85 − 2P), e caem tanto o preço quanto a quantidade."
+    ]
+  },
+  {
+    id: 5,
+    acontecimento: "O preço do pote sobe de R$ 30,00 para R$ 35,00, e nada mais muda no mercado.",
+    correta: "nenhuma",
+    tipo: "movimento", preco: 35,
+    equacao: "",
+    explicacao: [
+      "O preço do próprio sorvete não desloca nenhuma curva: ele só provoca movimento ao longo delas.",
+      "A R$ 35,00, a quantidade demandada cai para 30 mil potes e a quantidade ofertada sobe para 45 mil, e o excesso de oferta de 15 mil potes pressiona o preço de volta a R$ 30,00.",
+      "A demanda (a curva inteira) não mudou; mudou só a quantidade demandada, que é um ponto sobre a curva."
+    ],
+    destaque: 2
+  },
+  {
+    id: 6,
+    acontecimento: "O governo cria um imposto de R$ 7,50 por pote, cobrado dos vendedores.",
+    correta: "oferta-esquerda",
+    tipo: "imposto", curva: "oferta", imposto: 7.5,
+    equacao: "Qs = 10 + (P − 7,5)",
+    explicacao: [
+      "O imposto cobrado dos vendedores funciona como um aumento de custo: para oferecer cada quantidade, eles agora exigem R$ 7,50 a mais por pote.",
+      "A oferta sobe 7,50 na vertical, o que é um deslocamento para a esquerda (Qs = 10 + (P − 7,5)).",
+      "O consumidor passa a pagar R$ 32,50 e o vendedor fica com R$ 25,00: dos R$ 7,50 do imposto, R$ 2,50 recaem sobre o consumidor e R$ 5,00 sobre o vendedor."
+    ]
+  }
+];
+
+/* Resumo do botão "Explicar": 5 linhas. */
+var EXPLICAR = [
+  ["Demanda desloca", " quando muda algo além do preço do sorvete: renda, preço de substitutos (como o açaí) e de complementares, gostos e clima, expectativas e número de compradores."],
+  ["Oferta desloca", " quando muda: custo dos insumos (como o leite), tecnologia, impostos e subsídios, expectativas e número de vendedores."],
+  ["Direita", " significa mais quantidade a cada preço; esquerda, menos. Um imposto por unidade sobe a oferta na vertical, o que equivale a deslocá-la para a esquerda."],
+  ["No equilíbrio:", " demanda à direita, P e Q sobem; demanda à esquerda, P e Q caem; oferta à direita, P cai e Q sobe; oferta à esquerda, P sobe e Q cai."],
+  ["O preço do próprio sorvete", " não desloca curva nenhuma: só causa movimento ao longo da curva, mudando a quantidade demandada e a ofertada, não a demanda nem a oferta."]
+];
+
+/* ---------- economia ---------- */
+function qNoPreco(c, P) { return c.a + c.b * P; }
+function precoNaQuantidade(c, Q) { return (Q - c.a) / c.b; }
+function equilibrio(dem, of) {
+  var P = (dem.a - of.a) / (of.b - dem.b);
+  return { P: P, Q: dem.a + dem.b * P };
+}
+/* Imposto por unidade cobrado dos vendedores: a curva sobe t na vertical. Qs = a + b·(P − t). */
+function subirNaVertical(c, t) { return { a: c.a - c.b * t, b: c.b }; }
+
+function perguntaPorId(id) {
+  for (var i = 0; i < PERGUNTAS.length; i++) if (PERGUNTAS[i].id === id) return PERGUNTAS[i];
+  return null;
+}
+function opcaoPorId(id) {
+  for (var i = 0; i < OPCOES.length; i++) if (OPCOES[i].id === id) return OPCOES[i];
+  return null;
+}
+function curvaNova(p) {
+  if (p.tipo === "imposto") return subirNaVertical(INICIAL.oferta, p.imposto);
+  if (p.tipo === "deslocamento") return p.nova;
+  return null;
+}
+/* Resposta deduzida das curvas (usada para conferir os dados). */
+function respostaPelasCurvas(p) {
+  if (p.tipo === "movimento") return "nenhuma";
+  var dif = curvaNova(p).a - INICIAL[p.curva].a;
+  return p.curva + (dif > 0 ? "-direita" : "-esquerda");
+}
+
+function resultado(p) {
+  var e0 = equilibrio(INICIAL.demanda, INICIAL.oferta);
+  if (p.tipo === "movimento") {
+    var qd = qNoPreco(INICIAL.demanda, p.preco);
+    var qs = qNoPreco(INICIAL.oferta, p.preco);
+    return {
+      tipo: "movimento", e0: e0, preco: p.preco, qd: qd, qs: qs,
+      excesso: qs - qd, tipoExcesso: qs > qd ? "oferta" : "demanda",
+      final: e0, curvasMovem: false
+    };
+  }
+  var d = p.curva === "demanda" ? curvaNova(p) : INICIAL.demanda;
+  var s = p.curva === "oferta" ? curvaNova(p) : INICIAL.oferta;
+  var e1 = equilibrio(d, s);
+  var r = { tipo: p.tipo, e0: e0, e1: e1, dP: e1.P - e0.P, dQ: e1.Q - e0.Q, demanda: d, oferta: s, curvasMovem: true };
+  if (p.tipo === "imposto") {
+    r.consumidor = e1.P;
+    r.vendedor = e1.P - p.imposto;
+    r.dConsumidor = r.consumidor - e0.P;
+    r.dVendedor = r.vendedor - e0.P;
+  }
+  return r;
+}
+
+/* ---------- formatação (vírgula decimal, sinal de menos tipográfico) ---------- */
+function fmtNum(v, casas) {
+  var s = Math.abs(v).toFixed(casas).replace(".", ",");
+  var zero = Number(Math.abs(v).toFixed(casas)) === 0;
+  return (v < 0 && !zero ? "−" : "") + s;
+}
+function fmtDelta(v, casas) {
+  if (Number(Math.abs(v).toFixed(casas)) === 0) return fmtNum(0, casas);
+  return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(casas).replace(".", ",");
+}
+function fmtReais(v) { return "R$ " + fmtNum(v, 2); }
+function fmtQ(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmtNum(Math.round(v), 0) : fmtNum(v, 1); }
+function fmtDeltaQ(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmtDelta(Math.round(v), 0) : fmtDelta(v, 1); }
+
+/* Linhas da tabela de números mostrada no feedback. */
+function linhasNumeros(p) {
+  var r = resultado(p);
+  var e0 = r.e0;
+  var linhas = [{ rotulo: "Equilíbrio inicial (E0)", P: fmtNum(e0.P, 2), Q: fmtQ(e0.Q) }];
+  if (r.tipo === "movimento") {
+    linhas.push({ rotulo: "Quantidade demandada a " + fmtReais(r.preco), P: fmtNum(r.preco, 2), Q: fmtQ(r.qd) });
+    linhas.push({ rotulo: "Quantidade ofertada a " + fmtReais(r.preco), P: fmtNum(r.preco, 2), Q: fmtQ(r.qs) });
+    linhas.push({ rotulo: "Excesso de " + r.tipoExcesso + " (" + fmtQ(r.qs) + " − " + fmtQ(r.qd) + ")", P: "", Q: fmtQ(Math.abs(r.excesso)) });
+    linhas.push({ rotulo: "Equilíbrio depois do ajuste (sem mudança)", P: fmtNum(r.final.P, 2), Q: fmtQ(r.final.Q) });
+  } else if (r.tipo === "imposto") {
+    linhas.push({ rotulo: "Novo equilíbrio (E1): consumidor paga", P: fmtNum(r.consumidor, 2) + " (" + fmtDelta(r.dConsumidor, 2) + ")", Q: fmtQ(r.e1.Q) + " (" + fmtDeltaQ(r.dQ) + ")" });
+    linhas.push({ rotulo: "Vendedor recebe (consumidor − " + fmtNum(p.imposto, 2) + ")", P: fmtNum(r.vendedor, 2) + " (" + fmtDelta(r.dVendedor, 2) + ")", Q: fmtQ(r.e1.Q) });
+  } else {
+    linhas.push({ rotulo: "Novo equilíbrio (E1)", P: fmtNum(r.e1.P, 2), Q: fmtQ(r.e1.Q) });
+    linhas.push({ rotulo: "Variação", P: fmtDelta(r.dP, 2), Q: fmtDeltaQ(r.dQ) });
+  }
+  return linhas;
+}
+
+/* Frase sobre o novo equilíbrio (texto corrido, para o feedback e a revisão). */
+function fraseNumeros(p) {
+  var r = resultado(p);
+  if (r.tipo === "movimento") {
+    return "A " + fmtReais(r.preco) + ": quantidade demandada = " + fmtQ(r.qd) + " mil e quantidade ofertada = " + fmtQ(r.qs) +
+      " mil, excesso de " + r.tipoExcesso + " de " + fmtQ(Math.abs(r.excesso)) + " mil potes. O preço volta a " + fmtReais(r.final.P) +
+      " e o equilíbrio continua em Q = " + fmtQ(r.final.Q) + " mil potes.";
+  }
+  if (r.tipo === "imposto") {
+    return "Novo equilíbrio: consumidor paga " + fmtReais(r.consumidor) + ", vendedor recebe " + fmtReais(r.vendedor) +
+      " e Q = " + fmtQ(r.e1.Q) + " mil potes por semana.";
+  }
+  return "Novo equilíbrio: P = " + fmtReais(r.e1.P) + " e Q = " + fmtQ(r.e1.Q) + " mil potes por semana (preço " +
+    fmtDelta(r.dP, 2) + ", quantidade " + fmtDeltaQ(r.dQ) + " mil).";
+}
+
+/* Comentário extra quando a resposta está errada. */
+function diagnostico(p, escolhaId) {
+  if (escolhaId === p.correta) return "";
+  var esc = opcaoPorId(escolhaId), cor = opcaoPorId(p.correta);
+  if (!esc || !cor) return "";
+  if (cor.curva === null) {
+    return "Quando muda só o preço do próprio sorvete, nenhuma curva se desloca: mudam a quantidade demandada e a quantidade ofertada, ao longo das curvas.";
+  }
+  if (esc.curva === null) {
+    return "Aqui mudou algo diferente do preço do próprio sorvete, e uma mudança assim desloca a curva inteira.";
+  }
+  if (esc.curva === cor.curva) {
+    return "A curva é essa mesma, mas o sentido está trocado.";
+  }
+  if (cor.curva === "demanda") {
+    return "O acontecimento muda a disposição de quem compra, não os custos de quem vende; por isso a curva que se move é a da demanda.";
+  }
+  return "O acontecimento muda os custos de quem vende, não a disposição de quem compra; por isso a curva que se move é a da oferta.";
+}
+
+/* ---------- estado do quiz ---------- */
+function novoEstado(ordem) { return { ordem: ordem.slice(), indice: 0, respostas: {}, fase: "pergunta" }; }
+function copiarRespostas(r) { var o = {}; for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k]; return o; }
+function responder(est, escolhaId) {
+  if (est.fase !== "pergunta" || !opcaoPorId(escolhaId)) return est;
+  var r = copiarRespostas(est.respostas);
+  r[est.ordem[est.indice]] = escolhaId;
+  return { ordem: est.ordem, indice: est.indice, respostas: r, fase: "retorno" };
+}
+function avancar(est) {
+  if (est.fase !== "retorno") return est;
+  if (est.indice + 1 >= est.ordem.length) return { ordem: est.ordem, indice: est.indice, respostas: est.respostas, fase: "final" };
+  return { ordem: est.ordem, indice: est.indice + 1, respostas: est.respostas, fase: "pergunta" };
+}
+function contagem(est) {
+  var acertos = 0, respondidas = 0;
+  for (var i = 0; i < est.ordem.length; i++) {
+    var id = est.ordem[i];
+    if (Object.prototype.hasOwnProperty.call(est.respostas, id)) {
+      respondidas++;
+      if (est.respostas[id] === perguntaPorId(id).correta) acertos++;
+    }
+  }
+  return { acertos: acertos, respondidas: respondidas, total: est.ordem.length };
+}
+function erradas(est) {
+  var lista = [];
+  for (var i = 0; i < est.ordem.length; i++) {
+    var id = est.ordem[i];
+    if (Object.prototype.hasOwnProperty.call(est.respostas, id) && est.respostas[id] !== perguntaPorId(id).correta) {
+      lista.push({ posicao: i + 1, pergunta: perguntaPorId(id), escolha: est.respostas[id] });
+    }
+  }
+  return lista;
+}
+function textoPlacar(acertos, respondidas) {
+  if (respondidas === 0) return "Placar: 0 acertos";
+  return "Placar: " + acertos + (acertos === 1 ? " acerto" : " acertos") + " em " + respondidas + (respondidas === 1 ? " resposta" : " respostas");
+}
+
+/* Fisher–Yates com gerador injetável; novaOrdem garante uma ordem diferente da atual. */
+function embaralhar(lista, aleatorio) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(aleatorio() * (i + 1));
+    if (j > i) j = i;
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function mesmaOrdem(a, b) {
+  if (a.length !== b.length) return false;
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function novaOrdem(atual, aleatorio) {
+  for (var k = 0; k < 30; k++) {
+    var o = embaralhar(atual, aleatorio);
+    if (!mesmaOrdem(o, atual) || atual.length < 2) return o;
+  }
+  return atual.slice(1).concat(atual.slice(0, 1));
+}
+
+/* ---------- gráfico: geometria e modelo (puro) ---------- */
+var G = { largura: 440, altura: 372, esq: 54, dir: 18, topo: 28, base: 60 };
+function gx(Q) { return G.esq + (Q / EIXOS.qMax) * (G.largura - G.esq - G.dir); }
+function gy(P) { return G.topo + (1 - P / EIXOS.pMax) * (G.altura - G.topo - G.base); }
+function r1(v) { return Math.round(v * 10) / 10; }
+
+/* Trecho visível da curva Q = a + b·P dentro de 0 ≤ P ≤ pMax e 0 ≤ Q ≤ qMax, ordenado por P crescente. */
+function segmentoVisivel(c) {
+  var p1 = (0 - c.a) / c.b, p2 = (EIXOS.qMax - c.a) / c.b;
+  var lo = Math.max(0, Math.min(p1, p2)), hi = Math.min(EIXOS.pMax, Math.max(p1, p2));
+  if (lo > hi) return null;
+  return [{ P: lo, Q: c.a + c.b * lo }, { P: hi, Q: c.a + c.b * hi }];
+}
+
+function suavizar(t) {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/* Posição do rótulo de uma curva: oferta acima da ponta superior; demanda perto da ponta inferior. */
+function posRotuloCurva(c, tipo) {
+  var seg = segmentoVisivel(c);
+  if (!seg) return null;
+  if (tipo === "oferta") return { x: gx(seg[1].Q), y: G.topo - 8 };
+  var x1 = gx(seg[0].Q), y1 = gy(seg[0].P), x2 = gx(seg[1].Q), y2 = gy(seg[1].P);
+  var L = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+  var ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  var bx = x1 + ux * 26, by = y1 + uy * 26;
+  return { x: bx - uy * 13, y: by + ux * 13 + 4.5 };
+}
+
+/* Deslocamento do rótulo de um ponto de equilíbrio, em px, para ficar entre as curvas. */
+function offsetRotulo(pos) {
+  return pos === "acima" ? { dx: -3, dy: -20 } : { dx: 20, dy: -3 };
+}
+
+/* Modelo do gráfico para a pergunta p (null = situação inicial) no instante t (0 a 1). */
+function modeloGrafico(p, t) {
+  if (t === undefined) t = 1;
+  var e0 = equilibrio(INICIAL.demanda, INICIAL.oferta);
+  var m = {
+    curvas: [], pontos: [], guias: [], trilhas: [], segmentos: [], setas: [], textos: [],
+    marcasP: [], marcasQ: [], fortesP: [e0.P], fortesQ: [e0.Q], final: !!p && t >= 1,
+    descricao: ""
+  };
+  var descBase = "Gráfico de demanda e oferta de sorvete, com P em reais por pote de 0 a 50 e Q em mil potes por semana de 0 a 100. ";
+
+  if (!p) {
+    m.curvas.push({ tipo: "demanda", curva: INICIAL.demanda, estilo: "normal", nome: "D", indice: 0 });
+    m.curvas.push({ tipo: "oferta", curva: INICIAL.oferta, estilo: "normal", nome: "S", indice: 0 });
+    m.guias.push({ Q: e0.Q, P: e0.P });
+    m.pontos.push({ Q: e0.Q, P: e0.P, estilo: "cheio", nome: "E", indice: 0, rotulo: "direita" });
+    m.descricao = descBase + "Demanda D0: " + EQ_INICIAL.demanda + "; oferta S0: " + EQ_INICIAL.oferta +
+      ". Equilíbrio inicial E0 no cruzamento das curvas, em P = " + fmtReais(e0.P) + " e Q = " + fmtQ(e0.Q) + " mil potes.";
+    return m;
+  }
+
+  var r = resultado(p);
+
+  if (p.tipo === "movimento") {
+    var preco = e0.P + (p.preco - e0.P) * t;
+    var qd = qNoPreco(INICIAL.demanda, preco), qs = qNoPreco(INICIAL.oferta, preco);
+    m.curvas.push({ tipo: "demanda", curva: INICIAL.demanda, estilo: "normal", nome: "D", indice: 0 });
+    m.curvas.push({ tipo: "oferta", curva: INICIAL.oferta, estilo: "normal", nome: "S", indice: 0 });
+    m.guias.push({ Q: e0.Q, P: e0.P });
+    if (t > 0) {
+      m.trilhas.push({ tipo: "demanda", de: { Q: e0.Q, P: e0.P }, para: { Q: qd, P: preco } });
+      m.trilhas.push({ tipo: "oferta", de: { Q: e0.Q, P: e0.P }, para: { Q: qs, P: preco } });
+      m.segmentos.push({ de: { Q: 0, P: preco }, para: { Q: qs, P: preco }, estilo: "linha-preco" });
+    }
+    m.pontos.push({ Q: e0.Q, P: e0.P, estilo: "cheio", nome: "E", indice: 0, rotulo: "direita" });
+    if (t > 0) {
+      m.pontos.push({ Q: qd, P: preco, estilo: "movel", papel: "qd" });
+      m.pontos.push({ Q: qs, P: preco, estilo: "movel", papel: "qs" });
+    }
+    if (m.final) {
+      m.segmentos.push({ de: { Q: r.qd, P: r.preco }, para: { Q: r.qs, P: r.preco }, estilo: "faixa" });
+      m.guias.push({ Q: r.qd, P: r.preco, soX: true });
+      m.guias.push({ Q: r.qs, P: r.preco, soX: true });
+      m.marcasP.push({ P: r.preco, texto: fmtNum(r.preco, 2) });
+      m.marcasQ.push({ Q: r.qd, texto: "Qd = " + fmtQ(r.qd) });
+      m.marcasQ.push({ Q: r.qs, texto: "Qs = " + fmtQ(r.qs) });
+      var cx = gx(34.5);
+      m.textos.push({ x: cx, y: gy(43), texto: "excesso de " + r.tipoExcesso, ancora: "middle", classe: "g-rot" });
+      m.textos.push({ x: cx, y: gy(40), texto: fmtQ(Math.abs(r.excesso)) + " mil potes", ancora: "middle", classe: "g-rot" });
+      var xs = G.esq + 14;
+      m.setas.push({ x1: xs, y1: gy(r.preco), x2: xs, y2: gy(r.final.P), classe: "" });
+      m.textos.push({ x: xs + 8, y: (gy(r.preco) + gy(r.final.P)) / 2 + 4.5, texto: "volta a " + fmtQ(r.final.P), ancora: "start", classe: "g-rot leve" });
+    }
+    m.dados = { curvasMovem: false, preco: preco, qd: qd, qs: qs };
+    m.descricao = descBase + "Nenhuma curva se desloca: D0 (" + EQ_INICIAL.demanda + ") e S0 (" + EQ_INICIAL.oferta + ") ficam no lugar. " +
+      (m.final ? "A " + fmtReais(r.preco) + ", a quantidade demandada é " + fmtQ(r.qd) + " mil e a ofertada é " + fmtQ(r.qs) +
+        " mil: excesso de oferta de " + fmtQ(Math.abs(r.excesso)) + " mil potes, que empurra o preço de volta a " + fmtReais(r.final.P) +
+        ". O equilíbrio continua em E0." : "");
+    return m;
+  }
+
+  /* deslocamento ou imposto */
+  var orig = INICIAL[p.curva], nova = curvaNova(p);
+  var atual = { a: orig.a + (nova.a - orig.a) * t, b: orig.b };
+  var dem = p.curva === "demanda" ? atual : INICIAL.demanda;
+  var ofe = p.curva === "oferta" ? atual : INICIAL.oferta;
+  var outra = p.curva === "demanda" ? "oferta" : "demanda";
+  var nomes = { demanda: "D", oferta: "S" };
+
+  m.curvas.push({ tipo: p.curva, curva: orig, estilo: "fantasma", nome: nomes[p.curva], indice: 0 });
+  m.curvas.push({ tipo: outra, curva: INICIAL[outra], estilo: "normal", nome: nomes[outra], indice: 0 });
+  m.curvas.push({ tipo: p.curva, curva: atual, estilo: "normal", nome: nomes[p.curva], indice: 1, semRotulo: !m.final });
+  m.guias.push({ Q: e0.Q, P: e0.P });
+
+  var rotE0 = (p.curva === "oferta" && nova.a > orig.a) ? "acima" : "direita";
+  m.pontos.push({ Q: e0.Q, P: e0.P, estilo: t > 0 ? "vazio" : "cheio", nome: "E", indice: 0, rotulo: rotE0 });
+
+  var eAtual = equilibrio(dem, ofe);
+  if (!m.final && t > 0) m.pontos.push({ Q: eAtual.Q, P: eAtual.P, estilo: "movel" });
+
+  if (m.final) {
+    var e1 = r.e1;
+    m.guias.push({ Q: e1.Q, P: e1.P });
+    m.marcasP.push({ P: e1.P, texto: fmtNum(e1.P, 2) });
+    m.marcasQ.push({ Q: e1.Q, texto: fmtQ(e1.Q) });
+
+    var xs2 = G.esq + 14, ys = gy(0) - 14;
+    if (p.tipo === "imposto") {
+      /* preço recebido pelo vendedor, na curva original, e a cunha do imposto */
+      m.guias.push({ Q: e1.Q, P: r.vendedor, soY: true });
+      m.marcasP.push({ P: r.vendedor, texto: fmtNum(r.vendedor, 2) });
+      m.segmentos.push({ de: { Q: e1.Q, P: r.vendedor }, para: { Q: e1.Q, P: e1.P }, estilo: "faixa" });
+      m.pontos.push({ Q: e1.Q, P: r.vendedor, estilo: "vazio", papel: "vendedor" });
+      m.textos.push({ x: gx(e1.Q) + 10, y: gy(r.vendedor) + 17, texto: "vendedor", ancora: "start", classe: "g-rot leve" });
+      m.setas.push({ x1: xs2, y1: gy(e0.P), x2: xs2, y2: gy(r.consumidor), classe: "" });
+      m.textos.push({ x: xs2 + 8, y: (gy(e0.P) + gy(r.consumidor)) / 2 + 4.5, texto: fmtDelta(r.dConsumidor, 2), ancora: "start", classe: "g-rot" });
+      m.setas.push({ x1: xs2, y1: gy(e0.P), x2: xs2, y2: gy(r.vendedor), classe: "" });
+      m.textos.push({ x: xs2 + 8, y: (gy(e0.P) + gy(r.vendedor)) / 2 + 4.5, texto: fmtDelta(r.dVendedor, 2), ancora: "start", classe: "g-rot" });
+      /* deslocamento vertical da oferta */
+      var qT = 25, pA = precoNaQuantidade(orig, qT), pB = precoNaQuantidade(nova, qT);
+      m.setas.push({ x1: gx(qT), y1: gy(pA) - 5, x2: gx(qT), y2: gy(pB) + 5, classe: "leve" });
+      m.textos.push({ x: gx(qT) + 6, y: gy(pA) + 16, texto: "+" + fmtNum(p.imposto, 2), ancora: "start", classe: "g-rot leve" });
+    } else {
+      m.setas.push({ x1: xs2, y1: gy(e0.P), x2: xs2, y2: gy(e1.P), classe: "" });
+      m.textos.push({ x: xs2 + 8, y: (gy(e0.P) + gy(e1.P)) / 2 + 4.5, texto: fmtDelta(r.dP, 2), ancora: "start", classe: "g-rot" });
+      /* seta horizontal mostrando o sentido do deslocamento da curva */
+      var pS = p.curva === "demanda" ? 20 : 45;
+      var qA = qNoPreco(orig, pS), qB = qNoPreco(nova, pS), sinal = qB > qA ? 1 : -1;
+      m.setas.push({ x1: gx(qA) + 5 * sinal, y1: gy(pS), x2: gx(qB) - 5 * sinal, y2: gy(pS), classe: "leve" });
+    }
+    m.setas.push({ x1: gx(e0.Q), y1: ys, x2: gx(e1.Q), y2: ys, classe: "" });
+    m.textos.push({ x: (gx(e0.Q) + gx(e1.Q)) / 2, y: ys - 7, texto: fmtDeltaQ(r.dQ) + " mil", ancora: "middle", classe: "g-rot" });
+    m.pontos.push({ Q: e1.Q, P: e1.P, estilo: "cheio", nome: "E", indice: 1, rotulo: "acima" });
+  }
+
+  m.dados = { curvasMovem: true, curvaQueMove: p.curva, atual: atual, eAtual: eAtual };
+  var nomeCurva = p.curva === "demanda" ? "A demanda" : "A oferta";
+  var sentido = nova.a > orig.a ? "para a direita" : "para a esquerda";
+  m.descricao = descBase + nomeCurva + " desloca " + sentido + ", de " + EQ_INICIAL[p.curva] + " para " + p.equacao + ". " +
+    (m.final ? (p.tipo === "imposto" ?
+      "Novo equilíbrio E1: consumidor paga " + fmtReais(r.consumidor) + ", vendedor recebe " + fmtReais(r.vendedor) + " e Q = " + fmtQ(r.e1.Q) + " mil potes." :
+      "O equilíbrio passa de E0 (P = " + fmtReais(e0.P) + ", Q = " + fmtQ(e0.Q) + " mil) para E1 (P = " + fmtReais(r.e1.P) + ", Q = " + fmtQ(r.e1.Q) + " mil).") : "");
+  return m;
+}
+
+/* ---------- gráfico: SVG como texto (puro) ---------- */
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function svgLinha(x1, y1, x2, y2, cls) {
+  return '<line x1="' + r1(x1) + '" y1="' + r1(y1) + '" x2="' + r1(x2) + '" y2="' + r1(y2) + '" class="' + cls + '"/>';
+}
+function svgTexto(x, y, conteudo, ancora, cls) {
+  return '<text x="' + r1(x) + '" y="' + r1(y) + '" text-anchor="' + ancora + '" class="' + cls + '">' + conteudo + '</text>';
+}
+function comIndice(nome, i) { return esc(nome) + '<tspan class="g-sub" dy="4">' + i + '</tspan>'; }
+function svgSeta(x1, y1, x2, y2, extra) {
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy);
+  if (L < 1) return "";
+  var ux = dx / L, uy = dy / L, cab = Math.min(8, L * 0.6), meia = 4.2;
+  var bx = x2 - ux * cab, by = y2 - uy * cab;
+  var pts = [[x2, y2], [bx - uy * meia, by + ux * meia], [bx + uy * meia, by - ux * meia]];
+  var suf = extra ? " " + extra : "";
+  return svgLinha(x1, y1, bx, by, "g-seta" + suf) +
+    '<path class="g-ponta' + suf + '" d="M' + r1(pts[0][0]) + " " + r1(pts[0][1]) + " L" + r1(pts[1][0]) + " " + r1(pts[1][1]) +
+    " L" + r1(pts[2][0]) + " " + r1(pts[2][1]) + ' Z"/>';
+}
+
+function svgConteudo(m) {
+  var s = [];
+  var x0 = G.esq, y0 = gy(0), xf = gx(EIXOS.qMax), yt = gy(EIXOS.pMax);
+  var i, k;
+  function tem(lista, campo, v) { for (var j = 0; j < lista.length; j++) if (Math.abs(lista[j][campo] - v) < 1e-9) return true; return false; }
+
+  /* grade e eixos */
+  for (i = 1; i < TICKS_P.length; i++) s.push(svgLinha(x0, gy(TICKS_P[i]), xf, gy(TICKS_P[i]), "g-grade"));
+  for (i = 1; i < TICKS_Q.length; i++) s.push(svgLinha(gx(TICKS_Q[i]), yt, gx(TICKS_Q[i]), y0, "g-grade"));
+  s.push(svgLinha(x0, yt, x0, y0, "g-eixo"));
+  s.push(svgLinha(x0, y0, xf, y0, "g-eixo"));
+  for (i = 0; i < TICKS_P.length; i++) {
+    var vp = TICKS_P[i];
+    if (tem(m.marcasP, "P", vp)) continue;
+    s.push(svgTexto(x0 - 8, gy(vp) + 4.5, String(vp), "end", "g-tick" + (m.fortesP.indexOf(vp) >= 0 ? " forte" : "")));
+  }
+  for (i = 0; i < TICKS_Q.length; i++) {
+    var vq = TICKS_Q[i];
+    s.push(svgTexto(gx(vq), y0 + 18, String(vq), "middle", "g-tick" + (m.fortesQ.indexOf(vq) >= 0 ? " forte" : "")));
+  }
+  s.push(svgTexto(8, 16, "P (R$ por pote)", "start", "g-titulo"));
+  s.push(svgTexto((x0 + xf) / 2, G.altura - 6, "Q (mil potes por semana)", "middle", "g-titulo"));
+
+  /* guias até os eixos */
+  for (i = 0; i < m.guias.length; i++) {
+    var g = m.guias[i], gxv = gx(g.Q), gyv = gy(g.P);
+    if (!g.soX) s.push(svgLinha(x0, gyv, gxv, gyv, "g-guia"));
+    if (!g.soY) s.push(svgLinha(gxv, gyv, gxv, y0, "g-guia"));
+  }
+
+  /* trilhas do movimento ao longo das curvas */
+  for (i = 0; i < m.trilhas.length; i++) {
+    var tr = m.trilhas[i];
+    s.push('<path class="g-trilha ' + (tr.tipo === "demanda" ? "g-d" : "g-s") + '" d="M' + r1(gx(tr.de.Q)) + " " + r1(gy(tr.de.P)) +
+      " L" + r1(gx(tr.para.Q)) + " " + r1(gy(tr.para.P)) + '"/>');
+  }
+
+  /* curvas: tracejadas primeiro */
+  var ordem = m.curvas.slice().sort(function (a, b) { return (a.estilo === "fantasma" ? 0 : 1) - (b.estilo === "fantasma" ? 0 : 1); });
+  for (i = 0; i < ordem.length; i++) {
+    var c = ordem[i], seg = segmentoVisivel(c.curva);
+    if (!seg) continue;
+    var cls = "g-curva " + (c.tipo === "demanda" ? "g-d" : "g-s") + (c.estilo === "fantasma" ? " g-fantasma" : "");
+    s.push('<path class="' + cls + '" data-curva="' + c.nome + c.indice + '" d="M' + r1(gx(seg[0].Q)) + " " + r1(gy(seg[0].P)) +
+      " L" + r1(gx(seg[1].Q)) + " " + r1(gy(seg[1].P)) + '"/>');
+  }
+
+  /* segmentos (linha de preço, faixa do excesso, cunha do imposto) */
+  for (i = 0; i < m.segmentos.length; i++) {
+    var sg = m.segmentos[i];
+    s.push(svgLinha(gx(sg.de.Q), gy(sg.de.P), gx(sg.para.Q), gy(sg.para.P), sg.estilo === "faixa" ? "g-faixa" : "g-linha-preco"));
+  }
+
+  /* setas */
+  for (i = 0; i < m.setas.length; i++) {
+    var st = m.setas[i];
+    s.push(svgSeta(st.x1, st.y1, st.x2, st.y2, st.classe));
+  }
+
+  /* pontos */
+  for (i = 0; i < m.pontos.length; i++) {
+    var pt = m.pontos[i];
+    var raio = pt.estilo === "movel" ? 5 : 6;
+    s.push('<circle class="g-ponto' + (pt.estilo === "vazio" ? " vazio" : pt.estilo === "movel" ? " movel" : "") + '"' +
+      (pt.nome ? ' data-ponto="' + pt.nome + pt.indice + '"' : "") +
+      ' cx="' + r1(gx(pt.Q)) + '" cy="' + r1(gy(pt.P)) + '" r="' + raio + '"/>');
+  }
+
+  /* rótulos das curvas */
+  for (i = 0; i < m.curvas.length; i++) {
+    var cv = m.curvas[i];
+    if (cv.semRotulo) continue;
+    var pos = posRotuloCurva(cv.curva, cv.tipo);
+    if (!pos) continue;
+    s.push(svgTexto(pos.x, pos.y, comIndice(cv.nome, cv.indice), "middle", "g-rot" + (cv.estilo === "fantasma" ? " leve" : "")));
+  }
+
+  /* rótulos dos pontos */
+  for (i = 0; i < m.pontos.length; i++) {
+    var pr = m.pontos[i];
+    if (!pr.nome || !pr.rotulo) continue;
+    var off = offsetRotulo(pr.rotulo);
+    s.push(svgTexto(gx(pr.Q) + off.dx, gy(pr.P) + off.dy + 4.5, comIndice(pr.nome, pr.indice), "middle", "g-rot"));
+  }
+
+  /* textos soltos */
+  for (i = 0; i < m.textos.length; i++) {
+    var tx = m.textos[i];
+    s.push(svgTexto(tx.x, tx.y, esc(tx.texto), tx.ancora, tx.classe));
+  }
+
+  /* valores destacados nos eixos */
+  for (k = 0; k < m.marcasP.length; k++) {
+    s.push(svgTexto(x0 - 8, gy(m.marcasP[k].P) + 4.5, esc(m.marcasP[k].texto), "end", "g-marca"));
+  }
+  for (k = 0; k < m.marcasQ.length; k++) {
+    s.push(svgTexto(gx(m.marcasQ[k].Q), y0 + 36, esc(m.marcasQ[k].texto), "middle", "g-marca"));
+  }
+  return s.join("");
+}
+
+function svgCompleto(m, classeExtra) {
+  return '<svg class="grafico' + (classeExtra ? " " + classeExtra : "") + '" viewBox="0 0 ' + G.largura + " " + G.altura +
+    '" role="img" aria-label="' + esc(m.descricao) + '">' + svgConteudo(m) + "</svg>";
+}
+
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+(function () {
+  if (typeof document === "undefined") return;
+
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    progressoTexto: $("progressoTexto"), progressoTrilho: $("progressoTrilho"), progressoBarra: $("progressoBarra"),
+    barra: $("barra"), placar: $("placar"), btnExplicar: $("btnExplicar"), painelExplicar: $("painelExplicar"), listaExplicar: $("listaExplicar"),
+    quiz: $("quiz"), perguntaTitulo: $("perguntaTitulo"), acontecimento: $("acontecimento"), opcoes: $("opcoes"),
+    figura: $("figuraGrafico"), grafico: $("grafico"), btnRepetir: $("btnRepetir"),
+    retorno: $("retorno"), retornoCaixa: $("retornoCaixa"), retornoStatus: $("retornoStatus"), retornoEscolha: $("retornoEscolha"),
+    retornoDiagnostico: $("retornoDiagnostico"), retornoExplicacao: $("retornoExplicacao"), retornoTabela: $("retornoTabela"),
+    retornoLegendaTabela: $("retornoLegendaTabela"), retornoEquacao: $("retornoEquacao"), btnProxima: $("btnProxima"),
+    final: $("final"), finalTitulo: $("finalTitulo"), finalResumo: $("finalResumo"), revisaoTitulo: $("revisaoTitulo"),
+    revisao: $("revisao"), btnRefazer: $("btnRefazer")
+  };
+
+  var estado = novoEstado(PERGUNTAS.map(function (p) { return p.id; }));
+  var quadro = null;
+
+  function mq(q) { try { return window.matchMedia ? window.matchMedia(q).matches : false; } catch (e) { return false; } }
+  function reduzMovimento() { return mq("(prefers-reduced-motion: reduce)"); }
+  function layoutLargo() { return mq("(min-width: 860px)"); }
+  function focar(no) { try { no.focus({ preventScroll: true }); } catch (e) { no.focus(); } }
+  function rolarAte(no, bloco) {
+    var r = no.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= 0 && r.bottom <= h) return;
+    try { no.scrollIntoView({ block: bloco, behavior: reduzMovimento() ? "auto" : "smooth" }); } catch (e) { no.scrollIntoView(); }
+  }
+
+  /* --- resumo "Explicar" --- */
+  EXPLICAR.forEach(function (linha) {
+    var li = document.createElement("li");
+    var b = document.createElement("strong");
+    b.textContent = linha[0];
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(linha[1]));
+    el.listaExplicar.appendChild(li);
+  });
+  el.btnExplicar.addEventListener("click", function () {
+    var abrir = el.painelExplicar.hidden;
+    el.painelExplicar.hidden = !abrir;
+    el.btnExplicar.setAttribute("aria-expanded", abrir ? "true" : "false");
+  });
+
+  /* --- botões de opção --- */
+  var botoes = OPCOES.map(function (o) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "botao opcao";
+    b.setAttribute("data-opcao", o.id);
+    var t = document.createElement("span");
+    t.className = "opcao-texto";
+    t.textContent = o.texto;
+    var mk = document.createElement("span");
+    mk.className = "marca";
+    b.appendChild(t);
+    b.appendChild(mk);
+    b.addEventListener("click", function () { escolher(o.id); });
+    el.opcoes.appendChild(b);
+    return b;
+  });
+
+  /* --- gráfico --- */
+  function desenhar(p, t) {
+    var m = modeloGrafico(p, t);
+    el.grafico.innerHTML = svgConteudo(m);
+    if (!p || t >= 1) el.grafico.setAttribute("aria-label", m.descricao);
+  }
+  function pararAnimacao() {
+    if (quadro !== null && window.cancelAnimationFrame) window.cancelAnimationFrame(quadro);
+    quadro = null;
+  }
+  function animar(p) {
+    pararAnimacao();
+    if (reduzMovimento() || !window.requestAnimationFrame) { desenhar(p, 1); return; }
+    var inicio = null, dur = p.tipo === "movimento" ? 1200 : 1000;
+    desenhar(p, 0);
+    function passo(ts) {
+      if (inicio === null) inicio = ts;
+      var bruto = Math.min(1, (ts - inicio) / dur);
+      desenhar(p, bruto >= 1 ? 1 : suavizar(bruto) * 0.999);
+      if (bruto < 1) quadro = window.requestAnimationFrame(passo);
+      else quadro = null;
+    }
+    quadro = window.requestAnimationFrame(passo);
+  }
+
+  /* --- progresso e placar --- */
+  function atualizarBarra() {
+    var c = contagem(estado);
+    var pos = Math.min(estado.indice + 1, c.total);
+    el.progressoTexto.textContent = "Pergunta " + pos + " de " + c.total + " · " + c.respondidas + (c.respondidas === 1 ? " respondida" : " respondidas");
+    el.progressoBarra.style.width = (100 * c.respondidas / c.total) + "%";
+    el.progressoTrilho.setAttribute("aria-valuenow", String(c.respondidas));
+    el.progressoTrilho.setAttribute("aria-valuemax", String(c.total));
+    el.placar.textContent = textoPlacar(c.acertos, c.respondidas);
+  }
+
+  function perguntaAtual() { return perguntaPorId(estado.ordem[estado.indice]); }
+
+  function mostrarPergunta(comFoco) {
+    var p = perguntaAtual();
+    el.perguntaTitulo.textContent = "Pergunta " + (estado.indice + 1) + " de " + estado.ordem.length;
+    el.acontecimento.textContent = p.acontecimento;
+    botoes.forEach(function (b) {
+      b.classList.remove("certa", "errada");
+      b.removeAttribute("aria-disabled");
+      b.querySelector(".marca").textContent = "";
+    });
+    el.retorno.hidden = true;
+    el.btnRepetir.hidden = true;
+    pararAnimacao();
+    desenhar(null, 0);
+    atualizarBarra();
+    if (comFoco) {
+      focar(el.perguntaTitulo);
+      rolarAte(el.barra, "start");
+    }
+  }
+
+  function preencherTabela(tbody, linhas) {
+    tbody.textContent = "";
+    linhas.forEach(function (l) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = l.rotulo;
+      var tdP = document.createElement("td");
+      tdP.textContent = l.P || "—";
+      var tdQ = document.createElement("td");
+      tdQ.textContent = l.Q || "—";
+      tr.appendChild(th); tr.appendChild(tdP); tr.appendChild(tdQ);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function preencherExplicacao(no, p) {
+    no.textContent = "";
+    p.explicacao.forEach(function (frase, i) {
+      if (i > 0) no.appendChild(document.createTextNode(" "));
+      if (p.destaque === i) {
+        var s = document.createElement("strong");
+        s.textContent = frase;
+        no.appendChild(s);
+      } else {
+        no.appendChild(document.createTextNode(frase));
+      }
+    });
+  }
+
+  function escolher(id) {
+    if (estado.fase !== "pergunta") return;
+    var p = perguntaAtual();
+    estado = responder(estado, id);
+    var certo = id === p.correta;
+
+    botoes.forEach(function (b) {
+      var oid = b.getAttribute("data-opcao");
+      b.setAttribute("aria-disabled", "true");
+      var mk = b.querySelector(".marca");
+      if (oid === p.correta) {
+        b.classList.add("certa");
+        mk.textContent = certo ? "Sua resposta · certa" : "Resposta certa";
+      } else if (oid === id) {
+        b.classList.add("errada");
+        mk.textContent = "Sua resposta";
+      }
+    });
+
+    el.retornoCaixa.className = "retorno " + (certo ? "certo" : "errado");
+    el.retornoStatus.textContent = certo ? "Correto." : "Ainda não.";
+    el.retornoEscolha.textContent = certo
+      ? "Você marcou: " + opcaoPorId(id).texto + "."
+      : "Você marcou: " + opcaoPorId(id).texto + ". A resposta certa é: " + opcaoPorId(p.correta).texto + ".";
+    var dg = diagnostico(p, id);
+    el.retornoDiagnostico.textContent = dg;
+    el.retornoDiagnostico.hidden = !dg;
+    preencherExplicacao(el.retornoExplicacao, p);
+    el.retornoLegendaTabela.textContent = fraseNumeros(p);
+    preencherTabela(el.retornoTabela, linhasNumeros(p));
+    el.retornoEquacao.textContent = p.equacao ? "Curva nova: " + p.equacao + " (antes: " + EQ_INICIAL[p.curva] + ")." : "Curvas sem mudança: " + EQ_INICIAL.demanda + " e " + EQ_INICIAL.oferta + ".";
+    var ultima = estado.indice + 1 >= estado.ordem.length;
+    el.btnProxima.textContent = ultima ? "Ver resultado" : "Próxima pergunta";
+
+    el.retorno.hidden = false;
+    el.btnRepetir.hidden = false;
+    atualizarBarra();
+    animar(p);
+    focar(el.retornoCaixa);
+    if (layoutLargo()) rolarAte(el.retornoCaixa, "nearest");
+    else rolarAte(el.figura, "nearest");
+  }
+
+  function mostrarFinal() {
+    pararAnimacao();
+    var c = contagem(estado);
+    el.quiz.hidden = true;
+    el.final.hidden = false;
+    el.finalResumo.textContent = "Você acertou " + c.acertos + " de " + c.total + " perguntas.";
+    el.revisao.textContent = "";
+    var lista = erradas(estado);
+    if (lista.length === 0) {
+      el.revisaoTitulo.hidden = true;
+      var ok = document.createElement("p");
+      ok.textContent = "Você acertou todas as perguntas; não há nada para revisar.";
+      el.revisao.appendChild(ok);
+    } else {
+      el.revisaoTitulo.hidden = false;
+      lista.forEach(function (item) {
+        var p = item.pergunta;
+        var art = document.createElement("article");
+        art.className = "painel revisao-item";
+        var txt = document.createElement("div");
+        var h = document.createElement("h3");
+        h.textContent = "Pergunta " + item.posicao + ": " + p.acontecimento;
+        txt.appendChild(h);
+        var r1p = document.createElement("p");
+        r1p.className = "rev-resposta";
+        r1p.innerHTML = "Sua resposta: <b></b>";
+        r1p.querySelector("b").textContent = opcaoPorId(item.escolha).texto;
+        txt.appendChild(r1p);
+        var r2p = document.createElement("p");
+        r2p.className = "rev-resposta";
+        r2p.innerHTML = "Resposta certa: <b></b>";
+        r2p.querySelector("b").textContent = opcaoPorId(p.correta).texto;
+        txt.appendChild(r2p);
+        var ex = document.createElement("p");
+        preencherExplicacao(ex, p);
+        txt.appendChild(ex);
+        var nm = document.createElement("p");
+        nm.textContent = fraseNumeros(p);
+        txt.appendChild(nm);
+        var fig = document.createElement("div");
+        fig.innerHTML = svgCompleto(modeloGrafico(p, 1));
+        art.appendChild(txt);
+        art.appendChild(fig);
+        el.revisao.appendChild(art);
+      });
+    }
+    atualizarBarra();
+    el.progressoTexto.textContent = "Concluído · " + c.respondidas + " de " + c.total + " respondidas";
+    focar(el.finalTitulo);
+    rolarAte(el.final, "start");
+  }
+
+  el.btnProxima.addEventListener("click", function () {
+    estado = avancar(estado);
+    if (estado.fase === "final") mostrarFinal();
+    else mostrarPergunta(true);
+  });
+  el.btnRepetir.addEventListener("click", function () {
+    if (estado.fase === "retorno") animar(perguntaAtual());
+  });
+  el.btnRefazer.addEventListener("click", function () {
+    estado = novoEstado(novaOrdem(estado.ordem, Math.random));
+    el.final.hidden = true;
+    el.quiz.hidden = false;
+    el.revisao.textContent = "";
+    mostrarPergunta(true);
+  });
+
+  mostrarPergunta(false);
+})();
+</script>
+</body>
+</html>

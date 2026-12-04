@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pirâmide invertida e lide</title>
+<meta name="description" content="Atividade de arrastar e soltar: ordenar os parágrafos de uma notícia fictícia em pirâmide invertida, identificar no lide quem, o quê, quando, onde, como e por quê, e cortar a notícia pelo pé.">
+<style>
+/* Identidade: jornal standard (broadsheet). Papel-jornal cinza-claro, tinta preta, títulos em serifa,
+   fios de coluna, cabeçalho como a nameplate de um jornal com a faixa da data. */
+:root {
+  --bg: #ebeae4;
+  --surface: #f7f6f2;
+  --soft: #dedcd4;
+  --faixa: #f7f6f2;
+  --text: #141414;
+  --muted: #4c4b47;
+  --border: #141414;
+  --fio: #77756e;
+  --borda-controle: #141414;
+  --accent: #141414;
+  --accent-text: #ebeae4;
+  --ok: #1e5a34;
+  --bad: #8a3311;
+  --serif-titulo: "Times New Roman", Times, "Iowan Old Style", "Noto Serif", "Liberation Serif", Georgia, serif;
+  --serif-texto: Georgia, "Iowan Old Style", "Times New Roman", "Noto Serif", serif;
+  --sans-rotulo: "Franklin Gothic Medium", "Franklin Gothic", "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif;
+
+  --w-quem-bg: #f8e3a1;   --w-quem-li: #6f4b00;
+  --w-oque-bg: #cfe1f5;   --w-oque-li: #1c4a80;
+  --w-quando-bg: #cde8d2; --w-quando-li: #1b5e31;
+  --w-onde-bg: #e3d8f4;   --w-onde-li: #553596;
+  --w-como-bg: #f5d2de;   --w-como-li: #8c2249;
+  --w-porque-bg: #f8d5bd; --w-porque-li: #873b0b;
+}
+@media (prefers-color-scheme: dark) {
+  /* edição noturna: o mesmo jornal com papel escuro e tinta clara */
+  :root {
+    --bg: #171716;
+    --surface: #22221f;
+    --soft: #2c2b28;
+    --faixa: #22221f;
+    --text: #e8e5dc;
+    --muted: #aeaba2;
+    --border: #e8e5dc;
+    --fio: #8a877f;
+    --borda-controle: #e8e5dc;
+    --accent: #e8e5dc;
+    --accent-text: #171716;
+    --ok: #86cf9c;
+    --bad: #f0a589;
+
+    --w-quem-bg: #4a3c10;   --w-quem-li: #f2cf6b;
+    --w-oque-bg: #1d3653;   --w-oque-li: #9cc6f2;
+    --w-quando-bg: #1c3f27; --w-quando-li: #8fd3a2;
+    --w-onde-bg: #352a52;   --w-onde-li: #c6b2f0;
+    --w-como-bg: #4f2133;   --w-como-li: #f0a6c0;
+    --w-porque-bg: #53301a; --w-porque-li: #f3b48a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif-texto);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.voltar { max-width: 1000px; margin: 0 auto; padding: 10px 16px 0; font-family: var(--sans-rotulo); font-size: .8125rem; letter-spacing: .04em; }
+.voltar a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 0; }
+.voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 16px 56px; }
+
+/* ---------- cabeçalho: nameplate + faixa da data ---------- */
+header { margin: 6px 0 26px; padding-top: 14px; border-top: 4px solid var(--text); text-align: center; }
+h1 {
+  font-family: var(--serif-titulo);
+  font-weight: 700;
+  font-size: clamp(2rem, 6.4vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  margin: 2px 0 14px;
+  text-wrap: balance;
+}
+.disciplina {
+  margin: 0 0 18px; padding: 6px 0 5px;
+  border-top: 1px solid var(--text);
+  border-bottom: 3px double var(--text);
+  font-family: var(--sans-rotulo); font-size: .78rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .16em; color: var(--text);
+}
+.olho { text-align: left; }
+.lead { margin: 0 0 10px; font-size: 1.125rem; font-style: italic; line-height: 1.5; }
+.instrucao { margin: 0; color: var(--muted); font-family: var(--sans-rotulo); font-size: .9rem; line-height: 1.5; }
+@media (min-width: 760px) {
+  .olho { column-count: 2; column-gap: 36px; column-rule: 1px solid var(--fio); }
+  .lead, .instrucao { break-inside: avoid; }
+}
+h2 {
+  font-family: var(--sans-rotulo); font-size: .82rem; font-weight: 700; line-height: 1.3;
+  text-transform: uppercase; letter-spacing: .16em;
+  margin: 0 0 12px; padding-top: 8px; border-top: 3px solid var(--text);
+}
+
+/* ---------- layout em colunas, com fio vertical ---------- */
+.atividade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 0;
+  align-items: start;
+}
+.noticia { grid-column: 1; grid-row: 1; min-width: 0; padding-right: 28px; }
+.piramide {
+  grid-column: 2; grid-row: 1;
+  position: sticky; top: 16px;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--fio);
+  border-radius: 0;
+  padding: 0 0 0 24px;
+}
+@media (max-width: 760px) {
+  .atividade { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .noticia, .piramide { grid-column: auto; grid-row: auto; }
+  .noticia { padding-right: 0; }
+  .piramide { position: static; border-left: 0; padding: 0 0 14px; border-bottom: 1px solid var(--fio); }
+}
+
+/* ---------- pirâmide: faixas em contorno; a faixa certa ganha tinta cheia ---------- */
+.pir-corpo { display: flex; align-items: stretch; gap: 12px; }
+.pir-svg { width: 150px; height: 180px; flex: 0 0 150px; display: block; }
+.faixa { fill: var(--faixa); stroke: var(--text); stroke-width: 1.5; stroke-linejoin: miter; transition: fill .25s ease; }
+.faixa.acesa { fill: var(--accent); stroke: var(--bg); }
+.num { fill: var(--text); font-size: 19px; font-weight: 700; text-anchor: middle; font-family: var(--serif-titulo); transition: fill .25s ease; }
+.num.acesa { fill: var(--accent-text); }
+.guia { stroke: var(--fio); stroke-width: 1; stroke-dasharray: 2 3; }
+.corte { fill: var(--bg); fill-opacity: .85; }
+.linha-corte { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.faixas-status {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-rows: repeat(3, 1fr);
+  height: 180px; flex: 1 1 auto; min-width: 0;
+}
+.faixas-status li { display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
+.f-nome { font-family: var(--serif-titulo); font-weight: 700; font-size: 1.05rem; }
+.f-pos { font-family: var(--sans-rotulo); font-size: .78rem; color: var(--muted); }
+.faixas-status li.acesa .f-nome { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.faixas-status li.acesa .estado { color: var(--text); font-weight: 700; }
+.pir-nota { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--fio); font-size: .875rem; font-style: italic; color: var(--muted); }
+
+/* ---------- a notícia: parágrafos como página impressa ---------- */
+.ficticio { margin: 0 0 6px; font-family: var(--sans-rotulo); font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+.lista-wrap { position: relative; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 16px;
+  padding: 12px 0 14px 0;
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--fio);
+  border-radius: 0;
+}
+.cartao.travado { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+.cartao.certo { box-shadow: inset 3px 0 0 var(--ok); padding-left: 14px; }
+.cartao.errado { box-shadow: inset 3px 0 0 var(--bad); padding-left: 14px; }
+.cartao.selecionado { outline: 2px solid var(--accent); outline-offset: 4px; }
+.cartao.origem { opacity: .35; }
+.fantasma {
+  position: fixed; z-index: 50; margin: 0; pointer-events: none;
+  background: var(--surface);
+  outline: 1px solid var(--text);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
+  opacity: .97;
+}
+.pos { display: block; font-family: var(--sans-rotulo); font-size: .72rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.texto {
+  margin: 4px 0 0;
+  font-family: var(--serif-texto);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+@media (min-width: 520px) { .texto { text-align: justify; } }
+.texto:has(mark) { text-align: left; }
+/* capitular no parágrafo que abre a notícia */
+.cartao[data-pos="0"] .texto:not(:has(mark))::first-letter {
+  float: left;
+  font-family: var(--serif-titulo);
+  font-weight: 700;
+  font-size: 3.4em;
+  line-height: .82;
+  margin: 6px 8px 0 0;
+}
+.controles { display: flex; flex-direction: column; gap: 6px; -webkit-user-select: none; user-select: none; }
+.controles button { width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 1.15rem; line-height: 1; font-family: var(--sans-rotulo); }
+.alca { touch-action: none; cursor: grab; -webkit-touch-callout: none; color: var(--text); }
+.alca[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.alca svg { display: block; margin: 0 auto; }
+body.arrastando, body.arrastando * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
+.vaga { padding: 8px 0; border-bottom: 1px solid var(--fio); }
+.vaga button {
+  width: 100%; min-height: 44px;
+  border: 1.5px dashed var(--text);
+  background: transparent; color: var(--text);
+  font-family: var(--sans-rotulo);
+  font-size: .82rem; text-transform: uppercase; letter-spacing: .12em;
+}
+.vaga button:hover { background: var(--soft); }
+
+.indicador {
+  position: absolute; left: 0; right: 0; height: 4px;
+  background: var(--accent); border-radius: 0; pointer-events: none;
+}
+
+/* ---------- retorno ---------- */
+.retorno { margin-top: 12px; padding-top: 10px; border-top: 1px dotted var(--fio); font-size: .9375rem; }
+.retorno p { margin: 0; }
+.veredito { font-family: var(--sans-rotulo); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px !important; }
+.veredito.ok { color: var(--ok); }
+.veredito.nao { color: var(--bad); }
+.veredito .papel { color: var(--muted); font-weight: 400; }
+
+mark.w {
+  color: inherit;
+  background: var(--wbg);
+  border-bottom: 2px solid var(--wli);
+  padding: 0 2px;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.w-rot {
+  font-family: var(--sans-rotulo);
+  font-size: .66em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--wli);
+  margin-left: 4px;
+  white-space: nowrap;
+  vertical-align: .12em;
+}
+.w-quem   { --wbg: var(--w-quem-bg);   --wli: var(--w-quem-li); }
+.w-oque   { --wbg: var(--w-oque-bg);   --wli: var(--w-oque-li); }
+.w-quando { --wbg: var(--w-quando-bg); --wli: var(--w-quando-li); }
+.w-onde   { --wbg: var(--w-onde-bg);   --wli: var(--w-onde-li); }
+.w-como   { --wbg: var(--w-como-bg);   --wli: var(--w-como-li); }
+.w-porque { --wbg: var(--w-porque-bg); --wli: var(--w-porque-li); }
+.legenda-titulo { margin-top: 10px !important; font-family: var(--sans-rotulo); font-weight: 700; font-size: .85rem; }
+.legenda { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.legenda li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: baseline; line-height: 1.45; }
+.amostra { width: 14px; height: 14px; border-radius: 0; background: var(--wbg); border: 2px solid var(--wli); align-self: center; }
+.legenda strong { font-weight: 700; }
+
+/* ---------- ações ---------- */
+button {
+  font: inherit;
+  font-family: var(--sans-rotulo);
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 0;
+  border: 1px solid var(--borda-controle);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+}
+button:hover:not(:disabled) { background: var(--soft); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; }
+button.primario:hover:not(:disabled) { background: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.status { margin: 14px 0 0; min-height: 1.6em; max-width: 46em; font-style: italic; }
+
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .acoes button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faixa, .num { transition: none; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Pirâmide invertida: monte a notícia</h1>
+    <p class="disciplina">Reportagem e Entrevista · Jornalismo</p>
+    <div class="olho">
+      <p class="lead">Os seis parágrafos abaixo são da mesma notícia, mas estão fora de ordem. Organize-os em pirâmide invertida: primeiro o lide, depois o que importa mais, até o que importa menos. Em seguida, clique em <strong>Conferir</strong>.</p>
+      <p class="instrucao">Para mover um parágrafo, arraste-o pela alça pontilhada, use os botões ↑ e ↓, ou toque na alça e depois em “Colocar aqui”.</p>
+    </div>
+  </header>
+
+  <div class="atividade">
+    <aside class="piramide" aria-labelledby="pir-titulo">
+      <h2 id="pir-titulo">Pirâmide invertida</h2>
+      <div class="pir-corpo">
+        <svg class="pir-svg" viewBox="0 0 200 240" width="150" height="180" aria-hidden="true" focusable="false">
+          <polygon id="faixa-lide" class="faixa" points="0,0 180,0 150,80 30,80"/>
+          <polygon id="faixa-detalhes" class="faixa" points="30,80 150,80 120,160 60,160"/>
+          <polygon id="faixa-contexto" class="faixa" points="60,160 120,160 90,240"/>
+          <text id="num-lide" class="num" x="90" y="47">1º</text>
+          <text id="num-detalhes" class="num" x="90" y="127">2º–5º</text>
+          <text id="num-contexto" class="num" x="90" y="194">6º</text>
+          <line class="guia" x1="171" y1="40" x2="200" y2="40"/>
+          <line class="guia" x1="141" y1="120" x2="200" y2="120"/>
+          <line class="guia" x1="111" y1="200" x2="200" y2="200"/>
+          <polygon id="corte" class="corte" points="0,0 0,0 0,0" display="none"/>
+          <line id="linha-corte" class="linha-corte" x1="0" y1="0" x2="200" y2="0" display="none"/>
+        </svg>
+        <ul class="faixas-status">
+          <li id="estado-lide"><span class="f-nome">Lide</span><span class="f-pos">1º parágrafo · <span class="estado">fora do lugar</span></span></li>
+          <li id="estado-detalhes"><span class="f-nome">Detalhes e falas</span><span class="f-pos">2º ao 5º · <span class="estado">fora do lugar</span></span></li>
+          <li id="estado-contexto"><span class="f-nome">Contexto</span><span class="f-pos">6º parágrafo · <span class="estado">fora do lugar</span></span></li>
+        </ul>
+      </div>
+      <p class="pir-nota">Cada faixa acende quando os parágrafos dela ocupam a posição certa. A notícia começa pelo essencial e segue em ordem decrescente de importância; por isso pode ser cortada pelo pé.</p>
+    </aside>
+
+    <section class="noticia" aria-labelledby="not-titulo">
+      <h2 id="not-titulo">A notícia</h2>
+      <p class="ficticio">Notícia fictícia: o município de Arroio Claro e as pessoas citadas não existem.</p>
+      <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+      <div class="lista-wrap">
+        <ol class="lista" id="lista" aria-label="Parágrafos da notícia, na ordem atual"></ol>
+        <div class="indicador" id="indicador" hidden></div>
+      </div>
+      <div class="acoes">
+        <button type="button" id="btn-conferir" class="primario">Conferir</button>
+        <button type="button" id="btn-cortar">Cortar pelo pé</button>
+        <button type="button" id="btn-desfazer" hidden>Desfazer cortes</button>
+        <button type="button" id="btn-reiniciar">Reiniciar</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+var IDS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
+
+var PARAGRAFOS = {
+  P1: {
+    papel: 'Lide', papelMin: 'lide',
+    texto: 'A Câmara de Vereadores de Arroio Claro (RS) aprovou nesta segunda-feira (9), por 11 votos a 4, passe livre no transporte coletivo para estudantes da rede pública, com o objetivo de reduzir a evasão escolar. A medida passa a valer em março.',
+    certo: 'É o lide: em um só parágrafo, responde quem, o quê, quando, onde, como e por quê. Quem lê apenas o começo já sabe o essencial.',
+    errado: 'Este é o lide: responde quem, o quê, quando, onde, como e por quê. O lugar dele é o 1º, abrindo a notícia; em qualquer outra posição, quem lê só o começo não descobre o que aconteceu.'
+  },
+  P2: {
+    papel: 'Números da medida', papelMin: 'números da medida',
+    texto: 'O benefício deve atender cerca de 8 mil alunos do ensino fundamental e médio. O custo estimado, de R$ 4 milhões por ano, sairá do orçamento da Secretaria de Educação.',
+    certo: 'Logo depois do lide vem o detalhe mais importante: quantos alunos serão atendidos, quanto a medida custa e de onde sai o dinheiro.',
+    errado: 'Este parágrafo traz os números da medida (cerca de 8 mil alunos, R$ 4 milhões por ano). É o detalhe mais importante depois do lide, por isso o lugar dele é o 2º.'
+  },
+  P3: {
+    papel: 'Fala da autora', papelMin: 'fala da autora',
+    texto: '“Muitos alunos faltam porque não têm dinheiro para a passagem”, afirmou a autora do projeto, vereadora Lúcia Prado.',
+    certo: 'A fala da autora do projeto dá voz a quem propôs a lei. Pode ficar em 3º, 4º ou 5º: a ordem entre fala, contraponto e serviço é decisão editorial.',
+    errado: 'A fala da autora complementa a notícia, mas não é o essencial nem o contexto. O lugar dela é o meio do texto, entre o 3º e o 5º parágrafo, em qualquer ordem com o contraponto e o serviço.'
+  },
+  P4: {
+    papel: 'Contraponto', papelMin: 'contraponto',
+    texto: 'Os quatro vereadores contrários argumentaram que a lei não indica de onde virá o dinheiro a partir do segundo ano.',
+    certo: 'O contraponto traz o argumento dos quatro vereadores que votaram contra. Ouvir o outro lado é indispensável; a posição dele no meio (3º a 5º) é escolha do editor.',
+    errado: 'O contraponto (o argumento dos vereadores contrários) faz parte do meio da notícia: vai entre o 3º e o 5º parágrafo, em qualquer ordem com a fala da autora e o serviço.'
+  },
+  P5: {
+    papel: 'Serviço', papelMin: 'serviço',
+    texto: 'Para receber o cartão, o estudante deve apresentar atestado de matrícula em um posto da empresa de ônibus a partir de 15 de fevereiro.',
+    certo: 'É a informação de serviço: o que o estudante precisa fazer para receber o cartão e a partir de quando. Fica no meio (3º a 5º); por ser útil ao leitor, o editor pode subi-la para logo depois dos números.',
+    errado: 'A informação de serviço (atestado de matrícula, a partir de 15 de fevereiro) pertence ao meio da notícia, entre o 3º e o 5º parágrafo. Pode subir até o 3º, logo depois dos números, mas não passa à frente do lide nem dos números da medida.'
+  },
+  P6: {
+    papel: 'Contexto', papelMin: 'contexto',
+    texto: 'O tema é discutido na cidade desde 2019, quando um estudo apontou que 1 em cada 10 alunos abandonava o ensino médio.',
+    certo: 'É o contexto: a origem do debate, em 2019. Por ser informação de fundo, a menos urgente, fica no pé; se faltar espaço, é o primeiro parágrafo a ser cortado.',
+    errado: 'Este é o contexto (o debate desde 2019 e o estudo sobre abandono escolar). É informação de fundo, a menos urgente, e por isso o lugar dele é o pé da notícia: o 6º parágrafo.'
+  }
+};
+
+/* Regra de correção: P1 em 1º, P2 em 2º e P6 em 6º são obrigatórios;
+   P3, P4 e P5 podem ficar em qualquer ordem entre si (3º a 5º). */
+var LUGARES = { P1: [1], P2: [2], P3: [3, 4, 5], P4: [3, 4, 5], P5: [3, 4, 5], P6: [6] };
+
+var FAIXAS = [
+  { id: 'lide', nome: 'Lide', posicoes: [1] },
+  { id: 'detalhes', nome: 'Detalhes e falas', posicoes: [2, 3, 4, 5] },
+  { id: 'contexto', nome: 'Contexto', posicoes: [6] }
+];
+
+/* Trechos do lide (o quê aparece em duas partes no texto: "aprovou" ... "passe livre ...") */
+var TRECHOS_LIDE = [
+  { w: 'quem',   rotulo: 'Quem',    tag: 'quem',    partes: ['A Câmara de Vereadores'] },
+  { w: 'oque',   rotulo: 'O quê',   tag: 'o quê',   partes: ['aprovou', 'passe livre no transporte coletivo para estudantes da rede pública'] },
+  { w: 'quando', rotulo: 'Quando',  tag: 'quando',  partes: ['nesta segunda-feira (9)'] },
+  { w: 'onde',   rotulo: 'Onde',    tag: 'onde',    partes: ['de Arroio Claro (RS)'] },
+  { w: 'como',   rotulo: 'Como',    tag: 'como',    partes: ['por 11 votos a 4'] },
+  { w: 'porque', rotulo: 'Por quê', tag: 'por quê', partes: ['reduzir a evasão escolar'] }
+];
+
+function ehPermutacao(ordem) {
+  if (!ordem || ordem.length !== IDS.length) return false;
+  var vistos = {};
+  for (var i = 0; i < ordem.length; i++) {
+    var id = ordem[i];
+    if (!PARAGRAFOS.hasOwnProperty(id) || vistos[id]) return false;
+    vistos[id] = true;
+  }
+  return true;
+}
+
+function lugarCerto(id, posicao) {
+  return !!LUGARES[id] && LUGARES[id].indexOf(posicao) !== -1;
+}
+
+function corrigir(ordem) {
+  return ordem.map(function (id, i) {
+    var p = PARAGRAFOS[id];
+    var certo = lugarCerto(id, i + 1);
+    return { id: id, posicao: i + 1, certo: certo, papel: p.papel, explicacao: certo ? p.certo : p.errado };
+  });
+}
+
+function ordemAceita(ordem) {
+  return ehPermutacao(ordem) && corrigir(ordem).every(function (r) { return r.certo; });
+}
+
+function estadoFaixas(ordem, restantes) {
+  if (restantes === undefined || restantes === null) restantes = ordem.length;
+  return FAIXAS.map(function (f) {
+    var acesa = f.posicoes.every(function (p) { return lugarCerto(ordem[p - 1], p); });
+    var cortadas = f.posicoes.filter(function (p) { return p > restantes; }).length;
+    var corte = cortadas === 0 ? 'nenhum' : (cortadas === f.posicoes.length ? 'total' : 'parcial');
+    return { id: f.id, nome: f.nome, acesa: acesa, corte: corte };
+  });
+}
+
+function textoEstadoFaixa(e) {
+  if (e.corte === 'total') return 'cortado';
+  if (e.corte === 'parcial') return 'parte cortada';
+  return e.acesa ? 'no lugar' : 'fora do lugar';
+}
+
+function mensagemFaixas(antes, depois) {
+  var acesas = [], apagadas = [];
+  for (var i = 0; i < depois.length; i++) {
+    if (!antes[i].acesa && depois[i].acesa) acesas.push(depois[i].nome);
+    else if (antes[i].acesa && !depois[i].acesa) apagadas.push(depois[i].nome);
+  }
+  var m = '';
+  if (acesas.length) m += ' Acendeu na pirâmide: ' + acesas.join(', ') + '.';
+  if (apagadas.length) m += ' Apagou na pirâmide: ' + apagadas.join(', ') + '.';
+  return m;
+}
+
+/* Move o item da posição "de" para a posição final "para" (índices a partir de 0). */
+function mover(ordem, de, para) {
+  var o = ordem.slice();
+  if (de < 0 || de >= o.length || para < 0 || para >= o.length) return o;
+  var item = o.splice(de, 1)[0];
+  o.splice(para, 0, item);
+  return o;
+}
+
+/* "vaga" = inserir antes do cartão de índice vaga (vaga = n significa no fim). */
+function destinoDaVaga(de, vaga) {
+  return vaga > de ? vaga - 1 : vaga;
+}
+
+function permutacoes(lista) {
+  if (lista.length <= 1) return [lista.slice()];
+  var res = [];
+  for (var i = 0; i < lista.length; i++) {
+    var resto = lista.slice(0, i).concat(lista.slice(i + 1));
+    permutacoes(resto).forEach(function (p) { res.push([lista[i]].concat(p)); });
+  }
+  return res;
+}
+
+function contarOrdens() {
+  var todas = permutacoes(IDS);
+  return { total: todas.length, aceitas: todas.filter(ordemAceita).length };
+}
+
+function embaralhar(rng) {
+  rng = rng || Math.random;
+  for (var t = 0; t < 1000; t++) {
+    var o = IDS.slice();
+    for (var i = o.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = o[i]; o[i] = o[j]; o[j] = tmp;
+    }
+    if (!ordemAceita(o) && o[0] !== 'P1') return o;
+  }
+  return ['P4', 'P1', 'P6', 'P2', 'P5', 'P3'];
+}
+
+function segmentosDoLide(texto, trechos) {
+  var faixas = [];
+  trechos.forEach(function (t) {
+    t.partes.forEach(function (parte) {
+      var ini = texto.indexOf(parte);
+      if (ini === -1) throw new Error('Trecho não encontrado: ' + parte);
+      if (texto.indexOf(parte, ini + 1) !== -1) throw new Error('Trecho ambíguo: ' + parte);
+      faixas.push({ ini: ini, fim: ini + parte.length, w: t.w, tag: t.tag });
+    });
+  });
+  faixas.sort(function (a, b) { return a.ini - b.ini; });
+  var seg = [], pos = 0;
+  faixas.forEach(function (f) {
+    if (f.ini < pos) throw new Error('Trechos sobrepostos');
+    if (f.ini > pos) seg.push({ texto: texto.slice(pos, f.ini), w: null, tag: null });
+    seg.push({ texto: texto.slice(f.ini, f.fim), w: f.w, tag: f.tag });
+    pos = f.fim;
+  });
+  if (pos < texto.length) seg.push({ texto: texto.slice(pos), w: null, tag: null });
+  return seg;
+}
+
+function resumoConferencia(ordem) {
+  var r = corrigir(ordem);
+  var n = r.filter(function (x) { return x.certo; }).length;
+  if (n === ordem.length) {
+    var c = contarOrdens();
+    return 'Ordem aceita: os 6 parágrafos estão no lugar. Das ' + c.total + ' ordens possíveis, ' + c.aceitas +
+      ' são aceitas, porque o meio da notícia (do 3º ao 5º parágrafo) é decisão editorial: fala da autora, contraponto e serviço podem trocar de lugar. ' +
+      'Um editor pode, por exemplo, subir a informação de serviço (como retirar o cartão) para logo depois dos números, por ser útil ao leitor. ' +
+      'Agora experimente cortar pelo pé.';
+  }
+  var m = n + ' de 6 parágrafos no lugar. Leia a explicação em cada um, ajuste os marcados com “Ainda não” e clique em Conferir de novo.';
+  if (ordem[0] === 'P1') m += ' O lide já está no lugar: veja nele os trechos que respondem quem, o quê, quando, onde, como e por quê.';
+  else m += ' Quando o lide estiver em 1º lugar, o Conferir vai destacar nele quem, o quê, quando, onde, como e por quê.';
+  return m;
+}
+
+/* Corte pelo pé: "restantes" = quantos parágrafos sobram depois do corte. */
+function comentarioCorte(ordem, restantes) {
+  var cortadoId = ordem[restantes];
+  var cortado = PARAGRAFOS[cortadoId];
+  var resto = ordem.slice(0, restantes);
+  var posLide = resto.indexOf('P1');
+  var base = 'Cortado o ' + (restantes + 1) + 'º parágrafo (' + cortado.papelMin + '). ' +
+    (restantes === 1 ? 'Resta 1 parágrafo. ' : 'Restam ' + restantes + ' parágrafos. ');
+  if (posLide === 0 && restantes === 1) {
+    return base + 'Sobrou só o lide, e a notícia ainda se sustenta: o leitor sabe quem, o quê, quando, onde, como e por quê.';
+  }
+  if (posLide === 0) {
+    return base + 'O lide continua no topo: a notícia segue compreensível, só com menos detalhes.';
+  }
+  if (posLide > 0) {
+    return base + 'O lide ainda está no texto, mas não no topo: quem lê só o começo não descobre o que aconteceu.';
+  }
+  if (cortadoId === 'P1') {
+    return base + 'Você cortou o lide: a notícia perdeu quem, o quê, quando, onde, como e por quê. É isso que a pirâmide invertida evita ao pôr o essencial no começo.';
+  }
+  return base + 'O lide já foi cortado: o que sobrou não conta o que aconteceu.';
+}
+
+/* Geometria da pirâmide (viewBox 0 0 200 240; triângulo (0,0) (180,0) (90,240)). */
+function yDoCorte(restantes) {
+  if (restantes >= 6) return 240;
+  return 80 + (restantes - 1) * 20;
+}
+function poligonoCorte(y) {
+  var xl = 0.375 * y, xr = 180 - 0.375 * y;
+  return xl + ',' + y + ' ' + xr + ',' + y + ' 90,240';
+}
+/* ===== FIM: LÓGICA PURA ===== */
+
+/* ===== Interface (DOM) ===== */
+(function () {
+  var lista = document.getElementById('lista');
+  var indicador = document.getElementById('indicador');
+  var statusEl = document.getElementById('status');
+  var btnConferir = document.getElementById('btn-conferir');
+  var btnCortar = document.getElementById('btn-cortar');
+  var btnDesfazer = document.getElementById('btn-desfazer');
+  var btnReiniciar = document.getElementById('btn-reiniciar');
+  var corteEl = document.getElementById('corte');
+  var linhaCorteEl = document.getElementById('linha-corte');
+  var EL_FAIXA = {
+    lide: { poly: document.getElementById('faixa-lide'), num: document.getElementById('num-lide'), li: document.getElementById('estado-lide') },
+    detalhes: { poly: document.getElementById('faixa-detalhes'), num: document.getElementById('num-detalhes'), li: document.getElementById('estado-detalhes') },
+    contexto: { poly: document.getElementById('faixa-contexto'), num: document.getElementById('num-contexto'), li: document.getElementById('estado-contexto') }
+  };
+
+  var GRIP = '<svg viewBox="0 0 12 18" width="12" height="18" aria-hidden="true" focusable="false"><g fill="currentColor">' +
+    '<circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/>' +
+    '<circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></g></svg>';
+
+  var estado = { ordem: embaralhar(), conferido: false, cortados: 0, selecionado: -1 };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function setStatus(msg) { statusEl.textContent = msg; }
+  function restantes() { return estado.ordem.length - estado.cortados; }
+
+  function lideDestacado(texto) {
+    var seg;
+    try { seg = segmentosDoLide(texto, TRECHOS_LIDE); } catch (e) { return esc(texto); }
+    return seg.map(function (s) {
+      if (!s.w) return esc(s.texto);
+      return '<mark class="w w-' + s.w + '">' + esc(s.texto) +
+        '<span class="w-rot"><span class="sr"> (</span>' + esc(s.tag) + '<span class="sr">)</span></span></mark>';
+    }).join('');
+  }
+
+  function legendaHtml() {
+    var h = '<p class="legenda-titulo">O que cada trecho do lide responde:</p><ul class="legenda">';
+    TRECHOS_LIDE.forEach(function (t) {
+      h += '<li><span class="amostra w-' + t.w + '" aria-hidden="true"></span><span><strong>' + esc(t.rotulo) + ':</strong> ' +
+        esc(t.partes.join(' … ')) + '</span></li>';
+    });
+    return h + '</ul>';
+  }
+
+  function retornoHtml(r, comLegenda) {
+    return '<div class="retorno"><p class="veredito ' + (r.certo ? 'ok' : 'nao') + '">' + (r.certo ? 'Correto' : 'Ainda não') +
+      '<span class="papel"> · ' + esc(r.papel) + '</span></p><p>' + esc(r.explicacao) + '</p>' +
+      (comLegenda ? legendaHtml() : '') + '</div>';
+  }
+
+  function vagaHtml(vaga, sel) {
+    var destino = destinoDaVaga(sel, vaga) + 1;
+    return '<li class="vaga"><button type="button" data-acao="vaga" data-vaga="' + vaga + '">Colocar aqui<span class="sr"> (vira o ' +
+      destino + 'º parágrafo)</span></button></li>';
+  }
+
+  function cartaoHtml(id, i, total, r, travado, selecionado) {
+    var p = PARAGRAFOS[id];
+    var cls = 'cartao' + (r ? (r.certo ? ' certo' : ' errado') : '') + (selecionado ? ' selecionado' : '') + (travado ? ' travado' : '');
+    var destacaLide = !!r && id === 'P1' && i === 0;
+    var h = '<li class="' + cls + '" data-pos="' + i + '" data-id="' + id + '"><div class="corpo">' +
+      '<span class="pos">' + (i + 1) + 'º parágrafo</span><p class="texto">' + (destacaLide ? lideDestacado(p.texto) : esc(p.texto)) + '</p>' +
+      (r ? retornoHtml(r, destacaLide) : '') + '</div>';
+    if (!travado) {
+      h += '<div class="controles">' +
+        '<button type="button" class="seta" data-acao="subir" title="Subir" aria-label="Subir este parágrafo"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="alca" data-acao="alca" title="Arrastar ou selecionar" aria-pressed="' + (selecionado ? 'true' : 'false') +
+        '" aria-label="Mover este parágrafo: arraste ou toque para selecionar">' + GRIP + '</button>' +
+        '<button type="button" class="seta" data-acao="descer" title="Descer" aria-label="Descer este parágrafo"' + (i === total - 1 ? ' disabled' : '') + '>↓</button>' +
+        '</div>';
+    }
+    return h + '</li>';
+  }
+
+  function render() {
+    var n = estado.ordem.length;
+    var visiveis = estado.ordem.slice(0, restantes());
+    var travado = estado.cortados > 0;
+    var resultado = estado.conferido ? corrigir(estado.ordem) : null;
+    var sel = travado ? -1 : estado.selecionado;
+    var h = '';
+    for (var i = 0; i < visiveis.length; i++) {
+      if (sel !== -1 && i !== sel && i !== sel + 1) h += vagaHtml(i, sel);
+      h += cartaoHtml(visiveis[i], i, n, resultado ? resultado[i] : null, travado, i === sel);
+    }
+    if (sel !== -1 && sel !== n - 1) h += vagaHtml(n, sel);
+    lista.innerHTML = h;
+    renderPiramide();
+    btnConferir.disabled = travado;
+    btnCortar.disabled = restantes() <= 1;
+    btnDesfazer.hidden = !travado;
+  }
+
+  function renderPiramide() {
+    var rest = restantes();
+    estadoFaixas(estado.ordem, rest).forEach(function (e) {
+      var el = EL_FAIXA[e.id];
+      el.poly.setAttribute('class', 'faixa' + (e.acesa ? ' acesa' : ''));
+      el.num.setAttribute('class', 'num' + (e.acesa ? ' acesa' : ''));
+      el.li.className = e.acesa ? 'acesa' : '';
+      el.li.querySelector('.estado').textContent = textoEstadoFaixa(e);
+    });
+    if (estado.cortados > 0) {
+      var y = yDoCorte(rest);
+      corteEl.setAttribute('points', poligonoCorte(y));
+      corteEl.removeAttribute('display');
+      linhaCorteEl.setAttribute('y1', y);
+      linhaCorteEl.setAttribute('y2', y);
+      linhaCorteEl.removeAttribute('display');
+    } else {
+      corteEl.setAttribute('display', 'none');
+      linhaCorteEl.setAttribute('display', 'none');
+    }
+  }
+
+  function focar(i, acao) {
+    var li = lista.querySelector('li.cartao[data-pos="' + i + '"]');
+    if (!li) return;
+    var alvo = li.querySelector('[data-acao="' + acao + '"]');
+    if (!alvo || alvo.disabled) {
+      alvo = li.querySelector('[data-acao="' + (acao === 'subir' ? 'descer' : 'subir') + '"]');
+      if (!alvo || alvo.disabled) alvo = li.querySelector('[data-acao="alca"]');
+    }
+    if (alvo) alvo.focus();
+  }
+
+  function aplicarMovimento(de, para, foco) {
+    if (de === para || para < 0 || para >= estado.ordem.length) return;
+    var antes = estadoFaixas(estado.ordem);
+    estado.ordem = mover(estado.ordem, de, para);
+    estado.selecionado = -1;
+    var msg = 'Parágrafo movido para a posição ' + (para + 1) + '.';
+    msg += mensagemFaixas(antes, estadoFaixas(estado.ordem));
+    if (estado.conferido) {
+      estado.conferido = false;
+      msg += ' A ordem mudou: clique em Conferir para ver o novo resultado.';
+    }
+    render();
+    setStatus(msg);
+    focar(para, foco);
+  }
+
+  function cancelarSelecao(focarAlca) {
+    var i = estado.selecionado;
+    if (i === -1) return;
+    estado.selecionado = -1;
+    render();
+    setStatus('Seleção cancelada.');
+    if (focarAlca) focar(i, 'alca');
+  }
+
+  /* ----- cliques: setas, alça (selecionar) e vagas ----- */
+  var ignorarCliqueAte = 0;
+  lista.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-acao]') : null;
+    if (!b || b.disabled) return;
+    var acao = b.getAttribute('data-acao');
+    if (acao === 'vaga') {
+      var de = estado.selecionado;
+      if (de === -1) return;
+      aplicarMovimento(de, destinoDaVaga(de, +b.getAttribute('data-vaga')), 'alca');
+      return;
+    }
+    var li = b.closest('li.cartao');
+    if (!li) return;
+    var i = +li.getAttribute('data-pos');
+    if (acao === 'subir') aplicarMovimento(i, i - 1, 'subir');
+    else if (acao === 'descer') aplicarMovimento(i, i + 1, 'descer');
+    else if (acao === 'alca') {
+      if (Date.now() < ignorarCliqueAte) return;
+      if (estado.selecionado === i) { cancelarSelecao(true); return; }
+      estado.selecionado = i;
+      render();
+      setStatus('Parágrafo da posição ' + (i + 1) + ' selecionado. Toque em “Colocar aqui” no ponto onde ele deve ficar, ou toque de novo na alça para cancelar.');
+      focar(i, 'alca');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && estado.selecionado !== -1) cancelarSelecao(true);
+  });
+
+  /* ----- arrastar com Pointer Events (mouse, toque e caneta) ----- */
+  var arrasto = null;
+
+  lista.addEventListener('pointerdown', function (e) {
+    var alca = e.target.closest ? e.target.closest('button.alca') : null;
+    if (!alca || arrasto || estado.selecionado !== -1 || estado.cortados > 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var li = alca.closest('li.cartao');
+    arrasto = {
+      li: li, alca: alca, de: +li.getAttribute('data-pos'), pid: e.pointerId,
+      x0: e.clientX, y0: e.clientY, y: e.clientY, ativo: false, vaga: -1, fantasma: null, dy: 0, raf: 0
+    };
+    try { alca.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
+    window.addEventListener('pointermove', aoMover, { passive: false });
+    window.addEventListener('pointerup', aoSoltar);
+    window.addEventListener('pointercancel', aoCancelar);
+  });
+
+  function comecarArrasto() {
+    var r = arrasto.li.getBoundingClientRect();
+    arrasto.dy = arrasto.y0 - r.top;
+    var f = document.createElement('div');
+    f.className = arrasto.li.className + ' fantasma';
+    f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = arrasto.li.innerHTML;
+    f.style.left = r.left + 'px';
+    f.style.top = r.top + 'px';
+    f.style.width = r.width + 'px';
+    document.body.appendChild(f);
+    arrasto.fantasma = f;
+    arrasto.ativo = true;
+    arrasto.li.classList.add('origem');
+    document.body.classList.add('arrastando');
+    arrasto.raf = requestAnimationFrame(rolarAuto);
+  }
+
+  function atualizarVaga() {
+    var cards = lista.querySelectorAll('li.cartao');
+    var vaga = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var r = cards[i].getBoundingClientRect();
+      if (r.top + r.height / 2 < arrasto.y) vaga = i + 1;
+    }
+    arrasto.vaga = vaga;
+    if (vaga === arrasto.de || vaga === arrasto.de + 1) { indicador.hidden = true; return; }
+    var top;
+    if (vaga < cards.length) top = cards[vaga].offsetTop - 8;
+    else { var u = cards[cards.length - 1]; top = u.offsetTop + u.offsetHeight + 5; }
+    indicador.style.top = top + 'px';
+    indicador.hidden = false;
+  }
+
+  function aoMover(e) {
+    if (!arrasto || e.pointerId !== arrasto.pid) return;
+    arrasto.y = e.clientY;
+    if (!arrasto.ativo) {
+      if (Math.abs(e.clientY - arrasto.y0) < 6 && Math.abs(e.clientX - arrasto.x0) < 6) return;
+      comecarArrasto();
+    }
+    if (e.cancelable) e.preventDefault();
+    arrasto.fantasma.style.top = (arrasto.y - arrasto.dy) + 'px';
+    atualizarVaga();
+  }
+
+  function rolarAuto() {
+    if (!arrasto || !arrasto.ativo) return;
+    var m = 64, h = window.innerHeight, v = 0;
+    if (arrasto.y < m) v = -Math.ceil((m - arrasto.y) / 4);
+    else if (arrasto.y > h - m) v = Math.ceil((arrasto.y - (h - m)) / 4);
+    if (v) { window.scrollBy(0, v); atualizarVaga(); }
+    arrasto.raf = requestAnimationFrame(rolarAuto);
+  }
+
+  function limparArrasto() {
+    var a = arrasto;
+    arrasto = null;
+    if (a.fantasma && a.fantasma.parentNode) a.fantasma.parentNode.removeChild(a.fantasma);
+    a.li.classList.remove('origem');
+    if (a.raf) cancelAnimationFrame(a.raf);
+    indicador.hidden = true;
+    document.body.classList.remove('arrastando');
+    try { a.alca.releasePointerCapture(a.pid); } catch (err) { /* opcional */ }
+    window.removeEventListener('pointermove', aoMover, { passive: false });
+    window.removeEventListener('pointerup', aoSoltar);
+    window.removeEventListener('pointercancel', aoCancelar);
+    return a;
+  }
+
+  function aoSoltar(e) {
+    if (!arrasto || e.pointerId !== arrasto.pid) return;
+    var a = limparArrasto();
+    if (!a.ativo) return; /* toque simples: o "click" seleciona */
+    ignorarCliqueAte = Date.now() + 500;
+    if (a.vaga < 0) return;
+    var para = destinoDaVaga(a.de, a.vaga);
+    if (para === a.de) { setStatus('O parágrafo ficou na mesma posição.'); return; }
+    aplicarMovimento(a.de, para, 'alca');
+  }
+
+  function aoCancelar(e) {
+    if (!arrasto || e.pointerId !== arrasto.pid) return;
+    var a = limparArrasto();
+    if (a.ativo) ignorarCliqueAte = Date.now() + 500;
+  }
+
+  /* ----- botões de ação ----- */
+  btnConferir.addEventListener('click', function () {
+    estado.selecionado = -1;
+    estado.conferido = true;
+    render();
+    setStatus(resumoConferencia(estado.ordem));
+  });
+
+  btnCortar.addEventListener('click', function () {
+    if (restantes() <= 1) return;
+    estado.selecionado = -1;
+    estado.cortados += 1;
+    render();
+    setStatus(comentarioCorte(estado.ordem, restantes()));
+    if (btnCortar.disabled) btnDesfazer.focus();
+  });
+
+  btnDesfazer.addEventListener('click', function () {
+    estado.cortados = 0;
+    render();
+    setStatus('Cortes desfeitos: a notícia voltou a ter 6 parágrafos e pode ser reordenada.');
+    btnCortar.focus();
+  });
+
+  btnReiniciar.addEventListener('click', function () {
+    estado = { ordem: embaralhar(), conferido: false, cortados: 0, selecionado: -1 };
+    render();
+    setStatus('Parágrafos embaralhados de novo.');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

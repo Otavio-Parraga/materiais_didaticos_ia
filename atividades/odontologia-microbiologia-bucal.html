@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Curva de Stephan</title>
+<meta name="description" content="Simulação da curva de Stephan: o aluno adiciona exposições ao açúcar ao longo do dia e vê o tempo em que o pH do biofilme fica abaixo do pH crítico do esmalte.">
+<style>
+/* Identidade: consultório odontológico. Branco-esmalte e menta; a escala do
+   indicador universal de pH (vermelho, laranja, amarelo, verde, azul) é a assinatura. */
+:root {
+  --bg: #eaf6f2;
+  --surface: #ffffff;
+  --band: #d3efe6;
+  --ink: #0f2f29;
+  --ink-2: #284a43;
+  --muted: #4b6b64;
+  --line: #bfdcd3;
+  --line-strong: #628880;
+  --grid: #e1efea;
+  --accent: #08705f;
+  --accent-ink: #ffffff;
+  --accent-soft: #d5f1e8;
+  --risco: #cf3f22;
+  --risco-area: rgba(229, 80, 40, 0.20);
+  --faixa: #f3faf7;
+  --ok: #17663f;
+  --nao: #9c4217;
+  --ph-escala: linear-gradient(90deg, #e2412b 0%, #ee7a22 16%, #f4b82c 32%, #e9d23a 44%, #8fc843 58%, #3aa95c 70%, #1d9a8c 84%, #2c6cb5 100%);
+  --raio: 18px;
+  --sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1615;
+    --surface: #11211f;
+    --band: #12302b;
+    --ink: #e0f4ee;
+    --ink-2: #b2d4cb;
+    --muted: #8fb3aa;
+    --line: #2b4741;
+    --line-strong: #6c948a;
+    --grid: #1b302c;
+    --accent: #6bd7bc;
+    --accent-ink: #042019;
+    --accent-soft: #173a33;
+    --risco: #ff7b5a;
+    --risco-area: rgba(255, 123, 90, 0.22);
+    --faixa: #0e1c1a;
+    --ok: #7dd6a5;
+    --nao: #f3a777;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+nav.voltar { max-width: 960px; margin: 0 auto; padding: 8px 16px 0; font-size: 0.875rem; }
+nav.voltar a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  color: var(--ink-2); text-decoration: none; font-weight: 600;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+}
+nav.voltar a:hover { color: var(--ink); border-color: var(--line-strong); }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
+header {
+  margin-top: 12px; padding: 26px 26px 22px;
+  background: var(--band); border-radius: 28px 28px 28px 6px;
+}
+.tira-ph { display: block; height: 10px; max-width: 220px; margin: 0 0 18px; border-radius: 999px; background: var(--ph-escala); }
+h1 { font-size: 2rem; line-height: 1.18; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
+.disciplina {
+  display: inline-block; margin: 0 0 14px; padding: 3px 12px;
+  border-radius: 999px; background: var(--surface); color: var(--accent);
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.intro { margin: 0; color: var(--ink-2); max-width: 70ch; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 14px; font-weight: 700; color: var(--ink); }
+h2::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px;
+  border-radius: 50%; background: var(--accent); vertical-align: 0.05em;
+}
+h3 { font-size: 1.02rem; margin: 18px 0 4px; color: var(--accent); font-weight: 700; }
+section.bloco {
+  margin-top: 18px; padding: 24px 24px 26px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--raio);
+}
+
+.rotulo-grupo { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; padding: 0; letter-spacing: 0.06em; text-transform: uppercase; }
+.controles { display: grid; gap: 18px; }
+.cenarios { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.btn {
+  font: inherit; font-size: 0.95rem; line-height: 1.3;
+  min-height: 44px; padding: 10px 16px;
+  border: 1.5px solid var(--line-strong); border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  cursor: pointer; text-align: left;
+}
+.btn:hover { border-color: var(--accent); }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.btn-primario { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); text-align: center; font-weight: 600; border-radius: 999px; }
+.btn-primario:hover { border-color: var(--accent); filter: brightness(1.08); }
+.btn-discreto { background: transparent; border-style: dashed; }
+
+fieldset.fluxo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fluxo-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.fluxo-opcoes label {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 16px 8px 12px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface);
+  cursor: pointer; font-size: 0.95rem;
+}
+.fluxo-opcoes label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.fluxo-opcoes input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.fluxo-opcoes small { color: var(--muted); font-size: 0.85rem; }
+
+.contadores { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
+.contador {
+  display: flex; flex-direction: column; min-width: 180px;
+  padding: 12px 20px 14px; border-radius: var(--raio); background: var(--accent-soft);
+}
+.contador-rotulo { font-size: 0.85rem; color: var(--ink-2); font-weight: 600; }
+.contador-valor { font-size: 2.5rem; line-height: 1.1; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.contador-valor small { font-size: 1rem; font-weight: 600; color: var(--ink-2); margin-left: 4px; letter-spacing: 0; }
+.contador-extra { font-size: 0.85rem; color: var(--ink-2); }
+.feedback { margin: 12px 0 0; max-width: 72ch; }
+.feedback p { margin: 0 0 6px; }
+
+figure.grafico { margin: 20px 0 0; padding: 14px 12px 10px; border-radius: var(--raio); border: 1px solid var(--line); }
+.area-grafico { width: 100%; }
+.area-grafico svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.area-grafico svg text { font-family: inherit; }
+#grafico .grade { stroke: var(--grid); stroke-width: 1; }
+#grafico .eixo { stroke: var(--line-strong); stroke-width: 1; }
+#grafico .rotulo-eixo { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#grafico .titulo-eixo { fill: var(--ink-2); font-size: 12px; font-weight: 700; }
+#grafico .area-risco { fill: var(--risco-area); stroke: none; }
+#grafico .linha-critica { stroke: var(--risco); stroke-width: 1.75; stroke-dasharray: 6 4; }
+#grafico .rotulo-critico { fill: var(--ink-2); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+#grafico .curva { fill: none; stroke: var(--accent); stroke-width: 2.75; stroke-linejoin: round; stroke-linecap: round; }
+#grafico .mira-linha { stroke: var(--ink-2); stroke-width: 1; }
+#grafico .mira-ponto { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+#grafico .mira-caixa { fill: var(--surface); stroke: var(--line-strong); }
+#grafico .mira-texto { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.faixa-titulo { margin: 12px 0 2px; font-size: 0.9rem; color: var(--ink-2); }
+#faixa { cursor: pointer; }
+#faixa .faixa-fundo { fill: var(--faixa); stroke: var(--line-strong); }
+#faixa .faixa-tique { stroke: var(--line); stroke-width: 1; }
+#faixa .faixa-tique-forte { stroke: var(--line-strong); stroke-width: 1; }
+#faixa .marca { fill: var(--accent); }
+#faixa .cursor { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
+#faixa .fantasma { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.dica-faixa { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); min-height: 1.4em; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda svg { flex: none; }
+.legenda .l-curva { stroke: var(--accent); stroke-width: 2.75; stroke-linecap: round; }
+.legenda .l-critica { stroke: var(--risco); stroke-width: 1.75; stroke-dasharray: 5 3; }
+.legenda .l-area { fill: var(--risco-area); }
+.legenda .l-marca { fill: var(--accent); }
+
+.ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.ajuste .passo {
+  display: flex; align-items: center; gap: 4px; padding: 4px;
+  border-radius: 999px; background: var(--accent-soft);
+}
+.ajuste .passo .btn { text-align: center; min-width: 52px; padding: 9px 10px; border-radius: 999px; border-color: transparent; }
+.ajuste .passo .btn:hover { border-color: var(--accent); }
+.hora-cursor { min-width: 4.2em; text-align: center; font-weight: 700; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+#btnAlternar { min-width: 260px; }
+
+.lista-wrap { margin-top: 16px; }
+.lista-exposicoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip {
+  font: inherit; font-size: 0.875rem; font-variant-numeric: tabular-nums; font-weight: 600;
+  min-height: 40px; padding: 6px 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.chip .x { color: var(--muted); font-size: 1rem; line-height: 1; }
+.vazio { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.status { margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-2); min-height: 1.5em; }
+.nota { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.acoes .btn { text-align: center; min-width: 120px; border-radius: 999px; }
+
+details.texto-periodos { margin-top: 16px; font-size: 0.92rem; }
+details.texto-periodos summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+details.texto-periodos ul { margin: 4px 0 0; padding-left: 1.2em; }
+
+#painelExplicacao { max-width: none; }
+#painelExplicacao p { margin: 0 0 8px; max-width: 72ch; }
+.formula { font-variant-numeric: tabular-nums; }
+
+.questao { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 18px 0 20px; min-width: 0; }
+.questao:first-of-type { border-top: 0; padding-top: 4px; }
+.questao legend { float: left; width: 100%; font-weight: 700; padding: 0; margin-bottom: 8px; max-width: 72ch; }
+.questao legend + * { clear: both; }
+.opcao {
+  display: flex; align-items: flex-start; gap: 10px;
+  min-height: 44px; padding: 11px 14px; margin: 8px 0;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface);
+  cursor: pointer; max-width: 72ch;
+}
+.opcao:hover { border-color: var(--line-strong); }
+.opcao:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.opcao input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.questao .btn { text-align: center; min-width: 120px; margin-top: 4px; border-radius: 999px; }
+.retorno { margin: 12px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid transparent; max-width: 72ch; }
+.retorno:empty { display: none; }
+.retorno.certo { border-left-color: var(--ok); }
+.retorno.errado { border-left-color: var(--nao); }
+.retorno .selo { font-weight: 700; margin-right: 4px; }
+.retorno.certo .selo { color: var(--ok); }
+.retorno.errado .selo { color: var(--nao); }
+.placar { margin: 6px 0 0; color: var(--ink-2); font-size: 0.95rem; font-weight: 600; }
+
+footer { max-width: 960px; margin: 0 auto; padding: 18px 16px 36px; color: var(--muted); font-size: 0.85rem; }
+footer::before { content: ""; display: block; height: 4px; max-width: 120px; margin-bottom: 14px; border-radius: 999px; background: var(--ph-escala); }
+footer p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 560px) {
+  header { padding: 20px 18px 18px; border-radius: 22px 22px 22px 6px; }
+  h1 { font-size: 1.5rem; }
+  section.bloco { padding: 18px 14px 20px; }
+  figure.grafico { padding: 10px 4px 8px; margin-left: -4px; margin-right: -4px; }
+  .cenarios .btn { width: 100%; }
+  .contador { min-width: 0; flex: 1 1 140px; padding: 10px 14px 12px; }
+  .contador-valor { font-size: 2rem; }
+  .ajuste .passo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; border-radius: 22px; }
+  .ajuste .passo .hora-cursor { grid-column: 1 / -1; order: -1; padding: 4px 0 0; }
+  .ajuste .passo .btn { min-width: 0; padding: 9px 2px; }
+  #btnAlternar { width: 100%; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <span class="tira-ph" aria-hidden="true"></span>
+    <h1>Curva de Stephan: açúcar, biofilme e pH</h1>
+    <p class="disciplina">Microbiologia Bucal · Odontologia</p>
+    <p class="intro">Depois de cada ingestão de açúcar, bactérias acidogênicas do biofilme, como <i>Streptococcus mutans</i> e lactobacilos, fermentam o açúcar e o pH cai. Abaixo do pH crítico do esmalte (≈ 5,5) predomina a desmineralização; a saliva tampona e o pH se recupera. Monte o dia e veja quantos minutos o esmalte passa abaixo do pH crítico.</p>
+  </header>
+
+  <section class="bloco" aria-labelledby="tituloSimulacao">
+    <h2 id="tituloSimulacao">Simulação</h2>
+    <div class="controles">
+      <div>
+        <span class="rotulo-grupo" id="rotuloCenarios">Cenários</span>
+        <div class="cenarios" role="group" aria-labelledby="rotuloCenarios">
+          <button type="button" class="btn" data-cenario="refeicoes" aria-pressed="false">3 refeições (7h, 12h, 19h)</button>
+          <button type="button" class="btn" data-cenario="lanches" aria-pressed="false">3 refeições + 4 lanches (10h, 15h, 17h, 21h)</button>
+          <button type="button" class="btn" data-cenario="golinhos" aria-pressed="false">3 refeições + refrigerante aos golinhos a cada 15 min das 14h às 16h</button>
+          <button type="button" class="btn btn-discreto" id="btnLimpar">Limpar o dia</button>
+        </div>
+      </div>
+      <fieldset class="fluxo">
+        <legend class="rotulo-grupo">Fluxo salivar</legend>
+        <div class="fluxo-opcoes">
+          <label><input type="radio" name="fluxo" value="normal" id="fluxoNormal" checked> <span>Normal <small>(recupera em 55 min)</small></span></label>
+          <label><input type="radio" name="fluxo" value="reduzido" id="fluxoReduzido"> <span>Reduzido <small>(recupera em 115 min)</small></span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="contadores">
+      <div class="contador">
+        <span class="contador-rotulo">minutos por dia abaixo de pH 5,5</span>
+        <span class="contador-valor"><span id="valMinutos">0</span><small>min</small></span>
+        <span class="contador-extra" id="valMedia"></span>
+      </div>
+      <div class="contador">
+        <span class="contador-rotulo">número de exposições</span>
+        <span class="contador-valor" id="valExposicoes">0</span>
+      </div>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+
+    <figure class="grafico">
+      <div class="area-grafico" id="areaGrafico">
+        <svg id="grafico" role="img" aria-label="Gráfico do pH do biofilme ao longo do dia" viewBox="0 0 640 300" width="640" height="300"></svg>
+      </div>
+      <figcaption class="legenda">
+        <span><svg width="22" height="10" aria-hidden="true"><line class="l-curva" x1="1" y1="5" x2="21" y2="5"/></svg>pH do biofilme</span>
+        <span><svg width="22" height="10" aria-hidden="true"><line class="l-critica" x1="0" y1="5" x2="22" y2="5"/></svg>pH crítico do esmalte (5,5)</span>
+        <span><svg width="16" height="12" aria-hidden="true"><rect class="l-area" x="0" y="0" width="16" height="12" rx="2"/></svg>abaixo de 5,5: predomina desmineralização</span>
+      </figcaption>
+
+      <p class="faixa-titulo" id="tituloFaixa">Faixa do dia (6h às 24h): toque num horário para adicionar ou remover uma exposição ao açúcar.</p>
+      <div class="area-grafico" id="areaFaixa">
+        <svg id="faixa" role="img" aria-labelledby="tituloFaixa" viewBox="0 0 640 56" width="640" height="56"></svg>
+      </div>
+      <p class="dica-faixa" id="dicaFaixa">Cada traço é uma exposição. Toque de novo sobre um traço para removê-lo.</p>
+    </figure>
+
+    <div class="ajuste" role="group" aria-label="Ajuste fino do horário">
+      <div class="passo">
+        <button type="button" class="btn" id="btnMenosHora" aria-label="Voltar 1 hora">−1 h</button>
+        <button type="button" class="btn" id="btnMenos15" aria-label="Voltar 15 minutos">−15 min</button>
+        <output class="hora-cursor" id="horaCursor" aria-live="polite">10h</output>
+        <button type="button" class="btn" id="btnMais15" aria-label="Avançar 15 minutos">+15 min</button>
+        <button type="button" class="btn" id="btnMaisHora" aria-label="Avançar 1 hora">+1 h</button>
+      </div>
+      <button type="button" class="btn btn-primario" id="btnAlternar">Adicionar exposição às 10h</button>
+    </div>
+
+    <div class="lista-wrap">
+      <span class="rotulo-grupo" id="rotuloLista">Exposições do dia (toque para remover)</span>
+      <ul class="lista-exposicoes" id="listaExposicoes" aria-labelledby="rotuloLista"></ul>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+    <p class="nota" id="notaMeiaNoite" hidden></p>
+
+    <details class="texto-periodos">
+      <summary>Ver em texto os períodos abaixo de pH 5,5</summary>
+      <ul id="listaPeriodos"></ul>
+    </details>
+
+    <div class="acoes">
+      <button type="button" class="btn" id="btnExplicar" aria-expanded="false" aria-controls="painelExplicacao">Explicar</button>
+      <button type="button" class="btn" id="btnReiniciar">Reiniciar</button>
+    </div>
+  </section>
+
+  <section class="bloco" id="painelExplicacao" aria-labelledby="tituloExplicacao" hidden>
+    <h2 id="tituloExplicacao">O que está acontecendo</h2>
+    <h3>O papel do biofilme</h3>
+    <p>Bactérias acidogênicas do biofilme dental, como <i>Streptococcus mutans</i> e lactobacilos, fermentam os açúcares da dieta (principalmente a sacarose) e liberam ácidos orgânicos, sobretudo ácido lático. Os ácidos se acumulam no fluido do biofilme, junto ao esmalte, e o pH cai em poucos minutos. Essas bactérias também toleram o meio ácido (são acidúricas), por isso exposições frequentes favorecem a sua proliferação.</p>
+    <h3>O pH crítico do esmalte</h3>
+    <p>O esmalte é formado principalmente por hidroxiapatita. Abaixo de um pH de cerca de 5,5, o fluido do biofilme fica subsaturado em relação a esse mineral e predomina a desmineralização: cálcio e fosfato saem do esmalte. Acima de 5,5, predomina a remineralização. O valor exato varia com as concentrações de cálcio e fosfato na saliva e no biofilme.</p>
+    <h3>A saliva como tampão</h3>
+    <p>A saliva dilui e remove o açúcar da boca e neutraliza os ácidos. O principal tampão é o bicarbonato: ele reage com os íons H⁺ e forma ácido carbônico, que se decompõe em água e gás carbônico (HCO₃⁻ + H⁺ → H₂CO₃ → H₂O + CO₂). Quanto maior o fluxo salivar, maior a concentração de bicarbonato. A saliva também fornece cálcio e fosfato para repor o mineral perdido. Com fluxo reduzido (por exemplo, por efeito de alguns medicamentos ou após radioterapia de cabeça e pescoço), a recuperação do pH fica mais lenta: no modelo, 115 min em vez de 55 min.</p>
+    <h3>O flúor</h3>
+    <p>O flúor presente na saliva e no fluido do biofilme, em baixa concentração e de forma constante (por exemplo, com o uso de dentifrício fluoretado), favorece a remineralização: quando o pH volta a subir, ajuda a repor o mineral perdido na forma de hidroxiapatita fluoretada ou fluorapatita, menos solúveis em ácido. Também reduz a perda de mineral durante as quedas. O flúor não impede que as bactérias produzam ácido, por isso não anula o efeito da frequência de açúcar.</p>
+    <h3>Frequência pesa mais que quantidade</h3>
+    <p>Em cada exposição, o pH do biofilme cai até perto do mínimo, seja a porção grande ou pequena. O que soma minutos abaixo do pH crítico é cada nova queda. Por isso, dividir o mesmo açúcar em vários lanches, ou beber um refrigerante aos golinhos, é pior do que concentrá-lo nas refeições.</p>
+    <h3>O modelo desta página</h3>
+    <p class="formula">pH de repouso do biofilme = 6,8. A cada exposição, o pH cai em linha reta até 5,0 em 5 min (0,36 unidade de pH por minuto) e depois sobe em linha reta até 6,8: em 55 min com saliva normal e em 115 min com saliva reduzida. Se uma nova exposição ocorre antes da recuperação, o pH volta a cair a partir do valor atual, na mesma velocidade, até 5,0, e a recuperação recomeça. Uma exposição isolada deixa o esmalte cerca de <span id="isoladaNormal">16,7</span> min abaixo de 5,5 com saliva normal e cerca de <span id="isoladaReduzida">33,3</span> min com saliva reduzida.</p>
+  </section>
+
+  <section class="bloco" aria-labelledby="tituloDesafio">
+    <h2 id="tituloDesafio">Desafio final</h2>
+    <div id="quiz"></div>
+    <p class="placar" id="placar" aria-live="polite"></p>
+  </section>
+</main>
+<footer>
+  <p>Modelo didático simplificado; curvas reais variam entre pessoas. Uso exclusivamente didático; não substitui protocolo clínico.</p>
+</footer>
+<noscript><p style="max-width:960px;margin:0 auto;padding:0 16px 24px">Esta simulação precisa de JavaScript ativado.</p></noscript>
+
+<script>
+/* ===== INÍCIO DA LÓGICA PURA (sem DOM): modelo, cenários, textos e perguntas ===== */
+var MODELO = {
+  PH_REPOUSO: 6.8,
+  PH_MINIMO: 5.0,
+  PH_CRITICO: 5.5,
+  VEL_QUEDA: 0.36,
+  MIN_QUEDA: 5,
+  RECUPERACAO: { normal: 55, reduzido: 115 },
+  INICIO_DIA: 6 * 60,
+  FIM_DIA: 24 * 60,
+  PASSO: 15,
+  EIXO_PH_MIN: 4.5,
+  EIXO_PH_MAX: 7.0
+};
+
+function horariosGolinhos() {
+  var h = [];
+  for (var t = 14 * 60; t <= 16 * 60; t += 15) h.push(t);
+  return h;
+}
+
+var CENARIOS = {
+  refeicoes: { rotulo: '3 refeições (7h, 12h, 19h)', horarios: [7 * 60, 12 * 60, 19 * 60] },
+  lanches: { rotulo: '3 refeições + 4 lanches (10h, 15h, 17h, 21h)', horarios: [7 * 60, 10 * 60, 12 * 60, 15 * 60, 17 * 60, 19 * 60, 21 * 60] },
+  golinhos: { rotulo: '3 refeições + refrigerante aos golinhos a cada 15 min das 14h às 16h', horarios: [7 * 60, 12 * 60].concat(horariosGolinhos(), [19 * 60]) }
+};
+
+function velocidadeSubida(fluxo) {
+  var r = MODELO.RECUPERACAO[fluxo];
+  if (!r) throw new Error('fluxo desconhecido: ' + fluxo);
+  return (MODELO.PH_REPOUSO - MODELO.PH_MINIMO) / r;
+}
+
+function normalizarExposicoes(lista) {
+  var vistos = {}, out = [];
+  for (var i = 0; i < lista.length; i++) {
+    var t = Math.round(lista[i]);
+    if (t >= MODELO.INICIO_DIA && t < MODELO.FIM_DIA && !vistos[t]) { vistos[t] = true; out.push(t); }
+  }
+  return out.sort(function (a, b) { return a - b; });
+}
+
+/* Curva em linha reta por partes: devolve vértices [minuto do dia, pH]. */
+function simularCurva(exposicoes, fluxo) {
+  var k = velocidadeSubida(fluxo);
+  var ev = normalizarExposicoes(exposicoes);
+  var t = MODELO.INICIO_DIA, p = MODELO.PH_REPOUSO;
+  var pts = [[t, p]];
+  function marcar() {
+    var u = pts[pts.length - 1];
+    if (Math.abs(u[0] - t) < 1e-9) u[1] = p; else pts.push([t, p]);
+  }
+  function subirAte(T) {
+    if (T <= t) return;
+    if (p < MODELO.PH_REPOUSO) {
+      var tCheio = t + (MODELO.PH_REPOUSO - p) / k;
+      if (tCheio < T) { t = tCheio; p = MODELO.PH_REPOUSO; marcar(); }
+      else { p = Math.min(MODELO.PH_REPOUSO, p + (T - t) * k); t = T; marcar(); return; }
+    }
+    t = T; marcar();
+  }
+  for (var i = 0; i < ev.length; i++) {
+    var e = ev[i];
+    if (e < t) continue; /* ainda em queda: ela já segue até 5,0 */
+    subirAte(e);
+    var queda = (p - MODELO.PH_MINIMO) / MODELO.VEL_QUEDA;
+    if (queda > 0) { t = e + queda; p = MODELO.PH_MINIMO; marcar(); }
+  }
+  var fimRecuperacao = t + (MODELO.PH_REPOUSO - p) / k;
+  subirAte(Math.max(MODELO.FIM_DIA, fimRecuperacao));
+  return pts;
+}
+
+function phEm(pts, t) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (var i = 1; i < pts.length; i++) {
+    var a = pts[i - 1], b = pts[i];
+    if (t <= b[0]) {
+      if (b[0] === a[0]) return b[1];
+      return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+function cruzamento(a, b, lim) {
+  return a[0] + (lim - a[1]) * (b[0] - a[0]) / (b[1] - a[1]);
+}
+
+/* Intervalos [início, fim] em que o pH fica abaixo de lim. */
+function intervalosAbaixo(pts, lim) {
+  var res = [], ini = null;
+  if (pts[0][1] < lim) ini = pts[0][0];
+  for (var i = 1; i < pts.length; i++) {
+    var a = pts[i - 1], b = pts[i];
+    var aAb = a[1] < lim, bAb = b[1] < lim;
+    if (!aAb && bAb) ini = cruzamento(a, b, lim);
+    else if (aAb && !bAb) { res.push([ini, cruzamento(a, b, lim)]); ini = null; }
+  }
+  if (ini !== null) res.push([ini, pts[pts.length - 1][0]]);
+  return res;
+}
+
+/* Vértices até tMax (corta a curva no fim do eixo). */
+function pontosAte(pts, tMax) {
+  var out = [];
+  for (var i = 0; i < pts.length; i++) {
+    if (pts[i][0] <= tMax) { out.push([pts[i][0], pts[i][1]]); continue; }
+    if (i > 0 && pts[i - 1][0] < tMax) out.push([tMax, phEm(pts, tMax)]);
+    break;
+  }
+  return out;
+}
+
+/* Polígonos da área abaixo de lim (para pintar de vermelho), cortados em tMax. */
+function poligonosAbaixo(pts, lim, tMax) {
+  var vis = pontosAte(pts, tMax), polys = [], atual = null;
+  for (var i = 0; i < vis.length; i++) {
+    var b = vis[i];
+    if (i === 0) { if (b[1] < lim) atual = [[b[0], lim]]; }
+    else {
+      var a = vis[i - 1], aAb = a[1] < lim, bAb = b[1] < lim;
+      if (!aAb && bAb) atual = [[cruzamento(a, b, lim), lim]];
+      else if (aAb && !bAb) { atual.push([cruzamento(a, b, lim), lim]); polys.push(atual); atual = null; continue; }
+    }
+    if (atual && b[1] < lim) atual.push([b[0], b[1]]);
+  }
+  if (atual) { atual.push([vis[vis.length - 1][0], lim]); polys.push(atual); }
+  return polys;
+}
+
+/* Tempo abaixo do pH crítico numa exposição isolada (fórmula fechada). */
+function tempoIsolado(fluxo) {
+  var d = MODELO.PH_CRITICO - MODELO.PH_MINIMO;
+  return d / MODELO.VEL_QUEDA + d / velocidadeSubida(fluxo);
+}
+
+function resumir(exposicoes, fluxo) {
+  var ev = normalizarExposicoes(exposicoes);
+  var pts = simularCurva(ev, fluxo);
+  var iv = intervalosAbaixo(pts, MODELO.PH_CRITICO);
+  var minutos = 0, maior = null, phMin = MODELO.PH_REPOUSO;
+  for (var i = 0; i < iv.length; i++) {
+    var d = iv[i][1] - iv[i][0];
+    minutos += d;
+    if (!maior || d > maior[1] - maior[0]) maior = iv[i];
+  }
+  for (var j = 0; j < pts.length; j++) if (pts[j][1] < phMin) phMin = pts[j][1];
+  var passa = false;
+  for (var m = 0; m < iv.length; m++) if (iv[m][1] > MODELO.FIM_DIA) passa = true;
+  return {
+    exposicoes: ev, n: ev.length, fluxo: fluxo, pontos: pts, intervalos: iv,
+    minutos: minutos, media: ev.length ? minutos / ev.length : 0,
+    maiorIntervalo: maior, phMinimo: phMin, passaDaMeiaNoite: passa
+  };
+}
+
+function mesmaLista(a, b) {
+  var x = normalizarExposicoes(a), y = normalizarExposicoes(b);
+  if (x.length !== y.length) return false;
+  for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
+
+function cenarioAtual(exposicoes) {
+  for (var chave in CENARIOS) if (mesmaLista(exposicoes, CENARIOS[chave].horarios)) return chave;
+  return null;
+}
+
+function formatarDecimal(x, casas) {
+  var f = Math.pow(10, casas);
+  return (Math.round(x * f) / f).toFixed(casas).replace('.', ',');
+}
+
+function formatarMinutos(x) { return String(Math.round(x)); }
+
+function formatarHora(t) {
+  var m = Math.round(t), sufixo = '';
+  if (m > MODELO.FIM_DIA) { m -= MODELO.FIM_DIA; sufixo = ' do dia seguinte'; }
+  var h = Math.floor(m / 60), mm = m % 60;
+  return h + 'h' + (mm ? (mm < 10 ? '0' : '') + mm : '') + sufixo;
+}
+
+/* "cerca de 2,3 vezes mais tempo" | "praticamente o mesmo tempo" | "menos tempo" */
+function compararTempo(minutos, referencia) {
+  var razao = minutos / referencia;
+  if (Math.abs(razao - 1) < 0.05) return { tipo: 'igual', razao: razao, texto: 'praticamente o mesmo tempo' };
+  if (razao < 1) return { tipo: 'menor', razao: razao, texto: 'menos tempo' };
+  var r = formatarDecimal(razao, 1);
+  var vez = Math.round(razao * 10) / 10 < 2 ? 'vez' : 'vezes';
+  return { tipo: 'maior', razao: razao, texto: 'cerca de ' + r + ' ' + vez + ' mais tempo' };
+}
+
+function frasesFeedback(exposicoes, fluxo) {
+  var r = resumir(exposicoes, fluxo);
+  var ref = resumir(CENARIOS.refeicoes.horarios, fluxo).minutos;
+  var refNormal = resumir(CENARIOS.refeicoes.horarios, 'normal').minutos;
+  var frases = [];
+  if (r.n === 0) {
+    return ['Sem exposições ao açúcar, o pH do biofilme fica no repouso (6,8) e o esmalte não passa nenhum minuto abaixo do pH crítico.'];
+  }
+  var mesmoFluxo = fluxo === 'reduzido' ? ' com o mesmo fluxo salivar' : '';
+  if (mesmaLista(r.exposicoes, CENARIOS.refeicoes.horarios)) {
+    frases.push((fluxo === 'reduzido' ? 'Cenário de 3 refeições com saliva reduzida: 3 exposições, ' : 'Este é o cenário de referência: 3 exposições, ') +
+      formatarMinutos(r.minutos) + ' min abaixo do pH crítico, cerca de ' + formatarDecimal(r.media, 1) + ' min por exposição.');
+  } else {
+    var c = compararTempo(r.minutos, ref);
+    var inicio = 'Com ' + r.n + (r.n === 1 ? ' exposição' : ' exposições') + ', o esmalte passa ';
+    var meio = ' abaixo do pH crítico';
+    if (c.tipo === 'igual') {
+      frases.push(inicio + c.texto + meio + ' que no cenário de 3 refeições' + mesmoFluxo + ' (' + formatarMinutos(r.minutos) + ' min).');
+    } else {
+      var comp = c.tipo === 'maior' ? ' do que no cenário de 3 refeições' : ' que no cenário de 3 refeições';
+      frases.push(inicio + c.texto + meio + comp + mesmoFluxo + ' (' + formatarMinutos(r.minutos) + ' min contra ' + formatarMinutos(ref) + ' min).');
+    }
+  }
+  if (fluxo === 'reduzido') {
+    var cn = compararTempo(r.minutos, refNormal);
+    var trecho = cn.tipo === 'maior' ? 'são ' + cn.texto : (cn.tipo === 'igual' ? 'é praticamente o mesmo tempo' : 'o tempo ainda é menor');
+    frases.push('Em relação a 3 refeições com saliva normal (' + formatarMinutos(refNormal) + ' min), ' + trecho +
+      '. Com menos saliva, há menos bicarbonato para tamponar o ácido e a recuperação leva 115 min em vez de 55 min.');
+  }
+  if (r.maiorIntervalo) {
+    var dur = r.maiorIntervalo[1] - r.maiorIntervalo[0];
+    if (dur > tempoIsolado(fluxo) + 0.5) {
+      frases.push('Exposições muito próximas não deixam o pH voltar acima de 5,5: o maior período contínuo abaixo do pH crítico foi de ' +
+        formatarMinutos(dur) + ' min (das ' + formatarHora(r.maiorIntervalo[0]) + ' às ' + formatarHora(r.maiorIntervalo[1]) + ').');
+    }
+  }
+  return frases;
+}
+
+/* Horários da faixa: múltiplos de 15 min, de 6h a 23h45. */
+function ajustarHorario(t) {
+  var s = MODELO.INICIO_DIA + Math.round((t - MODELO.INICIO_DIA) / MODELO.PASSO) * MODELO.PASSO;
+  return Math.max(MODELO.INICIO_DIA, Math.min(MODELO.FIM_DIA - MODELO.PASSO, s));
+}
+
+/* Toque na faixa: se houver exposição a até "tolerancia" minutos, escolhe-a (para remover);
+   senão, o horário de 15 em 15 min mais próximo. */
+function escolherHorario(exposicoes, t, tolerancia) {
+  var melhor = null, dist = Infinity;
+  for (var i = 0; i < exposicoes.length; i++) {
+    var d = Math.abs(exposicoes[i] - t);
+    if (d < dist) { dist = d; melhor = exposicoes[i]; }
+  }
+  if (melhor !== null && dist <= tolerancia) return melhor;
+  return ajustarHorario(t);
+}
+
+function alternarExposicao(exposicoes, t) {
+  var lista = normalizarExposicoes(exposicoes);
+  var i = lista.indexOf(t);
+  if (i >= 0) { lista.splice(i, 1); return { lista: lista, acao: 'removida' }; }
+  lista.push(t);
+  return { lista: normalizarExposicoes(lista), acao: 'adicionada' };
+}
+
+function criarEscalas(W, H) {
+  var m = { esq: 40, dir: 16, topo: 16, base: 28 };
+  var pw = W - m.esq - m.dir, ph = H - m.topo - m.base;
+  var t0 = MODELO.INICIO_DIA, t1 = MODELO.FIM_DIA, y0 = MODELO.EIXO_PH_MIN, y1 = MODELO.EIXO_PH_MAX;
+  return {
+    W: W, H: H, m: m, larguraPlot: pw, alturaPlot: ph,
+    passoRotulo: W < 520 ? 180 : 120,
+    x: function (t) { return m.esq + (t - t0) / (t1 - t0) * pw; },
+    y: function (v) { return m.topo + (y1 - v) / (y1 - y0) * ph; },
+    tempo: function (px) { return t0 + (px - m.esq) / pw * (t1 - t0); }
+  };
+}
+
+var QUIZ = [
+  {
+    enunciado: 'Ana e Bruno consomem a mesma quantidade total de açúcar por dia, com saliva normal. Ana concentra o açúcar nas 3 refeições; Bruno divide a mesma quantidade entre as 3 refeições e 4 lanches. Pelo modelo, o que acontece?',
+    opcoes: [
+      { texto: 'Ana passa mais tempo abaixo do pH crítico, porque cada refeição leva mais açúcar.', correta: false,
+        porque: 'No modelo, o pH cai até 5,0 em toda exposição, seja a porção grande ou pequena. Concentrar o açúcar não aumenta o número de quedas.' },
+      { texto: 'Os dois passam o mesmo tempo, porque a quantidade total de açúcar é igual.', correta: false,
+        porque: 'O tempo abaixo de 5,5 depende de quantas vezes o pH cai, não do total de açúcar. Compare os cenários de 3 refeições e de 3 refeições + 4 lanches.' },
+      { texto: 'Bruno passa cerca de 2,3 vezes mais tempo abaixo do pH crítico: cerca de 117 min contra 50 min.', correta: true,
+        porque: '' },
+      { texto: 'Bruno passa menos tempo, porque cada lanche tem pouco açúcar e a saliva dá conta.', correta: false,
+        porque: 'Mesmo um lanche pequeno é fermentado pelas bactérias e derruba o pH. Cada lanche acrescenta cerca de 16,7 min abaixo de 5,5.' }
+    ],
+    explicacao: 'Cada exposição isolada deixa o esmalte cerca de 16,7 min abaixo de 5,5. Com 7 exposições são cerca de 117 min; com 3, 50 min. A frequência pesa mais que a quantidade.'
+  },
+  {
+    enunciado: 'No cenário do refrigerante aos golinhos (a cada 15 min, das 14h às 16h), com saliva normal, por que o pH não volta acima de 5,5 durante a tarde?',
+    opcoes: [
+      { texto: 'Porque o refrigerante tem mais açúcar do que uma refeição.', correta: false,
+        porque: 'O modelo não depende da quantidade de açúcar de cada exposição. O que importa é o intervalo entre os goles.' },
+      { texto: 'Porque cada gole chega antes da recuperação: só a subida de 5,0 até 5,5 leva cerca de 15 min, e a cada gole o pH volta a cair a partir do valor em que está.', correta: true,
+        porque: '' },
+      { texto: 'Porque a saliva deixa de ser produzida enquanto a pessoa bebe.', correta: false,
+        porque: 'A saliva continua tamponando; ela só não tem tempo suficiente entre um gole e outro.' },
+      { texto: 'Porque o pH crítico do esmalte sobe durante as exposições.', correta: false,
+        porque: 'O pH crítico é uma propriedade do mineral (≈ 5,5 para a hidroxiapatita) e não sobe com as exposições. O que muda é o pH do biofilme.' }
+    ],
+    explicacao: 'Depois de cada gole, o pH desce até 5,0 em pouco mais de 1 min e começa a subir, mas o gole seguinte chega antes de ele passar de 5,5 (fica perto de 5,45). O tempo abaixo do pH crítico vira um bloco contínuo de cerca de 133 min, e o dia fecha com cerca de 183 min.'
+  },
+  {
+    enunciado: 'Uma paciente com fluxo salivar reduzido (por exemplo, por efeito de medicamentos) mantém apenas as 3 refeições. Pelo modelo, o que muda?',
+    opcoes: [
+      { texto: 'Nada, porque o número de exposições continua sendo 3.', correta: false,
+        porque: 'O número de quedas é o mesmo, mas cada recuperação fica mais lenta, e o tempo abaixo de 5,5 aumenta.' },
+      { texto: 'A queda do pH fica mais rápida, mas a recuperação continua igual.', correta: false,
+        porque: 'No modelo, a queda é a mesma (0,36 unidade de pH por minuto); o que muda com menos saliva é a subida.' },
+      { texto: 'O pH de repouso do biofilme sobe e protege mais o esmalte.', correta: false,
+        porque: 'Com menos saliva há menos bicarbonato para tamponar o ácido; a proteção diminui, não aumenta. O repouso continua em 6,8 no modelo.' },
+      { texto: 'A recuperação leva 115 min em vez de 55 min; cada exposição passa a deixar o esmalte cerca de 33 min abaixo de 5,5, e o dia soma cerca de 100 min.', correta: true,
+        porque: '' }
+    ],
+    explicacao: 'A saliva tampona os ácidos principalmente pelo bicarbonato. Com menos saliva, o pH sobe mais devagar: a subida de 5,0 até 5,5 passa de cerca de 15 min para cerca de 32 min. O tempo abaixo do pH crítico por exposição dobra, de cerca de 16,7 para 33,3 min.'
+  }
+];
+
+function avaliarResposta(questao, indice) {
+  var op = questao.opcoes[indice];
+  if (!op) return null;
+  if (op.correta) return { correta: true, selo: 'Correto.', texto: questao.explicacao };
+  return { correta: false, selo: 'Ainda não.', texto: op.porque + ' Tente outra alternativa.' };
+}
+/* ===== FIM DA LÓGICA PURA ===== */
+
+/* ===== Interface (DOM) ===== */
+(function () {
+  'use strict';
+  var CURSOR_INICIAL = 10 * 60;
+  var estado = { exposicoes: CENARIOS.refeicoes.horarios.slice(), fluxo: 'normal', cursor: CURSOR_INICIAL };
+  var atual = null, escalaGrafico = null, escalaFaixa = null, larguraAnterior = 0;
+  var acertos = [false, false, false];
+
+  /* Cores do indicador universal de pH (decorativas; as mesmas nos dois esquemas de cor) */
+  var INDICADOR_PH = [[4.0, [226, 65, 43]], [5.0, [238, 122, 34]], [6.0, [242, 194, 48]], [6.5, [165, 200, 62]], [7.0, [58, 169, 92]]];
+  function corIndicadorPH(v) {
+    var c = INDICADOR_PH, i = 1;
+    if (v <= c[0][0]) return 'rgb(' + c[0][1].join(',') + ')';
+    while (i < c.length - 1 && v > c[i][0]) i++;
+    var a = c[i - 1], b = c[i], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0])));
+    return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * k); }).join(',') + ')';
+  }
+
+  function larguraDe(id) {
+    var w = document.getElementById(id).getBoundingClientRect().width;
+    return Math.max(260, Math.floor(w || 640));
+  }
+  function pts2str(lista, e) {
+    return lista.map(function (p) { return e.x(p[0]).toFixed(1) + ',' + e.y(p[1]).toFixed(1); }).join(' ');
+  }
+
+  function desenharGrafico() {
+    var svg = document.getElementById('grafico');
+    var W = larguraDe('areaGrafico');
+    var H = W < 520 ? 240 : 300;
+    var e = criarEscalas(W, H);
+    escalaGrafico = e;
+    var m = e.m, s = '';
+    var xL = e.x(MODELO.INICIO_DIA), xR = e.x(MODELO.FIM_DIA), yB = e.y(MODELO.EIXO_PH_MIN), yT = e.y(MODELO.EIXO_PH_MAX);
+    [4.5, 5.0, 5.5, 6.0, 6.5, 7.0].forEach(function (v) {
+      var y = e.y(v).toFixed(1);
+      if (v !== MODELO.PH_CRITICO && v !== MODELO.EIXO_PH_MIN) s += '<line class="grade" x1="' + xL + '" x2="' + xR + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<text class="rotulo-eixo" x="' + (m.esq - 8) + '" y="' + (+y + 4) + '" text-anchor="end">' + formatarDecimal(v, 1) + '</text>';
+    });
+    for (var t = MODELO.INICIO_DIA; t <= MODELO.FIM_DIA; t += e.passoRotulo) {
+      var x = e.x(t).toFixed(1);
+      if (t > MODELO.INICIO_DIA) s += '<line class="grade" x1="' + x + '" x2="' + x + '" y1="' + yT + '" y2="' + yB + '"/>';
+      s += '<text class="rotulo-eixo" x="' + x + '" y="' + (yB + 18) + '" text-anchor="middle">' + formatarHora(t) + '</text>';
+    }
+    /* Escala do indicador de pH ao longo do eixo vertical (decorativa) */
+    var nFatias = 50, passoPH = (MODELO.EIXO_PH_MAX - MODELO.EIXO_PH_MIN) / nFatias;
+    for (var fatia = 0; fatia < nFatias; fatia++) {
+      var v0 = MODELO.EIXO_PH_MIN + fatia * passoPH, ya = e.y(v0 + passoPH), yb = e.y(v0);
+      s += '<rect class="escala-ph" x="' + (xL - 6) + '" y="' + ya.toFixed(1) + '" width="4" height="' + (yb - ya + 0.5).toFixed(1) +
+        '" fill="' + corIndicadorPH(v0 + passoPH / 2) + '"/>';
+    }
+    s += '<text class="titulo-eixo" x="' + (xL + 6) + '" y="' + (m.topo - 4) + '" text-anchor="start">pH</text>';
+    poligonosAbaixo(atual.pontos, MODELO.PH_CRITICO, MODELO.FIM_DIA).forEach(function (poly) {
+      s += '<polygon class="area-risco" points="' + pts2str(poly, e) + '"/>';
+    });
+    var yc = e.y(MODELO.PH_CRITICO).toFixed(1);
+    s += '<line class="linha-critica" x1="' + xL + '" x2="' + xR + '" y1="' + yc + '" y2="' + yc + '"/>';
+    s += '<line class="eixo" x1="' + xL + '" x2="' + xR + '" y1="' + yB + '" y2="' + yB + '"/>';
+    s += '<line class="eixo" x1="' + xL + '" x2="' + xL + '" y1="' + yT + '" y2="' + yB + '"/>';
+    s += '<polyline class="curva" points="' + pts2str(pontosAte(atual.pontos, MODELO.FIM_DIA), e) + '"/>';
+    s += '<text class="rotulo-critico" x="' + (xR - 4) + '" y="' + (+yc + 15) + '" text-anchor="end">pH crítico 5,5</text>';
+    s += '<g id="mira" style="display:none"><line id="miraLinha" class="mira-linha" x1="0" x2="0" y1="' + yT + '" y2="' + yB + '"/>' +
+      '<circle id="miraPonto" class="mira-ponto" r="4" cx="0" cy="0"/>' +
+      '<rect id="miraCaixa" class="mira-caixa" rx="4" x="0" y="' + (yT + 2) + '" width="10" height="22"/>' +
+      '<text id="miraTexto" class="mira-texto" x="0" y="' + (yT + 17) + '"></text></g>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.innerHTML = s;
+    svg.setAttribute('aria-label', 'Gráfico do pH do biofilme entre 6h e 24h, eixo de pH de 4,5 a 7,0. ' + atual.n +
+      (atual.n === 1 ? ' exposição' : ' exposições') + '; ' + formatarMinutos(atual.minutos) + ' minutos abaixo do pH crítico 5,5.');
+  }
+
+  function desenharFaixa() {
+    var svg = document.getElementById('faixa');
+    var W = larguraDe('areaFaixa');
+    var H = 56;
+    var e = criarEscalas(W, 300);
+    escalaFaixa = e;
+    var xL = e.x(MODELO.INICIO_DIA), xR = e.x(MODELO.FIM_DIA), s = '';
+    s += '<rect class="faixa-fundo" x="' + xL + '" y="6" width="' + (xR - xL) + '" height="44" rx="6"/>';
+    for (var h = 7; h < 24; h++) {
+      var x = e.x(h * 60).toFixed(1);
+      var forte = (h * 60 - MODELO.INICIO_DIA) % e.passoRotulo === 0;
+      s += '<line class="' + (forte ? 'faixa-tique-forte' : 'faixa-tique') + '" x1="' + x + '" x2="' + x + '" y1="6" y2="' + (forte ? 14 : 11) + '"/>';
+      s += '<line class="' + (forte ? 'faixa-tique-forte' : 'faixa-tique') + '" x1="' + x + '" x2="' + x + '" y1="' + (forte ? 42 : 45) + '" y2="50"/>';
+    }
+    var slotPx = (xR - xL) / ((MODELO.FIM_DIA - MODELO.INICIO_DIA) / MODELO.PASSO);
+    var larg = Math.max(2, Math.min(5, slotPx - 1.2));
+    estado.exposicoes.forEach(function (t) {
+      s += '<rect class="marca" x="' + (e.x(t) - larg / 2).toFixed(1) + '" y="14" width="' + larg.toFixed(1) + '" height="28" rx="' + Math.min(2, larg / 2).toFixed(1) + '"/>';
+    });
+    s += '<rect class="cursor" x="' + (e.x(estado.cursor) - 6).toFixed(1) + '" y="9" width="12" height="38" rx="4"/>';
+    s += '<rect id="fantasma" class="fantasma" style="display:none" x="0" y="9" width="12" height="38" rx="4"/>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.innerHTML = s;
+  }
+
+  function atualizarTextos() {
+    document.getElementById('valMinutos').textContent = formatarMinutos(atual.minutos);
+    document.getElementById('valExposicoes').textContent = String(atual.n);
+    document.getElementById('valMedia').textContent = atual.n ? 'média de ' + formatarDecimal(atual.media, 1) + ' min por exposição' : '';
+    var fb = document.getElementById('feedback');
+    fb.innerHTML = '';
+    frasesFeedback(estado.exposicoes, estado.fluxo).forEach(function (f) {
+      var p = document.createElement('p'); p.textContent = f; fb.appendChild(p);
+    });
+    var cen = cenarioAtual(estado.exposicoes);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cenario]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cenario') === cen ? 'true' : 'false');
+    });
+    document.getElementById('fluxoNormal').checked = estado.fluxo === 'normal';
+    document.getElementById('fluxoReduzido').checked = estado.fluxo === 'reduzido';
+
+    var tem = estado.exposicoes.indexOf(estado.cursor) >= 0;
+    document.getElementById('horaCursor').textContent = formatarHora(estado.cursor);
+    document.getElementById('btnAlternar').textContent = tem ? 'Remover a exposição das ' + formatarHora(estado.cursor) : 'Adicionar exposição às ' + formatarHora(estado.cursor);
+
+    var ul = document.getElementById('listaExposicoes');
+    ul.innerHTML = '';
+    if (!estado.exposicoes.length) {
+      var li0 = document.createElement('li'); li0.className = 'vazio';
+      li0.textContent = 'Nenhuma exposição. Toque na faixa do dia ou escolha um cenário.';
+      ul.appendChild(li0);
+    }
+    estado.exposicoes.forEach(function (t) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip';
+      b.setAttribute('aria-label', 'Remover a exposição das ' + formatarHora(t));
+      var tx = document.createElement('span'); tx.textContent = formatarHora(t);
+      var x = document.createElement('span'); x.className = 'x'; x.setAttribute('aria-hidden', 'true'); x.textContent = '×';
+      b.appendChild(tx); b.appendChild(x);
+      b.addEventListener('click', function () {
+        estado.cursor = t;
+        alternar(t, true);
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+
+    var lp = document.getElementById('listaPeriodos');
+    lp.innerHTML = '';
+    if (!atual.intervalos.length) {
+      var l0 = document.createElement('li'); l0.textContent = 'Nenhum período abaixo de pH 5,5.'; lp.appendChild(l0);
+    }
+    atual.intervalos.forEach(function (iv) {
+      var li = document.createElement('li');
+      li.textContent = 'Das ' + formatarHora(iv[0]) + ' às ' + formatarHora(iv[1]) + ': ' + formatarDecimal(iv[1] - iv[0], 1) + ' min';
+      lp.appendChild(li);
+    });
+    var nota = document.getElementById('notaMeiaNoite');
+    if (atual.passaDaMeiaNoite) {
+      nota.hidden = false;
+      nota.textContent = 'Parte do tempo abaixo de 5,5 da última exposição acontece depois das 24h e também entra no contador.';
+    } else { nota.hidden = true; nota.textContent = ''; }
+  }
+
+  function atualizar(msg) {
+    atual = resumir(estado.exposicoes, estado.fluxo);
+    estado.exposicoes = atual.exposicoes.slice();
+    desenharGrafico();
+    desenharFaixa();
+    atualizarTextos();
+    if (typeof msg === 'string') {
+      document.getElementById('status').textContent = msg + (msg ? ' Agora: ' + atual.n + (atual.n === 1 ? ' exposição, ' : ' exposições, ') +
+        formatarMinutos(atual.minutos) + ' min abaixo de pH 5,5.' : '');
+    }
+  }
+
+  function alternar(t, focarLista) {
+    var posicao = estado.exposicoes.indexOf(t);
+    var r = alternarExposicao(estado.exposicoes, t);
+    estado.exposicoes = r.lista;
+    estado.cursor = t;
+    atualizar(r.acao === 'adicionada' ? 'Exposição adicionada às ' + formatarHora(t) + '.' : 'Exposição das ' + formatarHora(t) + ' removida.');
+    if (focarLista) {
+      var chips = document.querySelectorAll('#listaExposicoes .chip');
+      if (chips.length) chips[Math.min(Math.max(posicao, 0), chips.length - 1)].focus();
+      else document.getElementById('btnAlternar').focus();
+    }
+  }
+
+  function tempoDoEvento(ev, svg, e) {
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width) return null;
+    var px = (ev.clientX - rect.left) * (e.W / rect.width);
+    return { t: e.tempo(px), pxPorMin: (rect.width / e.W) * e.larguraPlot / (MODELO.FIM_DIA - MODELO.INICIO_DIA) };
+  }
+
+  /* Faixa do dia: toque/clique adiciona ou remove */
+  var faixa = document.getElementById('faixa');
+  faixa.addEventListener('click', function (ev) {
+    if (!escalaFaixa) return;
+    var r = tempoDoEvento(ev, faixa, escalaFaixa);
+    if (!r) return;
+    var tol = Math.max(5, 6 / r.pxPorMin);
+    var alvo = escolherHorario(estado.exposicoes, r.t, tol);
+    alternar(alvo, false);
+  });
+  faixa.addEventListener('pointermove', function (ev) {
+    if (!escalaFaixa || ev.pointerType === 'touch') return;
+    var r = tempoDoEvento(ev, faixa, escalaFaixa);
+    if (!r) return;
+    var alvo = escolherHorario(estado.exposicoes, r.t, Math.max(5, 6 / r.pxPorMin));
+    var f = document.getElementById('fantasma');
+    if (f) { f.setAttribute('x', (escalaFaixa.x(alvo) - 6).toFixed(1)); f.style.display = ''; }
+    document.getElementById('dicaFaixa').textContent = estado.exposicoes.indexOf(alvo) >= 0 ?
+      'Clique para remover a exposição das ' + formatarHora(alvo) + '.' : 'Clique para adicionar uma exposição às ' + formatarHora(alvo) + '.';
+  });
+  faixa.addEventListener('pointerleave', function () {
+    var f = document.getElementById('fantasma');
+    if (f) f.style.display = 'none';
+    document.getElementById('dicaFaixa').textContent = 'Cada traço é uma exposição. Toque de novo sobre um traço para removê-lo.';
+  });
+
+  /* Gráfico: leitura do pH no ponto */
+  var grafico = document.getElementById('grafico');
+  function mostrarMira(ev) {
+    if (!escalaGrafico || !atual) return;
+    var r = tempoDoEvento(ev, grafico, escalaGrafico);
+    if (!r) return;
+    var e = escalaGrafico;
+    var t = Math.max(MODELO.INICIO_DIA, Math.min(MODELO.FIM_DIA, r.t));
+    var v = phEm(atual.pontos, t);
+    var x = e.x(t), y = e.y(v);
+    var g = document.getElementById('mira');
+    if (!g) return;
+    g.style.display = '';
+    document.getElementById('miraLinha').setAttribute('x1', x.toFixed(1));
+    document.getElementById('miraLinha').setAttribute('x2', x.toFixed(1));
+    document.getElementById('miraPonto').setAttribute('cx', x.toFixed(1));
+    document.getElementById('miraPonto').setAttribute('cy', y.toFixed(1));
+    var texto = document.getElementById('miraTexto');
+    texto.textContent = formatarHora(t) + ' · pH ' + formatarDecimal(v, 2);
+    var larg = 110;
+    try { larg = texto.getComputedTextLength() + 14; } catch (err) { /* usa largura padrão */ }
+    var xc = x + 8;
+    if (xc + larg > e.W - 2) xc = x - 8 - larg;
+    document.getElementById('miraCaixa').setAttribute('x', xc.toFixed(1));
+    document.getElementById('miraCaixa').setAttribute('width', larg.toFixed(1));
+    texto.setAttribute('x', (xc + 7).toFixed(1));
+  }
+  grafico.addEventListener('pointermove', mostrarMira);
+  grafico.addEventListener('pointerdown', mostrarMira);
+  grafico.addEventListener('pointerleave', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    var g = document.getElementById('mira');
+    if (g) g.style.display = 'none';
+  });
+
+  /* Ajuste fino */
+  function moverCursor(delta) {
+    estado.cursor = ajustarHorario(estado.cursor + delta);
+    desenharFaixa();
+    atualizarTextos();
+  }
+  document.getElementById('btnMenosHora').addEventListener('click', function () { moverCursor(-60); });
+  document.getElementById('btnMenos15').addEventListener('click', function () { moverCursor(-15); });
+  document.getElementById('btnMais15').addEventListener('click', function () { moverCursor(15); });
+  document.getElementById('btnMaisHora').addEventListener('click', function () { moverCursor(60); });
+  document.getElementById('btnAlternar').addEventListener('click', function () { alternar(estado.cursor, false); });
+
+  /* Cenários e fluxo */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cenario]'), function (b) {
+    b.addEventListener('click', function () {
+      var c = CENARIOS[b.getAttribute('data-cenario')];
+      estado.exposicoes = c.horarios.slice();
+      atualizar('Cenário: ' + c.rotulo + '.');
+    });
+  });
+  document.getElementById('btnLimpar').addEventListener('click', function () {
+    estado.exposicoes = [];
+    atualizar('Todas as exposições foram removidas.');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="fluxo"]'), function (inp) {
+    inp.addEventListener('change', function () {
+      if (!inp.checked) return;
+      estado.fluxo = inp.value;
+      atualizar('Fluxo salivar ' + inp.value + '.');
+    });
+  });
+
+  /* Explicar */
+  var btnExplicar = document.getElementById('btnExplicar');
+  function definirExplicacao(aberto) {
+    document.getElementById('painelExplicacao').hidden = !aberto;
+    btnExplicar.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    btnExplicar.textContent = aberto ? 'Ocultar explicação' : 'Explicar';
+  }
+  btnExplicar.addEventListener('click', function () {
+    var abrir = btnExplicar.getAttribute('aria-expanded') !== 'true';
+    definirExplicacao(abrir);
+    if (abrir) document.getElementById('tituloExplicacao').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('isoladaNormal').textContent = formatarDecimal(tempoIsolado('normal'), 1);
+  document.getElementById('isoladaReduzida').textContent = formatarDecimal(tempoIsolado('reduzido'), 1);
+
+  /* Desafio final */
+  function atualizarPlacar() {
+    var n = acertos.filter(Boolean).length;
+    document.getElementById('placar').textContent = 'Respondidas corretamente: ' + n + ' de ' + QUIZ.length + '.';
+  }
+  function montarQuiz() {
+    var raiz = document.getElementById('quiz');
+    raiz.innerHTML = '';
+    QUIZ.forEach(function (q, i) {
+      var fs = document.createElement('fieldset'); fs.className = 'questao';
+      var lg = document.createElement('legend'); lg.textContent = (i + 1) + '. ' + q.enunciado; fs.appendChild(lg);
+      q.opcoes.forEach(function (op, j) {
+        var lb = document.createElement('label'); lb.className = 'opcao';
+        var inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'questao' + i; inp.value = String(j);
+        var sp = document.createElement('span'); sp.textContent = op.texto;
+        lb.appendChild(inp); lb.appendChild(sp); fs.appendChild(lb);
+      });
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = 'Responder';
+      var rt = document.createElement('div'); rt.className = 'retorno'; rt.setAttribute('aria-live', 'polite');
+      bt.addEventListener('click', function () {
+        var sel = fs.querySelector('input:checked');
+        rt.className = 'retorno';
+        rt.innerHTML = '';
+        if (!sel) { rt.textContent = 'Escolha uma alternativa antes de responder.'; return; }
+        var r = avaliarResposta(q, +sel.value);
+        rt.className = 'retorno ' + (r.correta ? 'certo' : 'errado');
+        var selo = document.createElement('span'); selo.className = 'selo'; selo.textContent = r.selo;
+        rt.appendChild(selo); rt.appendChild(document.createTextNode(' ' + r.texto));
+        if (r.correta) acertos[i] = true;
+        atualizarPlacar();
+      });
+      fs.appendChild(bt); fs.appendChild(rt);
+      raiz.appendChild(fs);
+    });
+    atualizarPlacar();
+  }
+
+  /* Reiniciar */
+  document.getElementById('btnReiniciar').addEventListener('click', function () {
+    estado.exposicoes = CENARIOS.refeicoes.horarios.slice();
+    estado.fluxo = 'normal';
+    estado.cursor = CURSOR_INICIAL;
+    acertos = [false, false, false];
+    definirExplicacao(false);
+    montarQuiz();
+    atualizar('Simulação reiniciada.');
+  });
+
+  /* Redimensionamento */
+  function aoRedimensionar() {
+    var w = larguraDe('areaGrafico');
+    if (w !== larguraAnterior) { larguraAnterior = w; desenharGrafico(); desenharFaixa(); }
+  }
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(aoRedimensionar).observe(document.getElementById('areaGrafico'));
+  } else {
+    window.addEventListener('resize', aoRedimensionar);
+  }
+
+  montarQuiz();
+  atualizar('');
+  larguraAnterior = larguraDe('areaGrafico');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano de mídia: GRP, alcance e frequência</title>
+<meta name="description" content="Calculadora de plano de mídia com três veículos fictícios: custo, GRP, alcance, frequência média, impressões, CPM e custo por ponto em tempo real.">
+<style>
+  /* Identidade: apresentação de agência de mídia. Violeta e magenta saturados com azul elétrico,
+     cores chapadas (sem degradê), números de KPI grandes, sans geométrica pesada. */
+  :root {
+    color-scheme: light;
+    --bg: #f2effa;
+    --surface: #ffffff;
+    --surface-2: #efeafd;
+    --ink: #170f33;
+    --ink-2: #3f3760;
+    --muted: #5c547a;
+    --line: #ddd6f3;
+    --line-strong: #170f33;
+    --accent: #4a14d1;
+    --accent-soft: #e6ddff;
+    --on-accent: #ffffff;
+    --magenta: #c0106f;
+    --on-magenta: #ffffff;
+    --focus: #1f55f0;
+    --track: #8f88ad;
+    --ok: #0b7350;
+    --no: #9a4500;
+    /* faixa do cabeçalho */
+    --faixa: #2a0a86;
+    --faixa-texto: #e4dcff;
+    --faixa-rosa: #ff9ad5;
+    --faixa-azul: #4d7dff;
+    /* veículos (cores categóricas; cada um também tem forma própria) */
+    --c-tv: #1f55f0;
+    --c-radio: #d1127a;
+    --c-painel: #c27000;
+    /* gráfico */
+    --g-grade: #e6e1f6;
+    --g-eixo: #8c85a8;
+    --g-max: #8f87ae;
+    --g-diag: #7d7699;
+    --g-linha: #170f33;
+    --fonte: "Avenir Next", Avenir, Futura, "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-display: "Avenir Next", Futura, "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0f0a24;
+      --surface: #1a1238;
+      --surface-2: #251a4d;
+      --ink: #f3efff;
+      --ink-2: #cfc6ee;
+      --muted: #aea4d4;
+      --line: #34295f;
+      --line-strong: #f3efff;
+      --accent: #b49cff;
+      --accent-soft: #33246a;
+      --on-accent: #0f0a24;
+      --magenta: #ff6dbf;
+      --on-magenta: #0f0a24;
+      --focus: #8fb0ff;
+      --track: #6c6394;
+      --ok: #5fd3a0;
+      --no: #ffb066;
+      --faixa: #2a0a86;
+      --faixa-texto: #e4dcff;
+      --faixa-rosa: #ff9ad5;
+      --faixa-azul: #5b88ff;
+      --c-tv: #6f96ff;
+      --c-radio: #ff5cb8;
+      --c-painel: #ffb347;
+      --g-grade: #2b2152;
+      --g-eixo: #7e75a6;
+      --g-max: #7f76aa;
+      --g-diag: #8f86b5;
+      --g-linha: #f3efff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 var(--fonte);
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+  }
+  .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+  /* faixa de abertura, de ponta a ponta, como a capa de uma apresentação */
+  .voltar, header {
+    max-width: none;
+    background: var(--faixa);
+    padding-left: max(16px, calc(50% - 464px));
+    padding-right: max(16px, calc(50% - 464px));
+  }
+  .voltar { padding-top: 8px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em; position: relative; z-index: 1; box-shadow: 0 2px 0 var(--faixa); }
+  .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--faixa-texto); text-decoration: none; }
+  .voltar a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  .voltar a:focus-visible { outline-color: #ffffff; }
+
+  header { position: relative; overflow: hidden; padding-top: 10px; padding-bottom: 36px; margin-bottom: 8px; color: #ffffff; }
+  h1 {
+    font-family: var(--fonte-display);
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3.4rem); line-height: 1.04; margin: 10px 0 12px;
+    letter-spacing: -0.025em; font-weight: 800; color: #ffffff; max-width: 15em;
+  }
+  .disciplina { margin: 0; color: var(--faixa-rosa); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; }
+  .intro { margin: 16px 0 0; color: var(--faixa-texto); max-width: 60ch; font-size: 1.05rem; }
+  .intro strong { color: #ffffff; font-weight: 800; }
+  .curva { display: none; }
+  @media (min-width: 820px) {
+    header { padding-right: calc(max(16px, 50% - 464px) + 300px); }
+    .curva { display: block; position: absolute; right: max(16px, calc(50% - 464px)); bottom: 30px; width: 270px; height: auto; }
+  }
+  .curva .c-eixo { stroke: var(--faixa-texto); stroke-width: 2; fill: none; opacity: .55; }
+  .curva .c-linha { stroke: var(--faixa-rosa); stroke-width: 9; fill: none; stroke-linecap: round; }
+  .curva .c-ponto { fill: var(--faixa-azul); stroke: var(--faixa); stroke-width: 3; }
+
+  h2 {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--fonte-display); font-size: 0.9rem; line-height: 1.3; margin: 0;
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  h2::before { content: ""; flex: none; width: 22px; height: 6px; border-radius: 3px; background: var(--magenta); }
+  h3 { font-size: 1.02rem; line-height: 1.3; margin: 0; font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  main { padding-top: 16px; padding-bottom: 24px; }
+  .painel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+  @media (min-width: 640px) { .painel { padding: 22px 24px; } }
+  .painel-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+  .nota { font-size: 0.85rem; color: var(--muted); margin: 10px 0 0; }
+
+  /* ---------- layout principal ---------- */
+  .sim { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "plano" "ind" "desafio"; margin-top: 8px; }
+  #sec-plano { grid-area: plano; }
+  #sec-indicadores { grid-area: ind; }
+  #sec-desafio { grid-area: desafio; }
+  @media (min-width: 860px) {
+    .sim { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; grid-template-areas: "plano ind" "desafio ind"; align-items: start; }
+  }
+  .bloco { margin-top: 16px; }
+
+  /* ---------- resumo fixo (telas estreitas): um placar de KPIs ---------- */
+  .resumo { display: none; }
+  @media (max-width: 859px) {
+    .resumo {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: 6px;
+      position: sticky; top: 0; z-index: 5;
+      margin: 0 -16px; padding: 7px 16px;
+      background: var(--faixa); color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .resumo div { min-width: 0; }
+    .resumo span { display: block; font-size: 0.72rem; color: var(--faixa-texto); line-height: 1.2; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .resumo b { display: block; font-size: 0.95rem; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header { margin-bottom: 0; }
+    main { padding-top: 0; }
+    .sim { margin-top: 16px; }
+  }
+
+  /* ---------- botões ---------- */
+  .botao {
+    font: inherit; font-size: 0.92rem; font-weight: 700; line-height: 1.3;
+    min-height: 44px; padding: 9px 18px;
+    border-radius: 999px; border: 2px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; text-align: center;
+  }
+  .botao:hover { background: var(--surface-2); }
+  .botao-destaque { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 800; letter-spacing: 0.02em; }
+  .botao-destaque:hover { background: var(--accent); filter: brightness(1.1); }
+  .botao-destaque[aria-expanded="true"] { background: var(--magenta); border-color: var(--magenta); color: var(--on-magenta); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  /* ---------- veículos ---------- */
+  .veiculo { padding: 14px 0; border-top: 1px solid var(--line); }
+  .veiculo-topo { display: flex; align-items: center; gap: 10px; }
+  .marca { width: 14px; height: 14px; flex: none; }
+  .marca-tv { border-radius: 50%; background: var(--c-tv); }
+  .marca-radio { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid var(--c-radio); }
+  .marca-painel { background: var(--c-painel); border-radius: 2px; }
+  .veiculo-dados { margin: 2px 0 8px; font-size: 0.85rem; color: var(--ink-2); }
+  .controle-linha { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+  .passo {
+    width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 2px solid var(--accent); background: var(--surface); color: var(--accent);
+    font: inherit; font-size: 1.35rem; font-weight: 800; line-height: 1; cursor: pointer;
+  }
+  .passo:hover { background: var(--accent-soft); }
+  .passo[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; --p: 0%; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent) var(--p), var(--track) var(--p)); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+  input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+  input[type="range"]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--accent); }
+  input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+  input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .veiculo-qtd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .veiculo-qtd output { font-weight: 800; }
+  .veiculo-qtd .sub { color: var(--ink-2); font-size: 0.9rem; }
+
+  /* ---------- indicadores: KPIs grandes ---------- */
+  .metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+  .metrica { margin: 0; padding: 12px 12px 12px; border-radius: 16px; background: var(--surface-2); min-width: 0; }
+  .metrica dt { font-size: 0.72rem; color: var(--ink-2); line-height: 1.3; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .metrica dd { margin: 0; }
+  .metrica .valor {
+    display: block; font-family: var(--fonte-display);
+    font-size: clamp(1.15rem, 0.7rem + 2.2vw, 1.95rem); font-weight: 800; line-height: 1.12;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 4px; color: var(--accent);
+  }
+  .metrica .def { display: block; font-size: 0.76rem; color: var(--muted); line-height: 1.3; margin-top: 4px; }
+  .aviso { font-size: 0.85rem; color: var(--ink-2); margin: 12px 0 0; }
+
+  .leitura { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .leitura ul { margin: 8px 0 0; padding-left: 1.1em; }
+  .leitura li { margin: 0 0 6px; }
+  .leitura li::marker { color: var(--magenta); }
+
+  .explicar { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .contas { list-style: none; padding: 0; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+  .contas li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .contas li:last-child { border-bottom: none; }
+  .contas .t { display: block; font-weight: 800; }
+  .contas .c { display: block; }
+  .contas .n { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .contas sup { font-size: 0.72em; line-height: 0; }
+
+  /* ---------- desafio ---------- */
+  .enunciado { margin: 0; font-size: 1.05rem; }
+  .enunciado strong { font-weight: 800; }
+  .status { margin: 12px 0 0; padding: 2px 0 2px 12px; border-left: 4px solid var(--line-strong); font-weight: 800; }
+  .status.ok { border-left-color: var(--ok); color: var(--ok); }
+  .status.nao { border-left-color: var(--no); color: var(--no); }
+  .condicoes { list-style: none; margin: 8px 0 0; padding: 0; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+  .condicoes li { padding: 2px 0; }
+  .condicoes .rot { font-weight: 700; }
+  .condicoes .ok { color: var(--ok); font-weight: 600; }
+  .condicoes .nao { color: var(--no); font-weight: 600; }
+  .revelado { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .revelado p { margin: 0 0 10px; }
+
+  /* ---------- gráfico ---------- */
+  .grafico { width: 100%; }
+  .grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .g-grade { stroke: var(--g-grade); stroke-width: 1; }
+  .g-eixo { stroke: var(--g-eixo); stroke-width: 1.5; }
+  .g-rotulo { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .g-titulo-eixo { fill: var(--ink-2); font-size: 12px; font-weight: 700; font-family: inherit; }
+  .g-max { fill: none; stroke: var(--g-max); stroke-width: 2; stroke-linejoin: round; }
+  .g-diag { stroke: var(--g-diag); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .g-linha { fill: none; stroke: var(--g-linha); stroke-width: 2.5; stroke-linejoin: round; }
+  .mk-tv { fill: var(--c-tv); }
+  .mk-radio { fill: var(--c-radio); }
+  .mk-painel { fill: var(--c-painel); }
+  .mk-borda { stroke: var(--surface); stroke-width: 1; }
+  .g-atual { fill: none; stroke: var(--magenta); stroke-width: 2.5; }
+  .g-anot { fill: var(--ink); font-size: 13px; font-weight: 800; font-family: inherit; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .legenda { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--ink-2); }
+  .legenda li { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda svg { width: 26px; height: 14px; flex: none; overflow: visible; }
+
+  /* ---------- tabela ---------- */
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 0.72rem; color: var(--ink-2); font-weight: 700; text-align: right; vertical-align: bottom; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--line-strong); }
+  thead th:first-child { text-align: left; }
+  tbody th, tfoot th { text-align: left; font-weight: 700; }
+  td { text-align: right; }
+  tfoot th, tfoot td { border-bottom: none; color: var(--ink-2); }
+  td.cpm { font-weight: 800; color: var(--accent); }
+  @media (max-width: 640px) {
+    .tabela, .tabela tbody, .tabela tfoot { display: block; }
+    .tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .tabela tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .tabela th, .tabela td { display: flex; justify-content: space-between; gap: 12px; border-bottom: none; padding: 2px 0; text-align: right; }
+    .tabela tbody th, .tabela tfoot th { display: block; text-align: left; padding-bottom: 4px; }
+    .tabela td::before { content: attr(data-rotulo); color: var(--muted); text-align: left; font-weight: 400; }
+  }
+
+  footer { padding-top: 8px; padding-bottom: 32px; font-size: 0.85rem; color: var(--muted); }
+  footer p { margin: 0; border-top: 2px solid var(--line); padding-top: 12px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+
+<header>
+  <h1>Plano de mídia: GRP, alcance e frequência</h1>
+  <p class="disciplina">Planejamento de Mídia · Publicidade e Propaganda</p>
+  <p class="intro">Público-alvo: <strong>1.000.000 de pessoas</strong>. Some inserções em três veículos fictícios e acompanhe, a cada passo, o custo total, o GRP, o alcance, a frequência média, as impressões, o CPM e o custo por ponto do plano.</p>
+  <svg class="curva" viewBox="0 0 270 170" aria-hidden="true" focusable="false"><polyline class="c-eixo" points="8,6 8,160 266,160"/><path class="c-linha" d="M8 160 C50 70 120 40 262 28"/><circle class="c-ponto" cx="24" cy="130" r="8"/><circle class="c-ponto" cx="58" cy="91" r="8"/><circle class="c-ponto" cx="113" cy="58" r="8"/><circle class="c-ponto" cx="199" cy="35" r="8"/></svg>
+</header>
+
+<main>
+  <div class="resumo" aria-hidden="true">
+    <div><span>Custo</span><b id="r-custo">R$ 0</b></div>
+    <div><span>GRP</span><b id="r-grp">0</b></div>
+    <div><span>Alcance</span><b id="r-alcance">0,0%</b></div>
+    <div><span>Frequência</span><b id="r-freq">—</b></div>
+  </div>
+
+  <div class="sim">
+    <section id="sec-plano" class="painel" aria-labelledby="t-plano">
+      <div class="painel-topo">
+        <h2 id="t-plano">Monte o plano</h2>
+        <button type="button" class="botao" id="btn-reiniciar">Reiniciar</button>
+      </div>
+
+      <div class="veiculo">
+        <div class="veiculo-topo"><span class="marca marca-tv" aria-hidden="true"></span><h3 id="nome-tv">TV aberta</h3></div>
+        <p class="veiculo-dados" id="dados-tv">8% do público-alvo por inserção · R$ 12.000 por inserção</p>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="menos-tv" aria-label="Uma inserção de TV aberta a menos">−</button>
+          <input type="range" id="q-tv" min="0" max="10" step="1" value="0" aria-labelledby="nome-tv" aria-describedby="dados-tv">
+          <button type="button" class="passo" id="mais-tv" aria-label="Uma inserção de TV aberta a mais">+</button>
+        </div>
+        <p class="veiculo-qtd"><output id="o-tv" for="q-tv">0 inserções</output><span class="sub" id="s-tv">R$ 0 · 0 GRP</span></p>
+      </div>
+
+      <div class="veiculo">
+        <div class="veiculo-topo"><span class="marca marca-radio" aria-hidden="true"></span><h3 id="nome-radio">Rádio</h3></div>
+        <p class="veiculo-dados" id="dados-radio">2% do público-alvo por inserção · R$ 800 por inserção</p>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="menos-radio" aria-label="Uma inserção de rádio a menos">−</button>
+          <input type="range" id="q-radio" min="0" max="20" step="1" value="0" aria-labelledby="nome-radio" aria-describedby="dados-radio">
+          <button type="button" class="passo" id="mais-radio" aria-label="Uma inserção de rádio a mais">+</button>
+        </div>
+        <p class="veiculo-qtd"><output id="o-radio" for="q-radio">0 inserções</output><span class="sub" id="s-radio">R$ 0 · 0 GRP</span></p>
+      </div>
+
+      <div class="veiculo">
+        <div class="veiculo-topo"><span class="marca marca-painel" aria-hidden="true"></span><h3 id="nome-painel">Painel digital de rua</h3></div>
+        <p class="veiculo-dados" id="dados-painel">5% do público-alvo por semana · R$ 6.000 por semana</p>
+        <div class="controle-linha">
+          <button type="button" class="passo" id="menos-painel" aria-label="Uma semana de painel a menos">−</button>
+          <input type="range" id="q-painel" min="0" max="4" step="1" value="0" aria-labelledby="nome-painel" aria-describedby="dados-painel">
+          <button type="button" class="passo" id="mais-painel" aria-label="Uma semana de painel a mais">+</button>
+        </div>
+        <p class="veiculo-qtd"><output id="o-painel" for="q-painel">0 semanas</output><span class="sub" id="s-painel">R$ 0 · 0 GRP</span></p>
+      </div>
+    </section>
+
+    <section id="sec-indicadores" class="painel" aria-labelledby="t-ind">
+      <div class="painel-topo"><h2 id="t-ind">Indicadores do plano</h2></div>
+      <dl class="metricas">
+        <div class="metrica"><dt>Custo total</dt><dd><span class="valor" id="m-custo">R$ 0</span><span class="def">soma do que se paga em cada veículo</span></dd></div>
+        <div class="metrica"><dt>GRP</dt><dd><span class="valor" id="m-grp">0</span><span class="def">soma da audiência (%) de todas as inserções</span></dd></div>
+        <div class="metrica"><dt>Alcance</dt><dd><span class="valor" id="m-alcance">0,0%</span><span class="def">do público-alvo atingido ao menos uma vez</span></dd></div>
+        <div class="metrica"><dt>Pessoas atingidas</dt><dd><span class="valor" id="m-pessoas">0</span><span class="def">alcance × 1.000.000</span></dd></div>
+        <div class="metrica"><dt>Frequência média</dt><dd><span class="valor" id="m-freq">—</span><span class="def">GRP ÷ alcance</span></dd></div>
+        <div class="metrica"><dt>Impressões</dt><dd><span class="valor" id="m-imp">0</span><span class="def">(GRP ÷ 100) × público-alvo</span></dd></div>
+        <div class="metrica"><dt>CPM</dt><dd><span class="valor" id="m-cpm">—</span><span class="def">custo por mil impressões</span></dd></div>
+        <div class="metrica"><dt>Custo por ponto</dt><dd><span class="valor" id="m-cpp">—</span><span class="def">custo total ÷ GRP</span></dd></div>
+      </dl>
+      <p class="aviso" id="aviso-modelo">Alcance estimado por <strong>modelo simplificado; na prática o público se repete e o alcance real tende a ser menor</strong>.</p>
+
+      <div class="leitura">
+        <h3 id="t-leitura">Leitura dos números</h3>
+        <ul id="leitura" aria-live="polite" aria-labelledby="t-leitura"></ul>
+      </div>
+
+      <div class="explicar">
+        <button type="button" class="botao botao-destaque" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+        <div id="explicacao" hidden>
+          <ol class="contas" id="contas"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-desafio" class="painel" aria-labelledby="t-desafio">
+      <div class="painel-topo"><h2 id="t-desafio">Desafio</h2></div>
+      <p class="enunciado">Com no máximo <strong>R$ 50.000</strong>, atinja pelo menos <strong>45% de alcance</strong>.</p>
+      <p class="status nao" id="d-status" aria-live="polite">Ainda não</p>
+      <ul class="condicoes">
+        <li id="d-custo"></li>
+        <li id="d-alcance"></li>
+      </ul>
+      <div class="acoes">
+        <button type="button" class="botao" id="btn-dica" aria-expanded="false" aria-controls="dica">Dica</button>
+        <button type="button" class="botao" id="btn-solucao" aria-expanded="false" aria-controls="solucao">Ver uma solução</button>
+      </div>
+      <div class="revelado" id="dica" hidden>
+        <p id="dica-texto"></p>
+        <button type="button" class="botao" id="btn-testar-tv">Montar só com TV (4 inserções)</button>
+      </div>
+      <div class="revelado" id="solucao" hidden>
+        <p id="solucao-texto"></p>
+        <button type="button" class="botao" id="btn-aplicar-solucao">Montar este plano</button>
+      </div>
+      <p class="nota" id="d-melhor" hidden></p>
+    </section>
+  </div>
+
+  <section class="painel bloco" aria-labelledby="t-grafico">
+    <div class="painel-topo"><h2 id="t-grafico">Alcance × GRP</h2></div>
+    <div class="grafico" id="grafico"></div>
+    <ul class="legenda">
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><line class="g-linha" x1="1" y1="7" x2="25" y2="7"/></svg>Seu plano (TV, depois rádio, depois painel)</li>
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><circle class="mk-tv" cx="13" cy="7" r="5"/></svg>uma inserção de TV</li>
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><polygon class="mk-radio" points="13,1.5 18.5,11.5 7.5,11.5"/></svg>uma inserção de rádio</li>
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><rect class="mk-painel" x="8.5" y="2.5" width="9" height="9"/></svg>uma semana de painel</li>
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><line class="g-max" x1="1" y1="7" x2="25" y2="7"/></svg>todas as inserções disponíveis</li>
+      <li><svg viewBox="0 0 26 14" aria-hidden="true"><line class="g-diag" x1="1" y1="7" x2="25" y2="7"/></svg>alcance = GRP (sem nenhuma repetição)</li>
+    </ul>
+  </section>
+
+  <section class="painel bloco" aria-labelledby="t-tabela">
+    <div class="painel-topo"><h2 id="t-tabela">CPM de cada veículo</h2></div>
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col">Veículo</th>
+          <th scope="col">Audiência</th>
+          <th scope="col">Preço</th>
+          <th scope="col">Impressões</th>
+          <th scope="col">CPM</th>
+          <th scope="col">Custo por ponto</th>
+          <th scope="col">No seu plano</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-corpo"></tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Seu plano</th>
+          <td data-rotulo="GRP" id="tf-grp">0 GRP</td>
+          <td data-rotulo="Custo total" id="tf-custo">R$ 0</td>
+          <td data-rotulo="Impressões" id="tf-imp">0</td>
+          <td data-rotulo="CPM médio" id="tf-cpm" class="cpm">—</td>
+          <td data-rotulo="Custo por ponto" id="tf-cpp">—</td>
+          <td data-rotulo="Alcance" id="tf-alcance">0,0%</td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="nota">Valores por inserção (no painel, por semana). O CPM de cada veículo não muda com a quantidade comprada; o CPM do plano é a média dos veículos, pesada pelas impressões de cada um.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Veículos, audiências e preços fictícios, para uso didático. Alcance calculado por modelo simplificado, que supõe exposições independentes.</p>
+</footer>
+
+<script>
+"use strict";
+/* ==================== INÍCIO DA LÓGICA PURA (sem DOM) ==================== */
+const PUBLICO_ALVO = 1000000;
+const DESAFIO = { orcamento: 50000, metaAlcance: 45 };
+const VEICULOS = [
+  { id: "tv", nome: "TV aberta", curto: "TV", doArt: "da TV", audiencia: 8, fator: 0.92, preco: 12000, max: 10, sing: "inserção", plur: "inserções" },
+  { id: "radio", nome: "Rádio", curto: "rádio", doArt: "do rádio", audiencia: 2, fator: 0.98, preco: 800, max: 20, sing: "inserção", plur: "inserções" },
+  { id: "painel", nome: "Painel digital de rua", curto: "painel", doArt: "do painel", audiencia: 5, fator: 0.95, preco: 6000, max: 4, sing: "semana", plur: "semanas" }
+];
+const AVISO_MODELO = "modelo simplificado; na prática o público se repete e o alcance real tende a ser menor";
+const GRP_MAXIMO = VEICULOS.reduce(function (s, v) { return s + v.max * v.audiencia; }, 0);
+const SOLUCAO_EXEMPLO = { tv: 0, radio: 20, painel: 4 };
+
+function veiculoPorId(id) {
+  for (let i = 0; i < VEICULOS.length; i++) if (VEICULOS[i].id === id) return VEICULOS[i];
+  return null;
+}
+
+function planoVazio() { return { tv: 0, radio: 0, painel: 0 }; }
+
+function normalizarPlano(q) {
+  const out = {};
+  VEICULOS.forEach(function (v) {
+    const n = Math.round(Number(q && q[v.id]) || 0);
+    out[v.id] = Math.min(v.max, Math.max(0, n));
+  });
+  return out;
+}
+
+/* Fórmulas do plano (todas pedidas no enunciado). */
+function calcularPlano(qEntrada) {
+  const q = normalizarPlano(qEntrada);
+  let custo = 0, grp = 0, naoAtingidos = 1;
+  VEICULOS.forEach(function (v) {
+    const n = q[v.id];
+    custo += n * v.preco;
+    grp += n * v.audiencia;                      // GRP = soma das audiências (%)
+    naoAtingidos *= Math.pow(v.fator, n);        // 0,92^nTV × 0,98^nRádio × 0,95^nPainel
+  });
+  const alcance = (1 - naoAtingidos) * 100;      // alcance (%) = 1 − produto
+  const impressoes = grp * PUBLICO_ALVO / 100;   // (GRP ÷ 100) × público-alvo
+  return {
+    q: q,
+    custo: custo,
+    grp: grp,
+    naoAtingidos: naoAtingidos,
+    alcance: alcance,
+    pessoas: (1 - naoAtingidos) * PUBLICO_ALVO,
+    frequencia: grp > 0 ? grp / alcance : null,              // GRP ÷ alcance (%)
+    impressoes: impressoes,
+    cpm: impressoes > 0 ? custo / (impressoes / 1000) : null, // custo ÷ (impressões ÷ 1000)
+    custoPorPonto: grp > 0 ? custo / grp : null               // custo ÷ GRP
+  };
+}
+
+function indicadoresVeiculo(v) {
+  const imp = v.audiencia * PUBLICO_ALVO / 100;
+  return { impressoes: imp, cpm: v.preco / (imp / 1000), custoPorPonto: v.preco / v.audiencia };
+}
+
+/* Pontos (GRP, alcance) somando uma inserção de cada vez: TV, depois rádio, depois painel. */
+function caminhoInsercoes(qEntrada) {
+  const q = normalizarPlano(qEntrada);
+  const pts = [{ grp: 0, alcance: 0, veiculo: null }];
+  let grp = 0, nao = 1;
+  VEICULOS.forEach(function (v) {
+    for (let i = 0; i < q[v.id]; i++) {
+      grp += v.audiencia;
+      nao *= v.fator;
+      pts.push({ grp: grp, alcance: (1 - nao) * 100, veiculo: v.id });
+    }
+  });
+  return pts;
+}
+
+/* ---------- formatação pt-BR ---------- */
+function arred(x, casas) { const f = Math.pow(10, casas); return Math.round(x * f) / f; }
+function fmtNum(x, casas) {
+  casas = casas || 0;
+  const r = arred(Math.abs(x), casas);
+  const partes = r.toFixed(casas).split(".");
+  const inteiro = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const neg = x < 0 && r !== 0;
+  return (neg ? "−" : "") + inteiro + (partes[1] ? "," + partes[1] : "");
+}
+function fmtReais(x, casas) { return "R$ " + fmtNum(x, casas || 0); }
+function fmtPct(x) { return fmtNum(x, 1) + "%"; }
+function qtdTexto(v, n) { return n + " " + (n === 1 ? v.sing : v.plur); }
+function pontosTexto(x) {
+  const r = arred(Math.abs(x), 1);
+  return fmtNum(r, 1) + (r >= 2 ? " pontos" : " ponto");
+}
+function arred100(x) { return Math.round(x / 100) * 100; }
+
+/* Valores mostrados na tela (strings), a partir do resultado de calcularPlano. */
+function valoresTela(r) {
+  return {
+    custo: fmtReais(r.custo),
+    grp: fmtNum(r.grp),
+    alcance: fmtPct(r.alcance),
+    pessoas: r.grp > 0 ? "≈ " + fmtNum(arred100(r.pessoas)) : "0",
+    frequencia: r.frequencia === null ? "—" : fmtNum(r.frequencia, 2),
+    impressoes: fmtNum(r.impressoes),
+    cpm: r.cpm === null ? "—" : fmtReais(r.cpm, 2),
+    custoPorPonto: r.custoPorPonto === null ? "—" : fmtReais(r.custoPorPonto, 2)
+  };
+}
+
+/* ---------- desafio ---------- */
+function avaliarDesafio(r) {
+  const dentro = r.custo <= DESAFIO.orcamento;
+  const meta = r.alcance >= DESAFIO.metaAlcance;
+  const falta = DESAFIO.metaAlcance - r.alcance;
+  // perto de 45%, mostra duas casas para a tela não exibir "45,0%" num plano que não chegou lá
+  const casas = Math.abs(falta) < 0.05 ? 2 : 1;
+  return {
+    dentroOrcamento: dentro,
+    atingiuMeta: meta,
+    cumprido: dentro && meta,
+    diferencaOrcamento: DESAFIO.orcamento - r.custo,
+    alcanceTexto: fmtNum(r.alcance, casas) + "%",
+    faltaTexto: meta ? "" : fmtNum(falta, casas) + (arred(falta, casas) >= 2 ? " pontos" : " ponto")
+  };
+}
+
+function todosOsPlanos() {
+  const lista = [];
+  const tv = veiculoPorId("tv"), ra = veiculoPorId("radio"), pa = veiculoPorId("painel");
+  for (let a = 0; a <= tv.max; a++)
+    for (let b = 0; b <= ra.max; b++)
+      for (let c = 0; c <= pa.max; c++)
+        lista.push(calcularPlano({ tv: a, radio: b, painel: c }));
+  return lista;
+}
+
+function melhorPlanoDesafio() {
+  let melhor = null, solucoes = 0;
+  todosOsPlanos().forEach(function (r) {
+    if (r.custo > DESAFIO.orcamento) return;
+    if (avaliarDesafio(r).cumprido) solucoes++;
+    if (!melhor || r.alcance > melhor.alcance + 1e-9 || (Math.abs(r.alcance - melhor.alcance) <= 1e-9 && r.custo < melhor.custo)) melhor = r;
+  });
+  return { melhor: melhor, solucoes: solucoes };
+}
+
+function descreverPlano(q) {
+  const partes = [];
+  VEICULOS.forEach(function (v) { if (q[v.id] > 0) partes.push(qtdTexto(v, q[v.id]) + " de " + v.curto); });
+  if (partes.length === 0) return "nenhuma inserção";
+  if (partes.length === 1) return partes[0];
+  return partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1];
+}
+
+function textoDica() {
+  const tv = veiculoPorId("tv");
+  const n = Math.floor(DESAFIO.orcamento / tv.preco);
+  const r = calcularPlano({ tv: n });
+  const cpp = VEICULOS.map(function (v) { return { v: v, c: indicadoresVeiculo(v).custoPorPonto }; })
+    .sort(function (a, b) { return b.c - a.c; })
+    .map(function (x) { return x.v.curto + " " + fmtReais(x.c); });
+  return "Só com TV não dá: " + n + " inserções custam " + fmtReais(r.custo) + " e alcançam " + fmtPct(r.alcance) +
+    "; mais uma levaria o custo a " + fmtReais((n + 1) * tv.preco) + ". Compare quanto custa cada ponto de GRP: " +
+    cpp.join(", ") + ".";
+}
+
+function textoSolucao() {
+  const r = calcularPlano(SOLUCAO_EXEMPLO);
+  const radio = indicadoresVeiculo(veiculoPorId("radio"));
+  const partes = [];
+  VEICULOS.forEach(function (v) { if (r.q[v.id] > 0) partes.push(qtdTexto(v, r.q[v.id]) + " de " + v.curto); });
+  return partes.join(" + ") + " custam " + fmtReais(r.custo) +
+    " e alcançam " + fmtPct(r.alcance) + " (GRP " + r.grp + "). O rádio tem o menor custo por ponto (" +
+    fmtReais(radio.custoPorPonto) + "): com o mesmo dinheiro ele compra muito mais GRP e, com isso, mais alcance.";
+}
+
+function textoMelhor() {
+  const m = melhorPlanoDesafio();
+  return "Neste modelo, " + m.solucoes + " combinações cumprem o desafio. O maior alcance possível com até " +
+    fmtReais(DESAFIO.orcamento) + " é " + fmtPct(m.melhor.alcance) + " (" + descreverPlano(m.melhor.q) + ", " +
+    fmtReais(m.melhor.custo) + ").";
+}
+
+/* ---------- leitura dos números (feedback) ---------- */
+function pontoDeDobro(passados, grpAtual) {
+  for (let i = passados.length - 1; i >= 0; i--) {
+    const s = passados[i];
+    if (s.grp > 0 && s.grp * 2 === grpAtual) return s;
+  }
+  return null;
+}
+
+function fraseMudanca(atual, anterior, passados) {
+  const dG = atual.grp - anterior.grp;
+  const dA = arred(atual.alcance, 1) - arred(anterior.alcance, 1);
+  const ef = (atual.alcance - anterior.alcance) / dG;   // fração do GRP novo que virou alcance novo
+  if (dG > 0) {
+    const base = pontoDeDobro(passados, atual.grp);
+    if (base) {
+      const ganho = arred(atual.alcance, 1) - arred(base.alcance, 1);
+      const efB = (atual.alcance - base.alcance) / (atual.grp - base.grp);
+      const inicio = "Você dobrou o GRP (de " + base.grp + " para " + atual.grp + ")";
+      const faixa = " (de " + fmtPct(base.alcance) + " para " + fmtPct(atual.alcance) + ")";
+      if (efB < 0.7) return inicio + ", mas o alcance subiu só " + pontosTexto(ganho) + faixa + ": as novas inserções estão atingindo, em boa parte, quem já tinha sido atingido.";
+      if (efB < 0.9) return inicio + " e o alcance subiu " + pontosTexto(ganho) + faixa + ": parte das novas exposições já cai em quem tinha sido atingido.";
+      return inicio + " e o alcance subiu " + pontosTexto(ganho) + faixa + ": com o alcance ainda baixo, quase todas as novas exposições chegam a gente nova.";
+    }
+    if (anterior.grp === 0) {
+      return "Primeiras exposições: os " + dG + " GRP viraram " + pontosTexto(dA) + " de alcance" +
+        (ef > 0.999 ? ", porque ninguém tinha sido atingido ainda." : "; mesmo entre as primeiras inserções já há alguma repetição.");
+    }
+    if (ef < 0.7) return "Você somou " + dG + " GRP, mas o alcance subiu só " + pontosTexto(dA) + ": as novas inserções estão atingindo, em boa parte, quem já tinha sido atingido.";
+    if (ef < 0.9) return "Você somou " + dG + " GRP e o alcance subiu " + pontosTexto(dA) + ": parte das novas exposições já cai em quem tinha sido atingido.";
+    return "Você somou " + dG + " GRP e o alcance subiu " + pontosTexto(dA) + ": quase todas as novas exposições chegaram a gente nova.";
+  }
+  const txt = "Você retirou " + (-dG) + " GRP e o alcance caiu " + pontosTexto(dA);
+  if (atual.grp > 0 && ef < 0.9) return txt + ": parte dessas exposições ia para quem continua sendo atingido por outras inserções.";
+  return txt + ".";
+}
+
+function fraseRepeticao(r) {
+  const unicas = arred100(r.pessoas);
+  const repet = r.impressoes - unicas;
+  if (repet <= 0) return "Todas as " + fmtNum(r.impressoes) + " impressões chegaram a pessoas diferentes: frequência média " + fmtNum(r.frequencia, 2) + ".";
+  return "Das " + fmtNum(r.impressoes) + " impressões, cerca de " + fmtNum(unicas) + " chegaram a pessoas diferentes e " +
+    fmtNum(repet) + " foram repetições: em média, cada pessoa atingida foi exposta " + fmtNum(r.frequencia, 2) + " vezes.";
+}
+
+function fraseMeios(r) {
+  const usados = VEICULOS.filter(function (v) { return r.q[v.id] > 0; });
+  if (usados.length === 1) {
+    const v = usados[0], iv = indicadoresVeiculo(v);
+    if (v.id === "tv") {
+      const ra = indicadoresVeiculo(veiculoPorId("radio")), pa = indicadoresVeiculo(veiculoPorId("painel"));
+      return "Todo o investimento está na TV, o meio de CPM mais alto (" + fmtReais(iv.cpm) + "): cada ponto de GRP custa " +
+        fmtReais(iv.custoPorPonto) + " na TV, " + fmtReais(pa.custoPorPonto) + " no painel e " + fmtReais(ra.custoPorPonto) + " no rádio.";
+    }
+    if (v.id === "radio") return "Só rádio: o menor CPM (" + fmtReais(iv.cpm) + ") e o menor custo por ponto (" + fmtReais(iv.custoPorPonto) +
+      "), mas cada inserção atinge apenas " + v.audiencia + "% do público, por isso são necessárias muitas inserções.";
+    return "Só painel: CPM de " + fmtReais(iv.cpm) + " e custo por ponto de " + fmtReais(iv.custoPorPonto) + "; cada semana atinge " +
+      v.audiencia + "% do público, e o painel está limitado a " + v.max + " semanas.";
+  }
+  const c = usados.map(function (v) { return { v: v, cpm: indicadoresVeiculo(v).cpm }; }).sort(function (a, b) { return a.cpm - b.cpm; });
+  const menor = c[0], maior = c[c.length - 1];
+  return "CPM médio do plano: " + fmtReais(r.cpm, 2) + ", entre o " + menor.v.doArt + " (" + fmtReais(menor.cpm) + ") e o " + maior.v.doArt +
+    " (" + fmtReais(maior.cpm) + "): quanto mais dinheiro no meio de CPM menor, mais impressões cada real compra.";
+}
+
+/* atual: resultado de calcularPlano; anterior: {grp, alcance} antes da última mudança (ou null);
+   passados: lista de {grp, alcance} já visitados antes do estado atual. */
+function interpretar(atual, anterior, passados) {
+  const frases = [];
+  if (atual.grp === 0) {
+    frases.push("Plano vazio: aumente as inserções de algum veículo. Sugestão: some inserções de TV uma a uma e observe o GRP e o alcance.");
+    return frases;
+  }
+  if (anterior && anterior.grp !== atual.grp) frases.push(fraseMudanca(atual, anterior, passados || []));
+  frases.push(fraseRepeticao(atual));
+  frases.push(fraseMeios(atual));
+  if (atual.custo > DESAFIO.orcamento) {
+    frases.push("O plano custa " + fmtReais(atual.custo) + ": " + fmtReais(atual.custo - DESAFIO.orcamento) +
+      " acima do limite do desafio (" + fmtReais(DESAFIO.orcamento) + ").");
+  }
+  return frases;
+}
+
+/* ---------- botão Explicar: cada conta com os números atuais ---------- */
+function explicarContas(r) {
+  const q = r.q;
+  const itens = [];
+  itens.push({
+    titulo: "Custo total",
+    conta: VEICULOS.map(function (v) { return q[v.id] + " × " + fmtReais(v.preco); }).join(" + ") + " = " + fmtReais(r.custo)
+  });
+  itens.push({
+    titulo: "GRP",
+    conta: "soma da audiência de todas as inserções = " + VEICULOS.map(function (v) { return q[v.id] + " × " + v.audiencia; }).join(" + ") + " = " + r.grp,
+    nota: "Como a audiência aqui é medida só no público-alvo, o mercado também chama esse número de TRP."
+  });
+  itens.push({
+    titulo: "Alcance",
+    conta: "1 − (" + VEICULOS.map(function (v) { return fmtNum(v.fator, 2) + "^" + q[v.id]; }).join(" × ") + ") = 1 − " +
+      fmtNum(r.naoAtingidos, 4) + " = " + fmtNum(1 - r.naoAtingidos, 4) + " → " + fmtPct(r.alcance) +
+      " do público-alvo (cerca de " + fmtNum(arred100(r.pessoas)) + " pessoas)",
+    nota: "O produto entre parênteses é a parcela do público que nenhuma inserção atingiu. Alcance: " + AVISO_MODELO + "."
+  });
+  if (r.grp > 0) {
+    itens.push({
+      titulo: "Frequência média",
+      conta: "GRP ÷ alcance = " + r.grp + " ÷ " + fmtNum(r.alcance, 2) + " = " + fmtNum(r.frequencia, 2),
+      nota: "Portanto, GRP = alcance × frequência média: " + fmtNum(r.alcance, 2) + " × " + fmtNum(r.frequencia, 3) + " ≈ " + r.grp + "."
+    });
+  } else {
+    itens.push({ titulo: "Frequência média", conta: "GRP ÷ alcance: com GRP 0 e alcance 0 não há o que dividir." });
+  }
+  itens.push({
+    titulo: "Impressões",
+    conta: "(GRP ÷ 100) × público-alvo = (" + r.grp + " ÷ 100) × " + fmtNum(PUBLICO_ALVO) + " = " + fmtNum(r.impressoes)
+  });
+  if (r.grp > 0) {
+    itens.push({
+      titulo: "CPM",
+      conta: "custo total ÷ (impressões ÷ 1.000) = " + fmtReais(r.custo) + " ÷ " + fmtNum(r.impressoes / 1000) + " = " + fmtReais(r.cpm, 2)
+    });
+    itens.push({
+      titulo: "Custo por ponto",
+      conta: "custo total ÷ GRP = " + fmtReais(r.custo) + " ÷ " + r.grp + " = " + fmtReais(r.custoPorPonto, 2)
+    });
+  } else {
+    itens.push({ titulo: "CPM e custo por ponto", conta: "sem impressões nem GRP, não há o que dividir: escolha ao menos uma inserção." });
+  }
+  return itens;
+}
+/* ==================== FIM DA LÓGICA PURA ==================== */
+
+/* ==================== INTERFACE (DOM) ==================== */
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+
+  const estado = {
+    q: planoVazio(),
+    anterior: null,                 // {grp, alcance} antes da última mudança feita pelos controles
+    visitados: [{ grp: 0, alcance: 0 }],
+    explicarAberto: false
+  };
+
+  function resumoDe(r) { return { grp: r.grp, alcance: r.alcance }; }
+
+  function definirPlano(novo, origem) {
+    const antes = calcularPlano(estado.q);
+    const q = normalizarPlano(novo);
+    const depois = calcularPlano(q);
+    estado.q = q;
+    if (depois.grp === antes.grp && depois.custo === antes.custo) { render(); return; }
+    estado.anterior = origem === "controle" ? resumoDe(antes) : null;
+    estado.visitados.push(resumoDe(depois));
+    if (estado.visitados.length > 300) estado.visitados.shift();
+    render();
+  }
+
+  function alterar(id, delta) {
+    const novo = { tv: estado.q.tv, radio: estado.q.radio, painel: estado.q.painel };
+    novo[id] = novo[id] + delta;
+    definirPlano(novo, "controle");
+  }
+
+  function preencherSobrescrito(el, texto) {
+    el.textContent = "";
+    const partes = String(texto).split(/\^(\d+)/);
+    for (let i = 0; i < partes.length; i++) {
+      if (i % 2 === 0) { if (partes[i]) el.appendChild(document.createTextNode(partes[i])); }
+      else { const sup = document.createElement("sup"); sup.textContent = partes[i]; el.appendChild(sup); }
+    }
+  }
+
+  function renderControles(r) {
+    VEICULOS.forEach(function (v) {
+      const n = r.q[v.id];
+      const range = $("q-" + v.id);
+      if (String(range.value) !== String(n)) range.value = String(n);
+      range.setAttribute("aria-valuetext", qtdTexto(v, n));
+      range.style.setProperty("--p", (n / v.max * 100) + "%");
+      $("o-" + v.id).textContent = qtdTexto(v, n);
+      $("s-" + v.id).textContent = fmtReais(n * v.preco) + " · " + (n * v.audiencia) + " GRP";
+      $("menos-" + v.id).setAttribute("aria-disabled", n <= 0 ? "true" : "false");
+      $("mais-" + v.id).setAttribute("aria-disabled", n >= v.max ? "true" : "false");
+    });
+  }
+
+  function renderMetricas(r) {
+    const t = valoresTela(r);
+    $("m-custo").textContent = t.custo;
+    $("m-grp").textContent = t.grp;
+    $("m-alcance").textContent = t.alcance;
+    $("m-pessoas").textContent = t.pessoas;
+    $("m-freq").textContent = t.frequencia;
+    $("m-imp").textContent = t.impressoes;
+    $("m-cpm").textContent = t.cpm;
+    $("m-cpp").textContent = t.custoPorPonto;
+    $("r-custo").textContent = t.custo;
+    $("r-grp").textContent = t.grp;
+    $("r-alcance").textContent = t.alcance;
+    $("r-freq").textContent = t.frequencia;
+  }
+
+  function renderLeitura(r) {
+    const passados = estado.visitados.slice(0, -1);
+    const frases = interpretar(r, estado.anterior, passados);
+    const ul = $("leitura");
+    ul.textContent = "";
+    frases.forEach(function (f) {
+      const li = document.createElement("li");
+      li.textContent = f;
+      ul.appendChild(li);
+    });
+  }
+
+  function renderExplicacao(r) {
+    const ol = $("contas");
+    ol.textContent = "";
+    explicarContas(r).forEach(function (it) {
+      const li = document.createElement("li");
+      const t = document.createElement("span"); t.className = "t"; t.textContent = it.titulo;
+      const c = document.createElement("span"); c.className = "c"; preencherSobrescrito(c, it.conta);
+      li.appendChild(t); li.appendChild(c);
+      if (it.nota) { const n = document.createElement("span"); n.className = "n"; n.textContent = it.nota; li.appendChild(n); }
+      ol.appendChild(li);
+    });
+  }
+
+  function renderTabela(r) {
+    let html = "";
+    VEICULOS.forEach(function (v) {
+      const iv = indicadoresVeiculo(v);
+      const n = r.q[v.id];
+      const unidade = v.id === "painel" ? "semana" : "inserção";
+      html += "<tr>" +
+        "<th scope=\"row\">" + v.nome + "</th>" +
+        "<td data-rotulo=\"Audiência por " + unidade + "\">" + v.audiencia + "%</td>" +
+        "<td data-rotulo=\"Preço por " + unidade + "\">" + fmtReais(v.preco) + "</td>" +
+        "<td data-rotulo=\"Impressões por " + unidade + "\">" + fmtNum(iv.impressoes) + "</td>" +
+        "<td data-rotulo=\"CPM\" class=\"cpm\">" + fmtReais(iv.cpm, 2) + "</td>" +
+        "<td data-rotulo=\"Custo por ponto\">" + fmtReais(iv.custoPorPonto, 2) + "</td>" +
+        "<td data-rotulo=\"No seu plano\">" + qtdTexto(v, n) + " · " + fmtReais(n * v.preco) + "</td>" +
+        "</tr>";
+    });
+    $("tabela-corpo").innerHTML = html;
+    const t = valoresTela(r);
+    $("tf-grp").textContent = t.grp + " GRP";
+    $("tf-custo").textContent = t.custo;
+    $("tf-imp").textContent = t.impressoes;
+    $("tf-cpm").textContent = t.cpm;
+    $("tf-cpp").textContent = t.custoPorPonto;
+    $("tf-alcance").textContent = t.alcance + " de alcance";
+  }
+
+  function renderDesafio(r) {
+    const d = avaliarDesafio(r);
+    const st = $("d-status");
+    st.textContent = d.cumprido ? "Desafio cumprido" : "Ainda não";
+    st.className = "status " + (d.cumprido ? "ok" : "nao");
+    $("d-custo").innerHTML = "<span class=\"rot\">Custo:</span> " + fmtReais(r.custo) + " de no máximo " + fmtReais(DESAFIO.orcamento) +
+      " · <span class=\"" + (d.dentroOrcamento ? "ok\">dentro do limite" : "nao\">" + fmtReais(-d.diferencaOrcamento) + " acima do limite") + "</span>";
+    $("d-alcance").innerHTML = "<span class=\"rot\">Alcance:</span> " + d.alcanceTexto + " de pelo menos " + DESAFIO.metaAlcance + "%" +
+      " · <span class=\"" + (d.atingiuMeta ? "ok\">meta atingida" : "nao\">faltam " + d.faltaTexto) + "</span>";
+    const melhor = $("d-melhor");
+    if (d.cumprido) { melhor.textContent = textoMelhor(); melhor.hidden = false; }
+    else { melhor.hidden = true; }
+  }
+
+  function desenharGrafico(r) {
+    const box = $("grafico");
+    const W = Math.max(280, Math.floor(box.clientWidth || 640));
+    const H = Math.round(Math.max(240, Math.min(380, W * 0.58)));
+    const estreito = W < 480;
+    const m = { l: estreito ? 38 : 46, r: 12, t: 26, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const X = function (g) { return m.l + g / GRP_MAXIMO * pw; };
+    const Y = function (a) { return m.t + ph - a / 100 * ph; };
+    const f1 = function (n) { return Math.round(n * 10) / 10; };
+    let s = "<svg viewBox=\"0 0 " + W + " " + H + "\" width=\"" + W + "\" height=\"" + H + "\" role=\"img\" aria-labelledby=\"g-desc\">";
+    s += "<desc id=\"g-desc\">Gráfico de alcance em função do GRP. Seu plano: GRP " + r.grp + " e alcance " + fmtPct(r.alcance) +
+      ". Cada inserção soma GRP em linha reta, mas o alcance cresce cada vez menos.</desc>";
+    // grade e rótulos do eixo y
+    for (let a = 0; a <= 100; a += 20) {
+      s += "<line class=\"g-grade\" x1=\"" + m.l + "\" x2=\"" + (W - m.r) + "\" y1=\"" + f1(Y(a)) + "\" y2=\"" + f1(Y(a)) + "\"/>";
+      s += "<text class=\"g-rotulo\" x=\"" + (m.l - 6) + "\" y=\"" + f1(Y(a) + 4) + "\" text-anchor=\"end\">" + a + "%</text>";
+    }
+    // rótulos do eixo x
+    const passoX = estreito ? 40 : 20;
+    for (let g = 0; g <= GRP_MAXIMO; g += passoX) {
+      s += "<line class=\"g-eixo\" x1=\"" + f1(X(g)) + "\" x2=\"" + f1(X(g)) + "\" y1=\"" + (m.t + ph) + "\" y2=\"" + (m.t + ph + 5) + "\"/>";
+      s += "<text class=\"g-rotulo\" x=\"" + f1(X(g)) + "\" y=\"" + (m.t + ph + 19) + "\" text-anchor=\"middle\">" + g + "</text>";
+    }
+    s += "<line class=\"g-eixo\" x1=\"" + m.l + "\" x2=\"" + (W - m.r) + "\" y1=\"" + (m.t + ph) + "\" y2=\"" + (m.t + ph) + "\"/>";
+    s += "<line class=\"g-eixo\" x1=\"" + m.l + "\" x2=\"" + m.l + "\" y1=\"" + m.t + "\" y2=\"" + (m.t + ph) + "\"/>";
+    s += "<text class=\"g-titulo-eixo\" x=\"" + (m.l + pw / 2) + "\" y=\"" + (H - 6) + "\" text-anchor=\"middle\">GRP</text>";
+    s += "<text class=\"g-titulo-eixo\" x=\"" + (m.l - (estreito ? 30 : 38)) + "\" y=\"12\">Alcance (% do público-alvo)</text>";
+    // diagonal: alcance = GRP
+    s += "<line class=\"g-diag\" x1=\"" + f1(X(0)) + "\" y1=\"" + f1(Y(0)) + "\" x2=\"" + f1(X(100)) + "\" y2=\"" + f1(Y(100)) + "\"/>";
+    // curva com todas as inserções disponíveis
+    const todos = {}; VEICULOS.forEach(function (v) { todos[v.id] = v.max; });
+    s += "<polyline class=\"g-max\" points=\"" + caminhoInsercoes(todos).map(function (p) { return f1(X(p.grp)) + "," + f1(Y(p.alcance)); }).join(" ") + "\"/>";
+    // seu plano
+    const pts = caminhoInsercoes(r.q);
+    if (pts.length > 1) {
+      s += "<polyline class=\"g-linha\" points=\"" + pts.map(function (p) { return f1(X(p.grp)) + "," + f1(Y(p.alcance)); }).join(" ") + "\"/>";
+      const k = estreito ? 0.8 : 1;
+      pts.forEach(function (p) {
+        if (!p.veiculo) return;
+        const x = f1(X(p.grp)), y = f1(Y(p.alcance));
+        if (p.veiculo === "tv") s += "<circle class=\"mk-tv mk-borda\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + f1(5 * k) + "\"/>";
+        else if (p.veiculo === "radio") s += "<polygon class=\"mk-radio mk-borda\" points=\"" + x + "," + f1(y - 5.5 * k) + " " + f1(x + 5 * k) + "," + f1(y + 4 * k) + " " + f1(x - 5 * k) + "," + f1(y + 4 * k) + "\"/>";
+        else s += "<rect class=\"mk-painel mk-borda\" x=\"" + f1(x - 4.5 * k) + "\" y=\"" + f1(y - 4.5 * k) + "\" width=\"" + f1(9 * k) + "\" height=\"" + f1(9 * k) + "\"/>";
+      });
+      const ult = pts[pts.length - 1];
+      const ux = X(ult.grp), uy = Y(ult.alcance);
+      s += "<circle class=\"g-atual\" cx=\"" + f1(ux) + "\" cy=\"" + f1(uy) + "\" r=\"9\"/>";
+      const direita = ux > m.l + pw * 0.6;
+      s += "<text class=\"g-anot\" x=\"" + f1(direita ? ux - 14 : ux + 14) + "\" y=\"" + f1(uy - 12) + "\" text-anchor=\"" + (direita ? "end" : "start") + "\">GRP " +
+        r.grp + " · " + fmtPct(r.alcance) + "</text>";
+    }
+    s += "</svg>";
+    box.innerHTML = s;
+  }
+
+  function render() {
+    const r = calcularPlano(estado.q);
+    renderControles(r);
+    renderMetricas(r);
+    renderLeitura(r);
+    if (estado.explicarAberto) renderExplicacao(r);
+    renderTabela(r);
+    renderDesafio(r);
+    desenharGrafico(r);
+  }
+
+  // ---- eventos ----
+  VEICULOS.forEach(function (v) {
+    $("q-" + v.id).addEventListener("input", function (e) {
+      const novo = { tv: estado.q.tv, radio: estado.q.radio, painel: estado.q.painel };
+      novo[v.id] = Number(e.target.value);
+      definirPlano(novo, "controle");
+    });
+    $("menos-" + v.id).addEventListener("click", function () { if (estado.q[v.id] > 0) alterar(v.id, -1); });
+    $("mais-" + v.id).addEventListener("click", function () { if (estado.q[v.id] < v.max) alterar(v.id, 1); });
+  });
+
+  $("btn-explicar").addEventListener("click", function () {
+    estado.explicarAberto = !estado.explicarAberto;
+    $("btn-explicar").setAttribute("aria-expanded", estado.explicarAberto ? "true" : "false");
+    $("explicacao").hidden = !estado.explicarAberto;
+    if (estado.explicarAberto) renderExplicacao(calcularPlano(estado.q));
+  });
+
+  function alternar(botaoId, painelId) {
+    const b = $(botaoId), p = $(painelId);
+    const abrir = p.hidden;
+    p.hidden = !abrir;
+    b.setAttribute("aria-expanded", abrir ? "true" : "false");
+  }
+  $("btn-dica").addEventListener("click", function () { alternar("btn-dica", "dica"); });
+  $("btn-solucao").addEventListener("click", function () { alternar("btn-solucao", "solucao"); });
+  $("btn-testar-tv").addEventListener("click", function () {
+    definirPlano({ tv: Math.floor(DESAFIO.orcamento / veiculoPorId("tv").preco), radio: 0, painel: 0 }, "atalho");
+  });
+  $("btn-aplicar-solucao").addEventListener("click", function () { definirPlano(SOLUCAO_EXEMPLO, "atalho"); });
+
+  $("btn-reiniciar").addEventListener("click", function () {
+    estado.q = planoVazio();
+    estado.anterior = null;
+    estado.visitados = [{ grp: 0, alcance: 0 }];
+    estado.explicarAberto = false;
+    $("btn-explicar").setAttribute("aria-expanded", "false");
+    $("explicacao").hidden = true;
+    ["dica", "solucao"].forEach(function (id) { $(id).hidden = true; });
+    $("btn-dica").setAttribute("aria-expanded", "false");
+    $("btn-solucao").setAttribute("aria-expanded", "false");
+    render();
+  });
+
+  $("dica-texto").textContent = textoDica();
+  $("solucao-texto").textContent = textoSolucao();
+
+  let espera = null;
+  function aoRedimensionar() {
+    if (espera) clearTimeout(espera);
+    espera = setTimeout(function () { desenharGrafico(calcularPlano(estado.q)); }, 80);
+  }
+  if (typeof ResizeObserver === "function") {
+    let larguraAnterior = 0;
+    new ResizeObserver(function (entradas) {
+      const w = Math.floor(entradas[0].contentRect.width);
+      if (w !== larguraAnterior) { larguraAnterior = w; aoRedimensionar(); }
+    }).observe($("grafico"));
+  } else {
+    window.addEventListener("resize", aoRedimensionar);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

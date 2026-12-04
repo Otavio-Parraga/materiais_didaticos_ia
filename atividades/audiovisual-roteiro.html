@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Estrutura em três atos</title>
+<meta name="description" content="Linha do tempo clicável da estrutura em três atos (paradigma de Syd Field) para filmes de 90, 100 ou 120 minutos, com desafio de posicionar os eventos de uma história.">
+<style>
+/* Identidade: página de roteiro datilografada (Courier, papel branco com furos de
+   encadernação) presa sobre um quadro de cortiça, com os atos e os marcos como
+   fichas pautadas em tons pastel: Ato I amarelo, Ato II azul, Ato III rosa. */
+:root {
+  --courier: "Courier Prime", "Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", "Cousine", monospace;
+  --quadro: #b39c7d;
+  --quadro-borda: #9a8263;
+  --quadro-texto: #1e1711;
+  --fio: #23201c;
+  --page: #ffffff;
+  --bg: var(--quadro);
+  --surface: #ffffff;
+  --soft: #f3f0e8;
+  --text: #1b1a18;
+  --muted: #5a554c;
+  --border: #d9d3c6;
+  --borda-controle: #7d776c;
+  --accent: #1f4f86;
+  --accent-text: #ffffff;
+  --tinta: #23201c;
+  --tinta-texto: #fbfaf6;
+  --ok: #1f6a3a;
+  --bad: #a3302a;
+  /* fichas (papel) */
+  --ficha-papel: #ffffff;
+  --ficha-texto: #1b1a18;
+  --ficha-muted: #4f4a40;
+  --ficha-usada: #e9e3d6;
+  --ficha-linha: #d8506e;
+  --ficha-pauta: #c9dcee;
+  --ficha-ok: #1f6a3a;
+  --ficha-bad: #a3302a;
+  --foco-ficha: #1f4f86;
+  --ato1: #fbefa8;
+  --ato2: #cfe3f3;
+  --ato3: #f7d3df;
+  --ato1-forte: #7a6000;
+  --ato2-forte: #2f5f8a;
+  --ato3-forte: #a33c62;
+  --sombra-ficha: 0 1px 0 rgba(40, 28, 14, .28), 0 3px 6px rgba(40, 28, 14, .18);
+  --sombra-pagina: 0 1px 2px rgba(40, 28, 14, .3), 0 10px 30px rgba(40, 28, 14, .25);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --quadro: #3d342a;
+    --quadro-borda: #2c251e;
+    --quadro-texto: #efe6d6;
+    --fio: #e9dfcc;
+    --page: #1d1b18;
+    --bg: #2a241d;
+    --surface: #262320;
+    --soft: #302c27;
+    --text: #ebe5d8;
+    --muted: #b1a998;
+    --border: #423c34;
+    --borda-controle: #8b8376;
+    --accent: #8db8e8;
+    --accent-text: #10161d;
+    --tinta: #ebe5d8;
+    --tinta-texto: #1d1b18;
+    --ok: #8fd3a2;
+    --bad: #f2a493;
+    --ficha-papel: #e3dccb;
+    --ficha-texto: #1b1a18;
+    --ficha-muted: #3f3a31;
+    --ficha-usada: #cfc7b5;
+    --ficha-linha: #b8445f;
+    --ficha-pauta: #b3c4d3;
+    --ato1: #dccf8f;
+    --ato2: #a7c1d8;
+    --ato3: #d9aabb;
+    --ato1-forte: #5e4a00;
+    --ato2-forte: #234a6e;
+    --ato3-forte: #7a2a49;
+    --sombra-ficha: 0 1px 0 rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .35);
+    --sombra-pagina: 0 1px 2px rgba(0, 0, 0, .6), 0 10px 30px rgba(0, 0, 0, .45);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--courier);
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.voltar { max-width: 1040px; margin: 0 auto; padding: 10px 16px 10px; font-size: .9rem; }
+.voltar a { color: var(--quadro-texto); text-decoration: none; display: inline-block; padding: 9px 0; font-weight: 700; }
+.voltar a:hover { text-decoration: underline; }
+.voltar a:focus-visible { outline-color: var(--quadro-texto); }
+
+/* a folha do roteiro */
+main {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 26px 16px 48px;
+  background: var(--page);
+  box-shadow: var(--sombra-pagina);
+}
+@media (min-width: 700px) {
+  main { margin-bottom: 40px; padding: 40px 40px 56px 72px; }
+  /* furos de encadernação na margem esquerda */
+  main::before {
+    content: "";
+    position: absolute;
+    left: 22px; top: 0; bottom: 0;
+    width: 18px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, var(--bg) 0 7px, var(--quadro-borda) 7.5px, transparent 8.5px) 50% 110px / 18px 18px no-repeat,
+      radial-gradient(circle, var(--bg) 0 7px, var(--quadro-borda) 7.5px, transparent 8.5px) 50% 50% / 18px 18px no-repeat,
+      radial-gradient(circle, var(--bg) 0 7px, var(--quadro-borda) 7.5px, transparent 8.5px) 50% calc(100% - 110px) / 18px 18px no-repeat;
+  }
+}
+
+/* página de rosto: título em caixa alta e sublinhado */
+header { margin-bottom: 4px; }
+h1 {
+  font-size: clamp(1.45rem, 4.4vw, 2.05rem);
+  line-height: 1.25;
+  margin: 0 0 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.disciplina { margin: 0 0 22px; font-size: .9rem; color: var(--muted); }
+.lead { margin: 0 0 20px; max-width: 44em; }
+/* cabeçalhos de cena */
+h2 { font-size: 1.12rem; line-height: 1.35; margin: 28px 0 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+h3 { font-size: 1.02rem; line-height: 1.35; margin: 0 0 8px; font-weight: 700; }
+.instrucao { margin: 0 0 14px; color: var(--muted); font-style: italic; }
+.nota { font-size: .86rem; color: var(--muted); margin: 12px 0 0; max-width: 56em; }
+
+button {
+  font: inherit;
+  font-size: .95rem;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 2px;
+  border: 1.5px solid var(--borda-controle);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+}
+button:hover { background: var(--soft); border-color: var(--text); }
+
+/* Controles: duração e abas */
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 18px; }
+fieldset.duracao { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+fieldset.duracao legend { float: left; font-weight: 700; padding: 0; margin-right: 4px; }
+.seg { display: inline-flex; border: 1.5px solid var(--text); border-radius: 2px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.seg label {
+  min-height: 44px; min-width: 76px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; background: var(--surface); font-variant-numeric: tabular-nums;
+}
+.seg label + input + label { border-left: 1.5px solid var(--text); }
+.seg input:checked + label { background: var(--tinta); color: var(--tinta-texto); font-weight: 700; }
+.seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: -5px; box-shadow: inset 0 0 0 5px var(--surface); }
+
+.abas { display: flex; gap: 4px; border-bottom: 1.5px solid var(--text); margin: 4px 0 0; }
+.aba {
+  border: 1.5px solid transparent; border-bottom: 0; border-radius: 2px 2px 0 0; background: transparent;
+  padding: 10px 10px; font-size: .94rem; color: var(--muted); margin-bottom: -1.5px;
+}
+.aba:hover { background: var(--soft); color: var(--text); border-color: var(--border); }
+.aba[aria-selected="true"] { color: var(--text); font-weight: 700; background: var(--page); border-color: var(--text); box-shadow: 0 1.5px 0 var(--page); }
+
+/* ---------- Linha do tempo (Explorar): fichas no quadro de cortiça ---------- */
+/* Celular: vertical */
+.linha {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: 720px;
+  column-gap: 6px;
+  margin-top: 10px;
+  padding: 12px 10px 12px 6px;
+  background: var(--quadro);
+  border: 1px solid var(--quadro-borda);
+  border-radius: 3px;
+}
+.regua { position: relative; }
+.tick {
+  position: absolute; right: 0; top: calc(var(--m) * 100%);
+  transform: translateY(-50%);
+  font-size: 12px; line-height: 1; color: var(--quadro-texto); font-weight: 700;
+  padding-right: 9px; font-variant-numeric: tabular-nums;
+}
+.tick::after { content: ""; position: absolute; right: 0; top: 50%; width: 6px; border-top: 1.5px solid var(--quadro-texto); }
+.tick-ini { transform: none; }
+.tick-ini::after { top: 0; }
+.tick-fim { transform: translateY(-100%); }
+.tick-fim::after { top: auto; bottom: 0; }
+
+.pista {
+  position: relative;
+  align-self: start;
+  height: calc(var(--escala, 1) * 100%);
+  display: grid;
+  grid-template-columns: clamp(100px, 32vw, 124px) minmax(0, 1fr);
+  transition: height .45s ease, width .45s ease;
+}
+.atos { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.ato {
+  flex: 1 1 0; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  text-align: left; padding: 6px 14px 6px 8px;
+  border: 0; border-radius: 1px; color: var(--ficha-texto);
+  border-bottom: 3px solid var(--quadro);
+  box-shadow: var(--sombra-ficha);
+}
+.ato-1, .ato-3 { flex: 0 0 25%; }
+.ato-2 { flex: 0 0 50%; }
+.ato-3 { border-bottom: 0; }
+.ato-1 { background: var(--ato1); }
+.ato-2 { background: var(--ato2); }
+.ato-3 { background: var(--ato3); }
+.ato:hover { background-image: linear-gradient(rgba(0,0,0,.06), rgba(0,0,0,.06)); border-color: var(--quadro); }
+.ato:focus-visible { outline-color: var(--foco-ficha); outline-offset: -5px; }
+.ato[aria-current="true"] { box-shadow: inset 0 0 0 3px #23201c, var(--sombra-ficha); }
+.ato-nome { font-weight: 700; font-size: 1rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .03em; }
+.ato-sub { font-size: .8rem; line-height: 1.25; }
+.ato-dur { font-weight: 700; font-size: .88rem; line-height: 1.25; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ato-min { font-size: .76rem; line-height: 1.25; color: var(--ficha-muted); font-variant-numeric: tabular-nums; }
+
+.faixas { position: absolute; top: 0; bottom: 0; right: 0; width: 8px; pointer-events: none; }
+.faixa {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--ini) * 100%);
+  height: calc((var(--fim) - var(--ini)) * 100%);
+  background: #23201c; border-radius: 1px;
+}
+.faixa.ponto { height: 4px; margin-top: -2px; left: -8px; }
+
+.marcos { position: relative; min-width: 0; }
+/* barbante da ficha até a linha do tempo */
+.haste { position: absolute; left: 0; width: 14px; height: 2px; margin-top: -1px; top: calc(var(--pos) * 100%); background: var(--fio); }
+.marco {
+  position: absolute; left: 14px; right: 0;
+  top: calc(var(--pos) * 100%); transform: translateY(-50%);
+  min-height: 40px; padding: 5px 8px 4px;
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  font-size: .8rem; line-height: 1.2; letter-spacing: -.01em;
+  color: var(--ficha-texto);
+  border: 0; border-radius: 1px;
+  /* ficha pautada: fio rosa no alto */
+  background: linear-gradient(var(--ficha-linha), var(--ficha-linha)) 0 3px / 100% 1.5px no-repeat, var(--ficha-papel);
+  box-shadow: var(--sombra-ficha);
+}
+.marco:hover { background: linear-gradient(var(--ficha-linha), var(--ficha-linha)) 0 3px / 100% 1.5px no-repeat, var(--ficha-usada); }
+.marco:focus-visible { outline-color: var(--foco-ficha); outline-offset: -4px; }
+.m-nome { font-weight: 700; }
+.m-min { color: var(--ficha-muted); font-variant-numeric: tabular-nums; }
+.marco[aria-current="true"] { background: #23201c; color: #fbfaf6; box-shadow: 0 0 0 2px var(--ficha-papel), var(--sombra-ficha); }
+.marco[aria-current="true"] .m-min { color: #fbfaf6; }
+.marco[aria-current="true"]:focus-visible { outline-color: #fbfaf6; }
+
+/* Computador: horizontal */
+@media (min-width: 900px) {
+  .linha { display: block; margin-top: 6px; padding: 10px 16px 14px; }
+  .regua { height: 26px; margin-bottom: 6px; }
+  .tick { top: auto; bottom: 0; right: auto; left: calc(var(--m) * 100%); transform: translateX(-50%); padding: 0 0 9px; }
+  .tick::after { right: auto; top: auto; bottom: 0; left: 50%; width: 0; height: 6px; border-top: 0; border-left: 1.5px solid var(--quadro-texto); }
+  .tick-ini { transform: none; }
+  .tick-ini::after { left: 0; }
+  .tick-fim { transform: translateX(-100%); }
+  .tick-fim::after { left: auto; right: 0; }
+  .pista { display: block; height: auto; width: calc(var(--escala, 1) * 100%); }
+  .atos { flex-direction: row; height: 108px; }
+  .ato { padding: 8px 10px 16px; border-bottom: 0; border-right: 4px solid var(--quadro); min-width: 0; }
+  .ato-3 { border-right: 0; }
+  .faixas { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 8px; }
+  .faixa { top: 0; bottom: 0; height: auto; left: calc(var(--ini) * 100%); width: calc((var(--fim) - var(--ini)) * 100%); right: auto; }
+  .faixa.ponto { width: 4px; height: auto; margin: 0 0 0 -2px; top: -8px; bottom: 0; left: calc(var(--ini) * 100%); }
+  .marcos { height: 172px; }
+  .haste { top: 0; left: calc(var(--pos) * 100%); width: 2px; height: 14px; margin: 0 0 0 -1px; }
+  .haste.linha-2 { height: 88px; }
+  .marco {
+    width: 116px; right: auto; transform: none; align-items: center; text-align: center;
+    left: clamp(0px, calc(var(--pos) * 100% - 58px), calc(100% - 116px));
+    top: 14px;
+    padding-top: 7px;
+  }
+  .marco.linha-2 { top: 88px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pista { transition: none; }
+  .carta[aria-pressed="true"] { transform: none; }
+}
+
+/* Cartão de explicação: ficha grande, com o fio rosa sob o tipo */
+.cartao {
+  margin-top: 18px; background: var(--surface); border: 1.5px solid var(--text);
+  border-radius: 2px; padding: 14px 16px 16px; scroll-margin-top: 12px;
+}
+.cartao:focus { outline: none; }
+.cartao:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cartao-tipo { margin: 0 0 6px; padding-bottom: 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1.5px solid var(--ficha-linha); }
+.cartao h3 { font-size: 1.2rem; margin: 0 0 10px; text-transform: uppercase; }
+.cartao-dados { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 20px; margin: 0 0 12px; }
+@media (min-width: 640px) { .cartao-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cartao-dados div { border-top: 1px dashed var(--borda-controle); padding-top: 6px; }
+.cartao-dados dt { font-size: .82rem; color: var(--muted); }
+.cartao-dados dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cartao-texto { margin: 0 0 14px; max-width: 46em; }
+.cartao-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.cartao-nav .proximo { margin-left: auto; }
+.so-celular { display: inline-flex; align-items: center; }
+@media (min-width: 900px) { .so-celular { display: none; } }
+
+/* Tabela de resumo, datilografada */
+.tabela-wrap { margin-top: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; background: var(--surface); border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px dashed var(--border); vertical-align: top; }
+thead th { font-size: .8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1.5px solid var(--text); }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tbody th { font-weight: 700; }
+td { font-variant-numeric: tabular-nums; }
+tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
+
+/* ---------- Modo desafio ---------- */
+.desafio-intro { margin: 0 0 12px; max-width: 48em; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+/* o baralho: fichas brancas (sem cor de ato, para não entregar a resposta) no quadro */
+.baralho {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+  padding: 14px 12px;
+  background: var(--quadro);
+  border: 1px solid var(--quadro-borda);
+  border-radius: 3px;
+}
+@media (min-width: 640px) { .baralho { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding: 18px 16px; } }
+.carta {
+  position: relative;
+  display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  padding: 14px 12px 10px; min-height: 56px;
+  border: 0; border-radius: 1px;
+  color: var(--ficha-texto);
+  background:
+    linear-gradient(var(--ficha-linha), var(--ficha-linha)) 0 6px / 100% 1.5px no-repeat,
+    var(--ficha-papel);
+  box-shadow: var(--sombra-ficha);
+}
+.carta:hover { background: linear-gradient(var(--ficha-linha), var(--ficha-linha)) 0 6px / 100% 1.5px no-repeat, var(--ficha-usada); }
+.carta:focus-visible { outline-color: var(--foco-ficha); outline-offset: -4px; }
+.carta-letra {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 1px; border: 1.5px solid var(--ficha-texto); font-weight: 700;
+}
+.carta-corpo { min-width: 0; }
+.carta-texto { display: block; font-size: .95rem; line-height: 1.4; }
+.carta-estado { display: block; font-size: .8rem; color: var(--ficha-muted); margin-top: 3px; }
+.carta[aria-pressed="true"] { transform: rotate(-1deg) translateY(-2px); box-shadow: inset 0 0 0 3px #23201c, 0 6px 14px rgba(40, 28, 14, .35); }
+.carta[aria-pressed="true"] .carta-letra { background: #23201c; border-color: #23201c; color: #fbfaf6; }
+.carta[aria-pressed="true"] .carta-estado { color: var(--ficha-texto); font-weight: 700; }
+.carta:disabled { cursor: default; background: var(--ficha-usada); color: var(--ficha-muted); box-shadow: none; }
+.carta:disabled .carta-letra { border-color: var(--ficha-muted); border-style: dashed; }
+
+.barra {
+  position: sticky; top: 0; z-index: 5;
+  margin: 16px 0 10px; padding: 10px 14px;
+  background: var(--surface); border: 1.5px solid var(--text);
+  border-left: 5px solid var(--borda-controle); border-radius: 2px;
+  box-shadow: 0 2px 0 var(--soft);
+  max-height: 46vh; overflow-y: auto;
+}
+.barra.ok { border-left-color: var(--ok); }
+.barra.nao { border-left-color: var(--bad); }
+.barra:focus { outline: none; }
+.status p { margin: 0 0 4px; }
+.status p:last-child { margin-bottom: 0; }
+.barra-acoes { margin-top: 8px; }
+.veredito { font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.veredito.ok { color: var(--ok); }
+.veredito.nao { color: var(--bad); }
+.extra { font-style: italic; }
+
+.d-linha {
+  margin-top: 4px;
+  padding: 12px 10px;
+  background: var(--quadro);
+  border: 1px solid var(--quadro-borda);
+  border-radius: 3px;
+}
+.d-atos { display: none; }
+.d-trechos { display: flex; flex-direction: column; gap: 3px; }
+.t-cab { margin: 12px 0 4px; font-weight: 700; line-height: 1.3; color: var(--quadro-texto); text-transform: uppercase; letter-spacing: .02em; font-size: .92rem; }
+.t-cab:first-child { margin-top: 0; }
+.t-cab span { font-weight: 400; color: var(--quadro-texto); font-size: .84rem; text-transform: none; letter-spacing: 0; }
+.trecho {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 4px 10px; text-align: left;
+  border: 0; border-left: 6px solid var(--ato2-forte); border-radius: 1px;
+  background: var(--ato2); color: var(--ficha-texto);
+}
+.trecho.ato-1 { background: var(--ato1); border-left-color: var(--ato1-forte); }
+.trecho.ato-3 { background: var(--ato3); border-left-color: var(--ato3-forte); }
+.trecho:hover { background-image: linear-gradient(rgba(0,0,0,.07), rgba(0,0,0,.07)); }
+.trecho:focus-visible { outline-color: var(--foco-ficha); outline-offset: -3px; }
+.trecho[aria-disabled="true"] { cursor: default; }
+.trecho[aria-disabled="true"]:hover { background-image: none; }
+.t-min { flex: none; width: 7.6em; font-size: .82rem; color: var(--ficha-muted); font-variant-numeric: tabular-nums; }
+.t-fichas { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ficha {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 1px; font-weight: 700; font-size: .85rem; line-height: 1;
+  background: var(--ficha-papel); border: 2px solid var(--ficha-texto); color: var(--ficha-texto);
+}
+.ficha.certa { border-color: var(--ficha-ok); color: var(--ficha-ok); }
+.ficha.errada { border-style: dashed; border-color: var(--ficha-bad); color: var(--ficha-bad); }
+.ficha.gabarito { background: #1b1a18; border-color: #1b1a18; color: #fbfaf6; }
+.d-regua { display: none; }
+.legenda { font-size: .84rem; color: var(--muted); margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda .ficha { width: 22px; height: 22px; font-size: .7rem; }
+
+@media (min-width: 900px) {
+  .d-linha { padding: 14px 16px 6px; }
+  .d-atos { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; }
+  .d-ato { padding: 6px 8px; font-weight: 700; line-height: 1.3; border-radius: 1px; color: var(--ficha-texto); text-transform: uppercase; font-size: .92rem; letter-spacing: .02em; }
+  .d-ato span { display: block; font-weight: 400; font-size: .8rem; color: var(--ficha-muted); font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; }
+  .d-ato-1 { grid-column: span 5; background: var(--ato1); }
+  .d-ato-2 { grid-column: span 10; background: var(--ato2); }
+  .d-ato-3 { grid-column: span 5; background: var(--ato3); }
+  .d-trechos { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+  .t-cab { display: none; }
+  .trecho {
+    flex-direction: column; justify-content: flex-start; align-items: center;
+    min-height: 136px; padding: 8px 0; border-left: 0; border-radius: 0;
+    border-bottom: 4px solid var(--ato2-forte);
+  }
+  .trecho.ato-1 { border-bottom-color: var(--ato1-forte); }
+  .trecho.ato-3 { border-bottom-color: var(--ato3-forte); }
+  .t-min { display: none; }
+  .t-fichas { flex-direction: column; align-items: center; }
+  .d-regua { display: block; position: relative; height: 30px; }
+  .d-regua span {
+    position: absolute; top: 0; left: calc(var(--m) * 100%); transform: translateX(-50%);
+    font-size: 12px; font-weight: 700; color: var(--quadro-texto); padding-top: 8px; font-variant-numeric: tabular-nums;
+  }
+  .d-regua span::before { content: ""; position: absolute; top: 0; left: 50%; height: 6px; border-left: 1.5px solid var(--quadro-texto); }
+  .d-regua span.ini { transform: none; }
+  .d-regua span.ini::before { left: 0; }
+  .d-regua span.fim { transform: translateX(-100%); }
+  .d-regua span.fim::before { left: auto; right: 0; }
+}
+
+.resultado { margin-top: 22px; }
+.placar { font-size: 1.05rem; margin: 0 0 10px; }
+.lista-res { list-style: none; margin: 0 0 18px; padding: 0; }
+.res {
+  background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--borda-controle);
+  border-radius: 0 2px 2px 0; padding: 10px 14px; margin: 0 0 8px;
+}
+.res.ok { border-left-color: var(--ok); }
+.res.nao { border-left-color: var(--bad); }
+.res p { margin: 0 0 4px; }
+.res p:last-child { margin-bottom: 0; }
+.res-texto { color: var(--muted); }
+.gabarito-lista { margin: 0; padding-left: 1.6em; }
+.gabarito-lista li { margin: 0 0 8px; }
+
+.rodape { margin-top: 40px; padding-top: 14px; border-top: 1.5px solid var(--text); font-size: .84rem; color: var(--muted); }
+.rodape p { margin: 0 0 6px; max-width: 60em; }
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>Estrutura em três atos</h1>
+    <p class="disciplina">Roteiro: Elementos da Narrativa · Produção Audiovisual</p>
+  </header>
+
+  <p class="lead">No paradigma de Syd Field, um longa-metragem se divide em três atos: o Ato I ocupa o primeiro quarto do filme, o Ato II a metade central e o Ato III o último quarto. Escolha a duração e veja onde cai, em proporção, cada ponto da história.</p>
+
+  <div class="controles">
+    <fieldset class="duracao">
+      <legend>Duração do filme</legend>
+      <div class="seg">
+        <input type="radio" name="duracao" id="dur-90" value="90"><label for="dur-90">90 min</label>
+        <input type="radio" name="duracao" id="dur-100" value="100"><label for="dur-100">100 min</label>
+        <input type="radio" name="duracao" id="dur-120" value="120" checked><label for="dur-120">120 min</label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="abas" role="tablist" aria-label="Modo da atividade">
+    <button type="button" class="aba" role="tab" id="aba-explorar" aria-controls="painel-explorar" aria-selected="true">Linha do tempo</button>
+    <button type="button" class="aba" role="tab" id="aba-desafio" aria-controls="painel-desafio" aria-selected="false" tabindex="-1">Modo desafio</button>
+  </div>
+
+  <section id="painel-explorar" role="tabpanel" aria-labelledby="aba-explorar">
+    <h2>Um longa de <span id="exp-dur">120</span> minutos</h2>
+    <p class="instrucao">Cada ato e cada marco é um botão: toque para abrir o cartão de explicação.</p>
+    <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
+    <div class="linha" id="linha"></div>
+    <p class="nota" id="nota-aprox">Os minutos são referências aproximadas, não regras rígidas: vêm do roteiro de 120 páginas (1 página de roteiro ≈ 1 minuto de tela) e, para outras durações, mantêm a proporção ¼ – ½ – ¼.</p>
+
+    <article class="cartao" id="cartao" tabindex="-1" aria-live="polite"></article>
+
+    <h3 style="margin-top:28px">Resumo para <span id="tab-dur">120</span> minutos</h3>
+    <div class="tabela-wrap">
+      <table id="tabela">
+        <thead><tr><th scope="col">Elemento</th><th scope="col">Neste filme</th><th scope="col">Roteiro de 120 págs.</th></tr></thead>
+        <tbody id="tabela-corpo"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="painel-desafio" role="tabpanel" aria-labelledby="aba-desafio" hidden>
+    <h2>Desafio: a rádio da Ana</h2>
+    <p class="desafio-intro">A história abaixo tem 7 eventos, embaralhados. Toque num cartão e depois no trecho da linha do tempo onde você acha que ele acontece. Vale ponto se o cartão cair no ato certo. Os eventos que correspondem a um marco da linha do tempo (incidente incitante, pontos de virada e ponto central) ganham um elogio extra se o cartão cair a até 5% da duração do filme desse marco.</p>
+    <div class="acoes">
+      <button type="button" id="btn-resposta">Mostrar resposta</button>
+      <button type="button" id="btn-reiniciar">Reiniciar e embaralhar</button>
+    </div>
+
+    <h3 id="titulo-cartoes">Cartões</h3>
+    <div class="baralho" id="baralho" role="group" aria-labelledby="titulo-cartoes"></div>
+
+    <div class="barra" id="barra" tabindex="-1">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="barra-acoes" id="barra-acoes" hidden>
+        <button type="button" id="btn-proximo">Escolher outro cartão</button>
+      </div>
+    </div>
+
+    <div class="d-linha" id="d-linha" role="group" aria-label="Linha do tempo do desafio">
+      <div class="d-atos" id="d-atos" aria-hidden="true"></div>
+      <div class="d-trechos" id="d-trechos"></div>
+      <div class="d-regua" id="d-regua" aria-hidden="true"></div>
+    </div>
+    <p class="legenda" aria-hidden="true">
+      <span><span class="ficha certa">A</span> borda contínua: ato certo</span>
+      <span><span class="ficha errada">A</span> borda tracejada: ato errado</span>
+      <span><span class="ficha gabarito">A</span> preenchida: resposta</span>
+    </p>
+
+    <div class="resultado" id="resultado"></div>
+  </section>
+
+  <footer class="rodape">
+    <p>Estrutura baseada no paradigma de Syd Field. Valores de referência para um roteiro de 120 páginas (1 página ≈ 1 minuto de tela), mantidos na proporção ¼ – ½ – ¼ para as outras durações. São referências aproximadas, não regras rígidas.</p>
+    <p>A história da rádio da Ana é original, escrita para este exercício.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+  // Convenção: 1 página de roteiro ≈ 1 minuto de tela; valores de referência para 120 páginas.
+  var PAGINAS_REFERENCIA = 120;
+  var DURACOES = [90, 100, 120];
+  var DURACAO_PADRAO = 120;
+  var PROPORCOES_ATOS = [0.25, 0.5, 0.25];   // ¼ – ½ – ¼
+  var N_TRECHOS = 20;                         // cada trecho do desafio = 5% da duração
+  var TOLERANCIA_NA_MOSCA = 0.05;             // elogio extra: até 5% da duração do marco
+  var EPS = 1e-9;
+  var LETRAS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  var NOMES_ATOS = ['Ato I', 'Ato II', 'Ato III'];
+  var FRACOES_TEXTO = ['¼', '½', '¼'];
+
+  var ATOS = [
+    {
+      tipo: 'ato', n: 1, id: 'ato1', nome: 'Ato I', subtitulo: 'Apresentação',
+      paginas: 'págs. 1–30',
+      texto: 'Apresenta o protagonista, o mundo em que ele vive e a situação dramática. Dentro do Ato I ficam o incidente incitante e, perto do fim, o ponto de virada 1, que lança a história no Ato II.'
+    },
+    {
+      tipo: 'ato', n: 2, id: 'ato2', nome: 'Ato II', subtitulo: 'Confrontação',
+      paginas: 'págs. 30–90',
+      texto: 'O protagonista enfrenta obstáculos para alcançar o que quer, e o conflito cresce. Por volta do meio fica o ponto central; perto do fim, o ponto de virada 2 lança a história no Ato III.'
+    },
+    {
+      tipo: 'ato', n: 3, id: 'ato3', nome: 'Ato III', subtitulo: 'Resolução',
+      paginas: 'págs. 90–120',
+      texto: 'Traz o clímax, o momento de maior tensão, em que o conflito se decide, e o desfecho, que mostra como as coisas ficam depois dele.'
+    }
+  ];
+
+  // linha: 1 = fileira próxima da faixa, 2 = fileira afastada (só no layout horizontal).
+  var MARCOS = [
+    {
+      tipo: 'marco', id: 'incidente', nome: 'Incidente incitante', ato: 1, pagIni: 10, pagFim: 15, linha: 1,
+      paginas: 'em geral nas primeiras 10–15 páginas',
+      texto: 'Fica dentro do Ato I, em geral nas primeiras 10–15 páginas. Algo tira o protagonista da rotina e põe a história em movimento.'
+    },
+    {
+      tipo: 'marco', id: 'pv1', nome: 'Ponto de virada 1', ato: 1, pagIni: 20, pagFim: 30, linha: 2,
+      paginas: 'por volta das págs. 20–30',
+      texto: 'Fica perto do fim do Ato I. Um acontecimento muda a direção da história e a lança no Ato II.'
+    },
+    {
+      tipo: 'marco', id: 'central', nome: 'Ponto central', ato: 2, pagIni: 60, pagFim: 60, linha: 1,
+      paginas: 'por volta da pág. 60',
+      texto: 'O midpoint fica no meio do filme, dentro do Ato II. É um acontecimento que reorienta o conflito e dá novo rumo à segunda metade do ato.'
+    },
+    {
+      tipo: 'marco', id: 'pv2', nome: 'Ponto de virada 2', ato: 2, pagIni: 85, pagFim: 90, linha: 2,
+      paginas: 'por volta das págs. 85–90',
+      texto: 'Fica perto do fim do Ato II. Um novo acontecimento muda outra vez a direção da história e a lança no Ato III, com o clímax e o desfecho.'
+    }
+  ];
+
+  var ORDEM_ITENS = ['ato1', 'incidente', 'pv1', 'ato2', 'central', 'pv2', 'ato3'];
+
+  // História do desafio (texto exato do enunciado).
+  // marco: o marco da linha do tempo ligado ao evento (só os eventos 2 a 5 têm um).
+  //   O elogio extra vale quando o cartão cai no ato certo e a até 5% da duração do filme desse marco.
+  // posIlustrativa: só para os eventos sem marco (apresentação, clímax, desfecho), que o paradigma
+  //   não fixa num minuto; serve apenas para desenhar a ficha de "Mostrar resposta" na ordem da história.
+  var EVENTOS = [
+    {
+      n: 1, texto: 'Ana, técnica de som, mantém viva a rádio comunitária do bairro.',
+      ato: 1, funcao: 'Apresentação', posIlustrativa: 0,
+      explicacao: 'Mostra quem é Ana, o que ela faz e o mundo em que vive (a rádio, o bairro) antes de algo mudar. É a rotina que o incidente incitante vai quebrar.'
+    },
+    {
+      n: 2, texto: 'Chega um aviso de despejo: a rádio tem 30 dias para sair.',
+      ato: 1, funcao: 'Incidente incitante', marco: 'incidente',
+      explicacao: 'O aviso de despejo tira Ana da rotina e cria o problema da história: salvar a rádio em 30 dias.'
+    },
+    {
+      n: 3, texto: 'Ana decide organizar um festival ao vivo para arrecadar o dinheiro.',
+      ato: 1, funcao: 'Ponto de virada 1', marco: 'pv1',
+      explicacao: 'Ana toma uma decisão e a história muda de direção: o plano do festival lança a narrativa no Ato II, em que ela vai enfrentar os obstáculos.'
+    },
+    {
+      n: 4, texto: 'O vídeo do ensaio viraliza, mas o dono do prédio dobra o valor exigido.',
+      ato: 2, funcao: 'Ponto central', marco: 'central',
+      explicacao: 'Um acontecimento que reorienta o conflito: o sucesso do vídeo parece uma vitória, mas o dono do prédio dobra o valor e o objetivo fica mais difícil.'
+    },
+    {
+      n: 5, texto: 'Na véspera, a mesa de som queima e os voluntários desistem.',
+      ato: 2, funcao: 'Ponto de virada 2', marco: 'pv2',
+      explicacao: 'Perto do fim do Ato II, um novo golpe tira de Ana os meios para o festival, muda outra vez a direção da história e a lança no Ato III.'
+    },
+    {
+      n: 6, texto: 'Ana transmite o festival do telhado só com um celular e o bairro inteiro sintoniza.',
+      ato: 3, funcao: 'Clímax', posIlustrativa: 0.925,
+      explicacao: 'É o momento de maior tensão, em que o conflito se decide: só com um celular, Ana faz o festival acontecer e o bairro inteiro responde.'
+    },
+    {
+      n: 7, texto: 'Os moradores compram o prédio em cooperativa e a rádio continua.',
+      ato: 3, funcao: 'Desfecho', posIlustrativa: 1,
+      explicacao: 'Depois do clímax, mostra o resultado: a compra do prédio em cooperativa resolve o despejo e a rádio continua. É a situação nova que fecha a história.'
+    }
+  ];
+
+  function formatarNumero(x) {
+    var r = Math.round(x * 10) / 10;
+    var s = Math.abs(r - Math.round(r)) < EPS ? String(Math.round(r)) : r.toFixed(1);
+    return s.replace('.', ',');
+  }
+
+  function formatarIntervalo(a, b) {
+    return Math.abs(a - b) < EPS ? formatarNumero(a) : formatarNumero(a) + '–' + formatarNumero(b);
+  }
+
+  function limitesDosAtos(D) {
+    var res = [], acum = 0;
+    for (var i = 0; i < PROPORCOES_ATOS.length; i++) {
+      var ini = acum * D;
+      acum += PROPORCOES_ATOS[i];
+      var fim = acum * D;
+      res.push({ n: i + 1, inicio: ini, fim: fim, duracao: fim - ini });
+    }
+    return res;
+  }
+
+  function atoDoMinuto(minuto, D) {
+    var f = minuto / D, acum = 0;
+    for (var i = 0; i < PROPORCOES_ATOS.length; i++) {
+      acum += PROPORCOES_ATOS[i];
+      if (f < acum - EPS) return i + 1;
+    }
+    return PROPORCOES_ATOS.length;
+  }
+
+  function marcoPorId(id) {
+    for (var i = 0; i < MARCOS.length; i++) if (MARCOS[i].id === id) return MARCOS[i];
+    return null;
+  }
+
+  function obterItem(id) {
+    for (var i = 0; i < ATOS.length; i++) if (ATOS[i].id === id) return ATOS[i];
+    return marcoPorId(id);
+  }
+
+  function fracaoDoMarco(m) {
+    return { ini: m.pagIni / PAGINAS_REFERENCIA, fim: m.pagFim / PAGINAS_REFERENCIA };
+  }
+
+  function minutosDoMarco(m, D) {
+    return { ini: m.pagIni * D / PAGINAS_REFERENCIA, fim: m.pagFim * D / PAGINAS_REFERENCIA };
+  }
+
+  // Texto curto (rótulo na linha do tempo).
+  function textoMinutosCurto(id, D) {
+    var item = obterItem(id);
+    if (item.tipo === 'ato') {
+      var l = limitesDosAtos(D)[item.n - 1];
+      return 'min ' + formatarIntervalo(l.inicio, l.fim);
+    }
+    var mm = minutosDoMarco(item, D);
+    return '≈ min ' + formatarIntervalo(mm.ini, mm.fim);
+  }
+
+  // Texto longo (cartão e tabela).
+  function textoMinutosLongo(id, D) {
+    var item = obterItem(id);
+    if (item.tipo === 'ato') {
+      var l = limitesDosAtos(D)[item.n - 1];
+      return 'minutos ' + formatarIntervalo(l.inicio, l.fim) + ' · ' + formatarNumero(l.duracao) +
+        ' min (' + FRACOES_TEXTO[item.n - 1] + ' do filme)';
+    }
+    var mm = minutosDoMarco(item, D);
+    if (item.id === 'incidente') return 'em geral nos primeiros ≈ ' + formatarIntervalo(mm.ini, mm.fim) + ' minutos';
+    if (Math.abs(mm.ini - mm.fim) < EPS) return 'por volta do minuto ' + formatarNumero(mm.ini);
+    return 'por volta dos minutos ' + formatarIntervalo(mm.ini, mm.fim);
+  }
+
+  function eventoPorNumero(n) {
+    for (var i = 0; i < EVENTOS.length; i++) if (EVENTOS[i].n === n) return EVENTOS[i];
+    return null;
+  }
+
+  function trechoDoIndice(i, D) {
+    var w = D / N_TRECHOS;
+    var meio = (i + 0.5) * w;
+    return { i: i, ini: i * w, fim: (i + 1) * w, meio: meio, ato: atoDoMinuto(meio, D) };
+  }
+
+  function distanciaAZona(f, zona) {
+    if (f < zona[0]) return zona[0] - f;
+    if (f > zona[1]) return f - zona[1];
+    return 0;
+  }
+
+  // Faixa do marco ligado ao evento, em fração da duração (null se o evento não tem marco).
+  function zonaDoEvento(ev) {
+    if (!ev.marco) return null;
+    var f = fracaoDoMarco(marcoPorId(ev.marco));
+    return [f.ini, f.fim];
+  }
+
+  // Avalia um cartão colocado no minuto indicado de um filme de D minutos.
+  // Certo = ato certo. Elogio extra ("na mosca") = ato certo e a até 5% da duração do marco do evento.
+  function avaliarPosicionamento(n, minuto, D) {
+    var ev = eventoPorNumero(n);
+    var ato = atoDoMinuto(minuto, D);
+    var correto = ato === ev.ato;
+    var zona = zonaDoEvento(ev);
+    var dist = zona ? distanciaAZona(minuto / D, zona) : null;
+    return {
+      n: n, atoEscolhido: ato, atoCorreto: ev.ato, correto: correto,
+      temMarco: !!zona,
+      naMosca: correto && !!zona && dist <= TOLERANCIA_NA_MOSCA + EPS,
+      distanciaMin: zona ? dist * D : null
+    };
+  }
+
+  function avaliarTrecho(n, i, D) {
+    return avaliarPosicionamento(n, trechoDoIndice(i, D).meio, D);
+  }
+
+  // Referência do marco de cada evento, em palavras, para a duração escolhida.
+  function textoReferencia(n, D) {
+    var ev = eventoPorNumero(n);
+    if (ev.marco) {
+      var m = marcoPorId(ev.marco), mm = minutosDoMarco(m, D);
+      if (ev.marco === 'incidente') return 'o incidente incitante costuma aparecer nos primeiros ≈ ' + formatarIntervalo(mm.ini, mm.fim) + ' minutos';
+      if (Math.abs(mm.ini - mm.fim) < EPS) return 'o ' + m.nome.toLowerCase() + ' fica por volta do minuto ' + formatarNumero(mm.ini);
+      return 'o ' + m.nome.toLowerCase() + ' fica por volta dos minutos ' + formatarIntervalo(mm.ini, mm.fim);
+    }
+    if (n === 1) return 'a apresentação abre o filme, antes do incidente incitante';
+    if (n === 6) return 'o clímax vem no Ato III, depois do ponto de virada 2 e antes do desfecho';
+    return 'o desfecho fecha o filme, depois do clímax (até o minuto ' + formatarNumero(D) + ')';
+  }
+
+  function montarFeedback(n, i, D) {
+    var ev = eventoPorNumero(n), t = trechoDoIndice(i, D), av = avaliarTrecho(n, i, D);
+    var onde = 'minutos ' + formatarIntervalo(t.ini, t.fim) + ', ' + NOMES_ATOS[t.ato - 1];
+    var principal = av.correto
+      ? 'Está no ' + NOMES_ATOS[ev.ato - 1] + ', o ato certo.'
+      : 'Você pôs no ' + NOMES_ATOS[av.atoEscolhido - 1] + ', mas este evento acontece no ' + NOMES_ATOS[ev.ato - 1] + '.';
+    var ref = textoReferencia(n, D);
+    var extra = '';
+    if (av.naMosca) {
+      extra = 'Na mosca! Ficou a até 5% da duração do filme (' + formatarNumero(TOLERANCIA_NA_MOSCA * D) +
+        ' min) do marco: ' + ref + '.';
+    } else if (!av.correto) {
+      extra = 'Referência: ' + ref + '.';
+    } else if (av.temMarco) {
+      extra = 'Para acertar na mosca: ' + ref + '.';
+    } else {
+      extra = 'Este evento não tem um minuto fixo no paradigma, então vale o ato: ' + ref + '.';
+    }
+    return {
+      n: n, trecho: i, correto: av.correto, naMosca: av.naMosca,
+      veredito: av.correto ? 'Correto' : 'Ainda não',
+      onde: onde, principal: principal,
+      funcao: ev.funcao, explicacao: ev.explicacao, extra: extra
+    };
+  }
+
+  // posicoes: { numeroDoEvento: indiceDoTrecho }. Como tudo é proporcional, o placar
+  // não depende da duração escolhida.
+  function calcularPlacar(posicoes, D) {
+    var dur = D || DURACAO_PADRAO;
+    var r = { total: EVENTOS.length, posicionados: 0, acertos: 0, naMosca: 0 };
+    for (var k in posicoes) {
+      if (!Object.prototype.hasOwnProperty.call(posicoes, k)) continue;
+      var av = avaliarTrecho(Number(k), posicoes[k], dur);
+      r.posicionados++;
+      if (av.correto) r.acertos++;
+      if (av.naMosca) r.naMosca++;
+    }
+    return r;
+  }
+
+  // Trecho de referência (para "Mostrar resposta"): dentro do ato certo, o trecho cujo meio
+  // fica mais perto do centro do marco (ou da posição ilustrativa, para eventos sem marco).
+  function trechoResposta(n) {
+    var ev = eventoPorNumero(n), zona = zonaDoEvento(ev);
+    var alvo = zona ? (zona[0] + zona[1]) / 2 : ev.posIlustrativa;
+    var melhor = -1, melhorDist = Infinity;
+    for (var i = 0; i < N_TRECHOS; i++) {
+      var t = trechoDoIndice(i, 1);
+      if (t.ato !== ev.ato) continue;
+      var d = Math.abs(t.meio - alvo);
+      if (d < melhorDist - EPS) { melhor = i; melhorDist = d; }
+    }
+    return melhor;
+  }
+
+  function embaralhar(lista, rng) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function mesmaOrdem(a, b) {
+    if (!b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  // Embaralha evitando a ordem da história e a ordem anterior.
+  function embaralharDiferente(lista, anterior, rng) {
+    var a = lista.slice();
+    for (var t = 0; t < 50; t++) {
+      a = embaralhar(lista, rng);
+      if (!mesmaOrdem(a, lista) && !mesmaOrdem(a, anterior)) return a;
+    }
+    a = lista.slice(1).concat(lista.slice(0, 1));
+    if (mesmaOrdem(a, anterior)) a = lista.slice(2).concat(lista.slice(0, 2));
+    return a;
+  }
+  function textoPlacar(p) {
+    var s = 'Placar: ' + p.acertos + ' de ' + p.total + ' cartões no ato certo';
+    s += ' · ' + p.naMosca + ' na mosca (elogio extra)';
+    if (p.posicionados < p.total) s += ' · ' + (p.total - p.posicionados) + ' sem posicionar';
+    return s + '.';
+  }
+  /* ===== FIM: LÓGICA PURA ===== */
+
+  /* ===== INTERFACE (DOM) ===== */
+  var $ = function (id) { return document.getElementById(id); };
+  var armazenamento = {
+    ler: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    gravar: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* opcional */ } }
+  };
+  var CHAVE_DURACAO = 'roteiro-tres-atos.duracao';
+  var CHAVE_ABA = 'roteiro-tres-atos.aba';
+  var layoutEstreito = window.matchMedia ? window.matchMedia('(max-width: 899px)') : { matches: false };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var numeros = EVENTOS.map(function (e) { return e.n; });
+  var estado = {
+    duracao: DURACAO_PADRAO,
+    itemAberto: 'ato1',
+    ordem: embaralharDiferente(numeros, null, Math.random),
+    selecionado: null,
+    posicoes: {},
+    sequencia: [],
+    ultimo: null,
+    respostaVisivel: false,
+    status: 'inicio'
+  };
+
+  var salva = Number(armazenamento.ler(CHAVE_DURACAO));
+  if (DURACOES.indexOf(salva) >= 0) estado.duracao = salva;
+
+  function letraDe(n) { return LETRAS[estado.ordem.indexOf(n)]; }
+  function rodadaEncerrada() { return estado.respostaVisivel || estado.sequencia.length === EVENTOS.length; }
+
+  /* ---- Explorar ---- */
+  function construirLinha() {
+    var h = '<div class="regua" aria-hidden="true">';
+    for (var m = 0; m <= 120; m += 10) {
+      var cls = 'tick' + (m === 0 ? ' tick-ini' : '') + (m === 120 ? ' tick-fim' : '');
+      h += '<span class="' + cls + '" style="--m:' + (m / 120) + '">' + m + '</span>';
+    }
+    h += '</div><div class="pista"><div class="atos">';
+    ATOS.forEach(function (a) {
+      h += '<button type="button" class="ato ato-' + a.n + '" data-item="' + a.id + '" aria-controls="cartao">' +
+        '<span class="ato-nome">' + a.nome + '</span>' +
+        '<span class="ato-sub">' + a.subtitulo + '</span>' +
+        '<span class="ato-dur" data-dur="' + a.id + '"></span>' +
+        '<span class="ato-min" data-min="' + a.id + '"></span></button>';
+    });
+    h += '<div class="faixas" aria-hidden="true">';
+    MARCOS.forEach(function (mk) {
+      var f = fracaoDoMarco(mk);
+      h += '<span class="faixa' + (f.ini === f.fim ? ' ponto' : '') + '" style="--ini:' + f.ini + ';--fim:' + f.fim + '"></span>';
+    });
+    h += '</div></div><div class="marcos">';
+    MARCOS.forEach(function (mk) {
+      var f = fracaoDoMarco(mk), pos = (f.ini + f.fim) / 2;
+      h += '<span class="haste linha-' + mk.linha + '" style="--pos:' + pos + '" aria-hidden="true"></span>' +
+        '<button type="button" class="marco linha-' + mk.linha + '" data-item="' + mk.id + '" style="--pos:' + pos + '" aria-controls="cartao">' +
+        '<span class="m-nome">' + mk.nome.replace(/ (\d)$/, '&nbsp;$1') + '</span>' +
+        '<span class="m-min" data-min="' + mk.id + '"></span></button>';
+    });
+    h += '</div></div>';
+    $('linha').innerHTML = h;
+  }
+
+  function atualizarLinha() {
+    var D = estado.duracao, lim = limitesDosAtos(D), linha = $('linha');
+    linha.style.setProperty('--escala', String(D / 120));
+    ATOS.forEach(function (a, i) {
+      linha.querySelector('[data-dur="' + a.id + '"]').textContent = formatarNumero(lim[i].duracao) + ' min';
+      linha.querySelector('[data-min="' + a.id + '"]').textContent = textoMinutosCurto(a.id, D);
+    });
+    MARCOS.forEach(function (mk) {
+      linha.querySelector('[data-min="' + mk.id + '"]').textContent = textoMinutosCurto(mk.id, D);
+    });
+    var botoes = linha.querySelectorAll('[data-item]');
+    for (var i = 0; i < botoes.length; i++) {
+      if (botoes[i].getAttribute('data-item') === estado.itemAberto) botoes[i].setAttribute('aria-current', 'true');
+      else botoes[i].removeAttribute('aria-current');
+    }
+    $('exp-dur').textContent = String(D);
+    $('tab-dur').textContent = String(D);
+  }
+
+  function renderCartao() {
+    var D = estado.duracao, id = estado.itemAberto, item = obterItem(id);
+    var idx = ORDEM_ITENS.indexOf(id);
+    var ant = idx > 0 ? obterItem(ORDEM_ITENS[idx - 1]) : null;
+    var prox = idx < ORDEM_ITENS.length - 1 ? obterItem(ORDEM_ITENS[idx + 1]) : null;
+    var tipo = item.tipo === 'ato' ? 'Ato · ' + FRACOES_TEXTO[item.n - 1] + ' do filme' : 'Marco · ' + NOMES_ATOS[item.ato - 1];
+    var titulo = item.tipo === 'ato' ? item.nome + ': ' + item.subtitulo : item.nome + (id === 'central' ? ' (midpoint)' : '');
+    var h = '<p class="cartao-tipo">' + tipo + '</p>' +
+      '<h3>' + esc(titulo) + '</h3>' +
+      '<dl class="cartao-dados">' +
+      '<div><dt>Neste filme de ' + D + ' min</dt><dd>' + esc(textoMinutosLongo(id, D)) + '</dd></div>' +
+      '<div><dt>No roteiro de 120 páginas</dt><dd>' + esc(item.paginas) + '</dd></div>' +
+      '</dl>' +
+      '<p class="cartao-texto">' + esc(item.texto) + '</p>' +
+      '<div class="cartao-nav">';
+    if (ant) h += '<button type="button" class="anterior" data-ir="' + ant.id + '">Anterior: ' + esc(ant.nome) + '</button>';
+    h += '<button type="button" class="so-celular" data-voltar="' + id + '">Voltar à linha do tempo</button>';
+    if (prox) h += '<button type="button" class="proximo" data-ir="' + prox.id + '">Próximo: ' + esc(prox.nome) + '</button>';
+    h += '</div>';
+    $('cartao').innerHTML = h;
+  }
+
+  function renderTabela() {
+    var D = estado.duracao, h = '';
+    ORDEM_ITENS.forEach(function (id) {
+      var item = obterItem(id);
+      var nome = item.tipo === 'ato' ? item.nome + ' · ' + item.subtitulo : item.nome;
+      h += '<tr' + (item.tipo === 'ato' ? ' class="linha-ato"' : '') + '><th scope="row">' + esc(nome) + '</th>' +
+        '<td>' + esc(textoMinutosLongo(id, D)) + '</td><td>' + esc(item.paginas) + '</td></tr>';
+    });
+    $('tabela-corpo').innerHTML = h;
+  }
+
+  function abrirItem(id, rolar) {
+    estado.itemAberto = id;
+    atualizarLinha();
+    renderCartao();
+    if (rolar && layoutEstreito.matches) {
+      var c = $('cartao');
+      try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); }
+      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ---- Desafio ---- */
+  function construirDesafio() {
+    var h = '';
+    for (var i = 0; i < N_TRECHOS; i++) {
+      var t = trechoDoIndice(i, DURACAO_PADRAO);
+      if (i === 0 || trechoDoIndice(i - 1, DURACAO_PADRAO).ato !== t.ato) {
+        h += '<p class="t-cab" data-cab="' + t.ato + '"></p>';
+      }
+      h += '<button type="button" class="trecho ato-' + t.ato + '" data-trecho="' + i + '">' +
+        '<span class="t-min"></span><span class="t-fichas"></span></button>';
+    }
+    $('d-trechos').innerHTML = h;
+    var a = '';
+    for (var k = 1; k <= 3; k++) a += '<div class="d-ato d-ato-' + k + '" data-dato="' + k + '"></div>';
+    $('d-atos').innerHTML = a;
+  }
+
+  function cabecalhoAto(k, D) {
+    var l = limitesDosAtos(D)[k - 1];
+    return NOMES_ATOS[k - 1] + ' · ' + ATOS[k - 1].subtitulo + ' <span>min ' + formatarIntervalo(l.inicio, l.fim) + '</span>';
+  }
+
+  function renderBaralho() {
+    var h = '';
+    estado.ordem.forEach(function (n, i) {
+      var ev = eventoPorNumero(n), letra = LETRAS[i];
+      var posto = Object.prototype.hasOwnProperty.call(estado.posicoes, n);
+      var sel = estado.selecionado === n;
+      var est = '';
+      if (posto) {
+        var fb = montarFeedback(n, estado.posicoes[n], estado.duracao);
+        est = 'Posicionado no ' + NOMES_ATOS[trechoDoIndice(fb.trecho, 1).ato - 1] + ' · ' + fb.veredito;
+      } else if (sel) {
+        est = 'Selecionado: agora toque no trecho da linha do tempo';
+      } else if (estado.respostaVisivel) {
+        est = 'Não posicionado';
+      }
+      var desabilitado = posto || estado.respostaVisivel;
+      h += '<button type="button" class="carta" data-carta="' + n + '" aria-pressed="' + (sel ? 'true' : 'false') + '"' +
+        (desabilitado ? ' disabled' : '') + '>' +
+        '<span class="carta-letra" aria-hidden="true">' + letra + '</span>' +
+        '<span class="carta-corpo"><span class="sr-only">Cartão ' + letra + ': </span>' +
+        '<span class="carta-texto">' + esc(ev.texto) + '</span>' +
+        (est ? '<span class="carta-estado">' + esc(est) + '</span>' : '') +
+        '</span></button>';
+    });
+    $('baralho').innerHTML = h;
+  }
+
+  function renderTrechos() {
+    var D = estado.duracao, encerrada = rodadaEncerrada();
+    var porTrecho = {}, gabarito = {};
+    estado.sequencia.forEach(function (n) {
+      var i = estado.posicoes[n];
+      (porTrecho[i] = porTrecho[i] || []).push(n);
+    });
+    if (estado.respostaVisivel) {
+      EVENTOS.forEach(function (ev) {
+        var i = trechoResposta(ev.n);
+        (gabarito[i] = gabarito[i] || []).push(ev.n);
+      });
+    }
+    var botoes = $('d-trechos').querySelectorAll('[data-trecho]');
+    for (var b = 0; b < botoes.length; b++) {
+      var bt = botoes[b], i = Number(bt.getAttribute('data-trecho')), t = trechoDoIndice(i, D);
+      var rotulo = 'min ' + formatarIntervalo(t.ini, t.fim);
+      bt.querySelector('.t-min').textContent = rotulo;
+      bt.title = 'Minutos ' + formatarIntervalo(t.ini, t.fim) + ' · ' + NOMES_ATOS[t.ato - 1];
+      var fichas = '', descr = [];
+      (porTrecho[i] || []).forEach(function (n) {
+        var av = avaliarTrecho(n, i, D), letra = letraDe(n);
+        fichas += '<span class="ficha ' + (av.correto ? 'certa' : 'errada') + '" aria-hidden="true">' + letra + '</span>';
+        descr.push('cartão ' + letra + (av.correto ? ' (ato certo)' : ' (ato errado)'));
+      });
+      (gabarito[i] || []).forEach(function (n) {
+        var letra = letraDe(n);
+        fichas += '<span class="ficha gabarito" aria-hidden="true">' + letra + '</span>';
+        descr.push('resposta: cartão ' + letra);
+      });
+      bt.querySelector('.t-fichas').innerHTML = fichas;
+      bt.setAttribute('aria-label', 'Trecho dos minutos ' + formatarIntervalo(t.ini, t.fim) + ', ' + NOMES_ATOS[t.ato - 1] +
+        (descr.length ? '. Contém ' + descr.join(', ') : ''));
+      if (encerrada) bt.setAttribute('aria-disabled', 'true'); else bt.removeAttribute('aria-disabled');
+    }
+    var cabs = $('d-trechos').querySelectorAll('[data-cab]');
+    for (var c = 0; c < cabs.length; c++) cabs[c].innerHTML = cabecalhoAto(Number(cabs[c].getAttribute('data-cab')), D);
+    var datos = $('d-atos').querySelectorAll('[data-dato]');
+    for (var d = 0; d < datos.length; d++) datos[d].innerHTML = cabecalhoAto(Number(datos[d].getAttribute('data-dato')), D);
+    var r = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var cls = f === 0 ? ' class="ini"' : (f === 1 ? ' class="fim"' : '');
+      r += '<span' + cls + ' style="--m:' + f + '">' + formatarNumero(f * D) + '</span>';
+    });
+    $('d-regua').innerHTML = r;
+  }
+
+  function renderStatus() {
+    var D = estado.duracao, barra = $('barra'), h = '', classe = '', mostrarProximo = false;
+    var restantes = EVENTOS.length - estado.sequencia.length;
+    if (estado.status === 'selecionado' && estado.selecionado !== null) {
+      h = '<p>Cartão <strong>' + letraDe(estado.selecionado) + '</strong> selecionado: “' + esc(eventoPorNumero(estado.selecionado).texto) +
+        '”</p><p>Agora toque no trecho da linha do tempo onde ele acontece.</p>';
+    } else if (estado.status === 'feedback' && estado.ultimo !== null) {
+      var fb = montarFeedback(estado.ultimo, estado.posicoes[estado.ultimo], D);
+      classe = fb.correto ? 'ok' : 'nao';
+      h = '<p><span class="veredito ' + classe + '">' + fb.veredito + '.</span> Cartão ' + letraDe(fb.n) + ' no trecho dos ' + esc(fb.onde) + '. ' + esc(fb.principal) + '</p>' +
+        '<p><strong>' + esc(fb.funcao) + ':</strong> ' + esc(fb.explicacao) + '</p>' +
+        (fb.extra ? '<p class="extra">' + esc(fb.extra) + '</p>' : '');
+      if (restantes === 0) h += '<p><strong>Fim do desafio. ' + esc(textoPlacar(calcularPlacar(estado.posicoes, estado.duracao))) + '</strong></p>';
+      else mostrarProximo = true;
+    } else if (estado.status === 'resposta') {
+      h = '<p><strong>Resposta exibida.</strong> As fichas preenchidas mostram a posição de referência de cada cartão; para apresentação, clímax e desfecho, que não têm minuto fixo, a posição é ilustrativa e o que conta é o ato. ' +
+        esc(textoPlacar(calcularPlacar(estado.posicoes, estado.duracao))) + '</p><p>Use “Reiniciar e embaralhar” para jogar de novo.</p>';
+    } else if (estado.status === 'semCartao') {
+      h = '<p>Primeiro escolha um cartão (acima) e depois toque no trecho da linha do tempo.</p>';
+    } else if (estado.status === 'encerrada') {
+      h = '<p>Esta rodada terminou. ' + esc(textoPlacar(calcularPlacar(estado.posicoes, estado.duracao))) + ' Use “Reiniciar e embaralhar” para jogar de novo.</p>';
+    } else {
+      h = '<p>Escolha um cartão para começar. Faltam ' + restantes + ' de ' + EVENTOS.length + ' cartões.</p>';
+    }
+    $('status').innerHTML = h;
+    barra.className = 'barra' + (classe ? ' ' + classe : '');
+    $('barra-acoes').hidden = !mostrarProximo;
+  }
+
+  function renderResultado() {
+    var D = estado.duracao, h = '';
+    if (estado.sequencia.length || estado.respostaVisivel) {
+      h += '<h3>Suas respostas</h3>';
+      if (rodadaEncerrada()) h += '<p class="placar"><strong>' + esc(textoPlacar(calcularPlacar(estado.posicoes, estado.duracao))) + '</strong></p>';
+      else h += '<p class="placar">' + estado.sequencia.length + ' de ' + EVENTOS.length + ' cartões posicionados. O placar aparece no fim.</p>';
+      if (estado.sequencia.length) {
+        h += '<ol class="lista-res">';
+        estado.sequencia.forEach(function (n) {
+          var fb = montarFeedback(n, estado.posicoes[n], D);
+          h += '<li class="res ' + (fb.correto ? 'ok' : 'nao') + '">' +
+            '<p><span class="veredito ' + (fb.correto ? 'ok' : 'nao') + '">' + fb.veredito + '.</span> Cartão ' + letraDe(n) + ' · ' + esc(fb.onde) + '. ' + esc(fb.principal) + '</p>' +
+            '<p class="res-texto">“' + esc(eventoPorNumero(n).texto) + '”</p>' +
+            '<p><strong>' + esc(fb.funcao) + ':</strong> ' + esc(fb.explicacao) + '</p>' +
+            (fb.extra ? '<p class="extra">' + esc(fb.extra) + '</p>' : '') + '</li>';
+        });
+        h += '</ol>';
+      }
+    }
+    if (estado.respostaVisivel) {
+      h += '<h3>Resposta: a história na ordem</h3><ol class="gabarito-lista">';
+      EVENTOS.forEach(function (ev) {
+        var t = trechoDoIndice(trechoResposta(ev.n), D);
+        h += '<li>“' + esc(ev.texto) + '” <strong>' + NOMES_ATOS[ev.ato - 1] + ' · ' + esc(ev.funcao) + '.</strong> ' +
+          'Ficha ' + letraDe(ev.n) + (ev.marco ? ' no trecho dos minutos ' : ' numa posição ilustrativa, minutos ') +
+          formatarIntervalo(t.ini, t.fim) + '; ' + esc(textoReferencia(ev.n, D)) + '.</li>';
+      });
+      h += '</ol>';
+    }
+    $('resultado').innerHTML = h;
+  }
+
+  function renderDesafio() {
+    renderBaralho();
+    renderTrechos();
+    renderStatus();
+    renderResultado();
+  }
+
+  function focarCarta(n) {
+    var el = $('baralho').querySelector('[data-carta="' + n + '"]');
+    if (el) el.focus();
+  }
+
+  function selecionarCarta(n) {
+    if (rodadaEncerrada() || Object.prototype.hasOwnProperty.call(estado.posicoes, n)) return;
+    if (estado.selecionado === n) { estado.selecionado = null; estado.status = 'inicio'; }
+    else { estado.selecionado = n; estado.status = 'selecionado'; }
+    renderDesafio();
+    focarCarta(n);
+  }
+
+  function tocarTrecho(i) {
+    if (rodadaEncerrada()) { estado.status = estado.respostaVisivel ? 'resposta' : 'encerrada'; renderStatus(); return; }
+    if (estado.selecionado === null) { estado.status = 'semCartao'; renderStatus(); return; }
+    var n = estado.selecionado;
+    estado.posicoes[n] = i;
+    estado.sequencia.push(n);
+    estado.selecionado = null;
+    estado.ultimo = n;
+    estado.status = 'feedback';
+    renderDesafio();
+    if (estado.sequencia.length < EVENTOS.length) {
+      try { $('btn-proximo').focus({ preventScroll: true }); } catch (e) { $('btn-proximo').focus(); }
+    } else {
+      try { $('barra').focus({ preventScroll: true }); } catch (e2) { $('barra').focus(); }
+    }
+  }
+
+  function proximaCarta() {
+    for (var k = 0; k < estado.ordem.length; k++) {
+      var n = estado.ordem[k];
+      if (!Object.prototype.hasOwnProperty.call(estado.posicoes, n)) {
+        var el = $('baralho').querySelector('[data-carta="' + n + '"]');
+        if (el) {
+          try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+    }
+  }
+
+  function mostrarResposta() {
+    estado.respostaVisivel = true;
+    estado.selecionado = null;
+    estado.status = 'resposta';
+    renderDesafio();
+  }
+
+  function reiniciar() {
+    estado.ordem = embaralharDiferente(numeros, estado.ordem, Math.random);
+    estado.selecionado = null;
+    estado.posicoes = {};
+    estado.sequencia = [];
+    estado.ultimo = null;
+    estado.respostaVisivel = false;
+    estado.status = 'inicio';
+    renderDesafio();
+  }
+
+  /* ---- Abas e duração ---- */
+  function ativarAba(nome, focar) {
+    var explorar = nome !== 'desafio';
+    $('aba-explorar').setAttribute('aria-selected', explorar ? 'true' : 'false');
+    $('aba-desafio').setAttribute('aria-selected', explorar ? 'false' : 'true');
+    $('aba-explorar').tabIndex = explorar ? 0 : -1;
+    $('aba-desafio').tabIndex = explorar ? -1 : 0;
+    $('painel-explorar').hidden = !explorar;
+    $('painel-desafio').hidden = explorar;
+    armazenamento.gravar(CHAVE_ABA, explorar ? 'explorar' : 'desafio');
+    if (focar) (explorar ? $('aba-explorar') : $('aba-desafio')).focus();
+  }
+
+  function mudarDuracao(D) {
+    if (DURACOES.indexOf(D) < 0) return;
+    estado.duracao = D;
+    armazenamento.gravar(CHAVE_DURACAO, String(D));
+    atualizarLinha();
+    renderCartao();
+    renderTabela();
+    renderDesafio();
+  }
+
+  function iniciar() {
+    construirLinha();
+    construirDesafio();
+    var radio = document.querySelector('input[name="duracao"][value="' + estado.duracao + '"]');
+    if (radio) radio.checked = true;
+    atualizarLinha();
+    renderCartao();
+    renderTabela();
+    renderDesafio();
+    ativarAba(armazenamento.ler(CHAVE_ABA) === 'desafio' ? 'desafio' : 'explorar', false);
+
+    var radios = document.querySelectorAll('input[name="duracao"]');
+    for (var r = 0; r < radios.length; r++) {
+      radios[r].addEventListener('change', function (e) { if (e.target.checked) mudarDuracao(Number(e.target.value)); });
+    }
+
+    $('linha').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-item]');
+      if (b) abrirItem(b.getAttribute('data-item'), true);
+    });
+    $('cartao').addEventListener('click', function (e) {
+      var ir = e.target.closest('[data-ir]');
+      if (ir) {
+        var eraProximo = ir.classList.contains('proximo');
+        abrirItem(ir.getAttribute('data-ir'), false);
+        var cartao = $('cartao');
+        var foco = cartao.querySelector(eraProximo ? '.proximo' : '.anterior') || cartao.querySelector('[data-ir]') || cartao;
+        foco.focus();
+        return;
+      }
+      var v = e.target.closest('[data-voltar]');
+      if (v) {
+        var botao = $('linha').querySelector('[data-item="' + v.getAttribute('data-voltar') + '"]');
+        if (botao) {
+          try { botao.focus({ preventScroll: true }); } catch (e2) { botao.focus(); }
+          botao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    });
+
+    var abas = [$('aba-explorar'), $('aba-desafio')];
+    abas.forEach(function (aba, i) {
+      aba.addEventListener('click', function () { ativarAba(i === 0 ? 'explorar' : 'desafio', false); });
+      aba.addEventListener('keydown', function (e) {
+        var alvo = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') alvo = i === 0 ? 'desafio' : 'explorar';
+        else if (e.key === 'Home') alvo = 'explorar';
+        else if (e.key === 'End') alvo = 'desafio';
+        if (alvo) { e.preventDefault(); ativarAba(alvo, true); }
+      });
+    });
+
+    $('baralho').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-carta]');
+      if (c && !c.disabled) selecionarCarta(Number(c.getAttribute('data-carta')));
+    });
+    $('d-trechos').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-trecho]');
+      if (t) tocarTrecho(Number(t.getAttribute('data-trecho')));
+    });
+    $('btn-proximo').addEventListener('click', proximaCarta);
+    $('btn-resposta').addEventListener('click', mostrarResposta);
+    $('btn-reiniciar').addEventListener('click', reiniciar);
+  }
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

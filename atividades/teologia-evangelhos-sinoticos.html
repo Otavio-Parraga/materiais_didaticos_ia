@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>A questão sinótica e a Teoria das Duas Fontes</title>
+<meta name="description" content="Arraste dez perícopes até a tripla tradição, a dupla tradição (Q), o material próprio de Mateus (M) ou de Lucas (L) e veja no diagrama de onde cada uma viria segundo a Teoria das Duas Fontes.">
+<style>
+/* Identidade: manuscrito iluminado. Velino, lápis-lazúli, ouro e rubricas em vermelhão. */
+:root {
+  --bg: #f4ecd9;
+  --bg-borda: #eadcbc;
+  --surface: #fbf6ea;
+  --soft: #ece1c6;
+  --text: #2a1f14;
+  --muted: #5e4c36;
+  --border: #d7c59f;
+  --borda-controle: #8c7650;
+  --accent: #1f3f8f;
+  --accent-text: #fbf6ea;
+  --accent-soft: #dfe2ee;
+  --ouro: #b8862b;
+  --ouro-tinta: #7a5a1c;
+  --rubrica: #a8341a;
+  --capitular-fundo: #1f3f8f;
+  --capitular-letra: #f3d27a;
+  --orla-losango: #1f3f8f;
+  --ok: #2c6e55;
+  --bad: #9c2f2a;
+  --seta: #8a6c3c;
+  --sombra: rgba(60, 40, 10, .22);
+}
+/* Escuro: códice purpúreo, escrito em prata e ouro sobre velino tingido. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1526;
+    --bg-borda: #150f1c;
+    --surface: #261c32;
+    --soft: #31253f;
+    --text: #efe7f3;
+    --muted: #bfb1cc;
+    --border: #47385a;
+    --borda-controle: #8d7ba3;
+    --accent: #a9bdf5;
+    --accent-text: #161026;
+    --accent-soft: #2d2f55;
+    --ouro: #e2b85a;
+    --ouro-tinta: #e2b85a;
+    --rubrica: #f49a7c;
+    --capitular-fundo: #24418f;
+    --capitular-letra: #f3d27a;
+    --orla-losango: #7d9cf0;
+    --ok: #86d1b0;
+    --bad: #f4a08f;
+    --seta: #9a88ad;
+    --sombra: rgba(0, 0, 0, .55);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg-borda); }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 30%, transparent 55%, var(--bg-borda) 120%);
+  color: var(--text);
+  font-family: "Hoefler Text", "Palatino Linotype", Palatino, "Iowan Old Style", "Book Antiqua", Georgia, "Noto Serif", "Droid Serif", serif;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  font-variant-ligatures: common-ligatures;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .9rem; }
+.voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 8px 0; font-style: italic; }
+.voltar a:hover { color: var(--rubrica); text-decoration: underline; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
+h1 {
+  font-size: clamp(1.8rem, 4.8vw, 2.6rem); line-height: 1.12; margin: 14px 0 6px;
+  font-weight: 400; color: var(--accent); letter-spacing: .005em;
+}
+.disciplina {
+  margin: 0 0 14px; font-size: .9rem; color: var(--rubrica);
+  font-variant: small-caps; letter-spacing: .06em;
+}
+.orla { display: block; width: 100%; height: 16px; margin: 0 0 18px; }
+.orla .orla-fio { fill: var(--ouro); }
+.orla .orla-losango { fill: var(--orla-losango); }
+.orla .orla-ponto { fill: var(--ouro); }
+.orla .orla-rubrica { fill: var(--rubrica); }
+.lead { margin: 0 0 12px; max-width: 44em; }
+/* Capitular iluminada na primeira letra do texto de abertura */
+.orla + .lead::first-letter {
+  float: left;
+  font-size: 3.5em; line-height: .82; font-weight: 600;
+  padding: .14em .14em .08em; margin: .08em .16em 0 0;
+  color: var(--capitular-letra);
+  background-color: var(--capitular-fundo);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(243, 210, 122, .35) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 82% 78%, rgba(243, 210, 122, .35) 0 1.5px, transparent 2px);
+  border: 2px solid var(--rubrica);
+  box-shadow: inset 0 0 0 2px var(--capitular-fundo), inset 0 0 0 3px var(--capitular-letra);
+}
+h2 {
+  font-size: 1.6rem; line-height: 1.25; margin: 48px 0 12px; font-weight: 400;
+  color: var(--rubrica);
+}
+h2::before { content: "¶\00a0"; content: "¶\00a0" / ""; color: var(--accent); font-weight: 400; }
+h3 { font-size: 1.08rem; margin: 0 0 10px; color: var(--accent); font-weight: 600; }
+.instrucao { margin: 0 0 16px; max-width: 46em; color: var(--muted); font-size: .97rem; font-style: italic; }
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 3px;
+  border: 1px solid var(--borda-controle);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.3;
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--border);
+}
+@media (hover: hover) {
+  button:hover { background: var(--soft); box-shadow: inset 0 0 0 3px var(--soft), inset 0 0 0 4px var(--ouro); }
+}
+#btn-explicar { font-variant: small-caps; letter-spacing: .06em; color: var(--accent); font-weight: 600; }
+
+.acoes-topo { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+
+/* Explicação: uma folha à parte, com moldura de filete duplo dourado */
+.explicacao {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 3px double var(--ouro);
+  border-radius: 2px;
+  padding: 18px 22px;
+  max-width: 52em;
+}
+.explicacao h3 { margin: 20px 0 6px; font-size: 1.05rem; color: var(--rubrica); }
+.explicacao h3:first-child { margin-top: 0; }
+.explicacao p { margin: 6px 0; }
+.explicacao ol, .explicacao ul { margin: 6px 0; padding-left: 1.4em; }
+.explicacao li { margin: 4px 0; }
+.explicacao li::marker { color: var(--rubrica); }
+.explicacao strong { color: var(--accent); }
+
+/* Barra de controles */
+.barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 10px 0 14px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--ouro);
+  box-shadow: 0 3px 0 -2px var(--ouro);
+}
+.placar { margin: 0 auto 0 0; font-weight: 600; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--accent); }
+.interruptor { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; }
+.trilho {
+  position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px;
+  background: var(--soft); border: 1px solid var(--borda-controle);
+  transition: background .2s, border-color .2s;
+}
+.pino {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--muted); transition: transform .2s, background .2s;
+}
+.interruptor[aria-checked="true"] .trilho { background: var(--accent); border-color: var(--accent); }
+.interruptor[aria-checked="true"] .pino { transform: translateX(18px); background: var(--capitular-letra); }
+
+/* Grade principal */
+.grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+@media (min-width: 880px) {
+  .grade { grid-template-columns: minmax(0, 1fr) 300px; }
+  .col-diagrama { position: sticky; top: 16px; align-self: start; }
+}
+.rotulo-bloco {
+  font-size: .95rem; font-weight: 600; color: var(--rubrica);
+  font-variant: small-caps; letter-spacing: .07em; margin: 0 0 8px;
+}
+
+/* Cartões: tiras de velino com filete dourado à esquerda */
+.monte {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+}
+.monte li { min-width: 0; }
+.cartao {
+  width: 100%; min-height: 56px; height: 100%;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  padding: 10px 12px 10px 14px; text-align: left;
+  border: 1px solid var(--borda-controle); border-left: 4px solid var(--ouro); border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--border);
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .cartao:hover { background: var(--surface); box-shadow: 0 1px 0 var(--border), inset 0 0 0 1px var(--ouro); }
+}
+.cartao[aria-pressed="true"] { border-color: var(--accent); border-left-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.cartao-titulo { font-weight: 600; line-height: 1.3; }
+.cartao-refs { font-size: .84rem; color: var(--rubrica); line-height: 1.35; font-style: italic; }
+.cartao-pista { font-size: .84rem; color: var(--muted); line-height: 1.35; font-style: italic; }
+.cartao-estado { display: none; font-size: .8rem; font-weight: 600; color: var(--accent); letter-spacing: .06em; font-variant: small-caps; }
+.cartao[aria-pressed="true"] .cartao-estado { display: block; }
+.cartao.arrastando { opacity: .35; }
+.cartao.fantasma {
+  position: fixed; left: 0; top: 0; z-index: 50; margin: 0; height: auto;
+  pointer-events: none; cursor: grabbing;
+  box-shadow: 0 10px 28px var(--sombra);
+}
+body.em-arrasto, body.em-arrasto * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+@keyframes devolver {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+.cartao.devolvido { animation: devolver .4s ease; }
+.monte-vazio { margin: 0; color: var(--muted); font-size: .97rem; font-style: italic; }
+
+/* Feedback: só um filete na margem e o rótulo em texto */
+.feedback { min-height: 3.4em; margin: 14px 0; padding: 6px 0 6px 14px; border-left: 2px solid transparent; }
+.feedback.neutro { border-left-color: var(--border); color: var(--muted); font-style: italic; }
+.feedback.ok { border-left-color: var(--ok); }
+.feedback.ok .rotulo { color: var(--ok); font-variant: small-caps; letter-spacing: .04em; }
+.feedback.erro { border-left-color: var(--bad); }
+.feedback.erro .rotulo { color: var(--bad); font-variant: small-caps; letter-spacing: .04em; }
+.conclusao { margin: 0 0 14px; font-weight: 600; }
+
+/* Caixas: colunas emolduradas por filete duplo */
+.caixas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 560px) { .caixas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.caixa {
+  display: flex; flex-direction: column; min-width: 0; min-height: 112px;
+  padding: 6px; border: 3px double var(--borda-controle); border-radius: 2px;
+  background: var(--surface);
+  transition: border-color .15s, background .15s;
+}
+.caixa.receptiva { border-color: var(--accent); }
+.caixa.sobre { border-color: var(--accent); background: var(--accent-soft); }
+.alvo {
+  width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; border: 0; background: transparent; text-align: left; font-weight: 600;
+  color: var(--accent); box-shadow: none;
+}
+@media (hover: hover) {
+  .alvo:hover { background: var(--soft); box-shadow: none; }
+}
+.contagem {
+  flex: none; min-width: 1.9em; text-align: center; font-weight: 600; color: var(--ouro-tinta);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  border: 1px solid var(--ouro); border-radius: 999px; font-size: .88rem; padding: 0 6px;
+}
+.colocados { list-style: none; margin: 0; padding: 2px 4px 4px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.colocados li { padding: 7px 10px; border-radius: 2px; background: var(--soft); border-left: 3px solid var(--ouro); }
+.colocado-titulo { display: block; font-weight: 600; line-height: 1.3; }
+.colocado-refs { display: block; font-size: .86rem; color: var(--rubrica); font-style: italic; }
+
+/* Diagrama */
+.diagrama { background: var(--surface); border: 3px double var(--ouro); border-radius: 2px; padding: 12px; }
+.diagrama svg { display: block; width: 100%; height: auto; }
+.no rect { fill: var(--surface); stroke: var(--text); stroke-width: 1.4; transition: fill .3s, stroke .3s; }
+.no text { fill: var(--text); font-size: 16px; font-weight: 600; text-anchor: middle; font-family: inherit; }
+.no text.sub { font-size: 11px; font-weight: 400; font-style: italic; fill: var(--rubrica); }
+#no-q rect { stroke-dasharray: 5 4; }
+.no.fonte-acesa rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+.no.fonte-acesa text { fill: var(--accent); }
+.no.fonte-acesa text.sub { fill: var(--rubrica); }
+.seta { fill: none; stroke: var(--seta); stroke-width: 1.8; transition: stroke .3s; }
+.seta.acesa { stroke: var(--accent); stroke-width: 3.5; animation: acender .7s ease-out; }
+@keyframes acender { from { stroke-width: 7; } to { stroke-width: 3.5; } }
+.ponta-normal { fill: var(--seta); }
+.ponta-acesa { fill: var(--accent); }
+.legenda { margin: 8px 0 0; font-size: .95rem; }
+.nota-q { margin: 10px 0 0; font-size: .88rem; color: var(--muted); font-style: italic; }
+
+/* Desafio */
+.pergunta { font-weight: 600; margin: 0 0 12px; max-width: 46em; font-size: 1.08rem; }
+.opcoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 46em; }
+.opcao { width: 100%; text-align: left; }
+.opcao[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.desafio-resultado { max-width: 46em; }
+
+/* Cólofon */
+.rodape { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--ouro); font-size: .9rem; color: var(--muted); font-style: italic; text-align: center; }
+.rodape::before { content: "❧"; content: "❧" / ""; display: block; color: var(--rubrica); font-style: normal; font-size: 1.3rem; line-height: 1; margin: 0 0 10px; }
+.rodape p { margin: 0 auto; max-width: 44em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<main>
+  <header>
+    <h1>A questão sinótica e a Teoria das Duas Fontes</h1>
+    <p class="disciplina">Exegese do Novo Testamento: Evangelhos Sinóticos · Teologia</p>
+    <svg class="orla" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="orla-padrao" width="28" height="16" patternUnits="userSpaceOnUse">
+          <rect class="orla-fio" x="0" y="0" width="28" height="1.5"/>
+          <rect class="orla-fio" x="0" y="14.5" width="28" height="1.5"/>
+          <path class="orla-losango" d="M14 3 L20.5 8 L14 13 L7.5 8 Z"/>
+          <circle class="orla-ponto" cx="14" cy="8" r="1.7"/>
+          <circle class="orla-rubrica" cx="0" cy="8" r="1.8"/>
+          <circle class="orla-rubrica" cx="28" cy="8" r="1.8"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="16" fill="url(#orla-padrao)"/>
+    </svg>
+    <p class="lead">Mateus, Marcos e Lucas narram muitos episódios em comum, muitas vezes na mesma ordem e com palavras quase iguais, mas cada um também tem textos que os outros não têm. Classifique dez perícopes pelo lugar onde aparecem e veja, no diagrama, de qual fonte cada uma viria.</p>
+    <p class="lead">Segundo a Teoria das Duas Fontes, Mateus e Lucas teriam usado o Evangelho de Marcos e uma coleção de ditos de Jesus chamada Q, além de material próprio de cada um (M e L). <strong>Q é uma fonte hipotética: nenhum manuscrito de Q foi encontrado.</strong> A Teoria das Duas Fontes é a hipótese mais aceita, mas não a única; há também, por exemplo, as hipóteses de Griesbach e de Farrer.</p>
+    <div class="acoes-topo">
+      <button type="button" id="btn-explicar" aria-expanded="false" aria-controls="explicacao">Explicar</button>
+    </div>
+    <section id="explicacao" class="explicacao" aria-label="Explicação: a questão sinótica" hidden>
+      <h3>O que é a questão sinótica</h3>
+      <p>Mateus, Marcos e Lucas são chamados de evangelhos <em>sinóticos</em> porque podem ser lidos lado a lado, em colunas paralelas (uma <em>sinopse</em>). Eles contam muitos dos mesmos episódios, frequentemente na mesma sequência e com frases quase idênticas; ao mesmo tempo, cada um omite, acrescenta e reformula. A <strong>questão sinótica</strong> é o problema de explicar essa combinação de semelhanças e diferenças: que relação literária existe entre os três?</p>
+      <h3>A resposta da Teoria das Duas Fontes</h3>
+      <ol>
+        <li><strong>Marcos</strong> é o mais antigo dos três (prioridade de Marcos) e foi usado por Mateus e por Lucas, cada um de forma independente.</li>
+        <li>Mateus e Lucas também teriam usado uma segunda fonte, formada sobretudo por ditos de Jesus, chamada <strong>Q</strong> (do alemão <em>Quelle</em>, “fonte”). Ela explicaria o material que Mateus e Lucas têm em comum e que não está em Marcos.</li>
+        <li>Cada um tem ainda material próprio: <strong>M</strong>, o que só Mateus traz, e <strong>L</strong>, o que só Lucas traz.</li>
+      </ol>
+      <h3>Q é uma hipótese, não um documento conhecido</h3>
+      <p>Nenhum manuscrito de Q foi encontrado, nem há menção segura a ele em autores antigos. O que existe são reconstruções feitas por estudiosos a partir dos textos que Mateus e Lucas têm em comum e que faltam em Marcos. Por isso se fala em fonte <em>hipotética</em>.</p>
+      <h3>Outras hipóteses</h3>
+      <p>A Teoria das Duas Fontes é a mais aceita, mas não é a única. Dois exemplos:</p>
+      <ul>
+        <li><strong>Hipótese de Griesbach</strong> (hoje também chamada de hipótese dos dois evangelhos): Mateus teria sido escrito primeiro, Lucas teria usado Mateus, e Marcos teria combinado Mateus e Lucas. Não precisa de Q.</li>
+        <li><strong>Hipótese de Farrer</strong>: aceita que Marcos é o mais antigo, mas dispensa Q; Mateus teria usado Marcos, e Lucas teria usado Marcos e também Mateus.</li>
+      </ul>
+      <h3>Termos usados na atividade</h3>
+      <ul>
+        <li><strong>Perícope</strong>: trecho do evangelho que forma uma unidade (um episódio, uma parábola, uma oração).</li>
+        <li><strong>Tripla tradição</strong>: material presente em Mateus, Marcos e Lucas.</li>
+        <li><strong>Dupla tradição</strong>: material presente em Mateus e Lucas, mas não em Marcos; é a base da reconstrução de Q.</li>
+        <li><strong>M</strong> e <strong>L</strong>: material que aparece só em Mateus e só em Lucas, respectivamente.</li>
+      </ul>
+    </section>
+  </header>
+
+  <section aria-labelledby="titulo-atividade">
+    <h2 id="titulo-atividade">Classifique as perícopes</h2>
+    <p class="instrucao">Arraste cada cartão até a caixa certa. Também dá para tocar (ou clicar) no cartão e depois na caixa; pelo teclado, use Tab e Enter. No celular, para arrastar, segure o cartão por um instante antes de mover.</p>
+
+    <div class="barra">
+      <p id="placar" class="placar">Acertos: 0 de 10 · Erros: 0</p>
+      <button type="button" id="btn-refs" class="interruptor" role="switch" aria-checked="false">
+        <span class="trilho" aria-hidden="true"><span class="pino"></span></span>
+        <span>Mostrar referências</span>
+      </button>
+      <button type="button" id="btn-reiniciar">Reiniciar</button>
+    </div>
+
+    <div class="grade">
+      <div class="col-principal">
+        <p class="rotulo-bloco" id="rotulo-monte">Cartões a classificar</p>
+        <ul id="monte" class="monte" aria-labelledby="rotulo-monte"></ul>
+        <p id="monte-vazio" class="monte-vazio" hidden>Todos os cartões já estão nas caixas.</p>
+
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        <p id="conclusao" class="conclusao" hidden></p>
+
+        <p class="rotulo-bloco">Caixas</p>
+        <div id="caixas" class="caixas"></div>
+      </div>
+
+      <aside class="col-diagrama" aria-labelledby="titulo-diagrama">
+        <div class="diagrama">
+          <p class="rotulo-bloco" id="titulo-diagrama">Teoria das Duas Fontes</p>
+          <svg viewBox="0 0 340 200" role="img" aria-labelledby="svg-titulo svg-desc">
+            <title id="svg-titulo">Diagrama da Teoria das Duas Fontes</title>
+            <desc id="svg-desc">Setas de Marcos e de Q para Mateus e para Lucas; seta de M para Mateus; seta de L para Lucas. Q tem borda tracejada por ser uma fonte hipotética.</desc>
+            <defs>
+              <marker id="ponta" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+                <path class="ponta-normal" d="M0,0 L10,5 L0,10 z"/>
+              </marker>
+              <marker id="ponta-acesa" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+                <path class="ponta-acesa" d="M0,0 L10,5 L0,10 z"/>
+              </marker>
+            </defs>
+            <line id="seta-mc-mt" class="seta" data-de="Marcos" data-para="Mateus" x1="96" y1="54" x2="96" y2="142" marker-end="url(#ponta)"/>
+            <line id="seta-mc-lc" class="seta" data-de="Marcos" data-para="Lucas" x1="124" y1="54" x2="207.2" y2="143.9" marker-end="url(#ponta)"/>
+            <line id="seta-q-mt" class="seta" data-de="Q" data-para="Mateus" x1="216" y1="54" x2="132.8" y2="143.9" marker-end="url(#ponta)"/>
+            <line id="seta-q-lc" class="seta" data-de="Q" data-para="Lucas" x1="244" y1="54" x2="244" y2="142" marker-end="url(#ponta)"/>
+            <line id="seta-m-mt" class="seta" data-de="M" data-para="Mateus" x1="36" y1="120" x2="61" y2="144.1" marker-end="url(#ponta)"/>
+            <line id="seta-l-lc" class="seta" data-de="L" data-para="Lucas" x1="304" y1="120" x2="279" y2="144.1" marker-end="url(#ponta)"/>
+            <g id="no-marcos" class="no"><rect x="52" y="12" width="112" height="42" rx="8"/><text x="108" y="38">Marcos</text></g>
+            <g id="no-q" class="no"><rect x="176" y="12" width="112" height="42" rx="8"/><text x="232" y="31">Q</text><text class="sub" x="232" y="47">hipotética</text></g>
+            <g id="no-m" class="no"><rect x="4" y="84" width="40" height="36" rx="8"/><text x="24" y="107">M</text></g>
+            <g id="no-l" class="no"><rect x="296" y="84" width="40" height="36" rx="8"/><text x="316" y="107">L</text></g>
+            <g id="no-mateus" class="no"><rect x="52" y="150" width="112" height="42" rx="8"/><text x="108" y="176">Mateus</text></g>
+            <g id="no-lucas" class="no"><rect x="176" y="150" width="112" height="42" rx="8"/><text x="232" y="176">Lucas</text></g>
+          </svg>
+          <p id="legenda-seta" class="legenda">Nenhuma seta acesa ainda.</p>
+          <p class="nota-q">Borda tracejada: fonte hipotética.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="desafio" aria-labelledby="titulo-desafio">
+    <h2 id="titulo-desafio">Desafio final</h2>
+    <p id="desafio-pergunta" class="pergunta">Por que o Pai-Nosso é atribuído a Q e não a Marcos?</p>
+    <ul id="desafio-opcoes" class="opcoes"></ul>
+    <p id="desafio-resultado" class="feedback desafio-resultado" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="rodape">
+    <p>Referências no formato livro capítulo,versículos (Mt 6,9-13 = Mateus, capítulo 6, versículos 9 a 13). A divisão de versículos pode variar um pouco entre edições da Bíblia.</p>
+  </footer>
+</main>
+
+<script>
+/* ===== INÍCIO: LÓGICA PURA (sem DOM) ===== */
+var NOMES_EVANGELHOS = { Mt: 'Mateus', Mc: 'Marcos', Lc: 'Lucas' };
+var ORDEM_EVANGELHOS = ['Mt', 'Mc', 'Lc'];
+
+/* As quatro caixas. "evangelhos" = onde a perícope precisa aparecer para cair nesta caixa. */
+var CATEGORIAS = [
+  { id: 'tripla', nome: 'Tripla tradição (Mt, Mc, Lc)', evangelhos: ['Mt', 'Mc', 'Lc'], fonte: 'Marcos', no: 'marcos', setas: ['mc-mt', 'mc-lc'] },
+  { id: 'q', nome: 'Dupla tradição (Mt e Lc, sem Mc) – Q', evangelhos: ['Mt', 'Lc'], fonte: 'Q', no: 'q', setas: ['q-mt', 'q-lc'] },
+  { id: 'm', nome: 'Só em Mateus – M', evangelhos: ['Mt'], fonte: 'M', no: 'm', setas: ['m-mt'] },
+  { id: 'l', nome: 'Só em Lucas – L', evangelhos: ['Lc'], fonte: 'L', no: 'l', setas: ['l-lc'] }
+];
+
+/* Setas do diagrama das Duas Fontes. */
+var SETAS = [
+  { id: 'mc-mt', de: 'Marcos', para: 'Mateus' },
+  { id: 'mc-lc', de: 'Marcos', para: 'Lucas' },
+  { id: 'q-mt', de: 'Q', para: 'Mateus' },
+  { id: 'q-lc', de: 'Q', para: 'Lucas' },
+  { id: 'm-mt', de: 'M', para: 'Mateus' },
+  { id: 'l-lc', de: 'L', para: 'Lucas' }
+];
+
+/* Os dez cartões (só estes, com estas referências). */
+var CARTOES = [
+  { id: 'batismo', titulo: 'Batismo de Jesus', objeto: 'o batismo de Jesus', refs: ['Mt 3,13-17', 'Mc 1,9-11', 'Lc 3,21-22'], categoria: 'tripla' },
+  { id: 'semeador', titulo: 'Parábola do semeador', objeto: 'a parábola do semeador', refs: ['Mt 13,1-9', 'Mc 4,1-9', 'Lc 8,4-8'], categoria: 'tripla' },
+  { id: 'sogra', titulo: 'Cura da sogra de Pedro', objeto: 'a cura da sogra de Pedro', refs: ['Mt 8,14-15', 'Mc 1,29-31', 'Lc 4,38-39'], categoria: 'tripla' },
+  { id: 'painosso', titulo: 'Pai-Nosso', objeto: 'o Pai-Nosso', refs: ['Mt 6,9-13', 'Lc 11,2-4'], categoria: 'q' },
+  { id: 'ovelha', titulo: 'Parábola da ovelha perdida', objeto: 'a parábola da ovelha perdida', refs: ['Mt 18,12-14', 'Lc 15,4-7'], categoria: 'q' },
+  { id: 'magos', titulo: 'Visita dos magos', objeto: 'a visita dos magos', refs: ['Mt 2,1-12'], categoria: 'm' },
+  { id: 'virgens', titulo: 'Parábola das dez virgens', objeto: 'a parábola das dez virgens', refs: ['Mt 25,1-13'], categoria: 'm' },
+  { id: 'samaritano', titulo: 'Parábola do bom samaritano', objeto: 'a parábola do bom samaritano', refs: ['Lc 10,29-37'], categoria: 'l' },
+  { id: 'prodigo', titulo: 'Parábola do filho pródigo', objeto: 'a parábola do filho pródigo', refs: ['Lc 15,11-32'], categoria: 'l' },
+  { id: 'lazaro', titulo: 'O rico e Lázaro', objeto: 'a parábola do rico e Lázaro', refs: ['Lc 16,19-31'], categoria: 'l' }
+];
+
+/* Ordem inicial do monte: misturada, para que cartões da mesma caixa não fiquem juntos. */
+var ORDEM_INICIAL = ['painosso', 'batismo', 'magos', 'samaritano', 'semeador', 'ovelha', 'virgens', 'prodigo', 'sogra', 'lazaro'];
+
+var DESAFIO = {
+  pergunta: 'Por que o Pai-Nosso é atribuído a Q e não a Marcos?',
+  opcoes: [
+    { texto: 'Porque aparece nos três evangelhos sinóticos.', correta: false,
+      explicacao: 'O Pai-Nosso não aparece em Marcos. Um texto presente em Mateus, Marcos e Lucas seria tripla tradição, e a Teoria das Duas Fontes o explicaria pelo uso de Marcos.' },
+    { texto: 'Porque aparece em Mateus e em Lucas, mas não em Marcos.', correta: true,
+      explicacao: 'O Pai-Nosso está em Mt 6,9-13 e em Lc 11,2-4, mas não em Marcos. Material comum a Mateus e Lucas que não vem de Marcos (a dupla tradição) é justamente o que a teoria atribui a Q.' },
+    { texto: 'Porque foi encontrado um manuscrito de Q que contém o Pai-Nosso.', correta: false,
+      explicacao: 'Nenhum manuscrito de Q foi encontrado. Q é uma fonte hipotética, reconstruída a partir do material que Mateus e Lucas têm em comum e que não está em Marcos.' },
+    { texto: 'Porque aparece só em Mateus.', correta: false,
+      explicacao: 'O Pai-Nosso aparece também em Lucas (Lc 11,2-4). Um texto exclusivo de Mateus seria atribuído a M, e não a Q.' }
+  ]
+};
+
+function buscarCartao(id) {
+  for (var i = 0; i < CARTOES.length; i++) if (CARTOES[i].id === id) return CARTOES[i];
+  return null;
+}
+function buscarCategoria(id) {
+  for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIAS[i].id === id) return CATEGORIAS[i];
+  return null;
+}
+
+/* Evangelhos citados nas referências do cartão, na ordem Mt, Mc, Lc. */
+function evangelhosDe(cartao) {
+  var siglas = cartao.refs.map(function (r) { return r.split(' ')[0]; });
+  return ORDEM_EVANGELHOS.filter(function (s) { return siglas.indexOf(s) >= 0; });
+}
+function mesmoConjunto(a, b) {
+  return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; });
+}
+/* Caixa que corresponde a um conjunto de evangelhos (ou null). */
+function categoriaPorEvangelhos(siglas) {
+  for (var i = 0; i < CATEGORIAS.length; i++) if (mesmoConjunto(CATEGORIAS[i].evangelhos, siglas)) return CATEGORIAS[i].id;
+  return null;
+}
+function textoRefs(cartao) { return cartao.refs.join('; '); }
+
+/* ['Mt','Mc','Lc'] -> 'Mateus, Marcos e Lucas' */
+function listarNomes(siglas) {
+  var nomes = siglas.map(function (s) { return NOMES_EVANGELHOS[s]; });
+  if (nomes.length <= 1) return nomes.join('');
+  return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+}
+/* ['Mc','Lc'] -> 'em Marcos e em Lucas' */
+function listarComEm(siglas) {
+  var nomes = siglas.map(function (s) { return 'em ' + NOMES_EVANGELHOS[s]; });
+  if (nomes.length <= 1) return nomes.join('');
+  return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+}
+function maiusculaInicial(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+/* Frase de acerto: em quais evangelhos o texto aparece. */
+function fraseAcerto(cartao) {
+  var evs = evangelhosDe(cartao);
+  var corpo;
+  if (evs.length === 3) {
+    corpo = 'aparece em ' + listarNomes(evs);
+  } else if (evs.length === 2) {
+    var faltam = ORDEM_EVANGELHOS.filter(function (s) { return evs.indexOf(s) < 0; });
+    corpo = 'aparece ' + listarComEm(evs) + ', mas não ' + listarComEm(faltam);
+  } else {
+    corpo = 'aparece só ' + listarComEm(evs);
+  }
+  return maiusculaInicial(cartao.objeto) + ' ' + corpo + '.';
+}
+
+/* Pista de erro: aponta o evangelho que desfaz a confusão.
+   Se a caixa escolhida exige um evangelho onde o texto não está, manda procurar lá;
+   senão, manda procurar também nos evangelhos que a caixa deixa de fora. */
+function pista(cartao, caixaId) {
+  var tem = evangelhosDe(cartao);
+  var exige = buscarCategoria(caixaId).evangelhos;
+  var faltam = exige.filter(function (s) { return tem.indexOf(s) < 0; });
+  if (faltam.length) return 'procure ' + cartao.objeto + ' ' + listarComEm(faltam) + '.';
+  var sobram = tem.filter(function (s) { return exige.indexOf(s) < 0; });
+  return 'procure ' + cartao.objeto + ' também ' + listarComEm(sobram) + '.';
+}
+
+function avaliar(cartaoId, caixaId) {
+  var c = buscarCartao(cartaoId);
+  var cat = buscarCategoria(caixaId);
+  if (!c || !cat) return null;
+  if (c.categoria === caixaId) {
+    return { correto: true, rotulo: 'Correto', mensagem: fraseAcerto(c), pista: '', setas: cat.setas.slice() };
+  }
+  var p = pista(c, caixaId);
+  return {
+    correto: false, rotulo: 'Ainda não',
+    mensagem: 'O cartão “' + c.titulo + '” voltou para o monte. Pista: ' + p,
+    pista: p, setas: []
+  };
+}
+
+function estadoInicial(ordem) {
+  return { ordem: ordem.slice(), colocados: {}, acertos: 0, erros: 0, ultimaCategoria: null, pistas: {} };
+}
+function copiarEstado(e) {
+  var c = { ordem: e.ordem.slice(), colocados: {}, acertos: e.acertos, erros: e.erros, ultimaCategoria: e.ultimaCategoria, pistas: {} };
+  Object.keys(e.colocados).forEach(function (k) { c.colocados[k] = e.colocados[k]; });
+  Object.keys(e.pistas).forEach(function (k) { c.pistas[k] = e.pistas[k]; });
+  return c;
+}
+/* Uma jogada: acerto fixa o cartão na caixa; erro devolve o cartão ao monte com uma pista. */
+function aplicarJogada(estado, cartaoId, caixaId) {
+  if (estado.colocados[cartaoId]) return { estado: estado, resultado: null };
+  var r = avaliar(cartaoId, caixaId);
+  if (!r) return { estado: estado, resultado: null };
+  var novo = copiarEstado(estado);
+  if (r.correto) {
+    novo.colocados[cartaoId] = caixaId;
+    novo.acertos += 1;
+    novo.ultimaCategoria = caixaId;
+    delete novo.pistas[cartaoId];
+  } else {
+    novo.erros += 1;
+    novo.pistas[cartaoId] = r.pista;
+  }
+  return { estado: novo, resultado: r };
+}
+function completo(estado) { return estado.acertos === CARTOES.length; }
+function cartoesNoMonte(estado) {
+  return estado.ordem.filter(function (id) { return !estado.colocados[id]; });
+}
+function textoPlacar(acertos, erros, total) {
+  return 'Acertos: ' + acertos + ' de ' + total + ' · Erros: ' + erros;
+}
+function textoConclusao(erros, total) {
+  var caminho = erros === 0 ? 'sem nenhum erro' : 'com ' + erros + (erros === 1 ? ' erro' : ' erros') + ' pelo caminho';
+  return 'Você classificou os ' + total + ' cartões, ' + caminho + '.';
+}
+/* Referências visíveis: sempre no cartão já classificado; nos demais, só com o interruptor ligado. */
+function refsVisiveis(colocado, interruptorLigado) { return !!(colocado || interruptorLigado); }
+
+/* 'Marcos → Mateus e Lucas' */
+function descricaoSetas(caixaId) {
+  var cat = buscarCategoria(caixaId);
+  if (!cat) return '';
+  var paras = SETAS.filter(function (s) { return cat.setas.indexOf(s.id) >= 0; }).map(function (s) { return s.para; });
+  var lista = paras.length > 1 ? paras.slice(0, -1).join(', ') + ' e ' + paras[paras.length - 1] : paras.join('');
+  return cat.fonte + ' → ' + lista;
+}
+function embaralhar(lista, aleatorio) {
+  var a = lista.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(aleatorio() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function responderDesafio(indice) {
+  var o = DESAFIO.opcoes[indice];
+  if (!o) return null;
+  return { correta: o.correta, rotulo: o.correta ? 'Correto' : 'Ainda não', explicacao: o.explicacao };
+}
+/* ===== FIM: LÓGICA PURA ===== */
+
+/* ===== INTERFACE (usa o DOM) ===== */
+var estado = estadoInicial(ORDEM_INICIAL);
+var selecionado = null;
+var mostrarRefs = false;
+var arrasto = null;
+var suprimirCliqueAte = 0;
+var ultimoFeedback = { tipo: '', rotulo: '', texto: '' };
+var reduzirMovimento = false;
+try { reduzirMovimento = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduzirMovimento = false; }
+
+var ui = {
+  monte: document.getElementById('monte'),
+  monteVazio: document.getElementById('monte-vazio'),
+  feedback: document.getElementById('feedback'),
+  conclusao: document.getElementById('conclusao'),
+  placar: document.getElementById('placar'),
+  caixas: document.getElementById('caixas'),
+  legenda: document.getElementById('legenda-seta'),
+  btnRefs: document.getElementById('btn-refs'),
+  btnReiniciar: document.getElementById('btn-reiniciar'),
+  btnExplicar: document.getElementById('btn-explicar'),
+  explicacao: document.getElementById('explicacao'),
+  desafioPergunta: document.getElementById('desafio-pergunta'),
+  desafioOpcoes: document.getElementById('desafio-opcoes'),
+  desafioResultado: document.getElementById('desafio-resultado')
+};
+
+function criarSpan(classe, texto) {
+  var s = document.createElement('span');
+  s.className = classe;
+  s.textContent = texto;
+  return s;
+}
+function acharCartao(id) { return ui.monte.querySelector('.cartao[data-id="' + id + '"]'); }
+function secaoCaixa(id) { return ui.caixas.querySelector('.caixa[data-caixa="' + id + '"]'); }
+
+function escreverFeedback(elemento, tipo, rotulo, texto) {
+  elemento.className = 'feedback' + (tipo ? ' ' + tipo : '') + (elemento === ui.desafioResultado ? ' desafio-resultado' : '');
+  elemento.textContent = '';
+  if (rotulo) {
+    var r = document.createElement('strong');
+    r.className = 'rotulo';
+    r.textContent = rotulo + '. ';
+    elemento.appendChild(r);
+  }
+  if (texto) elemento.appendChild(document.createTextNode(texto));
+}
+function mostrarFeedback(tipo, rotulo, texto) {
+  ultimoFeedback = { tipo: tipo, rotulo: rotulo, texto: texto };
+  escreverFeedback(ui.feedback, tipo, rotulo, texto);
+}
+
+function construirCaixas() {
+  CATEGORIAS.forEach(function (cat) {
+    var sec = document.createElement('section');
+    sec.className = 'caixa';
+    sec.setAttribute('data-caixa', cat.id);
+    sec.setAttribute('aria-labelledby', 'alvo-' + cat.id);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'alvo';
+    b.id = 'alvo-' + cat.id;
+    b.appendChild(criarSpan('alvo-nome', cat.nome));
+    var cont = criarSpan('contagem', '0');
+    cont.setAttribute('aria-hidden', 'true');
+    b.appendChild(cont);
+    var ul = document.createElement('ul');
+    ul.className = 'colocados';
+    ul.setAttribute('aria-label', 'Cartões em ' + cat.nome);
+    sec.appendChild(b);
+    sec.appendChild(ul);
+    ui.caixas.appendChild(sec);
+  });
+}
+
+function criarCartao(c) {
+  var li = document.createElement('li');
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cartao';
+  b.setAttribute('data-id', c.id);
+  b.setAttribute('aria-pressed', selecionado === c.id ? 'true' : 'false');
+  b.appendChild(criarSpan('cartao-titulo', c.titulo));
+  var refs = criarSpan('cartao-refs', textoRefs(c));
+  refs.hidden = !refsVisiveis(false, mostrarRefs);
+  b.appendChild(refs);
+  if (estado.pistas[c.id]) b.appendChild(criarSpan('cartao-pista', 'Pista: ' + estado.pistas[c.id]));
+  b.appendChild(criarSpan('cartao-estado', 'Selecionado'));
+  li.appendChild(b);
+  return li;
+}
+
+function renderMonte() {
+  var focoId = null;
+  var ativo = document.activeElement;
+  if (ativo && ativo.classList && ativo.classList.contains('cartao') && !ativo.classList.contains('fantasma')) {
+    focoId = ativo.getAttribute('data-id');
+  }
+  ui.monte.textContent = '';
+  var restantes = cartoesNoMonte(estado);
+  restantes.forEach(function (id) { ui.monte.appendChild(criarCartao(buscarCartao(id))); });
+  ui.monteVazio.hidden = restantes.length > 0;
+  if (focoId) {
+    var b = acharCartao(focoId);
+    if (b) b.focus();
+  }
+}
+
+function renderCaixas() {
+  CATEGORIAS.forEach(function (cat) {
+    var sec = secaoCaixa(cat.id);
+    if (!sec) return;
+    var lista = sec.querySelector('.colocados');
+    lista.textContent = '';
+    var n = 0;
+    Object.keys(estado.colocados).forEach(function (id) {
+      if (estado.colocados[id] !== cat.id) return;
+      n += 1;
+      var c = buscarCartao(id);
+      var li = document.createElement('li');
+      li.appendChild(criarSpan('colocado-titulo', c.titulo));
+      var refs = criarSpan('colocado-refs', textoRefs(c));
+      refs.hidden = !refsVisiveis(true, mostrarRefs);
+      li.appendChild(refs);
+      lista.appendChild(li);
+    });
+    sec.querySelector('.contagem').textContent = String(n);
+  });
+}
+
+function renderSelecao() {
+  var botoes = ui.monte.querySelectorAll('.cartao');
+  for (var i = 0; i < botoes.length; i++) {
+    botoes[i].setAttribute('aria-pressed', botoes[i].getAttribute('data-id') === selecionado ? 'true' : 'false');
+  }
+  CATEGORIAS.forEach(function (cat) {
+    var sec = secaoCaixa(cat.id);
+    if (sec) sec.classList.toggle('receptiva', !!selecionado);
+  });
+}
+
+function renderDiagrama(reacender) {
+  var cat = estado.ultimaCategoria ? buscarCategoria(estado.ultimaCategoria) : null;
+  SETAS.forEach(function (s) {
+    var linha = document.getElementById('seta-' + s.id);
+    if (!linha) return;
+    var acesa = !!cat && cat.setas.indexOf(s.id) >= 0;
+    if (acesa && reacender) {
+      linha.classList.remove('acesa');
+      try { linha.getBoundingClientRect(); } catch (e) { /* só força o reinício da animação */ }
+    }
+    linha.classList.toggle('acesa', acesa);
+    linha.setAttribute('marker-end', acesa ? 'url(#ponta-acesa)' : 'url(#ponta)');
+  });
+  CATEGORIAS.forEach(function (c) {
+    var no = document.getElementById('no-' + c.no);
+    if (no) no.classList.toggle('fonte-acesa', !!cat && cat.id === c.id);
+  });
+  ui.legenda.textContent = cat ? 'Seta acesa: ' + descricaoSetas(cat.id) + '.' : 'Nenhuma seta acesa ainda.';
+}
+
+function renderPlacar() {
+  ui.placar.textContent = textoPlacar(estado.acertos, estado.erros, CARTOES.length);
+}
+
+function renderConclusao() {
+  if (!completo(estado)) {
+    ui.conclusao.hidden = true;
+    ui.conclusao.textContent = '';
+    return;
+  }
+  ui.conclusao.textContent = textoConclusao(estado.erros, CARTOES.length) + ' ';
+  var a = document.createElement('a');
+  a.href = '#desafio';
+  a.textContent = 'Responda agora ao desafio final.';
+  ui.conclusao.appendChild(a);
+  ui.conclusao.hidden = false;
+}
+
+function renderTudo(reacender) {
+  renderMonte();
+  renderCaixas();
+  renderSelecao();
+  renderPlacar();
+  renderDiagrama(reacender);
+  renderConclusao();
+}
+
+function garantirVisivel(elemento) {
+  try {
+    var r = elemento.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) {
+      elemento.scrollIntoView({ block: 'nearest', behavior: reduzirMovimento ? 'auto' : 'smooth' });
+    }
+  } catch (e) { /* rolagem é opcional */ }
+}
+
+function alternarSelecao(id) {
+  if (!buscarCartao(id) || estado.colocados[id]) return;
+  selecionado = (selecionado === id) ? null : id;
+  renderSelecao();
+  if (selecionado) {
+    mostrarFeedback('neutro', '', 'Cartão selecionado: ' + buscarCartao(id).titulo + '. Agora escolha uma das quatro caixas.');
+  } else {
+    mostrarFeedback('neutro', '', 'Seleção desfeita.');
+  }
+}
+
+function colocar(cartaoId, caixaId, porTeclado) {
+  var jogada = aplicarJogada(estado, cartaoId, caixaId);
+  if (!jogada.resultado) return;
+  estado = jogada.estado;
+  selecionado = null;
+  var res = jogada.resultado;
+  renderTudo(res.correto);
+  if (res.correto) {
+    mostrarFeedback('ok', res.rotulo, res.mensagem);
+  } else {
+    mostrarFeedback('erro', res.rotulo, res.mensagem);
+    var devolvido = acharCartao(cartaoId);
+    if (devolvido && !reduzirMovimento) devolvido.classList.add('devolvido');
+  }
+  if (porTeclado) {
+    var foco = res.correto ? ui.monte.querySelector('.cartao') : acharCartao(cartaoId);
+    if (foco) foco.focus();
+  }
+  garantirVisivel(ui.feedback);
+}
+
+/* ----- Arrastar com Pointer Events (mouse, caneta e toque) ----- */
+function caixaSob(x, y) {
+  var el = document.elementFromPoint(x, y);
+  var caixa = el && el.closest ? el.closest('.caixa') : null;
+  return caixa ? caixa.getAttribute('data-caixa') : null;
+}
+function moverFantasma() {
+  var a = arrasto;
+  if (!a || !a.fantasma) return;
+  a.fantasma.style.transform = 'translate(' + (a.x - a.dx) + 'px,' + (a.y - a.dy) + 'px)';
+}
+function atualizarAlvo() {
+  var a = arrasto;
+  if (!a) return;
+  var id = caixaSob(a.x, a.y);
+  if (id === a.alvo) return;
+  if (a.alvo) { var antiga = secaoCaixa(a.alvo); if (antiga) antiga.classList.remove('sobre'); }
+  a.alvo = id;
+  if (id) { var nova = secaoCaixa(id); if (nova) nova.classList.add('sobre'); }
+}
+function rolarDuranteArrasto() {
+  var a = arrasto;
+  if (!a || !a.ativo) return;
+  var margem = 64;
+  var altura = window.innerHeight;
+  var vel = 0;
+  if (a.y < margem) vel = -Math.ceil((margem - a.y) / 4);
+  else if (a.y > altura - margem) vel = Math.ceil((a.y - (altura - margem)) / 4);
+  if (vel) {
+    window.scrollBy(0, vel);
+    atualizarAlvo();
+  }
+  a.raf = requestAnimationFrame(rolarDuranteArrasto);
+}
+function iniciarArrasto() {
+  var a = arrasto;
+  if (!a || a.ativo) return;
+  if (a.timer) { clearTimeout(a.timer); a.timer = null; }
+  a.ativo = true;
+  try { a.el.setPointerCapture(a.pid); } catch (e) { /* captura é opcional */ }
+  if (selecionado && selecionado !== a.id) { selecionado = null; renderSelecao(); }
+  var f = a.el.cloneNode(true);
+  f.classList.add('fantasma');
+  f.removeAttribute('data-id');
+  f.setAttribute('aria-hidden', 'true');
+  f.setAttribute('tabindex', '-1');
+  f.style.width = a.largura + 'px';
+  document.body.appendChild(f);
+  a.fantasma = f;
+  a.el.classList.add('arrastando');
+  document.body.classList.add('em-arrasto');
+  moverFantasma();
+  atualizarAlvo();
+  a.raf = requestAnimationFrame(rolarDuranteArrasto);
+  if (a.toque) { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* opcional */ } }
+}
+function terminarArrasto(soltar) {
+  var a = arrasto;
+  arrasto = null;
+  if (!a) return;
+  if (a.timer) clearTimeout(a.timer);
+  if (!a.ativo) return; /* foi só um toque: o evento click cuida da seleção */
+  if (a.raf) cancelAnimationFrame(a.raf);
+  if (a.fantasma && a.fantasma.parentNode) a.fantasma.parentNode.removeChild(a.fantasma);
+  a.el.classList.remove('arrastando');
+  document.body.classList.remove('em-arrasto');
+  if (a.alvo) { var s = secaoCaixa(a.alvo); if (s) s.classList.remove('sobre'); }
+  suprimirCliqueAte = Date.now() + 450;
+  if (!soltar) return;
+  var destino = caixaSob(a.x, a.y);
+  var moveu = Math.hypot(a.x - a.x0, a.y - a.y0) > 10;
+  if (destino) colocar(a.id, destino, false);
+  else if (!moveu) alternarSelecao(a.id);
+}
+
+function aoApertar(ev) {
+  if (arrasto) return;
+  var b = ev.target && ev.target.closest ? ev.target.closest('.cartao') : null;
+  if (!b) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  var ret = b.getBoundingClientRect();
+  arrasto = {
+    id: b.getAttribute('data-id'), el: b, pid: ev.pointerId, toque: ev.pointerType === 'touch',
+    x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY,
+    dx: ev.clientX - ret.left, dy: ev.clientY - ret.top, largura: ret.width,
+    ativo: false, timer: null, fantasma: null, alvo: null, raf: null
+  };
+  if (arrasto.toque) {
+    /* No toque, segurar um instante inicia o arraste; deslizar logo rola a página. */
+    arrasto.timer = setTimeout(function () { if (arrasto && !arrasto.ativo) iniciarArrasto(); }, 220);
+  }
+}
+function aoMover(ev) {
+  var a = arrasto;
+  if (!a || ev.pointerId !== a.pid) return;
+  a.x = ev.clientX;
+  a.y = ev.clientY;
+  if (!a.ativo) {
+    var dist = Math.hypot(a.x - a.x0, a.y - a.y0);
+    if (a.toque) { if (dist > 10) terminarArrasto(false); return; }
+    if (dist < 6) return;
+    iniciarArrasto();
+  }
+  if (ev.cancelable) ev.preventDefault();
+  moverFantasma();
+  atualizarAlvo();
+}
+function aoSoltar(ev) {
+  if (!arrasto || ev.pointerId !== arrasto.pid) return;
+  arrasto.x = ev.clientX;
+  arrasto.y = ev.clientY;
+  terminarArrasto(true);
+}
+function aoCancelar(ev) {
+  if (!arrasto || ev.pointerId !== arrasto.pid) return;
+  terminarArrasto(false);
+}
+
+/* ----- Desafio final ----- */
+function construirDesafio() {
+  ui.desafioPergunta.textContent = DESAFIO.pergunta;
+  ui.desafioOpcoes.textContent = '';
+  DESAFIO.opcoes.forEach(function (o, i) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opcao';
+    b.setAttribute('data-indice', String(i));
+    b.setAttribute('aria-pressed', 'false');
+    b.textContent = o.texto;
+    li.appendChild(b);
+    ui.desafioOpcoes.appendChild(li);
+  });
+}
+function responderOpcao(indice) {
+  var r = responderDesafio(indice);
+  if (!r) return;
+  var botoes = ui.desafioOpcoes.querySelectorAll('.opcao');
+  for (var i = 0; i < botoes.length; i++) {
+    botoes[i].setAttribute('aria-pressed', Number(botoes[i].getAttribute('data-indice')) === indice ? 'true' : 'false');
+  }
+  escreverFeedback(ui.desafioResultado, r.correta ? 'ok' : 'erro', r.rotulo, r.explicacao);
+}
+function limparDesafio() {
+  var botoes = ui.desafioOpcoes.querySelectorAll('.opcao');
+  for (var i = 0; i < botoes.length; i++) botoes[i].setAttribute('aria-pressed', 'false');
+  escreverFeedback(ui.desafioResultado, '', '', '');
+}
+
+function reiniciar() {
+  if (arrasto) terminarArrasto(false);
+  estado = estadoInicial(embaralhar(ORDEM_INICIAL, Math.random));
+  selecionado = null;
+  mostrarFeedback('', '', '');
+  limparDesafio();
+  renderTudo(false);
+}
+
+/* ----- Ligações ----- */
+function iniciar() {
+  construirCaixas();
+  construirDesafio();
+  renderTudo(false);
+
+  ui.monte.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.cartao') : null;
+    if (!b) return;
+    if (Date.now() < suprimirCliqueAte) return;
+    alternarSelecao(b.getAttribute('data-id'));
+  });
+  ui.caixas.addEventListener('click', function (ev) {
+    var sec = ev.target && ev.target.closest ? ev.target.closest('.caixa') : null;
+    if (!sec) return;
+    if (Date.now() < suprimirCliqueAte) return;
+    if (!selecionado) {
+      mostrarFeedback('neutro', '', 'Escolha primeiro um cartão e depois a caixa.');
+      return;
+    }
+    colocar(selecionado, sec.getAttribute('data-caixa'), ev.detail === 0);
+  });
+
+  ui.monte.addEventListener('pointerdown', aoApertar);
+  document.addEventListener('pointermove', aoMover);
+  document.addEventListener('pointerup', aoSoltar);
+  document.addEventListener('pointercancel', aoCancelar);
+  document.addEventListener('touchmove', function (ev) {
+    if (arrasto && arrasto.ativo && ev.cancelable) ev.preventDefault();
+  }, { passive: false });
+  ui.monte.addEventListener('contextmenu', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('.cartao')) ev.preventDefault();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (arrasto) { terminarArrasto(false); return; }
+    if (selecionado) alternarSelecao(selecionado);
+  });
+
+  ui.btnRefs.addEventListener('click', function () {
+    mostrarRefs = !mostrarRefs;
+    ui.btnRefs.setAttribute('aria-checked', mostrarRefs ? 'true' : 'false');
+    renderMonte();
+    renderCaixas();
+  });
+  ui.btnReiniciar.addEventListener('click', reiniciar);
+  ui.btnExplicar.addEventListener('click', function () {
+    var abrir = ui.btnExplicar.getAttribute('aria-expanded') !== 'true';
+    ui.explicacao.hidden = !abrir;
+    ui.btnExplicar.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    ui.btnExplicar.textContent = abrir ? 'Fechar explicação' : 'Explicar';
+  });
+  ui.desafioOpcoes.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.opcao') : null;
+    if (!b) return;
+    responderOpcao(Number(b.getAttribute('data-indice')));
+  });
+}
+
+iniciar();
+</script>
+</body>
+</html>
