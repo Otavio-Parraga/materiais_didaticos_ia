@@ -1,11 +1,13 @@
 /* Barra lateral do site.
    Para criar uma seção nova, faça a página (ex.: links.html) e acrescente uma linha em SECOES.
+   Para um arquivo que deve ser baixado, use baixar: 'nome com que o arquivo é salvo'.
    Os subitens de cada página saem sozinhos dos <section id="..."> que têm um <h2>;
    o texto curto do subitem vem do atributo data-curto do <h2>, se existir. */
 (function () {
   var SITE = 'Materiais didáticos com IA';
   var SECOES = [
     { titulo: 'Início', href: 'index.html' },
+    { titulo: 'Apresentação (PDF)', href: 'apresentacao/ia-na-construcao-de-materiais-de-aula.pdf', baixar: 'IA na construção de materiais de aula.pdf' },
     { titulo: 'Atividades interativas', href: 'atividades.html', nota: '28' },
     { titulo: 'Recursos para o Moodle', href: 'moodle.html', nota: '9' },
     { titulo: 'O que é uma skill', href: 'skills.html' },
@@ -39,6 +41,7 @@
     var a = el('a', { href: s.href });
     a.appendChild(document.createTextNode(s.titulo));
     if (s.nota) a.appendChild(el('span', { class: 'nota' }, s.nota));
+    if (s.baixar) a.setAttribute('download', s.baixar);
     if (s.href === atual) { a.setAttribute('aria-current', 'page'); itemAtual = li; }
     li.appendChild(a);
     lista.appendChild(li);

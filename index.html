@@ -62,6 +62,18 @@ h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: 
     repeating-linear-gradient(to bottom, transparent 0 8px, var(--linha) 8px 9px);
 }
 
+/* Apresentação: um slide em miniatura */
+.apresentacao { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; padding: 18px 24px; }
+.apresentacao h2 { grid-column: 2; font-size: 1.25rem; margin-bottom: 2px; }
+.apresentacao p { grid-column: 2; }
+.slide-mini {
+  grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 34px; border: 1px solid var(--suave); border-radius: 3px;
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) 7px 8px / 26px 3px no-repeat,
+    linear-gradient(var(--linha), var(--linha)) 7px 16px / 38px 2px no-repeat,
+    linear-gradient(var(--linha), var(--linha)) 7px 21px / 30px 2px no-repeat;
+}
+
 @media (max-width: 639px) {
   .abertura { padding: 40px 0 28px; }
   .blocos { grid-template-columns: minmax(0, 1fr); }
@@ -69,7 +81,7 @@ h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: 
   .atividades h2 { font-size: 1.6rem; }
   .faixa { display: grid; grid-template-columns: repeat(14, minmax(0, 26px)); gap: 4px; }
   .faixa span, .faixa .escola { margin-left: 0; }
-  .notebook { padding: 18px 20px; }
+  .notebook, .apresentacao { padding: 18px 20px; }
 }
 </style>
 </head>
@@ -88,6 +100,12 @@ h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: 
 </header>
 
 <ul class="blocos">
+
+<li class="bloco largo apresentacao">
+  <h2><a href="apresentacao/ia-na-construcao-de-materiais-de-aula.pdf" download="IA na construção de materiais de aula.pdf">Apresentação da palestra</a></h2>
+  <p>Baixe os 107 slides de “IA na construção de materiais de aula” em PDF (3,1 MB).</p>
+  <div class="slide-mini" aria-hidden="true"></div>
+</li>
 
 <li class="bloco largo atividades">
   <h2><a href="atividades.html">Atividades interativas</a></h2>
