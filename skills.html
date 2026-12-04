@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é uma skill</title>
+<meta name="description" content="Explicação interativa, para quem não é da área, do que é uma skill de IA: a estante de manuais, o arquivo SKILL.md, a diferença para prompts e projetos, e como montar a sua.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+:root { --madeira: #8B6B4A; --sua: #F3E7B5; --sua-tinta: #3B3000; }
+@media (prefers-color-scheme: dark) { :root { --madeira: #6E563E; } }
+
+.abertura { padding: 64px 0 8px; }
+h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; }
+.lead { font-size: 1.2rem; line-height: 1.5; max-width: 34em; margin: 0 0 26px; }
+.definicao { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--acento); max-width: 40em; }
+.definicao p { margin: 0 0 4px; font: italic 1.05rem/1.5 var(--serifa); }
+.definicao footer { color: var(--suave); font-size: .9rem; }
+
+main section { margin-top: 76px; scroll-margin-top: 72px; }
+main h2 { font: 600 1.75rem/1.2 var(--serifa); margin: 0 0 10px; }
+main h3 { font: 600 1.15rem/1.3 var(--sans); margin: 32px 0 10px; }
+.sub { color: var(--suave); max-width: 62ch; margin: 0 0 24px; }
+.btn {
+  font: inherit; font-size: .95rem; min-height: 42px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta);
+}
+.btn:hover { border-color: var(--suave); }
+.btn.primario { background: var(--acento); border-color: var(--acento); color: var(--papel); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.painel { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 18px 20px; }
+
+/* Estante */
+.demo { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.demo .rotulo { font-weight: 600; margin: 0 0 10px; }
+.pedidos { display: grid; gap: 8px; align-content: start; }
+.pedido {
+  text-align: left; font: inherit; font-size: .95rem; line-height: 1.4; padding: 10px 14px; min-height: 44px;
+  border-radius: 14px 14px 14px 4px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer;
+}
+.pedido[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.estante-area { display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; }
+.estante { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 30px 12px 0; min-height: 290px; }
+.livro {
+  position: relative; width: 46px; border-radius: 4px 4px 0 0; color: #fff; display: flex; justify-content: center;
+  padding: 12px 0; transition: transform .25s ease, opacity .25s ease; box-shadow: inset -5px 0 0 rgba(0,0,0,.16);
+}
+.livro .titulo {
+  writing-mode: vertical-rl; transform: rotate(180deg); font: 600 .82rem/1 var(--mono); letter-spacing: .02em; white-space: nowrap;
+}
+.livro.sua { background: var(--sua); color: var(--sua-tinta); outline: 2px dashed var(--sua-tinta); outline-offset: -5px; }
+.estante.lendo .livro { box-shadow: inset -5px 0 0 rgba(0,0,0,.16), 0 -3px 0 0 var(--acento); }
+.estante.escolheu .livro { opacity: .38; }
+.estante.escolheu .livro.escolhido { opacity: 1; transform: translateY(-22px); }
+.prateleira { height: 12px; background: var(--madeira); border-radius: 2px; }
+.legenda-estante { color: var(--suave); font-size: .88rem; margin: 8px 0 0; }
+
+.passos { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; counter-reset: passo; }
+.passos li { counter-increment: passo; color: var(--suave); font-size: .92rem; }
+.passos li::before { content: counter(passo) ". "; font-variant-numeric: tabular-nums; }
+.passos li.feito { color: var(--tinta); }
+.passos li.atual { color: var(--acento); font-weight: 600; }
+.passos li.pulado { text-decoration: line-through; }
+.narracao { grid-column: 1 / -1; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+#narracao p { margin: 0 0 10px; }
+#narracao .titulo-passo { font: 600 1.15rem/1.3 var(--serifa); }
+.lombadas { list-style: none; margin: 8px 0 0; padding: 0; font-size: .9rem; }
+.lombadas li { padding: 6px 0; border-top: 1px solid var(--linha); }
+.lombadas code { font-weight: 600; }
+.trecho { margin: 6px 0 0; padding: 10px 14px; background: var(--codigo); border-radius: 8px; font-size: .93rem; }
+.controles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lido h3 { margin-top: 0; font-size: 1rem; }
+.lido ul { list-style: none; margin: 0; padding: 0; }
+.lido li { margin-bottom: 12px; font-size: .92rem; }
+.lido .barra { height: 8px; border-radius: 4px; background: var(--acento); margin-top: 5px; opacity: .85; }
+.lido .vazio { color: var(--suave); }
+.lido .nota { color: var(--suave); font-size: .82rem; margin: 4px 0 0; }
+
+/* Anatomia */
+.anatomia { display: grid; gap: 20px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); align-items: start; }
+.arvore { list-style: none; margin: 0; padding: 8px; background: var(--codigo); border-radius: 12px; font-family: var(--mono); font-size: .9rem; }
+.arvore button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
+}
+.arvore button:hover { background: var(--superficie); }
+.arvore button[aria-pressed="true"] { background: var(--superficie); box-shadow: inset 3px 0 0 var(--acento); }
+.arvore .n1 button { padding-left: 28px; }
+.arvore .n2 button { padding-left: 48px; }
+.arvore svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--suave); stroke-width: 1.6; }
+.arquivo h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 1rem; }
+.arquivo p { margin: 0 0 10px; }
+pre.codigo {
+  margin: 8px 0 12px; padding: 14px 16px; background: var(--codigo); border-radius: 8px; overflow-x: auto;
+  font: .84rem/1.6 var(--mono); white-space: pre-wrap; word-break: break-word;
+}
+pre.codigo .chave { color: var(--acento); font-weight: 600; }
+.partes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.partes .btn { min-height: 38px; padding: 6px 12px; font-family: var(--mono); font-size: .86rem; }
+.partes .btn[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }
+.explica-parte { min-height: 3em; }
+.titulos { margin: 6px 0 0; padding-left: 1.2em; font-size: .92rem; }
+.titulos li { margin-bottom: 4px; }
+.titulos .en { font-family: var(--mono); font-size: .86rem; }
+.traducao { color: var(--suave); font-size: .92rem; }
+
+/* Comparação */
+.tabela-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--linha); }
+thead th { font-size: .88rem; color: var(--suave); font-weight: 600; }
+tbody th { white-space: nowrap; }
+tr.destaque th, tr.destaque td { background: var(--codigo); }
+.situacoes { list-style: none; margin: 0; padding: 0; counter-reset: sit; }
+.situacao { counter-increment: sit; padding: 16px 0; border-top: 1px solid var(--linha); }
+.situacao > p { margin: 0 0 10px; }
+.situacao > p::before { content: counter(sit) ". "; font-weight: 600; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcoes .btn { min-height: 40px; padding: 6px 12px; font-size: .9rem; }
+.opcoes .btn[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.retorno { margin: 10px 0 0; font-size: .95rem; }
+.retorno strong { font-weight: 600; }
+.placar { font-weight: 600; margin: 12px 0 0; }
+
+/* Montador */
+.montador { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.campo { margin-bottom: 18px; }
+.campo label { display: block; font-weight: 600; margin-bottom: 4px; }
+.campo .dica { color: var(--suave); font-size: .88rem; margin: 0 0 6px; }
+.campo input, .campo textarea {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 8px;
+  background: var(--superficie); color: var(--tinta);
+}
+.campo textarea { resize: vertical; line-height: 1.5; }
+.campo textarea.mono { font-family: var(--mono); font-size: .86rem; }
+.status { font-size: .88rem; margin: 6px 0 0; color: var(--suave); }
+.status.problema { color: var(--tinta); font-weight: 600; }
+.status.problema::before { content: "Atenção: "; }
+.previa-wrap { position: sticky; top: 16px; }
+.previa-wrap .rotulo { font-weight: 600; margin: 0 0 6px; }
+#previa { max-height: 520px; overflow: auto; margin: 0 0 12px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+#aviso-acao { font-size: .9rem; color: var(--suave); margin: 10px 0 0; min-height: 1.4em; }
+.instalar { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.instalar ol { margin: 0; padding-left: 1.3em; }
+.instalar li { margin-bottom: 6px; }
+.instalar h4 { margin: 0 0 8px; font-size: 1rem; }
+
+/* Exemplos */
+.exemplos { list-style: none; margin: 0; padding: 0; }
+.exemplo { padding: 22px 0; border-top: 1px solid var(--linha); }
+.exemplo:first-child { border-top: 0; padding-top: 0; }
+.exemplo h3 { margin: 0 0 2px; font: 600 1.2rem/1.3 var(--serifa); }
+.exemplo .quem { color: var(--suave); font-size: .92rem; margin: 0 0 10px; }
+.exemplo p { margin: 0 0 8px; max-width: 66ch; }
+.exemplo .olhar { font-size: .95rem; }
+.exemplo .url { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+.cuidados { margin: 0; padding-left: 1.3em; max-width: 66ch; }
+.cuidados li { margin-bottom: 8px; }
+
+.fontes { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: .9rem; }
+.fontes ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+@media (max-width: 760px) {
+  .abertura { padding-top: 36px; }
+  .demo, .narracao, .anatomia, .montador, .instalar { grid-template-columns: minmax(0, 1fr); }
+  .estante { min-height: 230px; gap: 4px; }
+  .livro { width: 40px; }
+  .previa-wrap { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .livro { transition: none; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<aside class="lateral" id="lateral"></aside>
+<script src="assets/menu.js"></script>
+<div class="principal" id="conteudo">
+<div class="pagina">
+
+<header class="abertura">
+  <h1>O que é uma skill?</h1>
+  <p class="lead">Uma skill é um manual de procedimentos que você entrega à IA. O manual fica guardado numa pasta, e a IA só abre esse manual quando o seu pedido tem a ver com ele.</p>
+  <blockquote class="definicao">
+    <p>“Skills são pastas de instruções, scripts e recursos que o Claude carrega dinamicamente para melhorar seu desempenho em tarefas especializadas.”</p>
+    <footer>Central de Ajuda da Anthropic, em tradução livre</footer>
+  </blockquote>
+</header>
+
+<main>
+
+<section id="estante" aria-labelledby="h-estante">
+  <h2 id="h-estante" data-curto="A estante de manuais">Na prática: a estante de manuais</h2>
+  <p class="sub">Pense numa estante com vários manuais. A IA lê só as lombadas e abre um manual quando o pedido combina com ele. Escolha um pedido e avance passo a passo.</p>
+
+  <div class="demo">
+    <div>
+      <p class="rotulo" id="rot-pedidos">Escolha um pedido</p>
+      <div class="pedidos" role="group" aria-labelledby="rot-pedidos" id="pedidos"></div>
+    </div>
+    <div class="estante-area">
+      <div class="estante" id="livros" role="img" aria-label="Estante com seis skills instaladas"></div>
+      <div class="prateleira" aria-hidden="true"></div>
+      <p class="legenda-estante">A estante tem cinco skills de exemplo da Anthropic e, tracejada, a skill que você monta mais abaixo.</p>
+    </div>
+
+    <div class="narracao">
+      <div class="painel">
+        <ol class="passos" id="passos" aria-label="Etapas"></ol>
+        <div id="narracao" aria-live="polite"></div>
+        <div class="controles">
+          <button type="button" class="btn" id="anterior" disabled>Voltar</button>
+          <button type="button" class="btn primario" id="proximo" disabled>Próximo passo</button>
+          <button type="button" class="btn" id="recomecar" disabled>Recomeçar</button>
+        </div>
+      </div>
+      <div class="painel lido">
+        <h3>O que a IA já leu</h3>
+        <ul id="lido"><li class="vazio">Nada ainda.</li></ul>
+        <p class="nota">Token é a unidade de texto que a IA lê. As barras são ilustrativas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="anatomia" aria-labelledby="h-anatomia">
+  <h2 id="h-anatomia" data-curto="Por dentro de uma skill">Por dentro de uma skill</h2>
+  <p class="sub">Abra os arquivos de uma skill real da Anthropic, a <code>web-artifacts-builder</code>, que ensina a IA a montar páginas web maiores. Clique em cada item da pasta.</p>
+  <div class="anatomia">
+    <ul class="arvore" id="arvore" aria-label="Arquivos da skill"></ul>
+    <div class="painel arquivo" id="arquivo" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="comparar" aria-labelledby="h-comparar">
+  <h2 id="h-comparar" data-curto="Skill, prompt ou projeto?">Skill, prompt, projeto: o que usar?</h2>
+  <p class="sub">A skill não substitui os outros recursos. Cada um resolve um problema diferente.</p>
+  <div class="tabela-wrap">
+    <table>
+      <thead><tr><th scope="col">Recurso</th><th scope="col">O que é</th><th scope="col">Quando entra em ação</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Prompt</th><td>As instruções que você escreve no pedido.</td><td>Só naquela conversa. Para repetir, é preciso escrever de novo.</td></tr>
+        <tr><th scope="row">Projeto</th><td>Um espaço com arquivos e conhecimento de fundo, como o plano de ensino.</td><td>Sempre carregado nas conversas daquele projeto.</td></tr>
+        <tr><th scope="row">Instruções personalizadas</th><td>Preferências gerais sobre como a IA deve responder.</td><td>Em todas as conversas, sobre qualquer assunto.</td></tr>
+        <tr class="destaque"><th scope="row">Skill</th><td>Um procedimento para uma tarefa específica, guardado numa pasta.</td><td>Só quando o pedido combina com a descrição, em qualquer conversa.</td></tr>
+        <tr><th scope="row">Conector (MCP)</th><td>Uma ligação da IA com um serviço externo, como agenda ou Drive.</td><td>Quando a IA precisa buscar ou enviar dados. Uma skill pode ensinar a usar o conector.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Qual você usaria?</h3>
+  <ol class="situacoes" id="situacoes"></ol>
+  <p class="placar" id="placar" aria-live="polite"></p>
+</section>
+
+<section id="monte" aria-labelledby="h-monte">
+  <h2 id="h-monte" data-curto="Monte a sua skill">Monte a sua primeira skill</h2>
+  <p class="sub">Preencha os campos e veja o arquivo SKILL.md se formar. O exemplo já preenchido transforma o modelo de prompt da palestra numa skill. No fim, baixe o .zip pronto para enviar ao Claude.</p>
+
+  <div class="montador">
+    <form id="form-skill" novalidate>
+      <div class="campo">
+        <label for="nome">Nome</label>
+        <p class="dica" id="dica-nome">Só letras minúsculas, números e hífens, até 64 caracteres. Vira também o nome da pasta.</p>
+        <input id="nome" type="text" autocomplete="off" spellcheck="false" aria-describedby="dica-nome status-nome">
+        <p class="status" id="status-nome"></p>
+      </div>
+      <div class="campo">
+        <label for="descricao">Descrição</label>
+        <p class="dica" id="dica-desc">Diga o que a skill faz e quando usar. É só isso que a IA lê para decidir se abre o manual.</p>
+        <textarea id="descricao" rows="4" aria-describedby="dica-desc status-desc"></textarea>
+        <p class="status" id="status-desc"></p>
+      </div>
+      <div class="campo">
+        <label for="corpo">Instruções</label>
+        <p class="dica" id="dica-corpo">O manual em si, em texto comum. Títulos começam com #, listas com 1. ou -.</p>
+        <textarea id="corpo" class="mono" rows="16" spellcheck="false" aria-describedby="dica-corpo"></textarea>
+      </div>
+    </form>
+    <div class="previa-wrap">
+      <p class="rotulo" id="rot-previa">SKILL.md</p>
+      <pre class="codigo" id="previa" aria-labelledby="rot-previa" tabindex="0"></pre>
+      <div class="acoes">
+        <button type="button" class="btn primario" id="baixar">Baixar .zip</button>
+        <button type="button" class="btn" id="copiar">Copiar o texto</button>
+        <button type="button" class="btn" id="exemplo">Voltar ao exemplo</button>
+      </div>
+      <p id="aviso-acao" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3>Como instalar</h3>
+  <div class="instalar">
+    <div class="painel">
+      <h4>No Claude (site ou aplicativo)</h4>
+      <ol>
+        <li>Em Configurações › Capacidades (Settings › Capabilities), deixe ativadas a execução de código e a criação de arquivos.</li>
+        <li>Abra Personalizar › Skills (Customize › Skills).</li>
+        <li>Clique em +, depois em Criar skill › Enviar uma skill (Create skill › Upload a skill).</li>
+        <li>Escolha o .zip que você baixou.</li>
+      </ol>
+    </div>
+    <div class="painel">
+      <h4>No Claude Code</h4>
+      <ol>
+        <li>Descompacte o .zip.</li>
+        <li>Coloque a pasta em <code>~/.claude/skills/</code> para usar em todos os seus projetos, ou em <code>.claude/skills/</code> dentro de um projeto.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:14px">Em contas institucionais, quem administra a organização decide se as skills ficam liberadas. Os nomes dos menus podem mudar; o passo a passo atualizado está na <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude">Central de Ajuda da Anthropic</a>.</p>
+</section>
+
+<section id="exemplos" aria-labelledby="h-exemplos">
+  <h2 id="h-exemplos" data-curto="Exemplos para explorar">Exemplos para explorar</h2>
+  <p class="sub">Três lugares para ver skills de verdade.</p>
+  <ul class="exemplos">
+    <li class="exemplo">
+      <h3>Um SKILL.md completo: web-artifacts-builder</h3>
+      <p class="quem">Anthropic, licença aberta Apache 2.0</p>
+      <p>É o manual que você explorou acima. Tem cerca de 450 palavras e ensina a IA a criar páginas web maiores e a juntar tudo num único arquivo HTML.</p>
+      <p class="olhar">Repare na descrição do topo: ela diz o que a skill faz e também quando não usar.</p>
+      <p><a href="https://github.com/anthropics/skills/blob/main/skills/web-artifacts-builder/SKILL.md">Abrir o SKILL.md no GitHub</a></p>
+    </li>
+    <li class="exemplo">
+      <h3>O repositório oficial de skills da Anthropic</h3>
+      <p class="quem">Anthropic, no GitHub</p>
+      <p>Reúne 19 skills de exemplo: documentos (Word, PDF, PowerPoint e Excel), design e arte, desenvolvimento e comunicação. Muitas têm licença aberta. O próprio repositório avisa que são exemplos para demonstração e estudo, e que vale testar antes de usar em tarefas importantes.</p>
+      <p class="olhar">Para começar, abra a pasta <code>skills/</code> e a pasta <code>template/</code>, que traz o modelo mínimo de uma skill.</p>
+      <p><a href="https://github.com/anthropics/skills">Abrir o repositório anthropics/skills</a></p>
+    </li>
+    <li class="exemplo">
+      <h3>AgenticSkills: diretório de skills de desenvolvimento web</h3>
+      <p class="quem">Diretório independente, sem ligação com a Anthropic</p>
+      <p>É um catálogo com cerca de 200 skills de vários autores, em 16 categorias. A categoria de desenvolvimento web tem 11 skills, como boas práticas de React (Vercel), blocos para WordPress (Automattic) e cenas 3D com Three.js. Cada ficha mostra autor, licença, popularidade no GitHub e o comando de instalação.</p>
+      <p class="olhar">O próprio site avisa que estar listado não quer dizer que a skill é segura para o seu computador.</p>
+      <p><a href="https://agenticskills.io/category/web-development">Abrir a categoria de desenvolvimento web</a></p>
+    </li>
+  </ul>
+
+  <h3>Antes de instalar uma skill de outra pessoa</h3>
+  <ul class="cuidados">
+    <li>A orientação da Anthropic é usar skills de fontes confiáveis: as que você mesmo criou ou as da própria Anthropic.</li>
+    <li>Uma skill pode levar a IA a rodar programas no seu computador. Leia todos os arquivos da pasta antes de ativar, inclusive os scripts.</li>
+    <li>Desconfie de instruções que acessam sites externos, pedem senhas ou fazem algo diferente do que a descrição promete.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="fontes">
+  <p>Fontes consultadas em dezembro de 2026:</p>
+  <ul>
+    <li><a href="https://support.claude.com/en/articles/12512176-what-are-skills">What are skills?</a>, <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude">Using skills in Claude</a> e <a href="https://support.claude.com/en/articles/12512198-creating-custom-skills">Creating custom skills</a>, da Central de Ajuda da Anthropic</li>
+    <li><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Agent Skills</a>, documentação da plataforma Claude</li>
+    <li><a href="https://github.com/anthropics/skills">anthropics/skills</a> no GitHub</li>
+  </ul>
+</footer>
+
+</div>
+</div>
+</div>
+
+<script>
+/* ===== Dados e funções puras (sem DOM) ===== */
+var SKILLS = [
+  { id: 'docx', cor: '#2B579A', desc: 'Cria e edita documentos do Word (.docx), com formatação, comentários e controle de alterações.' },
+  { id: 'pdf', cor: '#9E3A2C', desc: 'Lê, cria e altera PDFs: extrai texto e tabelas, preenche formulários, junta e divide arquivos.' },
+  { id: 'pptx', cor: '#A6450F', desc: 'Cria e edita apresentações do PowerPoint (.pptx).' },
+  { id: 'xlsx', cor: '#1E6B43', desc: 'Cria e edita planilhas do Excel (.xlsx), com fórmulas e formatação.' },
+  { id: 'web-artifacts-builder', cor: '#4B3F8C', desc: 'Monta páginas web elaboradas, com várias partes, usando React, Tailwind e shadcn/ui. Não é para páginas simples de um arquivo só.' },
+  { id: 'atividade-html-interativa', sua: true, desc: 'Cria atividades interativas em um único arquivo HTML para aulas de graduação. Use quando o professor pedir simulação, quiz, caso ramificado ou linha do tempo.' },
+];
+
+var ETAPAS = ['Lê as lombadas', 'Escolhe o manual', 'Abre o manual', 'Consulta os anexos', 'Entrega'];
+
+var PEDIDOS = [
+  {
+    id: 'planilha', texto: 'Monte uma planilha com as notas da turma e a média de cada aluno.', skill: 'xlsx',
+    porque: 'O pedido fala em planilha. A descrição de xlsx também.',
+    manual: 'O manual traz o passo a passo para criar o arquivo .xlsx, montar as fórmulas e conferir o resultado antes de entregar.',
+    anexos: 'Se a tarefa pedir, a IA usa os scripts que vêm na pasta, por exemplo para conferir as fórmulas.',
+    entrega: 'Um arquivo de planilha para baixar, com as notas, a média calculada por fórmula e a formatação pronta.',
+  },
+  {
+    id: 'slides', texto: 'Transforme este roteiro de aula em uma apresentação de slides.', skill: 'pptx',
+    porque: 'O pedido fala em apresentação de slides. A descrição de pptx também.',
+    manual: 'O manual explica como montar o arquivo .pptx, organizar o conteúdo de cada slide e revisar o resultado.',
+    anexos: 'Se precisar, a IA consulta os arquivos de apoio da pasta, como modelos e scripts.',
+    entrega: 'Um arquivo de apresentação para baixar, com um slide para cada parte do roteiro.',
+  },
+  {
+    id: 'formulario', texto: 'Preencha este formulário em PDF com os dados da turma.', skill: 'pdf',
+    porque: 'O pedido fala em formulário em PDF. A descrição de pdf cita o preenchimento de formulários.',
+    manual: 'O manual principal cobre as tarefas comuns com PDF. Para formulários, ele indica um arquivo à parte, com instruções só sobre isso.',
+    anexos: 'Só agora a IA abre o arquivo de instruções de formulários. Os outros anexos da pasta continuam fechados.',
+    entrega: 'O PDF com os campos preenchidos, pronto para baixar.',
+  },
+  {
+    id: 'painel', texto: 'Crie um painel web com várias telas, menus e componentes interativos.', skill: 'web-artifacts-builder',
+    porque: 'O pedido é de uma página grande, com várias partes. É o caso que a descrição de web-artifacts-builder cobre.',
+    manual: 'O manual manda criar um projeto pronto com React, Tailwind e shadcn/ui, desenvolver a página, juntar tudo num único arquivo HTML e mostrar o resultado.',
+    anexos: 'A IA roda dois scripts da pasta: init-artifact.sh, que cria o projeto, e bundle-artifact.sh, que junta tudo num único bundle.html. Só o resultado dos scripts entra na conversa, não o código deles.',
+    entrega: 'Uma página com várias telas, num único arquivo HTML.',
+  },
+  {
+    id: 'simulacao', texto: 'Crie uma simulação interativa sobre meia-vida de fármacos para a minha aula.', skill: 'atividade-html-interativa',
+    porque: 'A descrição da sua skill fala em atividades interativas em HTML para aulas. É exatamente o pedido. A web-artifacts-builder fica de fora, porque a descrição dela exclui páginas simples de um arquivo só.',
+    manual: 'A IA segue os passos que você escreveu: confirma conceito e público, usa o conteúdo correto, gera um único arquivo HTML com Explicar, Reiniciar e um desafio final.',
+    anexos: 'Essa skill não tem anexos: é só o SKILL.md. Muitas skills úteis são assim.',
+    entrega: 'Um arquivo HTML com a simulação, no formato que você definiu, e uma lista de valores para conferir.',
+  },
+  {
+    id: 'pergunta', texto: 'Explique em duas frases o que é fotossíntese.', skill: null,
+    porque: 'Nenhuma descrição da estante tem a ver com o pedido. A IA não abre manual nenhum.',
+    entrega: 'A IA responde em duas frases, direto na conversa, com o que já sabe.',
+  },
+];
+
+var ARQUIVOS = [
+  { id: 'pasta', nome: 'web-artifacts-builder/', nivel: 0, tipo: 'pasta' },
+  { id: 'skillmd', nome: 'SKILL.md', nivel: 1, tipo: 'arquivo' },
+  { id: 'scripts', nome: 'scripts/', nivel: 1, tipo: 'pasta' },
+  { id: 'init', nome: 'init-artifact.sh', nivel: 2, tipo: 'arquivo' },
+  { id: 'bundle', nome: 'bundle-artifact.sh', nivel: 2, tipo: 'arquivo' },
+  { id: 'licenca', nome: 'LICENSE.txt', nivel: 1, tipo: 'arquivo' },
+];
+
+var TEXTO_ARQUIVO = {
+  pasta: ['A skill é a pasta inteira, não um arquivo só. O nome da pasta é o nome da skill.',
+    'Para enviar ao Claude, a pasta vai compactada num arquivo .zip. Dentro dela, o único arquivo obrigatório é o SKILL.md.'],
+  scripts: ['É uma pasta com programas auxiliares. Em vez de reescrever o mesmo código toda vez, a IA roda esses programas.',
+    'Quando um script roda, só o resultado entra na conversa. O código em si não ocupa espaço na leitura da IA.'],
+  init: ['Cria um projeto pronto, já configurado com React, Tailwind e shadcn/ui.', 'O manual manda rodar este script no passo 1.'],
+  bundle: ['Junta código, estilos e bibliotecas num único arquivo, o bundle.html, que pode ser aberto e compartilhado.', 'É o passo 3 do manual.'],
+  licenca: ['É o texto da licença Apache 2.0, uma licença aberta: dá para usar, adaptar e redistribuir, desde que o aviso de licença seja mantido.'],
+};
+
+var FRONTMATTER = [
+  ['name', 'web-artifacts-builder'],
+  ['description', 'Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts.'],
+  ['license', 'Complete terms in LICENSE.txt'],
+];
+
+var PARTES = {
+  name: 'O identificador da skill. Só letras minúsculas, números e hífens, até 64 caracteres. Não pode conter as palavras “anthropic” nem “claude”.',
+  description: 'É a linha mais importante, porque é só ela que a IA lê para decidir se abre o manual. Esta diz o que a skill faz e também quando não usar. Em português: “Conjunto de ferramentas para criar artefatos HTML elaborados, com vários componentes, no claude.ai, usando tecnologias modernas (React, Tailwind CSS, shadcn/ui). Use para artefatos complexos, que precisam de gerenciamento de estado, rotas ou componentes shadcn/ui; não para artefatos simples de um único arquivo HTML/JSX.”',
+  license: 'Campo opcional. Aqui ele aponta para o arquivo LICENSE.txt, que está na mesma pasta.',
+  corpo: 'Depois do bloco entre as linhas ---, vem o manual propriamente dito, em texto comum (Markdown). A IA só lê esta parte quando decide usar a skill.',
+};
+
+var TITULOS_MANUAL = [
+  ['Design & Style Guidelines', 'diretrizes de design e estilo'],
+  ['Quick Start', 'início rápido, em 5 passos: criar o projeto, desenvolver, juntar tudo num único HTML, mostrar ao usuário e, se quiser, testar'],
+  ['Reference', 'referências'],
+];
+
+var RECURSOS = ['Prompt', 'Projeto', 'Instruções personalizadas', 'Skill', 'Conector (MCP)'];
+var SITUACOES = [
+  { texto: 'Toda semana você pede uma lista de exercícios e explica de novo o mesmo formato: 10 questões, dificuldade crescente e gabarito no fim.',
+    certo: 'Skill', explica: 'É um procedimento que se repete e serve em qualquer conversa. Vira uma skill, e você não precisa explicar de novo.' },
+  { texto: 'Você quer que a IA conheça o plano de ensino e a bibliografia sempre que conversar sobre a sua disciplina.',
+    certo: 'Projeto', explica: 'É conhecimento de fundo de uma disciplina, sempre à mão naquelas conversas. Esse é o papel do projeto.' },
+  { texto: 'Você quer que a IA consulte a sua agenda antes de sugerir datas de prova.',
+    certo: 'Conector (MCP)', explica: 'Ler a agenda exige ligar a IA a um serviço externo, e isso é um conector. Uma skill pode ensinar a usar esse acesso, mas não substitui a ligação.' },
+  { texto: 'Só nesta conversa, você quer a resposta em tópicos curtos.',
+    certo: 'Prompt', explica: 'É uma instrução pontual, para uma conversa. Basta escrever no próprio pedido.' },
+  { texto: 'Você quer que todas as respostas, sobre qualquer assunto, usem português formal.',
+    certo: 'Instruções personalizadas', explica: 'Vale para todas as conversas, seja qual for o assunto. Isso fica nas instruções personalizadas.' },
+];
+
+var EXEMPLO = {
+  nome: 'atividade-html-interativa',
+  descricao: 'Cria atividades interativas em um único arquivo HTML para aulas de graduação. Use quando o professor pedir simulação, quiz, caso ramificado ou linha do tempo.',
+  corpo: [
+    '# Atividade HTML interativa',
+    '',
+    '## Passo a passo',
+    '1. Se o pedido não disser, pergunte o conceito, o curso e o semestre.',
+    '2. Peça o conteúdo correto: fórmulas, valores e respostas. Não invente dados.',
+    '3. Crie um único arquivo HTML, com CSS e JavaScript embutidos, sem bibliotecas externas.',
+    '4. A página deve funcionar no celular e ter os botões "Explicar" e "Reiniciar".',
+    '5. Inclua um desafio final, com correção e explicação.',
+    '',
+    '## Antes de entregar',
+    '- Confira cada número com o conteúdo informado pelo professor.',
+    '- Liste 2 ou 3 valores que o professor pode testar na tela.',
+  ].join('\n'),
+};
+
+var LIMITE_NOME = 64, LIMITE_DESC = 200;
+
+function etapasDoPedido(p) {
+  return p.skill ? [0, 1, 2, 3, 4] : [0, 1, 4];
+}
+
+function paraSlug(texto) {
+  return String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+
+function validar(nome, descricao) {
+  var problemas = { nome: [], descricao: [] };
+  var slug = paraSlug(nome);
+  if (!slug) problemas.nome.push('Escreva um nome.');
+  if (slug.length > LIMITE_NOME) problemas.nome.push('O nome passou de ' + LIMITE_NOME + ' caracteres.');
+  if (/anthropic|claude/.test(slug)) problemas.nome.push('O nome não pode conter “anthropic” nem “claude”.');
+  var d = String(descricao).trim();
+  if (!d) problemas.descricao.push('Escreva uma descrição.');
+  if (d.length > LIMITE_DESC) problemas.descricao.push('O Claude aceita descrições de até ' + LIMITE_DESC + ' caracteres.');
+  if (/[<>]/.test(d)) problemas.descricao.push('A descrição não pode ter os sinais < e >.');
+  return { slug: slug, problemas: problemas, ok: !problemas.nome.length && !problemas.descricao.length };
+}
+
+function valorYaml(texto) {
+  var t = String(texto).replace(/\s+/g, ' ').trim();
+  return /[:#\[\]{}"'|>&*!%@`]|^[-?,]/.test(t) ? JSON.stringify(t) : t;
+}
+
+function montarSkillMd(slug, descricao, corpo) {
+  return '---\nname: ' + slug + '\ndescription: ' + valorYaml(descricao) + '\n---\n\n' + String(corpo).replace(/\s+$/, '') + '\n';
+}
+
+var TABELA_CRC = (function () {
+  var t = [];
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = TABELA_CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function utf8(texto) {
+  var s = unescape(encodeURIComponent(texto)), out = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+/* ZIP sem compressão: entradas [{nome, dados (Uint8Array) ou null para pasta}] */
+function montarZip(entradas, data) {
+  var d = data || { ano: 2026, mes: 1, dia: 1 };
+  var dosData = ((d.ano - 1980) << 9) | (d.mes << 5) | d.dia;
+  var partes = [], central = [], offset = 0;
+  function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+  function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+  entradas.forEach(function (e) {
+    var nome = utf8(e.nome), dados = e.dados || new Uint8Array(0), crc = crc32(dados);
+    var comum = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(dosData), u32(crc), u32(dados.length), u32(dados.length), u16(nome.length), u16(0));
+    var local = new Uint8Array([].concat(u32(0x04034b50), comum));
+    partes.push(local, nome, dados);
+    var cab = [].concat(u32(0x02014b50), u16(20), comum, u16(0), u16(0), u16(0), u32(e.dados ? 0 : 0x10), u32(offset));
+    central.push(new Uint8Array(cab), nome);
+    offset += local.length + nome.length + dados.length;
+  });
+  var tamCentral = central.reduce(function (s, b) { return s + b.length; }, 0);
+  var fim = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(entradas.length), u16(entradas.length), u32(tamCentral), u32(offset), u16(0)));
+  var todas = partes.concat(central, [fim]);
+  var total = todas.reduce(function (s, b) { return s + b.length; }, 0), out = new Uint8Array(total), p = 0;
+  todas.forEach(function (b) { out.set(b, p); p += b.length; });
+  return out;
+}
+
+function zipDaSkill(slug, texto, data) {
+  return montarZip([{ nome: slug + '/', dados: null }, { nome: slug + '/SKILL.md', dados: utf8(texto) }], data);
+}
+
+/* ===== Interface ===== */
+(function () {
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  /* --- Estante --- */
+  var livros = $('livros'), estado = { pedido: null, passo: -1 };
+  var alturas = [214, 196, 226, 204, 232, 254];
+  livros.innerHTML = SKILLS.map(function (s, i) {
+    return '<div class="livro' + (s.sua ? ' sua' : '') + '" data-skill="' + s.id + '" style="height:' + alturas[i] + 'px;' +
+      (s.sua ? '' : 'background:' + s.cor) + '"><span class="titulo">' + esc(s.id) + '</span></div>';
+  }).join('');
+  $('pedidos').innerHTML = PEDIDOS.map(function (p) {
+    return '<button type="button" class="pedido" aria-pressed="false" data-pedido="' + p.id + '">' + esc(p.texto) + '</button>';
+  }).join('');
+
+  function skillPorId(id) { return SKILLS.filter(function (s) { return s.id === id; })[0]; }
+
+  function desenhar() {
+    var p = estado.pedido;
+    var etapas = p ? etapasDoPedido(p) : [];
+    var atual = p ? etapas[estado.passo] : -1;
+    $('passos').innerHTML = p ? ETAPAS.map(function (nome, i) {
+      var cls = etapas.indexOf(i) < 0 ? 'pulado' : (i === atual ? 'atual' : (etapas.indexOf(i) < estado.passo ? 'feito' : ''));
+      return '<li class="' + cls + '"' + (i === atual ? ' aria-current="step"' : '') + '>' + nome + '</li>';
+    }).join('') : '';
+
+    livros.classList.toggle('lendo', atual >= 0);
+    livros.classList.toggle('escolheu', atual >= 1 && !!(p && p.skill));
+    Array.prototype.forEach.call(livros.children, function (l) {
+      l.classList.toggle('escolhido', !!(p && atual >= 1 && l.getAttribute('data-skill') === p.skill));
+    });
+
+    var n = $('narracao'), html = '';
+    if (!p) html = '<p>Escolha um pedido para começar.</p>';
+    else if (atual === 0) {
+      html = '<p class="titulo-passo">A IA lê as lombadas</p><p>Antes de qualquer pedido, a IA já tem à mão o nome e a descrição de cada skill instalada, e nada mais. É isto que ela vê:</p>' +
+        '<ul class="lombadas">' + SKILLS.map(function (s) { return '<li><code>' + esc(s.id) + '</code>: ' + esc(s.desc) + '</li>'; }).join('') + '</ul>';
+    } else if (atual === 1) {
+      html = '<p class="titulo-passo">' + (p.skill ? 'A IA escolhe o manual' : 'Nenhum manual combina') + '</p><p>' + esc(p.porque) + '</p>';
+    } else if (atual === 2) {
+      html = '<p class="titulo-passo">A IA abre o SKILL.md de ' + esc(p.skill) + '</p><p>Só agora o manual inteiro entra na leitura. Resumo do que ele orienta:</p><p class="trecho">' + esc(p.manual) + '</p>';
+    } else if (atual === 3) {
+      html = '<p class="titulo-passo">A IA consulta os anexos, se precisar</p><p>' + esc(p.anexos) + '</p>';
+    } else if (atual === 4) {
+      html = '<p class="titulo-passo">Entrega</p><p>' + esc(p.entrega) + '</p>';
+    }
+    n.innerHTML = html;
+
+    var lido = [];
+    if (atual >= 0) lido.push(['Nome e descrição das 6 skills', 'cerca de 100 tokens cada, um parágrafo curto. Ficam sempre carregados.', 12]);
+    if (p && p.skill && atual >= 2) lido.push(['O manual SKILL.md de ' + p.skill, 'até uns 5 mil tokens, algumas páginas. Só entrou agora.', 62]);
+    if (p && p.skill && atual >= 3) lido.push(['Anexos', 'só o que a tarefa pede. Os outros arquivos da pasta continuam fechados.', 26]);
+    $('lido').innerHTML = lido.length ? lido.map(function (l) {
+      return '<li><strong>' + esc(l[0]) + '</strong>: ' + esc(l[1]) + '<div class="barra" style="width:' + l[2] + '%"></div></li>';
+    }).join('') : '<li class="vazio">Nada ainda.</li>';
+
+    $('anterior').disabled = !p || estado.passo <= 0;
+    $('proximo').disabled = !p || estado.passo >= etapas.length - 1;
+    $('recomecar').disabled = !p;
+  }
+
+  $('pedidos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pedido]');
+    if (!b) return;
+    var id = b.getAttribute('data-pedido');
+    estado.pedido = PEDIDOS.filter(function (p) { return p.id === id; })[0];
+    estado.passo = 0;
+    Array.prototype.forEach.call($('pedidos').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    desenhar();
+  });
+  $('proximo').addEventListener('click', function () { estado.passo++; desenhar(); });
+  $('anterior').addEventListener('click', function () { estado.passo--; desenhar(); });
+  $('recomecar').addEventListener('click', function () {
+    estado.pedido = null; estado.passo = -1;
+    Array.prototype.forEach.call($('pedidos').children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+    desenhar();
+  });
+  desenhar();
+
+  /* --- Anatomia --- */
+  var ICONES = {
+    pasta: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-6.5h-6.5l-1.5-1.5h-5z"/></svg>',
+    arquivo: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3"/></svg>',
+  };
+  $('arvore').innerHTML = ARQUIVOS.map(function (a) {
+    return '<li class="n' + a.nivel + '"><button type="button" aria-pressed="false" data-arquivo="' + a.id + '">' + ICONES[a.tipo] + esc(a.nome) + '</button></li>';
+  }).join('');
+
+  function mostrarArquivo(id) {
+    var a = ARQUIVOS.filter(function (x) { return x.id === id; })[0], html = '<h3>' + esc(a.nome) + '</h3>';
+    if (id === 'skillmd') {
+      html += '<p>É o manual. Começa com um bloco de identificação entre duas linhas <code>---</code> e depois traz as instruções. Clique em cada parte:</p>' +
+        '<pre class="codigo">---\n' + FRONTMATTER.map(function (f) { return '<span class="chave">' + f[0] + ':</span> ' + esc(f[1]); }).join('\n') +
+        '\n---\n\n# Web Artifacts Builder\n…</pre>' +
+        '<div class="partes" role="group" aria-label="Partes do SKILL.md">' + ['name', 'description', 'license', 'corpo'].map(function (k) {
+          return '<button type="button" class="btn" aria-pressed="false" data-parte="' + k + '">' + (k === 'corpo' ? 'corpo do manual' : k) + '</button>';
+        }).join('') + '</div><div class="explica-parte" id="explica-parte" aria-live="polite"><p class="traducao">Escolha uma parte acima.</p></div>';
+    } else {
+      html += TEXTO_ARQUIVO[id].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+    }
+    $('arquivo').innerHTML = html;
+    Array.prototype.forEach.call($('arvore').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-arquivo') === id));
+    });
+  }
+  function mostrarParte(k) {
+    var html = '<p>' + esc(PARTES[k]) + '</p>';
+    if (k === 'corpo') {
+      html += '<p>Os títulos do manual desta skill, com tradução:</p><ul class="titulos">' + TITULOS_MANUAL.map(function (t) {
+        return '<li><span class="en">' + esc(t[0]) + '</span>: ' + esc(t[1]) + '</li>';
+      }).join('') + '</ul>';
+    }
+    $('explica-parte').innerHTML = html;
+    Array.prototype.forEach.call($('arquivo').querySelectorAll('[data-parte]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-parte') === k));
+    });
+  }
+  $('arvore').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-arquivo]');
+    if (b) mostrarArquivo(b.getAttribute('data-arquivo'));
+  });
+  $('arquivo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-parte]');
+    if (b) mostrarParte(b.getAttribute('data-parte'));
+  });
+  mostrarArquivo('skillmd');
+
+  /* --- Qual você usaria? --- */
+  var respostas = SITUACOES.map(function () { return null; });
+  $('situacoes').innerHTML = SITUACOES.map(function (s, i) {
+    return '<li class="situacao"><p>' + esc(s.texto) + '</p><div class="opcoes" role="group" aria-label="Recurso para a situação ' + (i + 1) + '">' +
+      RECURSOS.map(function (r) { return '<button type="button" class="btn" aria-pressed="false" data-sit="' + i + '" data-recurso="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
+      '</div><p class="retorno" id="retorno-' + i + '" aria-live="polite"></p></li>';
+  }).join('');
+  $('situacoes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-recurso]');
+    if (!b) return;
+    var i = Number(b.getAttribute('data-sit')), r = b.getAttribute('data-recurso'), s = SITUACOES[i];
+    respostas[i] = r;
+    Array.prototype.forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('retorno-' + i).innerHTML = r === s.certo
+      ? '<strong>Correto.</strong> ' + esc(s.explica)
+      : '<strong>Ainda não.</strong> Pense em quando a instrução precisa valer: só agora, sempre, numa disciplina, numa tarefa que se repete ou num serviço de fora.';
+    var certas = respostas.filter(function (x, j) { return x === SITUACOES[j].certo; }).length;
+    var feitas = respostas.filter(function (x) { return x !== null; }).length;
+    $('placar').textContent = 'Acertos: ' + certas + ' de ' + SITUACOES.length + (feitas < SITUACOES.length ? '' : (certas === SITUACOES.length ? '. Tudo certo.' : '.'));
+  });
+
+  /* --- Montador --- */
+  var nome = $('nome'), descricao = $('descricao'), corpo = $('corpo'), aviso = $('aviso-acao');
+  function preencher(x) { nome.value = x.nome; descricao.value = x.descricao; corpo.value = x.corpo; atualizar(); }
+  function atualizar() {
+    var v = validar(nome.value, descricao.value);
+    var sn = $('status-nome'), sd = $('status-desc');
+    sn.className = 'status' + (v.problemas.nome.length ? ' problema' : '');
+    sn.textContent = v.problemas.nome.length ? v.problemas.nome.join(' ') :
+      (v.slug !== nome.value ? 'Será salvo como: ' + v.slug : 'Nome válido.');
+    var tam = descricao.value.trim().length;
+    sd.className = 'status' + (v.problemas.descricao.length ? ' problema' : '');
+    sd.textContent = v.problemas.descricao.length ? v.problemas.descricao.join(' ') + ' (' + tam + ' de ' + LIMITE_DESC + ')' : tam + ' de ' + LIMITE_DESC + ' caracteres.';
+    $('previa').textContent = montarSkillMd(v.slug || 'sem-nome', descricao.value, corpo.value);
+    $('baixar').disabled = !v.ok;
+    aviso.textContent = v.ok ? '' : 'Corrija os campos marcados para baixar o .zip.';
+    return v;
+  }
+  [nome, descricao, corpo].forEach(function (c) { c.addEventListener('input', atualizar); });
+  $('exemplo').addEventListener('click', function () { preencher(EXEMPLO); aviso.textContent = 'Exemplo restaurado.'; });
+  $('copiar').addEventListener('click', function () {
+    var texto = $('previa').textContent;
+    function feito() { aviso.textContent = 'Texto copiado.'; }
+    function alternativa() {
+      var area = document.createElement('textarea');
+      area.value = texto; document.body.appendChild(area); area.select();
+      try { document.execCommand('copy'); feito(); } catch (e) { aviso.textContent = 'Não deu para copiar. Selecione o texto da prévia.'; }
+      document.body.removeChild(area);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(feito, alternativa);
+    else alternativa();
+  });
+  $('baixar').addEventListener('click', function () {
+    var v = atualizar();
+    if (!v.ok) return;
+    var hoje = new Date();
+    var bytes = zipDaSkill(v.slug, montarSkillMd(v.slug, descricao.value, corpo.value), { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1, dia: hoje.getDate() });
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = v.slug + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    aviso.textContent = 'Arquivo ' + v.slug + '.zip baixado. Ele contém a pasta ' + v.slug + ' com o SKILL.md.';
+  });
+  preencher(EXEMPLO);
+})();
+</script>
+</body>
+</html>

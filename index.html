@@ -5,36 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atividades interativas por área</title>
 <meta name="description" content="28 atividades interativas em HTML, cada uma gerada por IA a partir de um prompt para uma disciplina de graduação.">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-:root {
-  --papel: #F5F7FA; --tinta: #17202B; --suave: #586373; --linha: #D6DCE3;
-  --acento: #1B5A96; --superficie: #FFFFFF; --codigo: #EEF2F6;
-  --serifa: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --papel: #14191F; --tinta: #E4E8ED; --suave: #9AA5B2; --linha: #2C3540;
-    --acento: #82B4E6; --superficie: #1A2028; --codigo: #1F2731;
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--papel); color: var(--tinta); font: 17px/1.55 var(--sans); }
-a { color: var(--acento); }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
-.pagina { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
-
 header { padding: 64px 0 28px; }
 h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; max-width: 16ch; }
 .intro { font-size: 1.08rem; color: var(--suave); max-width: 60ch; margin: 0 0 32px; }
-
-.escolas { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.escolas a { font-weight: 600; text-decoration: none; }
-.escolas a:hover { text-decoration: underline; }
-.escolas .n { color: var(--suave); font-variant-numeric: tabular-nums; font-size: .9em; }
 
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 16px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
 .filtros .rotulo { color: var(--suave); font-size: .92rem; margin-right: 4px; }
@@ -64,9 +39,6 @@ pre { margin: 6px 0 10px; padding: 14px 16px; background: var(--codigo); border-
 .det h4 { font: 600 1rem/1.3 var(--sans); margin: 20px 0 6px; }
 .conf { margin: 0; padding-left: 1.3em; font-size: .95rem; max-width: 70ch; }
 .conf li { margin-bottom: 6px; }
-code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
-[hidden] { display: none !important; }
-
 footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: .92rem; }
 footer p { max-width: 70ch; }
 
@@ -78,17 +50,21 @@ footer p { max-width: 70ch; }
 </style>
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<aside class="lateral" id="lateral"></aside>
+<script src="assets/menu.js"></script>
+<div class="principal" id="conteudo">
 <div class="pagina">
 <header>
   <h1>Atividades interativas por área</h1>
-  <p class="intro">Cada página foi gerada por IA a partir de um prompt para uma disciplina real de graduação da PUCRS. Abra a atividade ou veja o prompt que a gerou, junto com as checagens para conferir o resultado.</p>
-  <nav aria-label="Escolas"><ul class="escolas"><li><a href="#saudeevida">Saúde e Vida</a> <span class="n">5</span></li><li><a href="#medicina">Medicina</a> <span class="n">2</span></li><li><a href="#famecos">Famecos</a> <span class="n">7</span></li><li><a href="#direito">Direito</a> <span class="n">2</span></li><li><a href="#humanidades">Humanidades</a> <span class="n">5</span></li><li><a href="#negocios">Negócios</a> <span class="n">3</span></li><li><a href="#politecnica">Politécnica</a> <span class="n">4</span></li></ul></nav>
+  <p class="intro">Uma IA gerou cada uma destas páginas a partir de um prompt escrito para uma disciplina real de graduação da PUCRS. Abra a atividade ou veja o prompt que a gerou e as checagens para conferir o resultado.</p>
   <div class="filtros" role="group" aria-label="Filtrar por tipo de atividade"><span class="rotulo">Tipo de atividade</span><button type="button" class="f" aria-pressed="true" data-tipo="">Todas</button><button type="button" class="f" aria-pressed="false" data-tipo="simulaoco">Simulação</button><button type="button" class="f" aria-pressed="false" data-tipo="calculadora">Calculadora</button><button type="button" class="f" aria-pressed="false" data-tipo="casoramific">Caso ramificado</button><button type="button" class="f" aria-pressed="false" data-tipo="linhadotem">Linha do tempo</button><button type="button" class="f" aria-pressed="false" data-tipo="passoapass">Passo a passo</button><button type="button" class="f" aria-pressed="false" data-tipo="quizcomfee">Quiz</button><button type="button" class="f" aria-pressed="false" data-tipo="arrastares">Arrastar e soltar</button></div>
   <p class="contagem" aria-live="polite">28 atividades</p>
 </header>
 <main>
 <section class="escola" id="saudeevida" aria-labelledby="h-saudeevida">
-<h2 id="h-saudeevida">Escola de Ciências da Saúde e da Vida</h2>
+<h2 id="h-saudeevida" data-curto="Saúde e Vida">Escola de Ciências da Saúde e da Vida</h2>
 <ul class="lista">
 <li class="item" data-tipo="simulaoco">
   <div class="cab">
@@ -96,7 +72,7 @@ footer p { max-width: 70ch; }
     <p class="curso">Farmácia, 3º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/farmacia-ciencias-farmacologicas.html">Abrir atividade</a>
-  <p class="resumo">O aluno ajusta dose, meia-vida, Vd e intervalo e vê o fármaco se acumular até o equilíbrio, com pico e vale na faixa terapêutica.</p>
+  <p class="resumo">Cada mudança de dose, meia-vida, Vd ou intervalo redesenha a curva: o aluno vê o fármaco se acumular até o equilíbrio e onde pico e vale ficam em relação à faixa terapêutica.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -123,7 +99,7 @@ Inclua também: botão &quot;Dose de ataque&quot; que faz a primeira dose valer 
     <p class="curso">Nutrição, 2º semestre <span class="tipo">Calculadora</span></p>
   </div>
   <a class="abrir" href="atividades/nutricao-tecnica-dietetica.html">Abrir atividade</a>
-  <p class="resumo">O aluno calcula FC e IC a partir de uma pesagem, planeja a compra com controles deslizantes e resolve 3 situações de compra.</p>
+  <p class="resumo">Com uma pesagem feita em aula, o aluno calcula FC e IC. Depois planeja uma compra com controles deslizantes e resolve 3 situações.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -151,7 +127,7 @@ Inclua também: desafio com 3 situações de compra em que o aluno digita a resp
     <p class="curso">Enfermagem, 1º semestre <span class="tipo">Caso ramificado</span></p>
   </div>
   <a class="abrir" href="atividades/enfermagem-primeiros-socorros.html">Abrir atividade</a>
-  <p class="resumo">O aluno atende uma parada cardiorrespiratória num corredor, em 7 decisões com consequências, da cena segura ao uso do DEA.</p>
+  <p class="resumo">Uma parada cardiorrespiratória num corredor, em 7 decisões com consequência, da segurança da cena ao uso do DEA.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -181,7 +157,7 @@ Inclua também: botão &quot;Explicar&quot; com a sequência resumida em 5 linha
     <p class="curso">Psicologia, 1º semestre <span class="tipo">Linha do tempo</span></p>
   </div>
   <a class="abrir" href="atividades/psicologia-historia-da-psicologia.html">Abrir atividade</a>
-  <p class="resumo">O aluno explora 12 marcos da psicologia numa linha do tempo filtrável, ordena 5 cartões sorteados e responde 3 perguntas.</p>
+  <p class="resumo">Linha do tempo com 12 marcos da psicologia, filtrável por abordagem. Depois o aluno ordena 5 cartões sorteados e responde 3 perguntas.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -217,7 +193,7 @@ Inclua também: botão &quot;Explicar&quot; com um parágrafo sobre por que 1879
     <p class="curso">Odontologia, 2º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/odontologia-microbiologia-bucal.html">Abrir atividade</a>
-  <p class="resumo">O aluno adiciona exposições ao açúcar na faixa do dia, muda o fluxo salivar e vê os minutos com pH do biofilme abaixo de 5,5.</p>
+  <p class="resumo">O aluno põe exposições ao açúcar ao longo do dia, muda o fluxo salivar e vê por quantos minutos o pH do biofilme fica abaixo de 5,5.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -241,7 +217,7 @@ Inclua também: botão &quot;Explicar&quot; (papel do biofilme, da saliva como t
 </ul>
 </section>
 <section class="escola" id="medicina" aria-labelledby="h-medicina">
-<h2 id="h-medicina">Escola de Medicina</h2>
+<h2 id="h-medicina" data-curto="Medicina">Escola de Medicina</h2>
 <ul class="lista">
 <li class="item" data-tipo="simulaoco">
   <div class="cab">
@@ -249,7 +225,7 @@ Inclua também: botão &quot;Explicar&quot; (papel do biofilme, da saliva como t
     <p class="curso">Medicina, 4º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/medicina-epidemiologia.html">Abrir atividade</a>
-  <p class="resumo">O aluno ajusta prevalência, sensibilidade e especificidade e vê, em 1000 pessoas, como VPP e VPN mudam.</p>
+  <p class="resumo">Numa população de 1000 pessoas, o aluno mexe na prevalência, na sensibilidade e na especificidade e vê o VPP e o VPN mudarem.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -277,7 +253,7 @@ Inclua também: botão &quot;Explicar&quot; com o exemplo de um teste com 90% de
     <p class="curso">Medicina, 3º semestre <span class="tipo">Passo a passo</span></p>
   </div>
   <a class="abrir" href="atividades/medicina-semiologia.html">Abrir atividade</a>
-  <p class="resumo">O aluno percorre as 5 fases do ciclo do coração esquerdo, vê as valvas, as curvas de pressão e volume e B1/B2, e faz um mini-quiz.</p>
+  <p class="resumo">As 5 fases do ciclo do coração esquerdo, uma por vez, com as valvas, as curvas de pressão e volume, B1 e B2 e um quiz curto no fim.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -304,7 +280,7 @@ Inclua também: botão &quot;Explicar&quot; com resumo; mini-quiz de 3 perguntas
 </ul>
 </section>
 <section class="escola" id="famecos" aria-labelledby="h-famecos">
-<h2 id="h-famecos">Escola de Comunicação, Artes e Design – Famecos</h2>
+<h2 id="h-famecos" data-curto="Famecos">Escola de Comunicação, Artes e Design (Famecos)</h2>
 <ul class="lista">
 <li class="item" data-tipo="calculadora">
   <div class="cab">
@@ -312,7 +288,7 @@ Inclua também: botão &quot;Explicar&quot; com resumo; mini-quiz de 3 perguntas
     <p class="curso">Design, 5º semestre <span class="tipo">Calculadora</span></p>
   </div>
   <a class="abrir" href="atividades/design-ux.html">Abrir atividade</a>
-  <p class="resumo">O aluno ajusta as cores do texto e do fundo, vê a razão de contraste e os selos AA/AAA e procura um laranja acessível sobre branco.</p>
+  <p class="resumo">O aluno escolhe as cores do texto e do fundo, lê a razão de contraste e os selos AA e AAA, e tenta achar um laranja legível sobre branco.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -343,7 +319,7 @@ Inclua também: botão &quot;Sugerir ajuste&quot; que escurece ou clareia só a 
     <p class="curso">Design, 1º semestre <span class="tipo">Quiz</span></p>
   </div>
   <a class="abrir" href="atividades/design-aspectos-visivos.html">Abrir atividade</a>
-  <p class="resumo">O aluno vê sete figuras em SVG, escolhe o princípio da Gestalt que explica o que percebe e recebe explicação e exemplo de design.</p>
+  <p class="resumo">Sete figuras em SVG. Para cada uma, o aluno escolhe o princípio da Gestalt que explica o que vê e recebe um exemplo de design.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -375,7 +351,7 @@ Inclua também: tela final com acertos e um resumo dos 7 princípios com a figur
     <p class="curso">Jornalismo, 2º semestre <span class="tipo">Arrastar e soltar</span></p>
   </div>
   <a class="abrir" href="atividades/jornalismo-reportagem-entrevista.html">Abrir atividade</a>
-  <p class="resumo">O aluno ordena seis parágrafos de uma notícia em pirâmide invertida, vê o lide destacado e corta o texto pelo pé.</p>
+  <p class="resumo">Seis parágrafos de uma notícia para pôr em pirâmide invertida. Na ordem certa, o lide aparece marcado e dá para cortar o texto pelo pé.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -407,7 +383,7 @@ Inclua também: botão &quot;Cortar pelo pé&quot; que remove o último parágra
     <p class="curso">Publicidade e Propaganda, 6º semestre <span class="tipo">Calculadora</span></p>
   </div>
   <a class="abrir" href="atividades/publicidade-planejamento-de-midia.html">Abrir atividade</a>
-  <p class="resumo">O aluno monta um plano com TV, rádio e painel e vê custo, GRP, alcance, frequência, CPM e custo por ponto mudarem em tempo real.</p>
+  <p class="resumo">Um plano de mídia com TV, rádio e painel. A cada inserção, custo, GRP, alcance, frequência, CPM e custo por ponto mudam na tela.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -438,7 +414,7 @@ Inclua também: botão &quot;Explicar&quot; que mostra cada conta com os número
     <p class="curso">Comunicação Empresarial, 3º semestre <span class="tipo">Caso ramificado</span></p>
   </div>
   <a class="abrir" href="atividades/comunicacao-empresarial-gestao-de-crise.html">Abrir atividade</a>
-  <p class="resumo">O aluno conduz a comunicação de uma crise em 3 decisões e vê os medidores de confiança e de proteção subirem ou caírem a cada escolha.</p>
+  <p class="resumo">Três decisões na crise de um iogurte estufado, com medidores de confiança e de proteção que sobem ou caem conforme a escolha.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -468,7 +444,7 @@ Inclua também: botão &quot;Voltar e testar outra opção&quot; em cada decisã
     <p class="curso">Produção Audiovisual, 1º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/audiovisual-cameras-e-objetivas.html">Abrir atividade</a>
-  <p class="resumo">O aluno ajusta a focal e a distância até o personagem e vê o ângulo de visão, a altura enquadrada e o nome do plano.</p>
+  <p class="resumo">O aluno muda a focal e a distância até o personagem e vê o ângulo de visão, a altura enquadrada e o nome do plano.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -497,7 +473,7 @@ Inclua também: desafio &quot;Faça um plano médio de dois jeitos: com 50 mm e 
     <p class="curso">Produção Audiovisual, 1º semestre <span class="tipo">Linha do tempo</span></p>
   </div>
   <a class="abrir" href="atividades/audiovisual-roteiro.html">Abrir atividade</a>
-  <p class="resumo">O aluno escolhe a duração do filme, explora atos e marcos na linha do tempo e posiciona 7 eventos de uma história no ato certo.</p>
+  <p class="resumo">Depois de escolher a duração do filme, o aluno percorre atos e marcos na linha do tempo e põe 7 eventos de uma história no ato certo.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -524,7 +500,7 @@ Inclua também: botão &quot;Mostrar resposta&quot;; botão reiniciar que embara
 </ul>
 </section>
 <section class="escola" id="direito" aria-labelledby="h-direito">
-<h2 id="h-direito">Escola de Direito</h2>
+<h2 id="h-direito" data-curto="Direito">Escola de Direito</h2>
 <ul class="lista">
 <li class="item" data-tipo="casoramific">
   <div class="cab">
@@ -532,7 +508,7 @@ Inclua também: botão &quot;Mostrar resposta&quot;; botão reiniciar que embara
     <p class="curso">Direito, 3º semestre <span class="tipo">Caso ramificado</span></p>
   </div>
   <a class="abrir" href="atividades/direito-teoria-do-crime.html">Abrir atividade</a>
-  <p class="resumo">O aluno analisa o caso de Ana pelos portões tipicidade, ilicitude e culpabilidade e compara os vereditos de três variações.</p>
+  <p class="resumo">O caso de Ana passa pela tipicidade, pela ilicitude e pela culpabilidade, e três variações do caso levam a vereditos diferentes.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -561,7 +537,7 @@ Inclua também: botão &quot;Explicar&quot; com o esquema tripartido em 3 linhas
     <p class="curso">Direito, 5º semestre <span class="tipo">Calculadora</span></p>
   </div>
   <a class="abrir" href="atividades/direito-recursos.html">Abrir atividade</a>
-  <p class="resumo">O aluno informa a data do DJe e o recurso e vê no calendário cada dia contado, pulado ou suspenso até o vencimento.</p>
+  <p class="resumo">Com a data do DJe e o tipo de recurso, o calendário mostra cada dia contado, pulado ou suspenso até o vencimento do prazo.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -589,15 +565,15 @@ Inclua também: aviso fixo &quot;Ferramenta didática: não substitui a conferê
 </ul>
 </section>
 <section class="escola" id="humanidades" aria-labelledby="h-humanidades">
-<h2 id="h-humanidades">Escola de Humanidades</h2>
+<h2 id="h-humanidades" data-curto="Humanidades">Escola de Humanidades</h2>
 <ul class="lista">
 <li class="item" data-tipo="passoapass">
   <div class="cab">
     <h3><a href="atividades/letras-sintaxe-da-oracao.html">Sintaxe da Oração</a></h3>
-    <p class="curso">Letras – Língua Portuguesa, 2º semestre <span class="tipo">Passo a passo</span></p>
+    <p class="curso">Letras (Língua Portuguesa), 2º semestre <span class="tipo">Passo a passo</span></p>
   </div>
   <a class="abrir" href="atividades/letras-sintaxe-da-oracao.html">Abrir atividade</a>
-  <p class="resumo">O aluno analisa 6 orações em 5 passos: clica no verbo e no sujeito, escolhe a predicação e classifica complementos e adjuntos.</p>
+  <p class="resumo">Seis orações analisadas em 5 passos. O aluno clica no verbo e no sujeito, escolhe a predicação e classifica complementos e adjuntos.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -627,7 +603,7 @@ Inclua também: botão &quot;Explicar&quot; com o roteiro dos 5 passos; contador
     <p class="curso">História (bacharelado), 4º semestre <span class="tipo">Linha do tempo</span></p>
   </div>
   <a class="abrir" href="atividades/historia-brasil-monarquico.html">Abrir atividade</a>
-  <p class="resumo">O aluno abre os 10 marcos de 1822 a 1889, filtra política ou abolição, lê fontes primárias e ordena 6 cartões embaralhados.</p>
+  <p class="resumo">Dez marcos de 1822 a 1889, com filtro para política ou abolição, trechos de fontes primárias e 6 cartões para pôr em ordem.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -661,7 +637,7 @@ Inclua também: botão &quot;Explicar&quot; com a pergunta de discussão &quot;P
     <p class="curso">Filosofia (bacharelado), 1º semestre <span class="tipo">Quiz</span></p>
   </div>
   <a class="abrir" href="atividades/filosofia-introducao-a-logica.html">Abrir atividade</a>
-  <p class="resumo">O aluno classifica 8 argumentos como válidos ou inválidos, escolhe a forma lógica e vê o esquema P/Q colorido e contraexemplos.</p>
+  <p class="resumo">Oito argumentos para classificar como válidos ou inválidos. Em cada um, o aluno escolhe a forma lógica e vê o esquema P/Q e, nos inválidos, um contraexemplo.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -693,7 +669,7 @@ Inclua também: botão &quot;Explicar&quot; com a definição de validade e uma 
     <p class="curso">Pedagogia, 3º semestre <span class="tipo">Calculadora</span></p>
   </div>
   <a class="abrir" href="atividades/pedagogia-didatica.html">Abrir atividade</a>
-  <p class="resumo">O aluno escolhe verbo do objetivo, atividade e avaliação e vê na escada de Bloom se o plano está alinhado; depois corrige o plano pronto.</p>
+  <p class="resumo">O aluno escolhe o verbo do objetivo, a atividade e a avaliação e vê na escada de Bloom se o plano está alinhado. Depois corrige um plano pronto.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -722,7 +698,7 @@ Inclua também: botão &quot;Explicar&quot; com 3 linhas sobre alinhamento const
     <p class="curso">Teologia, 5º semestre <span class="tipo">Arrastar e soltar</span></p>
   </div>
   <a class="abrir" href="atividades/teologia-evangelhos-sinoticos.html">Abrir atividade</a>
-  <p class="resumo">O aluno arrasta dez perícopes para tripla tradição, Q, M ou L e vê no diagrama de qual fonte cada uma viria.</p>
+  <p class="resumo">Dez perícopes para arrastar até tripla tradição, Q, M ou L. Um diagrama mostra de qual fonte cada uma viria.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -748,7 +724,7 @@ Inclua também: botão &quot;Explicar&quot; sobre o que é a questão sinótica;
 </ul>
 </section>
 <section class="escola" id="negocios" aria-labelledby="h-negocios">
-<h2 id="h-negocios">Escola de Negócios</h2>
+<h2 id="h-negocios" data-curto="Negócios">Escola de Negócios</h2>
 <ul class="lista">
 <li class="item" data-tipo="casoramific">
   <div class="cab">
@@ -756,7 +732,7 @@ Inclua também: botão &quot;Explicar&quot; sobre o que é a questão sinótica;
     <p class="curso">Administração: Administração de Empresas, 8º semestre <span class="tipo">Caso ramificado</span></p>
   </div>
   <a class="abrir" href="atividades/administracao-desafios-da-lideranca.html">Abrir atividade</a>
-  <p class="resumo">O aluno lidera a analista Júlia em cinco cenas, escolhe uma ação por cena e vê o efeito no desempenho e no engajamento dela.</p>
+  <p class="resumo">Cinco cenas com a analista Júlia. Em cada uma, o aluno escolhe como liderar e vê o efeito no desempenho e no engajamento dela.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -789,7 +765,7 @@ Inclua também: um botão &quot;Explicar&quot; com um resumo do modelo em 5 linh
     <p class="curso">Ciências Contábeis, 1º semestre <span class="tipo">Arrastar e soltar</span></p>
   </div>
   <a class="abrir" href="atividades/contabilidade-introdutoria.html">Abrir atividade</a>
-  <p class="resumo">O aluno arrasta 15 contas para Ativo, Passivo, PL, Receita e Despesa, vê o balanço montado e responde a 3 perguntas.</p>
+  <p class="resumo">Quinze contas para arrastar até Ativo, Passivo, PL, Receita ou Despesa. O balanço se monta na tela, e no fim há 3 perguntas.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -821,7 +797,7 @@ Um botão &quot;Reiniciar&quot;.</pre>
     <p class="curso">Ciências Econômicas: Economia, 1º semestre <span class="tipo">Quiz</span></p>
   </div>
   <a class="abrir" href="atividades/economia-introducao.html">Abrir atividade</a>
-  <p class="resumo">O aluno classifica seis acontecimentos no mercado de sorvete e vê no gráfico a curva certa se deslocar até o novo equilíbrio.</p>
+  <p class="resumo">Seis acontecimentos no mercado de sorvete. O aluno diz qual curva se desloca e vê no gráfico o novo equilíbrio.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -850,7 +826,7 @@ Uma tela final com os acertos, a revisão das perguntas erradas e um botão &quo
 </ul>
 </section>
 <section class="escola" id="politecnica" aria-labelledby="h-politecnica">
-<h2 id="h-politecnica">Escola Politécnica</h2>
+<h2 id="h-politecnica" data-curto="Politécnica">Escola Politécnica</h2>
 <ul class="lista">
 <li class="item" data-tipo="simulaoco">
   <div class="cab">
@@ -858,7 +834,7 @@ Uma tela final com os acertos, a revisão das perguntas erradas e um botão &quo
     <p class="curso">Engenharia Civil, 3º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/engenharia-civil-estruturas-isostaticas.html">Abrir atividade</a>
-  <p class="resumo">Ajuste vão, carga e posição (ou arraste a carga) e veja reações, DEC e DMF da viga biapoiada; desafio final com 3 cálculos.</p>
+  <p class="resumo">O aluno ajusta vão, carga e posição (ou arrasta a carga) e vê as reações, o DEC e o DMF da viga biapoiada. No fim há 3 cálculos para resolver.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -922,7 +898,7 @@ Um botão &quot;Reiniciar&quot;.</pre>
     <p class="curso">Engenharia Química, 5º semestre <span class="tipo">Simulação</span></p>
   </div>
   <a class="abrir" href="atividades/engenharia-quimica-quimica-analitica.html">Abrir atividade</a>
-  <p class="resumo">O aluno titula HCl ou ácido acético com NaOH, acompanha a cor e a curva de pH e confere se o indicador acerta a equivalência.</p>
+  <p class="resumo">Titulação de HCl ou de ácido acético com NaOH, com a cor da solução, a curva de pH e o teste de qual indicador acerta a equivalência.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -952,7 +928,7 @@ Um botão &quot;Reiniciar&quot;.</pre>
     <p class="curso">Ciência da Computação, 5º semestre <span class="tipo">Passo a passo</span></p>
   </div>
   <a class="abrir" href="atividades/computacao-sistemas-operacionais.html">Abrir atividade</a>
-  <p class="resumo">O aluno avança FCFS, SJF e Round Robin decisão a decisão, prevê quem vai para a CPU e compara o Gantt e a espera média.</p>
+  <p class="resumo">FCFS, SJF e Round Robin, uma decisão do escalonador por vez. O aluno prevê quem vai para a CPU e compara o Gantt e a espera média.</p>
   <details>
     <summary>Ver o prompt que gerou a página</summary>
     <div class="det">
@@ -982,8 +958,10 @@ Um desafio final com 3 perguntas de múltipla escolha com explicação: (1) qual
 </section>
 </main>
 <footer>
-  <p>Páginas de HTML único, sem bibliotecas externas; funcionam no navegador, no celular e no Moodle (Recurso Arquivo ou Recurso URL). Disciplinas conferidas na grade curricular oficial da PUCRS em novembro de 2026.</p>
+  <p>Cada atividade é um único arquivo HTML, sem bibliotecas externas, e funciona no navegador, no celular e no Moodle, como Recurso Arquivo ou Recurso URL. Os nomes das disciplinas foram conferidos na grade curricular oficial da PUCRS em novembro de 2026.</p>
 </footer>
+</div>
+</div>
 </div>
 <script>
 (function () {
