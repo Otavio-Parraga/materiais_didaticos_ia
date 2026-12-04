@@ -5,8 +5,11 @@
 (function () {
   var SITE = 'Materiais didáticos com IA';
   var SECOES = [
-    { titulo: 'Atividades interativas', href: 'index.html', nota: '28' },
+    { titulo: 'Início', href: 'index.html' },
+    { titulo: 'Atividades interativas', href: 'atividades.html', nota: '28' },
+    { titulo: 'Recursos para o Moodle', href: 'moodle.html', nota: '9' },
     { titulo: 'O que é uma skill', href: 'skills.html' },
+    { titulo: 'Notebook', href: 'notebook.html' },
     // { titulo: 'Links úteis', href: 'links.html' },
     // { titulo: 'Materiais em PDF', href: 'pdfs.html' },
   ];
@@ -43,11 +46,38 @@
   lateral.appendChild(topo);
   lateral.appendChild(nav);
 
+  // Botão de tema: o claro é o padrão; a escolha fica guardada no navegador
+  var botoesTema = [];
+  function temaAtual() { return document.documentElement.getAttribute('data-tema') === 'escuro' ? 'escuro' : 'claro'; }
+  function rotularTema() {
+    var escuro = temaAtual() === 'escuro';
+    botoesTema.forEach(function (b) {
+      b.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+      b.setAttribute('aria-pressed', String(escuro));
+    });
+  }
+  function trocarTema() {
+    var novo = temaAtual() === 'escuro' ? 'claro' : 'escuro';
+    if (novo === 'escuro') document.documentElement.setAttribute('data-tema', 'escuro');
+    else document.documentElement.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', novo); } catch (e) { /* sem armazenamento, vale só nesta página */ }
+    rotularTema();
+  }
+  function botaoTema() {
+    var b = el('button', { type: 'button', class: 'alternar-tema' });
+    b.addEventListener('click', trocarTema);
+    botoesTema.push(b);
+    return b;
+  }
+  lateral.appendChild(botaoTema());
+
   // Barra do topo com o botão Menu (só aparece no celular)
   var barra = el('div', { class: 'barra-topo' });
   var abrir = el('button', { type: 'button', class: 'abrir-menu', 'aria-controls': 'lateral', 'aria-expanded': 'false' }, 'Menu');
   barra.appendChild(abrir);
   barra.appendChild(el('a', { class: 'marca', href: 'index.html' }, SITE));
+  barra.appendChild(botaoTema());
+  rotularTema();
   var script = document.currentScript;
   if (script && script.parentNode) script.parentNode.insertBefore(barra, script.nextSibling);
 

@@ -1,18 +1,19 @@
-/* Estilos comuns às páginas do site: cores, tipografia e a barra lateral. */
+/* Estilos comuns às páginas do site: cores, tipografia e a barra lateral.
+   O modo claro é o padrão. O escuro vale quando <html data-tema="escuro">,
+   atributo que o botão de tema (assets/menu.js) liga e desliga. */
 :root {
-  --papel: #F5F7FA; --tinta: #17202B; --suave: #586373; --linha: #D6DCE3;
-  --acento: #1B5A96; --superficie: #FFFFFF; --codigo: #EEF2F6; --lateral-fundo: #E9EDF2;
+  --papel: #FFFFFF; --tinta: #17202B; --suave: #586373; --linha: #D9DEE5;
+  --acento: #1B5A96; --superficie: #FFFFFF; --codigo: #F1F4F8; --lateral-fundo: #F4F6F9;
   --serifa: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --largura-lateral: 272px;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --papel: #14191F; --tinta: #E4E8ED; --suave: #9AA5B2; --linha: #2C3540;
-    --acento: #82B4E6; --superficie: #1A2028; --codigo: #1F2731; --lateral-fundo: #10151A;
-  }
+:root[data-tema="escuro"] {
+  --papel: #14191F; --tinta: #E4E8ED; --suave: #9AA5B2; --linha: #2C3540;
+  --acento: #82B4E6; --superficie: #1A2028; --codigo: #1F2731; --lateral-fundo: #10151A;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -48,6 +49,14 @@ code { font-family: var(--mono); font-size: .9em; }
 .subs a:hover { color: var(--tinta); }
 .subs a[aria-current="location"] { color: var(--tinta); border-left-color: var(--acento); }
 
+/* Botão de tema */
+.alternar-tema {
+  font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta);
+}
+.alternar-tema:hover { border-color: var(--suave); }
+.lateral .alternar-tema { margin: 0 22px 28px; }
+
 /* Barra do topo, só no celular */
 .barra-topo { display: none; }
 
@@ -60,7 +69,8 @@ code { font-family: var(--mono); font-size: .9em; }
     display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20;
     padding: 8px 16px; background: var(--papel); border-bottom: 1px solid var(--linha);
   }
-  .barra-topo .marca { font-size: 1rem; }
+  .barra-topo .marca { font-size: 1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-topo .alternar-tema { font-size: .85rem; }
   .abrir-menu, .fechar-menu {
     font: inherit; font-size: .95rem; min-height: 40px; padding: 6px 14px; border-radius: 8px;
     border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer;

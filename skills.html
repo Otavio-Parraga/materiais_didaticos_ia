@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O que é uma skill</title>
-<meta name="description" content="Explicação interativa, para quem não é da área, do que é uma skill de IA: a estante de manuais, o arquivo SKILL.md, a diferença para prompts e projetos, e como montar a sua.">
+<meta name="description" content="Explicação interativa, para quem não é da área, do que é uma skill de IA: a estante de manuais, o arquivo SKILL.md e como montar a sua.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css">
 <style>
 :root { --madeira: #8B6B4A; --sua: #F3E7B5; --sua-tinta: #3B3000; }
-@media (prefers-color-scheme: dark) { :root { --madeira: #6E563E; } }
+:root[data-tema="escuro"] { --madeira: #6E563E; }
 
 .abertura { padding: 64px 0 8px; }
 h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; }
@@ -103,24 +104,6 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
 .titulos li { margin-bottom: 4px; }
 .titulos .en { font-family: var(--mono); font-size: .86rem; }
 .traducao { color: var(--suave); font-size: .92rem; }
-
-/* Comparação */
-.tabela-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--linha); }
-thead th { font-size: .88rem; color: var(--suave); font-weight: 600; }
-tbody th { white-space: nowrap; }
-tr.destaque th, tr.destaque td { background: var(--codigo); }
-.situacoes { list-style: none; margin: 0; padding: 0; counter-reset: sit; }
-.situacao { counter-increment: sit; padding: 16px 0; border-top: 1px solid var(--linha); }
-.situacao > p { margin: 0 0 10px; }
-.situacao > p::before { content: counter(sit) ". "; font-weight: 600; }
-.opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
-.opcoes .btn { min-height: 40px; padding: 6px 12px; font-size: .9rem; }
-.opcoes .btn[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
-.retorno { margin: 10px 0 0; font-size: .95rem; }
-.retorno strong { font-weight: 600; }
-.placar { font-weight: 600; margin: 12px 0 0; }
 
 /* Montador */
 .montador { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
@@ -231,27 +214,6 @@ tr.destaque th, tr.destaque td { background: var(--codigo); }
     <ul class="arvore" id="arvore" aria-label="Arquivos da skill"></ul>
     <div class="painel arquivo" id="arquivo" aria-live="polite"></div>
   </div>
-</section>
-
-<section id="comparar" aria-labelledby="h-comparar">
-  <h2 id="h-comparar" data-curto="Skill, prompt ou projeto?">Skill, prompt, projeto: o que usar?</h2>
-  <p class="sub">A skill não substitui os outros recursos. Cada um resolve um problema diferente.</p>
-  <div class="tabela-wrap">
-    <table>
-      <thead><tr><th scope="col">Recurso</th><th scope="col">O que é</th><th scope="col">Quando entra em ação</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Prompt</th><td>As instruções que você escreve no pedido.</td><td>Só naquela conversa. Para repetir, é preciso escrever de novo.</td></tr>
-        <tr><th scope="row">Projeto</th><td>Um espaço com arquivos e conhecimento de fundo, como o plano de ensino.</td><td>Sempre carregado nas conversas daquele projeto.</td></tr>
-        <tr><th scope="row">Instruções personalizadas</th><td>Preferências gerais sobre como a IA deve responder.</td><td>Em todas as conversas, sobre qualquer assunto.</td></tr>
-        <tr class="destaque"><th scope="row">Skill</th><td>Um procedimento para uma tarefa específica, guardado numa pasta.</td><td>Só quando o pedido combina com a descrição, em qualquer conversa.</td></tr>
-        <tr><th scope="row">Conector (MCP)</th><td>Uma ligação da IA com um serviço externo, como agenda ou Drive.</td><td>Quando a IA precisa buscar ou enviar dados. Uma skill pode ensinar a usar o conector.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Qual você usaria?</h3>
-  <ol class="situacoes" id="situacoes"></ol>
-  <p class="placar" id="placar" aria-live="polite"></p>
 </section>
 
 <section id="monte" aria-labelledby="h-monte">
@@ -454,20 +416,6 @@ var TITULOS_MANUAL = [
   ['Design & Style Guidelines', 'diretrizes de design e estilo'],
   ['Quick Start', 'início rápido, em 5 passos: criar o projeto, desenvolver, juntar tudo num único HTML, mostrar ao usuário e, se quiser, testar'],
   ['Reference', 'referências'],
-];
-
-var RECURSOS = ['Prompt', 'Projeto', 'Instruções personalizadas', 'Skill', 'Conector (MCP)'];
-var SITUACOES = [
-  { texto: 'Toda semana você pede uma lista de exercícios e explica de novo o mesmo formato: 10 questões, dificuldade crescente e gabarito no fim.',
-    certo: 'Skill', explica: 'É um procedimento que se repete e serve em qualquer conversa. Vira uma skill, e você não precisa explicar de novo.' },
-  { texto: 'Você quer que a IA conheça o plano de ensino e a bibliografia sempre que conversar sobre a sua disciplina.',
-    certo: 'Projeto', explica: 'É conhecimento de fundo de uma disciplina, sempre à mão naquelas conversas. Esse é o papel do projeto.' },
-  { texto: 'Você quer que a IA consulte a sua agenda antes de sugerir datas de prova.',
-    certo: 'Conector (MCP)', explica: 'Ler a agenda exige ligar a IA a um serviço externo, e isso é um conector. Uma skill pode ensinar a usar esse acesso, mas não substitui a ligação.' },
-  { texto: 'Só nesta conversa, você quer a resposta em tópicos curtos.',
-    certo: 'Prompt', explica: 'É uma instrução pontual, para uma conversa. Basta escrever no próprio pedido.' },
-  { texto: 'Você quer que todas as respostas, sobre qualquer assunto, usem português formal.',
-    certo: 'Instruções personalizadas', explica: 'Vale para todas as conversas, seja qual for o assunto. Isso fica nas instruções personalizadas.' },
 ];
 
 var EXEMPLO = {
@@ -700,27 +648,6 @@ function zipDaSkill(slug, texto, data) {
     if (b) mostrarParte(b.getAttribute('data-parte'));
   });
   mostrarArquivo('skillmd');
-
-  /* --- Qual você usaria? --- */
-  var respostas = SITUACOES.map(function () { return null; });
-  $('situacoes').innerHTML = SITUACOES.map(function (s, i) {
-    return '<li class="situacao"><p>' + esc(s.texto) + '</p><div class="opcoes" role="group" aria-label="Recurso para a situação ' + (i + 1) + '">' +
-      RECURSOS.map(function (r) { return '<button type="button" class="btn" aria-pressed="false" data-sit="' + i + '" data-recurso="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
-      '</div><p class="retorno" id="retorno-' + i + '" aria-live="polite"></p></li>';
-  }).join('');
-  $('situacoes').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-recurso]');
-    if (!b) return;
-    var i = Number(b.getAttribute('data-sit')), r = b.getAttribute('data-recurso'), s = SITUACOES[i];
-    respostas[i] = r;
-    Array.prototype.forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    $('retorno-' + i).innerHTML = r === s.certo
-      ? '<strong>Correto.</strong> ' + esc(s.explica)
-      : '<strong>Ainda não.</strong> Pense em quando a instrução precisa valer: só agora, sempre, numa disciplina, numa tarefa que se repete ou num serviço de fora.';
-    var certas = respostas.filter(function (x, j) { return x === SITUACOES[j].certo; }).length;
-    var feitas = respostas.filter(function (x) { return x !== null; }).length;
-    $('placar').textContent = 'Acertos: ' + certas + ' de ' + SITUACOES.length + (feitas < SITUACOES.length ? '' : (certas === SITUACOES.length ? '. Tudo certo.' : '.'));
-  });
 
   /* --- Montador --- */
   var nome = $('nome'), descricao = $('descricao'), corpo = $('corpo'), aviso = $('aviso-acao');
