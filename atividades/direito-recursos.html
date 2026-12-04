@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contagem de prazo recursal em dias úteis</title>
 <meta name="description" content="Calendário interativo da contagem de prazos recursais em dias úteis no CPC/2015: disponibilização no DJe, publicação, início, dias pulados, suspensão de 20/12 a 20/1 e vencimento.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: calendário oficial de tribunal / diário oficial. Azul-ardósia
    institucional, cabeçalho com filetes grosso e fino, seções como formulários
@@ -44,37 +45,35 @@
     --k-fer-bg: #f8dde0;  --k-fer-ink: #84202e; --k-fer-lis: #b8606e;
     --k-susp-bg: #e8e2f6; --k-susp-ink: #2c1f5e; --k-susp-lis: #b3a6e3;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #10161e;
-      --surface: #18212c;
-      --surface-2: #212c39;
-      --ink: #e8edf3;
-      --ink-2: #c3ccd7;
-      --muted: #9aa5b2;
-      --line: #2c3846;
-      --line-strong: #6f7f92;
-      --grade: #6f7f92;
-      --inst: #2b3f5a;
-      --regua: #5b7aa3;
-      --faixa-texto: #e8edf3;
-      --accent: #8fb8ee;
-      --accent-soft: rgba(143, 184, 238, 0.13);
-      --on-accent: #0b1a2e;
-      --focus: #ffb070;
-      --ok: #74c690;
-      --no: #e6a85e;
-      --fora-veu: rgba(24, 33, 44, 0.55);
-      --fora-ink: #aab4c0;
-      --k-disp-bg: #4a3d0f; --k-disp-ink: #f5df9a;
-      --k-pub-bg: #123a35;  --k-pub-ink: #b5e8dd;
-      --k-conta-bg: #1b3354; --k-conta-ink: #cfe0f7;
-      --k-venc-bg: #9cc0ef; --k-venc-ink: #0b1a2e;
-      --k-fds-bg: #1c232c;  --k-fds-ink: #a3adb9; --k-fds-lis: #6e7b8b;
-      --k-fer-bg: #4a1f26;  --k-fer-ink: #f6c6cc; --k-fer-lis: #b56a77;
-      --k-susp-bg: #2e2650; --k-susp-ink: #e6dffb; --k-susp-lis: #5a4d95;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #10161e;
+    --surface: #18212c;
+    --surface-2: #212c39;
+    --ink: #e8edf3;
+    --ink-2: #c3ccd7;
+    --muted: #9aa5b2;
+    --line: #2c3846;
+    --line-strong: #6f7f92;
+    --grade: #6f7f92;
+    --inst: #2b3f5a;
+    --regua: #5b7aa3;
+    --faixa-texto: #e8edf3;
+    --accent: #8fb8ee;
+    --accent-soft: rgba(143, 184, 238, 0.13);
+    --on-accent: #0b1a2e;
+    --focus: #ffb070;
+    --ok: #74c690;
+    --no: #e6a85e;
+    --fora-veu: rgba(24, 33, 44, 0.55);
+    --fora-ink: #aab4c0;
+    --k-disp-bg: #4a3d0f; --k-disp-ink: #f5df9a;
+    --k-pub-bg: #123a35;  --k-pub-ink: #b5e8dd;
+    --k-conta-bg: #1b3354; --k-conta-ink: #cfe0f7;
+    --k-venc-bg: #9cc0ef; --k-venc-ink: #0b1a2e;
+    --k-fds-bg: #1c232c;  --k-fds-ink: #a3adb9; --k-fds-lis: #6e7b8b;
+    --k-fer-bg: #4a1f26;  --k-fer-ink: #f6c6cc; --k-fer-lis: #b56a77;
+    --k-susp-bg: #2e2650; --k-susp-ink: #e6dffb; --k-susp-lis: #5a4d95;
   }
 
   * { box-sizing: border-box; }
@@ -89,7 +88,14 @@
     overflow-wrap: break-word;
   }
   .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-  .voltar { padding-top: 8px; font-size: 0.875rem; }
+  .voltar { padding-top: 8px; font-size: 0.875rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .voltar .alternar-tema {
+    flex: none; font: inherit; font-size: 0.8rem; line-height: 1.2;
+    min-height: 40px; padding: 6px 12px;
+    border-radius: 0; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink-2); cursor: pointer;
+  }
+  .voltar .alternar-tema:hover { background: var(--surface-2); border-color: var(--ink-2); color: var(--ink); }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
   .voltar a:hover { color: var(--ink); text-decoration: underline; }
 
@@ -233,7 +239,7 @@
   .dia:hover { filter: brightness(0.95); }
   .dia:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; z-index: 2; }
   @media (min-width: 700px) { .dia { height: 52px; } .dia .tag { font-size: 0.82rem; } }
-  @media (prefers-color-scheme: dark) { .dia:hover { filter: brightness(1.18); } }
+  :root[data-tema="escuro"] .dia:hover { filter: brightness(1.18); }
 
   /* disponibilização: amarelo de diário, com tarja no alto */
   .c-disp, .amostra.c-disp { background-color: var(--k-disp-bg); color: var(--k-disp-ink); border-color: transparent; box-shadow: inset 0 3px 0 var(--k-disp-ink); }
@@ -312,7 +318,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <header>
   <h1>Contagem de prazo recursal em dias úteis</h1>
   <p class="disciplina">Recursos e Demais Meios de Impugnação nos Tribunais · Direito</p>
@@ -1454,6 +1460,26 @@ function sortearCaso(rng, mapa, evitarISO) {
 
   montar();
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

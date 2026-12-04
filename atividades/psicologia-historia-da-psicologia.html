@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo da psicologia</title>
 <meta name="description" content="Linha do tempo clicável com 12 marcos da psicologia científica e da regulamentação da profissão no Brasil, com filtro por abordagem, desafio de ordenação e perguntas.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: exposição de museu.
    Faixa berinjela no cabeçalho, painéis cinza-marfim, serifa clássica; eventos como placas de exposição. */
@@ -42,41 +43,7 @@
   --serif: Baskerville, "Libre Baskerville", "Baskerville Old Face", "Hoefler Text", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #141016;
-    --sup: #221d24;
-    --sup-2: #2d2630;
-    --tinta: #efeaee;
-    --tinta-2: #d3cad2;
-    --tinta-3: #ada2ac;
-    --linha: #362f38;
-    --linha-forte: #6f6572;
-    --placa-borda: #6f6572;
-    --eixo: #b98bb4;
-    --acento: #dcaad6;
-    --acento-tinta: #241024;
-    --acento-suave: #2f2232;
-    --ok: #82cf97;
-    --nao: #e9ab63;
-    --banda: #2a1128;
-    --banda-2: #3a1a37;
-    --banda-tinta: #f3edf2;
-    --banda-tinta-2: #d4c1d0;
-    --sombra-placa: 0 1px 0 rgba(0, 0, 0, 0.5), 0 3px 8px -4px rgba(0, 0, 0, 0.6);
-    --c-experimental: #6f9fe0;
-    --c-funcionalismo: #e5864d;
-    --c-psicanalise: #3fbf91;
-    --c-avaliacao: #d3a72e;
-    --c-gestalt: #e57aa5;
-    --c-behaviorismo: #7dbd4e;
-    --c-humanismo: #9d8cec;
-    --c-cognitivismo: #ee716b;
-    --c-profissao: #c2bcbf;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-tema="escuro"] {
   color-scheme: dark;
   --bg: #141016;
   --sup: #221d24;
@@ -125,6 +92,10 @@ a { color: var(--acento); text-underline-offset: 3px; }
 
 /* faixa berinjela de borda a borda: nav + título da exposição */
 nav.voltar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   max-width: 960px;
   margin: 0 auto;
   padding: 12px 16px 2px;
@@ -137,6 +108,21 @@ nav.voltar {
 nav.voltar a { color: var(--banda-tinta-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; letter-spacing: 0.02em; }
 nav.voltar a:hover { color: var(--banda-tinta); text-decoration: underline; }
 nav.voltar a:focus-visible { outline-color: var(--banda-tinta); }
+/* botão de tema: discreto, dentro da faixa berinjela */
+nav.voltar .alternar-tema {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid rgba(217, 201, 214, 0.5);
+  border-radius: 1px;
+  background: transparent;
+  color: var(--banda-tinta-2);
+  font: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+nav.voltar .alternar-tema:hover { color: var(--banda-tinta); border-color: var(--banda-tinta); }
+nav.voltar .alternar-tema:focus-visible { outline-color: var(--banda-tinta); }
 
 .pagina { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
 
@@ -393,7 +379,7 @@ p { margin: 0 0 12px; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main class="pagina">
 
 <header class="cabecalho">
@@ -1318,6 +1304,26 @@ function contarAcertos(respostas) {
   construirLinha();
   estado = estadoInicial();
   renderTudo();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.voltar .alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

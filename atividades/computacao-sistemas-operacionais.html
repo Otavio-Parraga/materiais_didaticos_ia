@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escalonamento de CPU passo a passo</title>
 <meta name="description" content="FCFS, SJF não preemptivo e Round Robin, uma decisão do escalonador por vez: fila de prontos, CPU, relógio, diagrama de Gantt e tempo médio de espera.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
   /* Identidade: IDE em Solarized. Claro = Solarized Light, escuro = Solarized Dark.
      Tons de texto e de destaque levemente aprofundados (claro) ou clareados (escuro) para atingir AA. */
@@ -37,30 +38,28 @@
     --p4: #b58900; --p4-t: #002b36;
     --p5: #d33682; --p5-t: #ffffff;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #00212b;
-      --surface: #002b36;   /* base03 */
-      --surface-2: #073642; /* base02 */
-      --chrome: #073642;
-      --ink: #eee8d5;       /* base2 para títulos */
-      --ink-2: #93a1a1;     /* base1 */
-      --muted: #8fa1a3;
-      --line: #0d4350;
-      --line-strong: #657b83;
-      --accent: #4fa3e0;
-      --accent-soft: rgba(38, 139, 210, 0.2);
-      --on-accent: #002b36;
-      --focus: #8d91d6;
-      --ok: #99b000;
-      --no: #e8834e;
-      --p1: #3d9ae0; --p1-t: #002b36;
-      --p2: #cb4b16; --p2-t: #ffffff;
-      --p3: #2aa198; --p3-t: #002b36;
-      --p4: #b58900; --p4-t: #002b36;
-      --p5: #d33682; --p5-t: #ffffff;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #00212b;
+    --surface: #002b36;   /* base03 */
+    --surface-2: #073642; /* base02 */
+    --chrome: #073642;
+    --ink: #eee8d5;       /* base2 para títulos */
+    --ink-2: #93a1a1;     /* base1 */
+    --muted: #8fa1a3;
+    --line: #0d4350;
+    --line-strong: #657b83;
+    --accent: #4fa3e0;
+    --accent-soft: rgba(38, 139, 210, 0.2);
+    --on-accent: #002b36;
+    --focus: #8d91d6;
+    --ok: #99b000;
+    --no: #e8834e;
+    --p1: #3d9ae0; --p1-t: #002b36;
+    --p2: #cb4b16; --p2-t: #ffffff;
+    --p3: #2aa198; --p3-t: #002b36;
+    --p4: #b58900; --p4-t: #002b36;
+    --p5: #d33682; --p5-t: #ffffff;
   }
 
   * { box-sizing: border-box; }
@@ -76,6 +75,13 @@
   .voltar { padding-top: 8px; font: 0.82rem/1.4 var(--f-mono); }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); text-decoration: none; }
   .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .voltar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .alternar-tema {
+    flex: none; min-height: 40px; padding: 6px 12px; cursor: pointer;
+    font: 0.78rem/1.2 var(--f-mono); color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 3px;
+  }
+  .alternar-tema:hover { color: var(--ink); background: var(--surface-2); }
 
   header { padding-top: 6px; padding-bottom: 10px; }
   h1 { font: 700 clamp(1.35rem, 1rem + 1.6vw, 1.95rem)/1.2 var(--f-mono); margin: 8px 0 6px; letter-spacing: -0.02em; color: var(--ink); }
@@ -309,7 +315,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header>
   <h1>Escalonamento de CPU passo a passo</h1>
@@ -1333,6 +1339,25 @@ var QUIZ = [
   montarResumo();
   montarDesafio();
   carregarExemplo("A");
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector(".alternar-tema");
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute("data-tema") === "escuro";
+    botaoTema.textContent = escuro ? "Modo claro" : "Modo escuro";
+    botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
+  }
+  botaoTema.addEventListener("click", function () {
+    var escuro = raizTema.getAttribute("data-tema") !== "escuro";
+    if (escuro) raizTema.setAttribute("data-tema", "escuro"); else raizTema.removeAttribute("data-tema");
+    try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

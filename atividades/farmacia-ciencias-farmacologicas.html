@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doses repetidas e estado de equilíbrio</title>
 <meta name="description" content="Simulação de doses repetidas: meia-vida, intervalo entre doses, acúmulo, estado de equilíbrio e oscilação entre pico e vale.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: bomba de infusão / monitor de laboratório.
    Branco clínico frio, teal profundo, mostradores tipo LCD, faixa terapêutica verde suave. */
@@ -38,34 +39,32 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", "DejaVu Sans Mono", monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a1315;
-    --surface: #101e21;
-    --faceplate: #0d191b;
-    --ink: #e0edef;
-    --muted: #9cb4b9;
-    --line: #26393d;
-    --key-edge: #5d787d;
-    --housing: #2e4549;
-    --grid: #1a2b2f;
-    --accent: #4fc2bf;
-    --accent-hover: #73d4d1;
-    --accent-soft: #15333a;
-    --on-accent: #04191b;
-    --band: rgba(98, 200, 132, 0.17);
-    --band-edge: #5bb67f;
-    --ok: #7fd3a0;
-    --warn: #eaa56d;
-    --ref: #b5c7cb;
-    --led: #49d98a;
-    --lcd-bg: #03100f;
-    --lcd-ink: #9ff7e3;
-    --lcd-muted: #82aba5;
-    --lcd-line: rgba(159, 247, 227, 0.14);
-    --bezel: #2b4347;
-    color-scheme: dark;
-  }
+:root[data-tema="escuro"] {
+  --bg: #0a1315;
+  --surface: #101e21;
+  --faceplate: #0d191b;
+  --ink: #e0edef;
+  --muted: #9cb4b9;
+  --line: #26393d;
+  --key-edge: #5d787d;
+  --housing: #2e4549;
+  --grid: #1a2b2f;
+  --accent: #4fc2bf;
+  --accent-hover: #73d4d1;
+  --accent-soft: #15333a;
+  --on-accent: #04191b;
+  --band: rgba(98, 200, 132, 0.17);
+  --band-edge: #5bb67f;
+  --ok: #7fd3a0;
+  --warn: #eaa56d;
+  --ref: #b5c7cb;
+  --led: #49d98a;
+  --lcd-bg: #03100f;
+  --lcd-ink: #9ff7e3;
+  --lcd-muted: #82aba5;
+  --lcd-line: rgba(159, 247, 227, 0.14);
+  --bezel: #2b4347;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -79,6 +78,10 @@ body {
   border-top: 5px solid var(--accent);
 }
 nav.voltar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   max-width: 980px;
   margin: 0 auto;
   padding: 10px 16px 0;
@@ -86,6 +89,19 @@ nav.voltar {
 }
 nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; }
 nav.voltar a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+/* botão de tema: tecla pequena, discreta, no canto da linha do link */
+nav.voltar .alternar-tema {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid var(--key-edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+nav.voltar .alternar-tema:hover { color: var(--accent); border-color: var(--accent); }
 main { max-width: 980px; margin: 0 auto; padding: 6px 16px 36px; }
 header { margin-bottom: 22px; }
 h1 {
@@ -352,7 +368,7 @@ footer p { margin: 0; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Doses repetidas: acúmulo e estado de equilíbrio</h1>
@@ -1156,6 +1172,26 @@ function corrigir(respostas) {
   }
 
   atualizar();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.voltar .alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

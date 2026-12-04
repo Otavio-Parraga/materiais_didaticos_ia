@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plano de mídia: GRP, alcance e frequência</title>
 <meta name="description" content="Calculadora de plano de mídia com três veículos fictícios: custo, GRP, alcance, frequência média, impressões, CPM e custo por ponto em tempo real.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
   /* Identidade: apresentação de agência de mídia. Violeta e magenta saturados com azul elétrico,
      cores chapadas (sem degradê), números de KPI grandes, sans geométrica pesada. */
@@ -45,39 +46,37 @@
     --fonte: "Avenir Next", Avenir, Futura, "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --fonte-display: "Avenir Next", Futura, "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #0f0a24;
-      --surface: #1a1238;
-      --surface-2: #251a4d;
-      --ink: #f3efff;
-      --ink-2: #cfc6ee;
-      --muted: #aea4d4;
-      --line: #34295f;
-      --line-strong: #f3efff;
-      --accent: #b49cff;
-      --accent-soft: #33246a;
-      --on-accent: #0f0a24;
-      --magenta: #ff6dbf;
-      --on-magenta: #0f0a24;
-      --focus: #8fb0ff;
-      --track: #6c6394;
-      --ok: #5fd3a0;
-      --no: #ffb066;
-      --faixa: #2a0a86;
-      --faixa-texto: #e4dcff;
-      --faixa-rosa: #ff9ad5;
-      --faixa-azul: #5b88ff;
-      --c-tv: #6f96ff;
-      --c-radio: #ff5cb8;
-      --c-painel: #ffb347;
-      --g-grade: #2b2152;
-      --g-eixo: #7e75a6;
-      --g-max: #7f76aa;
-      --g-diag: #8f86b5;
-      --g-linha: #f3efff;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #0f0a24;
+    --surface: #1a1238;
+    --surface-2: #251a4d;
+    --ink: #f3efff;
+    --ink-2: #cfc6ee;
+    --muted: #aea4d4;
+    --line: #34295f;
+    --line-strong: #f3efff;
+    --accent: #b49cff;
+    --accent-soft: #33246a;
+    --on-accent: #0f0a24;
+    --magenta: #ff6dbf;
+    --on-magenta: #0f0a24;
+    --focus: #8fb0ff;
+    --track: #6c6394;
+    --ok: #5fd3a0;
+    --no: #ffb066;
+    --faixa: #2a0a86;
+    --faixa-texto: #e4dcff;
+    --faixa-rosa: #ff9ad5;
+    --faixa-azul: #5b88ff;
+    --c-tv: #6f96ff;
+    --c-radio: #ff5cb8;
+    --c-painel: #ffb347;
+    --g-grade: #2b2152;
+    --g-eixo: #7e75a6;
+    --g-max: #7f76aa;
+    --g-diag: #8f86b5;
+    --g-linha: #f3efff;
   }
 
   * { box-sizing: border-box; }
@@ -99,7 +98,15 @@
     padding-left: max(16px, calc(50% - 464px));
     padding-right: max(16px, calc(50% - 464px));
   }
-  .voltar { padding-top: 8px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em; position: relative; z-index: 1; box-shadow: 0 2px 0 var(--faixa); }
+  .voltar { padding-top: 8px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em; position: relative; z-index: 1; box-shadow: 0 2px 0 var(--faixa); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .voltar .alternar-tema {
+    flex: none; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1.2;
+    min-height: 40px; padding: 4px 16px;
+    border-radius: 999px; border: 2px solid var(--faixa-texto);
+    background: transparent; color: var(--faixa-texto); cursor: pointer;
+  }
+  .voltar .alternar-tema:hover { background: var(--faixa-texto); color: var(--faixa); }
+  .voltar .alternar-tema:focus-visible { outline-color: #ffffff; }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--faixa-texto); text-decoration: none; }
   .voltar a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
   .voltar a:focus-visible { outline-color: #ffffff; }
@@ -295,7 +302,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header>
   <h1>Plano de mídia: GRP, alcance e frequência</h1>
@@ -1032,6 +1039,26 @@ function explicarContas(r) {
   }
 
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

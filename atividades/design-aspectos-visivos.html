@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Princípios da Gestalt</title>
 <meta name="description" content="Quiz com sete figuras desenhadas em SVG para reconhecer os princípios da Gestalt: proximidade, semelhança, fechamento, continuidade, figura-fundo, destino comum e pregnância.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: Bauhaus. Vermelho, amarelo e azul primários com preto sobre cinza frio;
    sans geométrica; ângulos retos; formas puras (círculo, quadrado, triângulo) como sinais. */
 :root {
+  color-scheme: light;
   --bg: #e3e5e8;
   --surface: #ffffff;
   --soft: #f0f1f3;
@@ -32,28 +34,27 @@
   --fonte-geo: Futura, "Futura PT", "Century Gothic", "URW Gothic", "URW Gothic L", "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
   --fonte-texto: "Avenir Next", Avenir, "Century Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131518;
-    --surface: #1d2025;
-    --soft: #262a30;
-    --text: #eeede8;
-    --muted: #a8aeb7;
-    --border: #eeede8;
-    --borda-controle: #eeede8;
-    --accent: #f5c518;
-    --accent-text: #131518;
-    --trilho: #1d2025;
-    --ok: #8fb0ff;
-    --bad: #ff7b68;
-    --quadro: #ffffff;
-    --vermelho: #e5392a;
-    --amarelo: #f5c518;
-    --azul: #4a7ce0;
-    --tinta: #eeede8;
-    --hover: #f5c518;
-    --hover-text: #131518;
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #131518;
+  --surface: #1d2025;
+  --soft: #262a30;
+  --text: #eeede8;
+  --muted: #a8aeb7;
+  --border: #eeede8;
+  --borda-controle: #eeede8;
+  --accent: #f5c518;
+  --accent-text: #131518;
+  --trilho: #1d2025;
+  --ok: #8fb0ff;
+  --bad: #ff7b68;
+  --quadro: #ffffff;
+  --vermelho: #e5392a;
+  --amarelo: #f5c518;
+  --azul: #4a7ce0;
+  --tinta: #eeede8;
+  --hover: #f5c518;
+  --hover-text: #131518;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -71,7 +72,17 @@ a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 
-.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .8rem; font-family: var(--fonte-geo); text-transform: uppercase; letter-spacing: .14em; }
+.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .8rem; font-family: var(--fonte-geo); text-transform: uppercase; letter-spacing: .14em; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 6px 12px;
+  background: transparent; color: var(--text); border: 2px solid var(--tinta);
+  font-family: var(--fonte-geo); font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .14em; line-height: 1.2;
+}
+@media (max-width: 420px) {
+  .voltar { gap: 8px; }
+  .voltar .alternar-tema { padding: 6px 8px; letter-spacing: .06em; }
+}
 .voltar a { color: var(--text); text-decoration: none; display: inline-block; padding: 10px 0; border-bottom: 3px solid transparent; }
 .voltar a:hover { border-bottom-color: var(--vermelho); }
 
@@ -261,7 +272,7 @@ button.primario:hover:not(:disabled) { background: var(--tinta); border-color: v
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <svg class="motivo" viewBox="0 0 240 180" aria-hidden="true" focusable="false"><circle class="m-circulo" cx="184" cy="62" r="50"/><rect class="m-quadrado" x="104" y="80" width="80" height="80"/><polygon class="m-triangulo" points="8,160 66,46 124,160"/><rect class="m-linha" x="0" y="160" width="240" height="10"/><circle class="m-linha" cx="40" cy="22" r="8"/></svg>
@@ -1035,6 +1046,26 @@ button.primario:hover:not(:disabled) { background: var(--tinta); border-color: v
   } catch (e) { /* opcional */ }
 
   mostrarQuestao();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

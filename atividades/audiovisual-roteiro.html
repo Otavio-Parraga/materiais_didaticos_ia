@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Estrutura em três atos</title>
 <meta name="description" content="Linha do tempo clicável da estrutura em três atos (paradigma de Syd Field) para filmes de 90, 100 ou 120 minutos, com desafio de posicionar os eventos de uma história.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: página de roteiro datilografada (Courier, papel branco com furos de
    encadernação) presa sobre um quadro de cortiça, com os atos e os marcos como
    fichas pautadas em tons pastel: Ato I amarelo, Ato II azul, Ato III rosa. */
 :root {
+  color-scheme: light;
   --courier: "Courier Prime", "Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", "Cousine", monospace;
   --quadro: #b39c7d;
   --quadro-borda: #9a8263;
@@ -49,41 +51,40 @@
   --sombra-ficha: 0 1px 0 rgba(40, 28, 14, .28), 0 3px 6px rgba(40, 28, 14, .18);
   --sombra-pagina: 0 1px 2px rgba(40, 28, 14, .3), 0 10px 30px rgba(40, 28, 14, .25);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --quadro: #3d342a;
-    --quadro-borda: #2c251e;
-    --quadro-texto: #efe6d6;
-    --fio: #e9dfcc;
-    --page: #1d1b18;
-    --bg: #2a241d;
-    --surface: #262320;
-    --soft: #302c27;
-    --text: #ebe5d8;
-    --muted: #b1a998;
-    --border: #423c34;
-    --borda-controle: #8b8376;
-    --accent: #8db8e8;
-    --accent-text: #10161d;
-    --tinta: #ebe5d8;
-    --tinta-texto: #1d1b18;
-    --ok: #8fd3a2;
-    --bad: #f2a493;
-    --ficha-papel: #e3dccb;
-    --ficha-texto: #1b1a18;
-    --ficha-muted: #3f3a31;
-    --ficha-usada: #cfc7b5;
-    --ficha-linha: #b8445f;
-    --ficha-pauta: #b3c4d3;
-    --ato1: #dccf8f;
-    --ato2: #a7c1d8;
-    --ato3: #d9aabb;
-    --ato1-forte: #5e4a00;
-    --ato2-forte: #234a6e;
-    --ato3-forte: #7a2a49;
-    --sombra-ficha: 0 1px 0 rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .35);
-    --sombra-pagina: 0 1px 2px rgba(0, 0, 0, .6), 0 10px 30px rgba(0, 0, 0, .45);
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --quadro: #3d342a;
+  --quadro-borda: #2c251e;
+  --quadro-texto: #efe6d6;
+  --fio: #e9dfcc;
+  --page: #1d1b18;
+  --bg: #2a241d;
+  --surface: #262320;
+  --soft: #302c27;
+  --text: #ebe5d8;
+  --muted: #b1a998;
+  --border: #423c34;
+  --borda-controle: #8b8376;
+  --accent: #8db8e8;
+  --accent-text: #10161d;
+  --tinta: #ebe5d8;
+  --tinta-texto: #1d1b18;
+  --ok: #8fd3a2;
+  --bad: #f2a493;
+  --ficha-papel: #e3dccb;
+  --ficha-texto: #1b1a18;
+  --ficha-muted: #3f3a31;
+  --ficha-usada: #cfc7b5;
+  --ficha-linha: #b8445f;
+  --ficha-pauta: #b3c4d3;
+  --ato1: #dccf8f;
+  --ato2: #a7c1d8;
+  --ato3: #d9aabb;
+  --ato1-forte: #5e4a00;
+  --ato2-forte: #234a6e;
+  --ato3-forte: #7a2a49;
+  --sombra-ficha: 0 1px 0 rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .35);
+  --sombra-pagina: 0 1px 2px rgba(0, 0, 0, .6), 0 10px 30px rgba(0, 0, 0, .45);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -101,7 +102,14 @@ a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.voltar { max-width: 1040px; margin: 0 auto; padding: 10px 16px 10px; font-size: .9rem; }
+.voltar { max-width: 1040px; margin: 0 auto; padding: 10px 16px 10px; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 6px 12px;
+  background: transparent; color: var(--quadro-texto); border: 1px solid var(--quadro-texto); border-radius: 2px;
+  font-family: var(--courier); font-size: .82rem; font-weight: 700; line-height: 1.2; cursor: pointer;
+}
+.voltar .alternar-tema:hover { background: var(--quadro-borda); }
+.voltar .alternar-tema:focus-visible { outline-color: var(--quadro-texto); }
 .voltar a { color: var(--quadro-texto); text-decoration: none; display: inline-block; padding: 9px 0; font-weight: 700; }
 .voltar a:hover { text-decoration: underline; }
 .voltar a:focus-visible { outline-color: var(--quadro-texto); }
@@ -488,7 +496,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Estrutura em três atos</h1>
@@ -1338,6 +1346,26 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
   }
 
   iniciar();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Planejador de alinhamento construtivo</title>
 <meta name="description" content="Planejador em 3 etapas que coloca objetivo, atividade e avaliação na escada da Taxonomia de Bloom revisada e mostra se a sequência didática está alinhada.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Cartaz de sala de aula: fundo branco, os seis níveis de Bloom como degraus em arco-íris pastel. */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #ffffff;
   --soft: #f4f6fa;
@@ -38,30 +40,29 @@
   --redondo: ui-rounded, "SF Pro Rounded", Nunito, "Varela Round", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
   --redondo-titulo: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, "Varela Round", "Segoe UI", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15171d;
-    --surface: #1c1f27;
-    --soft: #252935;
-    --text: #eceef5;
-    --muted: #aab0c4;
-    --border: #343a4a;
-    --borda-controle: #7c849c;
-    --accent: #6fd6cf;
-    --accent-rgb: 111, 214, 207;
-    --accent-text: #0a2423;
-    --ok: #7fcb98;
-    --parcial: #e3b766;
-    --bad: #f2a08b;
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #15171d;
+  --surface: #1c1f27;
+  --soft: #252935;
+  --text: #eceef5;
+  --muted: #aab0c4;
+  --border: #343a4a;
+  --borda-controle: #7c849c;
+  --accent: #6fd6cf;
+  --accent-rgb: 111, 214, 207;
+  --accent-text: #0a2423;
+  --ok: #7fcb98;
+  --parcial: #e3b766;
+  --bad: #f2a08b;
 
-    --n1-f: #4b2723; --n1-i: #ffab9f;
-    --n2-f: #4a321b; --n2-i: #ffc285;
-    --n3-f: #453e19; --n3-i: #f2db6c;
-    --n4-f: #233f27; --n4-i: #9edc93;
-    --n5-f: #1c3952; --n5-i: #95c9f6;
-    --n6-f: #342a55; --n6-i: #c7b3fb;
-    --faixa-1: #ffab9f; --faixa-2: #ffc285; --faixa-3: #f2db6c; --faixa-4: #9edc93; --faixa-5: #95c9f6; --faixa-6: #c7b3fb;
-  }
+  --n1-f: #4b2723; --n1-i: #ffab9f;
+  --n2-f: #4a321b; --n2-i: #ffc285;
+  --n3-f: #453e19; --n3-i: #f2db6c;
+  --n4-f: #233f27; --n4-i: #9edc93;
+  --n5-f: #1c3952; --n5-i: #95c9f6;
+  --n6-f: #342a55; --n6-i: #c7b3fb;
+  --faixa-1: #ffab9f; --faixa-2: #ffc285; --faixa-3: #f2db6c; --faixa-4: #9edc93; --faixa-5: #95c9f6; --faixa-6: #c7b3fb;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -78,9 +79,16 @@ body {
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.voltar { max-width: 960px; margin: 0 auto; padding: 10px 16px 0; font-size: .875rem; }
+.voltar { max-width: 960px; margin: 0 auto; padding: 10px 16px 0; font-size: .875rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 10px 0; font-weight: 600; }
 .voltar a:hover { color: var(--text); text-decoration: underline; }
+.voltar .alternar-tema {
+  min-height: 40px; padding: 6px 14px; flex: none;
+  font-size: .8125rem; font-weight: 600; line-height: 1.2;
+  background: transparent; color: var(--muted);
+  border: 2px solid var(--borda-controle); border-radius: 999px;
+}
+.voltar .alternar-tema:hover { background: var(--soft); color: var(--text); }
 
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
 header { padding-bottom: 22px; position: relative; }
@@ -327,7 +335,7 @@ details.consulta > summary { padding: 10px 0; cursor: pointer; font-weight: 800;
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Planejador de alinhamento construtivo</h1>
@@ -947,6 +955,26 @@ function avaliarDesafio(plano) {
   }
 
   iniciar();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.voltar .alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

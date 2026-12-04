@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Liderança situacional: o caso da Júlia</title>
 <meta name="description" content="Caso ramificado em cinco cenas sobre a liderança situacional de Hersey e Blanchard: escolha como liderar a analista Júlia e acompanhe o desempenho e o engajamento dela.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: estúdio de coaching e RH. Índigo profundo, girassol e lilás; medidores circulares. */
 :root {
+  color-scheme: light;
   --bg: #f4f2fb;
   --surface: #ffffff;
   --soft: #ece8fa;
@@ -33,34 +35,8 @@
   --ok: #1d6a4f;
   --nao: #96561a;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121128;
-    --surface: #1b1a38;
-    --soft: #26244a;
-    --text: #ecebfb;
-    --muted: #b4b0d8;
-    --line: #343163;
-    --line-strong: #7c77b0;
-    --accent: #b9b0ff;
-    --accent-soft: #2e2b5e;
-    --on-accent: #15133a;
-    --sol: #f6c244;
-    --sol-borda: #f6c244;
-    --sol-texto: #1e1b4b;
-    --lilas: #b9acf5;
-    --faixa: #2a2672;
-    --faixa-texto: #ffffff;
-    --faixa-suave: #d2ccf5;
-    --anel-trilho: #433e93;
-    --anel-desempenho: #b9acf5;
-    --anel-engajamento: #f6c244;
-    --foco: #f6c244;
-    --ok: #7fd3ad;
-    --nao: #f0b56a;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-tema="escuro"] {
+  color-scheme: dark;
   --bg: #121128;
   --surface: #1b1a38;
   --soft: #26244a;
@@ -103,9 +79,15 @@ a { color: var(--accent); }
 
 .largura { max-width: 960px; margin-inline: auto; padding-inline: 16px; }
 
-nav.voltar { max-width: 960px; margin-inline: auto; padding: 12px 16px 0; font-size: .875rem; }
+nav.voltar { max-width: 960px; margin-inline: auto; padding: 12px 16px 0; font-size: .875rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 nav.voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-weight: 500; }
 nav.voltar a:hover { color: var(--text); text-decoration: underline; }
+nav.voltar .alternar-tema {
+  font: inherit; font-size: .8125rem; font-weight: 600; line-height: 1.2;
+  min-height: 40px; padding: 6px 16px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer;
+}
+nav.voltar .alternar-tema:hover { color: var(--text); background: var(--accent-soft); }
 
 /* Cabeçalho: marca de três círculos (índigo, lilás, girassol), sem marcação extra */
 header.cabecalho { padding-top: 20px; }
@@ -503,7 +485,7 @@ footer.rodape p { margin: 0 0 8px; max-width: 80ch; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header class="largura cabecalho">
   <h1>Liderança situacional: o caso da Júlia</h1>
@@ -1212,6 +1194,25 @@ function itensFinais(historico) {
 
   novoJogo();
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro'); else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

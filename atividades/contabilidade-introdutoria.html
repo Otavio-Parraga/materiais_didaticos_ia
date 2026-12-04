@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Contas patrimoniais e de resultado</title>
 <meta name="description" content="Atividade de arrastar e soltar: o aluno classifica 15 contas em Ativo, Passivo, Patrimônio Líquido, Receita e Despesa, vê a natureza do saldo de cada grupo e confere o balanço Ativo = Passivo + PL.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: livro-razão. Papel verde pautado, tinta verde-escura, algarismos monoespaçados.
    Tinta vermelha fica reservada a números negativos (esta atividade não tem nenhum). */
 :root {
+  color-scheme: light;
   --bg: #e4eed9;
   --surface: #f2f7ea;
   --surface-2: #eaf2e0;
@@ -30,26 +32,25 @@
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, "Roboto Mono", "Liberation Mono", "Courier New", monospace;
   --estreita: "Avenir Next Condensed", "DIN Alternate", "Arial Narrow", "Roboto Condensed", "sans-serif-condensed", "Helvetica Neue", Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1712;
-    --surface: #14211a;
-    --surface-2: #111d16;
-    --ink: #d9ead6;
-    --ink-2: #b9d1b8;
-    --muted: #93b096;
-    --line: #345240;
-    --line-2: #22362a;
-    --line-forte: #6f9a7a;
-    --regua: #2a4334;
-    --accent: #8fd3a5;
-    --accent-ink: #0e1712;
-    --accent-soft: #1f3a2a;
-    --ok: #8fd3a5;
-    --nao: #e6b277;
-    --sombra: 3px 3px 0 rgba(0, 0, 0, 0.5);
-    --sombra-barra: 0 -1px 0 var(--line-2);
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #0e1712;
+  --surface: #14211a;
+  --surface-2: #111d16;
+  --ink: #d9ead6;
+  --ink-2: #b9d1b8;
+  --muted: #93b096;
+  --line: #345240;
+  --line-2: #22362a;
+  --line-forte: #6f9a7a;
+  --regua: #2a4334;
+  --accent: #8fd3a5;
+  --accent-ink: #0e1712;
+  --accent-soft: #1f3a2a;
+  --ok: #8fd3a5;
+  --nao: #e6b277;
+  --sombra: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  --sombra-barra: 0 -1px 0 var(--line-2);
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -65,9 +66,15 @@ body {
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-nav.voltar { max-width: 960px; margin: 0 auto; padding: 8px 16px 0; font-size: 0.875rem; font-family: var(--estreita); letter-spacing: .03em; }
+nav.voltar { max-width: 960px; margin: 0 auto; padding: 8px 16px 0; font-size: 0.875rem; font-family: var(--estreita); letter-spacing: .03em; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 nav.voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
 nav.voltar a:hover { color: var(--ink); text-decoration: underline; }
+nav.voltar .alternar-tema {
+  font: inherit; font-size: 0.8125rem; letter-spacing: .03em; line-height: 1.2;
+  min-height: 40px; padding: 6px 12px; border: 1px solid var(--line-forte); border-radius: 2px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+nav.voltar .alternar-tema:hover { color: var(--ink); background: var(--surface-2); }
 
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
 /* Cabeçalho como a folha de rosto de um razão: fio grosso em cima, fio duplo embaixo */
@@ -325,7 +332,7 @@ html.arrastando .barra-status { opacity: 0.25; pointer-events: none; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Contas patrimoniais e de resultado</h1>
@@ -1293,6 +1300,25 @@ function textoPlacar(acertos, total) {
   montarExplicar();
   montarCaixas();
   renderizar(null);
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro'); else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

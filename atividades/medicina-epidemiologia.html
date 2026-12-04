@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Testes diagnósticos e prevalência</title>
 <meta name="description" content="Simulação de sensibilidade, especificidade, VPP, VPN e razões de verossimilhança em 1000 pessoas.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
   /* Identidade: figura de periódico científico. Página branca, texto serifado,
      tabelas com filetes só no topo e na base, azul-marinho e um ocre discreto. */
@@ -36,31 +37,29 @@
     --serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style", Cambria, Georgia, "Noto Serif", "Times New Roman", serif;
     --sans: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #121519;
-      --surface: #121519;
-      --surface-2: #1c2027;
-      --ink: #ebe8e2;
-      --ink-2: #c5c8ce;
-      --muted: #9ba1ab;
-      --line: #2d323b;
-      --line-strong: #6f7783;
-      --rule: #ebe8e2;
-      --accent: #aac2ec;
-      --accent-soft: #1d2840;
-      --on-accent: #0f1b33;
-      --focus: #c4d4f3;
-      --track: #9ba1ab;
-      --ocre: #dcae5c;
-      --ok: #7fcb98;
-      --no: #e6a862;
-      --vp: #aac2ec;
-      --fn: #5374ab;
-      --fp: #d9a145;
-      --vn: #3a3f48;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #121519;
+    --surface: #121519;
+    --surface-2: #1c2027;
+    --ink: #ebe8e2;
+    --ink-2: #c5c8ce;
+    --muted: #9ba1ab;
+    --line: #2d323b;
+    --line-strong: #6f7783;
+    --rule: #ebe8e2;
+    --accent: #aac2ec;
+    --accent-soft: #1d2840;
+    --on-accent: #0f1b33;
+    --focus: #c4d4f3;
+    --track: #9ba1ab;
+    --ocre: #dcae5c;
+    --ok: #7fcb98;
+    --no: #e6a862;
+    --vp: #aac2ec;
+    --fn: #5374ab;
+    --fp: #d9a145;
+    --vn: #3a3f48;
   }
 
   * { box-sizing: border-box; }
@@ -73,9 +72,17 @@
     overflow-wrap: break-word;
   }
   .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-  .voltar { padding-top: 8px; font: 0.82rem/1.4 var(--sans); letter-spacing: 0.02em; }
+  .voltar {
+    padding-top: 8px; font: 0.82rem/1.4 var(--sans); letter-spacing: 0.02em;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); text-decoration: none; }
   .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .alternar-tema {
+    font: inherit; letter-spacing: inherit; min-height: 40px; padding: 0 12px;
+    color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 3px; cursor: pointer;
+  }
+  .alternar-tema:hover { border-color: var(--line-strong); }
 
   header { padding-top: 10px; padding-bottom: 14px; }
   header::before { content: ""; display: block; border-top: 4px solid var(--accent); margin-bottom: 18px; }
@@ -262,7 +269,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header>
   <h1>Testes diagnósticos e prevalência</h1>
@@ -1122,6 +1129,26 @@ function textoPlacar(res) {
   });
 
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function mostrarTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    mostrarTema();
+  });
+  mostrarTema();
 })();
 </script>
 </body>

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Viga biapoiada: reações, cortante e momento</title>
 <meta name="description" content="Simulação de viga biapoiada: reações de apoio, diagrama de esforço cortante (DEC) e de momento fletor (DMF) para carga concentrada ou distribuída.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
   /* Identidade: prancha técnica. Claro = filme de desenho com traço azul; escuro = cópia heliográfica (blueprint). */
   :root {
@@ -34,30 +35,28 @@
     --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
     --f-texto: "Helvetica Neue", "Segoe UI", Roboto, Arial, system-ui, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #123a6b;
-      --grid: rgba(225, 240, 255, 0.06);
-      --grid-major: rgba(225, 240, 255, 0.12);
-      --surface: #174579;
-      --surface-2: #1d4f88;
-      --ink: #f4f8ff;
-      --ink-2: #d5e4f7;
-      --muted: #b4cbe8;
-      --line: #3a6699;
-      --line-strong: #8aa9d1;
-      --frame: #d5e4f7;
-      --accent: #7fe0ff;
-      --accent-soft: rgba(127, 224, 255, 0.16);
-      --diag-fill: rgba(127, 224, 255, 0.2);
-      --on-accent: #0a2747;
-      --focus: #fff3b0;
-      --track: #8aa9d1;
-      --viga: #2a5e9c;
-      --ok: #9ff0bf;
-      --no: #ffd28a;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #123a6b;
+    --grid: rgba(225, 240, 255, 0.06);
+    --grid-major: rgba(225, 240, 255, 0.12);
+    --surface: #174579;
+    --surface-2: #1d4f88;
+    --ink: #f4f8ff;
+    --ink-2: #d5e4f7;
+    --muted: #b4cbe8;
+    --line: #3a6699;
+    --line-strong: #8aa9d1;
+    --frame: #d5e4f7;
+    --accent: #7fe0ff;
+    --accent-soft: rgba(127, 224, 255, 0.16);
+    --diag-fill: rgba(127, 224, 255, 0.2);
+    --on-accent: #0a2747;
+    --focus: #fff3b0;
+    --track: #8aa9d1;
+    --viga: #2a5e9c;
+    --ok: #9ff0bf;
+    --no: #ffd28a;
   }
 
   * { box-sizing: border-box; }
@@ -80,6 +79,13 @@
   .voltar { padding-top: 8px; font: 0.8rem/1.4 var(--f-mono); letter-spacing: 0.02em; }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink-2); text-decoration: none; }
   .voltar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .voltar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .alternar-tema {
+    flex: none; min-height: 40px; padding: 6px 12px; cursor: pointer;
+    font: 0.76rem/1.2 var(--f-mono); letter-spacing: 0.02em;
+    color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 0;
+  }
+  .alternar-tema:hover { color: var(--ink); background: var(--surface-2); border-color: var(--frame); }
 
   /* cabeçalho como carimbo / legenda de prancha */
   header { padding-top: 6px; padding-bottom: 14px; position: relative; }
@@ -290,7 +296,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header>
   <h1>Viga biapoiada: reações, cortante e momento</h1>
@@ -1157,6 +1163,25 @@ function corrigir(texto, resposta, tolerancia) {
   else window.addEventListener("resize", aoRedimensionar);
 
   atualizar({ interpretar: true });
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector(".alternar-tema");
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute("data-tema") === "escuro";
+    botaoTema.textContent = escuro ? "Modo claro" : "Modo escuro";
+    botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
+  }
+  botaoTema.addEventListener("click", function () {
+    var escuro = raizTema.getAttribute("data-tema") !== "escuro";
+    if (escuro) raizTema.setAttribute("data-tema", "escuro"); else raizTema.removeAttribute("data-tema");
+    try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

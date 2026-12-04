@@ -3,28 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Legítima defesa e os três portões do crime</title>
 <meta name="description" content="Caso ramificado de Teoria do Crime: o aluno analisa o caso de Ana passando pelos portões da tipicidade, da ilicitude e da culpabilidade, e explora três variações (excesso, vingança e autor de 16 anos).">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
-/* Identidade: biblioteca jurídica. Fundo de couro verde-garrafa com filetes dourados
-   (latão), páginas cor de marfim como as de um código anotado, serifa Palatino e
-   dispositivos legais compostos como trechos de código impresso. */
+/* Identidade: biblioteca jurídica, serifa Palatino e dispositivos legais compostos
+   como trechos de código impresso. Padrão (claro): papel quase branco, páginas
+   brancas de código anotado, verde-garrafa nos títulos e botões, latão nos fios e
+   contornos. Com data-tema="escuro": couro verde-garrafa com filetes dourados. */
 :root {
+  color-scheme: light;
   --serifa: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "P052", Georgia, "Noto Serif", "Droid Serif", serif;
-  --feltro: #123c2f;
+  --feltro: #f8f7f2;
   --feltro-escuro: #0d3024;
-  --sobre-feltro: #f1ecdc;
-  --sobre-feltro-muted: #c5c9b8;
-  --latao: #d6b25a;
+  --sobre-feltro: #1d2420;
+  --sobre-feltro-muted: #535c56;
+  --titulo: #123c2f;
+  --latao: #7a5d18;
   --latao-filete: #9c7a2c;
   --latao-texto: #7d611f;
+  --sobre-latao: #ffffff;
+  --latao-veu: rgba(156, 122, 44, .12);
+  --grao: transparent;
   --bg: var(--feltro);
-  --surface: #fcfaf4;
-  --soft: #f2eee2;
+  --surface: #ffffff;
+  --soft: #f2f0e9;
   --text: #1d2420;
   --muted: #57605a;
-  --line: #ddd5c3;
+  --line: #ddd8cb;
   --line-strong: #868a84;
   --accent: #1b5a43;
   --accent-soft: rgba(27, 90, 67, 0.08);
@@ -41,42 +48,19 @@
   --cinza-soft: transparent;
   --on-gate: #ffffff;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --feltro: #0b2219;
-    --feltro-escuro: #08190f;
-    --sobre-feltro: #ece6d3;
-    --sobre-feltro-muted: #b9bfae;
-    --latao: #d6b464;
-    --latao-filete: #7f6a33;
-    --latao-texto: #d6b464;
-    --surface: #16231d;
-    --soft: #1d2c25;
-    --text: #e9e5d8;
-    --muted: #a9b0a8;
-    --line: #2e3d35;
-    --line-strong: #6f7d74;
-    --accent: #8fcfaf;
-    --accent-soft: rgba(143, 207, 175, 0.12);
-    --on-accent: #0b2219;
-    --lei-ref: #9fd8bb;
-    --verde: #62b582;
-    --verde-txt: #84cf9f;
-    --vermelho: #df7a66;
-    --vermelho-txt: #f09b8b;
-    --cinza: #737a80;
-    --cinza-txt: #a4aab1;
-    --on-gate: #0f1a14;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-tema="escuro"] {
+  color-scheme: dark;
   --feltro: #0b2219;
   --feltro-escuro: #08190f;
   --sobre-feltro: #ece6d3;
   --sobre-feltro-muted: #b9bfae;
+  --titulo: #ece6d3;
   --latao: #d6b464;
   --latao-filete: #7f6a33;
   --latao-texto: #d6b464;
+  --sobre-latao: #08190f;
+  --latao-veu: rgba(214, 178, 90, .14);
+  --grao: rgba(255, 255, 255, .025);
   --surface: #16231d;
   --soft: #1d2c25;
   --text: #e9e5d8;
@@ -101,8 +85,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(-
 body {
   margin: 0;
   background: var(--bg);
-  /* grão leve de couro */
-  background-image: radial-gradient(rgba(255, 255, 255, .025) 1px, transparent 1.5px);
+  /* grão leve de papel (claro) ou de couro (escuro) */
+  background-image: radial-gradient(var(--grao) 1px, transparent 1.5px);
   background-size: 4px 4px;
   color: var(--sobre-feltro);
   font-family: var(--serifa);
@@ -117,12 +101,18 @@ a { color: var(--latao); }
 
 .largura { max-width: 960px; margin-inline: auto; padding-inline: 16px; }
 
-nav.voltar { max-width: 960px; margin-inline: auto; padding: 8px 16px 0; font-size: .9rem; }
+nav.voltar { max-width: 960px; margin-inline: auto; padding: 8px 16px 0; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+nav.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 6px 14px; font-size: .85rem; letter-spacing: .02em;
+  background: transparent; color: var(--sobre-feltro-muted); border: 1px solid var(--latao);
+}
+nav.voltar .alternar-tema:hover { color: var(--sobre-feltro); background: var(--latao-veu); border-color: var(--latao); }
+nav.voltar .alternar-tema:focus-visible { outline-color: var(--latao); }
 nav.voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--sobre-feltro-muted); text-decoration: none; letter-spacing: .02em; }
 nav.voltar a:hover { color: var(--sobre-feltro); text-decoration: underline; text-decoration-color: var(--latao); }
 nav.voltar a:focus-visible { outline-color: var(--latao); }
 
-/* cabeçalho como lombada: título em marfim, filete dourado duplo embaixo */
+/* cabeçalho como lombada: título em verde-garrafa (marfim no escuro), filete de latão duplo embaixo */
 header.cabecalho { padding-top: 6px; }
 header.cabecalho::after {
   content: "";
@@ -139,7 +129,7 @@ h1 {
   letter-spacing: .005em;
   margin: 6px 0 8px;
   text-wrap: balance;
-  color: var(--sobre-feltro);
+  color: var(--titulo);
 }
 .disciplina {
   margin: 0;
@@ -169,10 +159,10 @@ button.primario { background: var(--accent); border-color: var(--accent); color:
 button.primario:hover { background: var(--accent); filter: brightness(1.12); }
 button[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
 
-/* botões sobre o couro: contorno de latão */
+/* botões do cabeçalho: contorno de latão */
 .ferramentas button { background: transparent; color: var(--sobre-feltro); border: 1.5px solid var(--latao); }
-.ferramentas button:hover { background: rgba(214, 178, 90, .14); border-color: var(--latao); }
-.ferramentas button[aria-expanded="true"] { background: var(--latao); color: var(--feltro-escuro); border-color: var(--latao); font-weight: 700; }
+.ferramentas button:hover { background: var(--latao-veu); border-color: var(--latao); }
+.ferramentas button[aria-expanded="true"] { background: var(--latao); color: var(--sobre-latao); border-color: var(--latao); font-weight: 700; }
 .ferramentas button:focus-visible { outline-color: var(--sobre-feltro); outline-offset: 3px; }
 
 .explicacao {
@@ -426,7 +416,7 @@ footer.rodape p { margin: 0; padding-top: 14px; border-top: 1px solid var(--lata
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header class="largura cabecalho">
   <h1>Legítima defesa e os três portões do crime</h1>
@@ -1184,6 +1174,26 @@ btnReiniciar.addEventListener('click', function () {
 });
 
 render(null);
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

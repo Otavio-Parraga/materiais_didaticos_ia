@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>A questão sinótica e a Teoria das Duas Fontes</title>
 <meta name="description" content="Arraste dez perícopes até a tripla tradição, a dupla tradição (Q), o material próprio de Mateus (M) ou de Lucas (L) e veja no diagrama de onde cada uma viria segundo a Teoria das Duas Fontes.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: manuscrito iluminado. Velino, lápis-lazúli, ouro e rubricas em vermelhão. */
 :root {
+  color-scheme: light;
   --bg: #f4ecd9;
   --bg-borda: #eadcbc;
   --surface: #fbf6ea;
@@ -32,30 +34,29 @@
   --sombra: rgba(60, 40, 10, .22);
 }
 /* Escuro: códice purpúreo, escrito em prata e ouro sobre velino tingido. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1d1526;
-    --bg-borda: #150f1c;
-    --surface: #261c32;
-    --soft: #31253f;
-    --text: #efe7f3;
-    --muted: #bfb1cc;
-    --border: #47385a;
-    --borda-controle: #8d7ba3;
-    --accent: #a9bdf5;
-    --accent-text: #161026;
-    --accent-soft: #2d2f55;
-    --ouro: #e2b85a;
-    --ouro-tinta: #e2b85a;
-    --rubrica: #f49a7c;
-    --capitular-fundo: #24418f;
-    --capitular-letra: #f3d27a;
-    --orla-losango: #7d9cf0;
-    --ok: #86d1b0;
-    --bad: #f4a08f;
-    --seta: #9a88ad;
-    --sombra: rgba(0, 0, 0, .55);
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #1d1526;
+  --bg-borda: #150f1c;
+  --surface: #261c32;
+  --soft: #31253f;
+  --text: #efe7f3;
+  --muted: #bfb1cc;
+  --border: #47385a;
+  --borda-controle: #8d7ba3;
+  --accent: #a9bdf5;
+  --accent-text: #161026;
+  --accent-soft: #2d2f55;
+  --ouro: #e2b85a;
+  --ouro-tinta: #e2b85a;
+  --rubrica: #f49a7c;
+  --capitular-fundo: #24418f;
+  --capitular-letra: #f3d27a;
+  --orla-losango: #7d9cf0;
+  --ok: #86d1b0;
+  --bad: #f4a08f;
+  --seta: #9a88ad;
+  --sombra: rgba(0, 0, 0, .55);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -74,9 +75,14 @@ body {
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .9rem; }
+.voltar { max-width: 960px; margin: 0 auto; padding: 12px 16px 0; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 8px 0; font-style: italic; }
 .voltar a:hover { color: var(--rubrica); text-decoration: underline; }
+.voltar .alternar-tema {
+  min-height: 40px; padding: 6px 14px; font-size: .85rem; font-style: italic;
+  background: transparent; color: var(--muted); border: 1px solid var(--borda-controle); box-shadow: none;
+}
+.voltar .alternar-tema:hover { color: var(--rubrica); border-color: var(--ouro); background: transparent; box-shadow: none; }
 
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
 h1 {
@@ -300,7 +306,7 @@ body.em-arrasto, body.em-arrasto * { cursor: grabbing; -webkit-user-select: none
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>A questão sinótica e a Teoria das Duas Fontes</h1>
@@ -1066,6 +1072,25 @@ function iniciar() {
 }
 
 iniciar();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro'); else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
+})();
 </script>
 </body>
 </html>

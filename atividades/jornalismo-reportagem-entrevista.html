@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Pirâmide invertida e lide</title>
 <meta name="description" content="Atividade de arrastar e soltar: ordenar os parágrafos de uma notícia fictícia em pirâmide invertida, identificar no lide quem, o quê, quando, onde, como e por quê, e cortar a notícia pelo pé.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: jornal standard (broadsheet). Papel-jornal cinza-claro, tinta preta, títulos em serifa,
    fios de coluna, cabeçalho como a nameplate de um jornal com a faixa da data. */
 :root {
+  color-scheme: light;
   --bg: #ebeae4;
   --surface: #f7f6f2;
   --soft: #dedcd4;
@@ -34,30 +36,29 @@
   --w-como-bg: #f5d2de;   --w-como-li: #8c2249;
   --w-porque-bg: #f8d5bd; --w-porque-li: #873b0b;
 }
-@media (prefers-color-scheme: dark) {
-  /* edição noturna: o mesmo jornal com papel escuro e tinta clara */
-  :root {
-    --bg: #171716;
-    --surface: #22221f;
-    --soft: #2c2b28;
-    --faixa: #22221f;
-    --text: #e8e5dc;
-    --muted: #aeaba2;
-    --border: #e8e5dc;
-    --fio: #8a877f;
-    --borda-controle: #e8e5dc;
-    --accent: #e8e5dc;
-    --accent-text: #171716;
-    --ok: #86cf9c;
-    --bad: #f0a589;
+/* edição noturna: o mesmo jornal com papel escuro e tinta clara */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #171716;
+  --surface: #22221f;
+  --soft: #2c2b28;
+  --faixa: #22221f;
+  --text: #e8e5dc;
+  --muted: #aeaba2;
+  --border: #e8e5dc;
+  --fio: #8a877f;
+  --borda-controle: #e8e5dc;
+  --accent: #e8e5dc;
+  --accent-text: #171716;
+  --ok: #86cf9c;
+  --bad: #f0a589;
 
-    --w-quem-bg: #4a3c10;   --w-quem-li: #f2cf6b;
-    --w-oque-bg: #1d3653;   --w-oque-li: #9cc6f2;
-    --w-quando-bg: #1c3f27; --w-quando-li: #8fd3a2;
-    --w-onde-bg: #352a52;   --w-onde-li: #c6b2f0;
-    --w-como-bg: #4f2133;   --w-como-li: #f0a6c0;
-    --w-porque-bg: #53301a; --w-porque-li: #f3b48a;
-  }
+  --w-quem-bg: #4a3c10;   --w-quem-li: #f2cf6b;
+  --w-oque-bg: #1d3653;   --w-oque-li: #9cc6f2;
+  --w-quando-bg: #1c3f27; --w-quando-li: #8fd3a2;
+  --w-onde-bg: #352a52;   --w-onde-li: #c6b2f0;
+  --w-como-bg: #4f2133;   --w-como-li: #f0a6c0;
+  --w-porque-bg: #53301a; --w-porque-li: #f3b48a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -74,7 +75,11 @@ body {
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.voltar { max-width: 1000px; margin: 0 auto; padding: 10px 16px 0; font-family: var(--sans-rotulo); font-size: .8125rem; letter-spacing: .04em; }
+.voltar { max-width: 1000px; margin: 0 auto; padding: 10px 16px 0; font-family: var(--sans-rotulo); font-size: .8125rem; letter-spacing: .04em; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 4px 12px;
+  font-family: var(--sans-rotulo); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2;
+}
 .voltar a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 0; }
 .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -294,7 +299,7 @@ button.primario:hover:not(:disabled) { background: var(--accent); text-decoratio
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Pirâmide invertida: monte a notícia</h1>
@@ -904,6 +909,26 @@ function poligonoCorte(y) {
   });
 
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

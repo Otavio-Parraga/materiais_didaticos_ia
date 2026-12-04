@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Suporte básico de vida no adulto</title>
 <meta name="description" content="Caso ramificado em 7 etapas: reconhecer a parada cardiorrespiratória no adulto e aplicar a sequência do suporte básico de vida com RCP de alta qualidade e DEA.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: serviço de emergência, alta visibilidade.
    Grafite + amarelo-esverdeado refletivo, faixa xadrez Battenburg no cabeçalho, sans condensada em negrito.
@@ -62,59 +63,9 @@
   --font-ui: "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif;
   --font-cond: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif-condensed, "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
   --font-num: var(--font-cond);
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141718;
-    --surface: #1c2022;
-    --text: #e9ece8;
-    --muted: #a5aeaa;
-    --line: #30373a;
-    --line-strong: #6b767a;
-    --accent: #d4ef00;
-    --accent-mid: #2f6660;
-    --on-accent: #161a19;
-    --ok: #7fd09a;
-    --warn: #eaa95c;
-    --focus: #d4ef00;
-    --band: #0c0e0f;
-    --band-2: #1f2427;
-    --band-ink: #eef1ec;
-    --band-muted: #b2bab5;
-    --hv: #d4ef00;
-    --hv-ink: #161a19;
-    --bb: #0f8644;
-    --flash: #ffb547;
-    --seg-off: #353c3f;
-    --wall: #22282a;
-    --floor: #2e3436;
-    --baseboard: #3b4245;
-    --door: #2a3133;
-    --door-line: #485256;
-    --board: #2a3033;
-    --skin: #a08a76;
-    --shirt: #6f8fae;
-    --pants: #56657a;
-    --shoe: #0f1215;
-    --rescuer: #3fa871;
-    --rescuer-dark: #2e8a5a;
-    --bystander: #77818b;
-    --phone: #0e1114;
-    --aed: #68747a;
-    --aed-screen: #d4ef00;
-    --aed-ink: #161a19;
-    --pad: #e9ebe6;
-    --pad-line: #6d756f;
-    --wire: #aab4b0;
-    --sign: #cdbd00;
-    --sign-ink: #221f04;
-    --sign-edge: #8a7f00;
-    --water: #4f7d8f;
-    --marks: #b7c3c0;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-tema="escuro"] {
   --bg: #141718;
   --surface: #1c2022;
   --text: #e9ece8;
@@ -197,6 +148,10 @@ body::before {
 
 /* Voltar (dentro da faixa grafite, de borda a borda) */
 nav.voltar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   max-width: 960px;
   margin-inline: auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -213,6 +168,21 @@ nav.voltar a {
 }
 nav.voltar a:hover { color: var(--hv); text-decoration: underline; text-underline-offset: 3px; }
 nav.voltar a:focus-visible { outline-color: var(--hv); }
+/* botão de tema: discreto, dentro da faixa grafite */
+nav.voltar .alternar-tema {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--band-muted);
+  font: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+nav.voltar .alternar-tema:hover { color: var(--hv); border-color: var(--hv); }
+nav.voltar .alternar-tema:focus-visible { outline-color: var(--hv); }
 
 /* Cabeçalho */
 .cabecalho {
@@ -480,7 +450,7 @@ footer.rodape p { margin: 0; max-width: 80ch; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header class="cabecalho largura">
   <h1>Suporte básico de vida no adulto</h1>
@@ -1205,6 +1175,26 @@ function formatarSegundos(s) {
   });
 
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.voltar .alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

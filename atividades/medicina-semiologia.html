@@ -5,10 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ciclo cardíaco e bulhas B1 e B2</title>
 <meta name="description" content="Passo a passo do ciclo cardíaco do coração esquerdo: fases, valvas mitral e aórtica, curvas de pressão e volume e as bulhas B1 e B2.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
-  /* Identidade: monitor cardíaco de beira de leito. Tela escura nos dois esquemas
-     de cor; traçados e leituras nas cores do monitor (verde, amarelo, ciano, magenta). */
+  /* Identidade: monitor cardíaco de beira de leito. Padrão claro: monitor no modo
+     diurno, carcaça cinza-clara, tela branca e traçados em cores escuras e saturadas
+     (verde, âmbar, ciano, magenta). Modo escuro: a tela preta clássica do monitor. */
   :root {
+    color-scheme: light;
+    --bg: #e2e7ec;
+    --surface: #f1f4f7;
+    --surface-2: #ffffff;
+    --screen: #ffffff;
+    --ink: #0d1520;
+    --muted: #4b5a6a;
+    --line: #c2cbd5;
+    --line-soft: #e3e8ee;
+    --line-strong: #6a7b8e;
+    --accent: #006b82;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(0, 107, 130, 0.10);
+    --banda: rgba(0, 107, 130, 0.09);
+    --banda-hover: rgba(13, 21, 32, 0.05);
+    --s-ao: #a3137f;
+    --s-ve: #087245;
+    --s-ae: #8c5a00;
+    --sangue: #f7e1e5;
+    --parede: #b0566b;
+    --valva: #15202c;
+    --fluxo: #b83a17;
+    --ok: #087245;
+    --nao: #8c5a00;
+    --ui: "DIN Alternate", Bahnschrift, "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --texto: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
+  }
+  :root[data-tema="escuro"] {
     color-scheme: dark;
     --bg: #05080d;
     --surface: #0c131d;
@@ -33,9 +64,6 @@
     --fluxo: #ff9a7a;
     --ok: #2ee6a0;
     --nao: #ffc94d;
-    --ui: "DIN Alternate", Bahnschrift, "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-    --texto: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
   }
 
   * { box-sizing: border-box; }
@@ -48,12 +76,20 @@
     font-size: 1rem;
     line-height: 1.6;
   }
-  .voltar { max-width: 960px; margin: 0 auto; padding: 6px 16px 0; font: 0.8rem/1.4 var(--mono); letter-spacing: 0.02em; }
+  .voltar {
+    max-width: 960px; margin: 0 auto; padding: 6px 16px 0; font: 0.8rem/1.4 var(--mono); letter-spacing: 0.02em;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
   .voltar a {
     display: inline-flex; align-items: center; min-height: 40px;
     color: var(--accent); text-decoration: none;
   }
   .voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .voltar .alternar-tema {
+    font: inherit; letter-spacing: inherit; min-height: 40px; padding: 0 12px;
+    color: var(--accent); background: transparent; border: 1px solid var(--line);
+  }
+  .voltar .alternar-tema:hover { border-color: var(--accent); }
   main { max-width: 960px; margin: 0 auto; padding: 0 16px; }
   .tracado { display: block; width: 100%; height: 46px; margin: 4px 0 6px; overflow: visible; }
   .tracado path { fill: none; stroke: var(--s-ve); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -231,7 +267,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <svg class="tracado" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,28 L18,28 Q24,19 30,28 L44,28 L47,33 L52,3 L57,41 L61,28 L76,28 Q88,13 100,28 L150,28 L168,28 Q174,19 180,28 L194,28 L197,33 L202,3 L207,41 L211,28 L226,28 Q238,13 250,28 L300,28 L318,28 Q324,19 330,28 L344,28 L347,33 L352,3 L357,41 L361,28 L376,28 Q388,13 400,28 L450,28 L468,28 Q474,19 480,28 L494,28 L497,33 L502,3 L507,41 L511,28 L526,28"/></svg>
   <h1>Ciclo cardíaco e bulhas B1 e B2</h1>
@@ -1108,6 +1144,26 @@
   } else {
     window.addEventListener('resize', agendarRedesenho);
   }
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function mostrarTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    mostrarTema();
+  });
+  mostrarTema();
 })();
 </script>
 </body>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curva de titulação ácido-base</title>
 <meta name="description" content="Simulação de titulação de HCl e de ácido acético com NaOH: curva de pH, ponto de equivalência e escolha do indicador.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: vidraria de laboratório. Branco nítido, magenta da fenolftaleína, laranja do alaranjado de metila, rótulos em ladrilhos de tabela periódica. */
 :root {
@@ -40,37 +41,35 @@
   --radius: 4px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1316;
-    --surface: #171c20;
-    --ink: #e9eef1;
-    --muted: #a3afb8;
-    --line: #2c353c;
-    --grid: #232b31;
-    --tile: #1b2126;
-    --tile-border: #aab6bf;
-    --sel: #222a30;
-    --controle: #76838d;
-    --magenta: #ff85c8;
-    --magenta-soft: #33202b;
-    --laranja: #ff9a45;
-    --laranja-texto: #ffad66;
-    --accent: #ff85c8;
-    --accent-soft: #33202b;
-    --on-accent: #2b0719;
-    --btn: #c02a84;
-    --on-btn: #ffffff;
-    --curva: #e9eef1;
-    --ok: #79cc98;
-    --warn: #f0a774;
-    --glass: #8d9ca7;
-    --glass-fill: rgba(255, 255, 255, 0.04);
-    --water: rgba(150, 196, 230, 0.2);
-    --band-neutral: rgba(200, 210, 220, 0.06);
-    --stand: #4d565d;
-    color-scheme: dark;
-  }
+:root[data-tema="escuro"] {
+  --bg: #0f1316;
+  --surface: #171c20;
+  --ink: #e9eef1;
+  --muted: #a3afb8;
+  --line: #2c353c;
+  --grid: #232b31;
+  --tile: #1b2126;
+  --tile-border: #aab6bf;
+  --sel: #222a30;
+  --controle: #76838d;
+  --magenta: #ff85c8;
+  --magenta-soft: #33202b;
+  --laranja: #ff9a45;
+  --laranja-texto: #ffad66;
+  --accent: #ff85c8;
+  --accent-soft: #33202b;
+  --on-accent: #2b0719;
+  --btn: #c02a84;
+  --on-btn: #ffffff;
+  --curva: #e9eef1;
+  --ok: #79cc98;
+  --warn: #f0a774;
+  --glass: #8d9ca7;
+  --glass-fill: rgba(255, 255, 255, 0.04);
+  --water: rgba(150, 196, 230, 0.2);
+  --band-neutral: rgba(200, 210, 220, 0.06);
+  --stand: #4d565d;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -85,6 +84,13 @@ body {
 nav.voltar { max-width: 980px; margin: 0 auto; padding: 12px 16px 0; font-size: 0.875rem; }
 nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
 nav.voltar a:hover { color: var(--magenta); text-decoration: underline; text-underline-offset: 3px; }
+nav.voltar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+nav.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 6px 12px; cursor: pointer;
+  font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  background: var(--surface); border: 1.5px solid var(--controle); border-radius: 3px;
+}
+nav.voltar .alternar-tema:hover { color: var(--magenta); border-color: var(--magenta); }
 main { max-width: 980px; margin: 0 auto; padding: 4px 16px 40px; }
 main > header { position: relative; margin-bottom: 22px; }
 h1 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.15rem); line-height: 1.15; margin: 8px 0 10px; letter-spacing: -0.02em; font-weight: 700; }
@@ -344,7 +350,7 @@ footer p { margin: 0; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <svg class="frasco-deco" aria-hidden="true" focusable="false" viewBox="0 0 112 124" width="112" height="124">
@@ -1173,6 +1179,25 @@ var QUESTOES = [
 
   montarDesafio();
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector(".alternar-tema");
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute("data-tema") === "escuro";
+    botaoTema.textContent = escuro ? "Modo claro" : "Modo escuro";
+    botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
+  }
+  botaoTema.addEventListener("click", function () {
+    var escuro = raizTema.getAttribute("data-tema") !== "escuro";
+    if (escuro) raizTema.setAttribute("data-tema", "escuro"); else raizTema.removeAttribute("data-tema");
+    try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

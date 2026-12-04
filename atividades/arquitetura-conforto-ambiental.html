@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Altura do sol e beiral na fachada norte</title>
 <meta name="description" content="Ferramenta de Conforto Ambiental: altura do sol ao meio-dia ao longo do ano, corte da fachada norte com beiral, cálculo do beiral mínimo e desafio final.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: estudo solar de arquiteto. Céu, sol e concreto; traço fino de croqui. */
 :root {
+  color-scheme: light;
   --f-arq: "Gill Sans", "Gill Sans MT", "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-corpo: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --bg: #eff1f1;
@@ -43,40 +45,39 @@
   --ceu-horizonte: #f5f9fb;
   --ceu-halo: #e4f0f7;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13171a;
-    --surface: #1b2125;
-    --soft: #252c31;
-    --text: #e8ecee;
-    --muted: #a7b1b7;
-    --border: #323b41;
-    --borda-controle: #7c878e;
-    --accent: #84c7ee;
-    --accent-text: #0b1c27;
-    --accent-tint: #20323e;
-    --ok: #7fcb98;
-    --bad: #f2a08b;
-    --aviso: #e7c07a;
-    --sol: #ffa53d;
-    --sol-disco: #ffc845;
-    --sol-texto: #ffc46a;
-    --sol-luz: rgba(255, 200, 69, 0.15);
-    --sol-janela: rgba(255, 190, 69, 0.52);
-    --sombra-fundo: rgba(0, 0, 0, 0.3);
-    --sombra-linha: #8f9aa2;
-    --sombra-cunha: rgba(0, 0, 0, 0.26);
-    --parede: #59636a;
-    --parede-borda: #a9b3b9;
-    --beiral: #c5ced3;
-    --terreno: #2b2e2c;
-    --grade: #2b3439;
-    --vidro: #8fcaf0;
-    --ceu-topo: #1e3547;
-    --ceu-meio: #1d2c37;
-    --ceu-horizonte: #1c2429;
-    --ceu-halo: #1d2d38;
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #13171a;
+  --surface: #1b2125;
+  --soft: #252c31;
+  --text: #e8ecee;
+  --muted: #a7b1b7;
+  --border: #323b41;
+  --borda-controle: #7c878e;
+  --accent: #84c7ee;
+  --accent-text: #0b1c27;
+  --accent-tint: #20323e;
+  --ok: #7fcb98;
+  --bad: #f2a08b;
+  --aviso: #e7c07a;
+  --sol: #ffa53d;
+  --sol-disco: #ffc845;
+  --sol-texto: #ffc46a;
+  --sol-luz: rgba(255, 200, 69, 0.15);
+  --sol-janela: rgba(255, 190, 69, 0.52);
+  --sombra-fundo: rgba(0, 0, 0, 0.3);
+  --sombra-linha: #8f9aa2;
+  --sombra-cunha: rgba(0, 0, 0, 0.26);
+  --parede: #59636a;
+  --parede-borda: #a9b3b9;
+  --beiral: #c5ced3;
+  --terreno: #2b2e2c;
+  --grade: #2b3439;
+  --vidro: #8fcaf0;
+  --ceu-topo: #1e3547;
+  --ceu-meio: #1d2c37;
+  --ceu-horizonte: #1c2429;
+  --ceu-halo: #1d2d38;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -96,6 +97,13 @@ a { color: var(--accent); }
 .voltar { max-width: 980px; margin: 0 auto; padding: 12px 16px 0; font: 500 .8rem/1.4 var(--f-arq); letter-spacing: .1em; text-transform: uppercase; }
 .voltar a { color: var(--muted); text-decoration: none; display: inline-block; padding: 11px 0; }
 .voltar a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.voltar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.voltar .alternar-tema {
+  flex: none; min-height: 40px; padding: 6px 12px;
+  font: 500 .72rem/1.2 var(--f-arq); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); background: transparent; border: 1px solid var(--borda-controle); border-radius: 2px;
+}
+.voltar .alternar-tema:hover { color: var(--text); background: var(--surface); border-color: var(--text); }
 
 main { max-width: 980px; margin: 0 auto; padding: 0 16px 64px; }
 main > header { position: relative; padding: 10px 0 22px; border-bottom: 1px solid var(--text); }
@@ -307,7 +315,7 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; hei
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <svg class="defs" aria-hidden="true" focusable="false">
   <defs>
@@ -1257,6 +1265,25 @@ function descricaoCorte(cidade, n, H, d, sol) {
   }
 
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector(".alternar-tema");
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute("data-tema") === "escuro";
+    botaoTema.textContent = escuro ? "Modo claro" : "Modo escuro";
+    botaoTema.setAttribute("aria-pressed", escuro ? "true" : "false");
+  }
+  botaoTema.addEventListener("click", function () {
+    var escuro = raizTema.getAttribute("data-tema") !== "escuro";
+    if (escuro) raizTema.setAttribute("data-tema", "escuro"); else raizTema.removeAttribute("data-tema");
+    try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

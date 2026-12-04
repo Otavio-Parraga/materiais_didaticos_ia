@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mercado de sorvete: qual curva se desloca?</title>
 <meta name="description" content="Quiz com feedback sobre deslocamento das curvas de demanda e de oferta versus movimento ao longo da curva, com gráfico animado do novo equilíbrio.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
   /* Identidade: livro-texto de economia em papel milimetrado.
      Demanda em azul, oferta em laranja, matemática em serifa, notas de margem. */
@@ -36,31 +37,29 @@
     --texto: "Seravek", "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", Ubuntu, "Noto Sans", sans-serif;
     --mat: "Cambria Math", "STIX Two Math", "STIX Two Text", "Latin Modern Math", Cambria, "Times New Roman", "Noto Serif", serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #111416;
-      --surface: #181c1f;
-      --surface-2: #20262a;
-      --ink: #eef1f2;
-      --ink-2: #c2cacd;
-      --muted: #9aa4a9;
-      --line: #2c3337;
-      --line-strong: #66727a;
-      --accent: #6cc4cf;
-      --accent-soft: #1d3236;
-      --on-accent: #0b1a1d;
-      --focus: #8fd6de;
-      --track: #2f383c;
-      --ok: #6cc38a;
-      --no: #e8a35c;
-      --demanda: #4f95ec;
-      --oferta: #ef7a45;
-      --papel: #161b1d;
-      --mm: #20292b;
-      --mm-grade: #33433f;
-      --nota: #6cc4cf;
-    }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #111416;
+    --surface: #181c1f;
+    --surface-2: #20262a;
+    --ink: #eef1f2;
+    --ink-2: #c2cacd;
+    --muted: #9aa4a9;
+    --line: #2c3337;
+    --line-strong: #66727a;
+    --accent: #6cc4cf;
+    --accent-soft: #1d3236;
+    --on-accent: #0b1a1d;
+    --focus: #8fd6de;
+    --track: #2f383c;
+    --ok: #6cc38a;
+    --no: #e8a35c;
+    --demanda: #4f95ec;
+    --oferta: #ef7a45;
+    --papel: #161b1d;
+    --mm: #20292b;
+    --mm-grade: #33433f;
+    --nota: #6cc4cf;
   }
 
   * { box-sizing: border-box; }
@@ -76,9 +75,15 @@
     overflow-wrap: break-word;
   }
   .voltar, header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-  .voltar { padding-top: 8px; font-size: 0.875rem; }
+  .voltar { padding-top: 8px; font-size: 0.875rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .voltar a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
   .voltar a:hover { color: var(--ink); text-decoration: underline; }
+  .voltar .alternar-tema {
+    font: inherit; font-size: 0.8125rem; line-height: 1.2;
+    min-height: 40px; padding: 6px 12px; border-radius: 4px;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .voltar .alternar-tema:hover { color: var(--ink); background: var(--surface-2); }
 
   /* Cabeçalho como abertura de capítulo: filete curto na cor do capítulo */
   header { padding-top: 14px; padding-bottom: 12px; }
@@ -274,7 +279,7 @@
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header>
   <h1>Mercado de sorvete: qual curva se desloca?</h1>
@@ -1201,6 +1206,25 @@ function svgCompleto(m, classeExtra) {
   });
 
   mostrarPergunta(false);
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro'); else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Crise do iogurte estufado</title>
 <meta name="description" content="Caso ramificado de gestão de crise: três decisões de comunicação, das primeiras horas ao terceiro dia, com medidores de confiança do público e de proteção dos consumidores.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: sala de crise da comunicação corporativa. Azul-ardósia profundo, painel de instrumentos
    com medidores âmbar e verde-azulado, sans limpa com rótulos em monoespaçada; decisões como registro de comunicados. */
 :root {
+  color-scheme: light;
   --bg: #e8ecf1;
   --surface: #ffffff;
   --soft: #eef1f5;
@@ -36,26 +38,8 @@
   --c-ambar-halo: rgba(245, 165, 36, 0.28);
   --c-teal: #2fc6b2;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1320;
-    --surface: #121c2c;
-    --soft: #192538;
-    --text: #e4eaf2;
-    --muted: #9fadc0;
-    --line: #26354b;
-    --line-strong: #6a7b95;
-    --accent: #45cdbb;
-    --accent-soft: #143a3a;
-    --on-accent: #06211d;
-    --ok: #7cd39e;
-    --nao: #f0b46b;
-    --c-bg: #0a111d;
-    --c-trilho: #050a12;
-    --c-line: #22304a;
-  }
-}
-:root[data-theme="dark"] {
+:root[data-tema="escuro"] {
+  color-scheme: dark;
   --bg: #0b1320;
   --surface: #121c2c;
   --soft: #192538;
@@ -98,12 +82,24 @@ nav.voltar {
   background: var(--c-bg); border-bottom: 3px solid var(--c-ambar);
   font-family: var(--mono); font-size: .8125rem; letter-spacing: .02em;
   --accent: var(--c-teal);
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
 }
 nav.voltar a { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: var(--c-text); text-decoration: none; }
 nav.voltar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* lâmpada âmbar no canto direito da barra, depois do botão de tema */
 nav.voltar::before {
-  content: ""; float: right; width: 9px; height: 9px; margin-top: 16px; border-radius: 50%;
+  content: ""; order: 1; flex: none; width: 9px; height: 9px; border-radius: 50%;
   background: var(--c-ambar); box-shadow: 0 0 0 4px var(--c-ambar-halo);
+}
+nav.voltar .alternar-tema {
+  flex: none; margin-left: auto; min-height: 40px; padding: 4px 12px;
+  font: inherit; font-size: .75rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--c-text); background: transparent; border: 1px solid var(--c-line-strong); border-radius: 6px; cursor: pointer;
+}
+nav.voltar .alternar-tema:hover { background: var(--c-line); }
+@media (max-width: 420px) {
+  nav.voltar { gap: 10px; }
+  nav.voltar .alternar-tema { padding: 4px 8px; letter-spacing: .02em; }
 }
 
 header.cabecalho { padding-top: 22px; }
@@ -394,7 +390,7 @@ footer.rodape p { margin: 0 0 8px; max-width: 80ch; }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 
 <header class="largura cabecalho">
   <h1>Crise do iogurte estufado</h1>
@@ -1321,6 +1317,26 @@ function gerarOrdens(rng) {
   montarLinhaDoTempo();
   atualizarMedidores(INICIAL, null);
   render();
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>

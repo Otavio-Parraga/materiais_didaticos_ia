@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fator de correção e índice de cocção</title>
 <meta name="description" content="Calculadora de peso bruto, peso líquido e peso cozido: fator de correção (FC), índice de cocção (IC) e planejamento de compras.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
 <style>
 /* Identidade: feira / ficha de receita.
    Branco, verde-folha e laranja-cenoura, barras em pílula, tipografia arredondada. */
@@ -38,35 +39,33 @@
   --text: ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111811;
-    --surface: #172017;
-    --panel: #1b281b;
-    --ink: #e6efe0;
-    --muted: #a8b8a1;
-    --rule: #2a3a29;
-    --rule-strong: #4d6446;
-    --field: #6f8a66;
-    --leaf: #8ad37f;
-    --leaf-deep: #a6e09c;
-    --leaf-fill: #5fae54;
-    --leaf-soft: #213622;
-    --carrot: #ef8a3b;
-    --carrot-ink: #f5a668;
-    --carrot-soft: #2e2116;
-    --carrot-line: #6b4426;
-    --btn-bg: #8ad37f;
-    --btn-ink: #0f1d0e;
-    --discard: #8a816f;
-    --cook: #ef8a3b;
-    --ok: #86cf8e;
-    --notyet: #e9ad6e;
-    --focus: #f5a668;
-    --awn-a: #2f6c2a;
-    --awn-b: #1d361c;
-    color-scheme: dark;
-  }
+:root[data-tema="escuro"] {
+  --bg: #111811;
+  --surface: #172017;
+  --panel: #1b281b;
+  --ink: #e6efe0;
+  --muted: #a8b8a1;
+  --rule: #2a3a29;
+  --rule-strong: #4d6446;
+  --field: #6f8a66;
+  --leaf: #8ad37f;
+  --leaf-deep: #a6e09c;
+  --leaf-fill: #5fae54;
+  --leaf-soft: #213622;
+  --carrot: #ef8a3b;
+  --carrot-ink: #f5a668;
+  --carrot-soft: #2e2116;
+  --carrot-line: #6b4426;
+  --btn-bg: #8ad37f;
+  --btn-ink: #0f1d0e;
+  --discard: #8a816f;
+  --cook: #ef8a3b;
+  --ok: #86cf8e;
+  --notyet: #e9ad6e;
+  --focus: #f5a668;
+  --awn-a: #2f6c2a;
+  --awn-b: #1d361c;
+  color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -89,6 +88,10 @@ body::before {
     linear-gradient(90deg, var(--awn-a) 0 28px, var(--awn-b) 28px 56px) 0 0 / 56px 24px repeat-x;
 }
 nav.voltar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   max-width: 960px;
   margin: 0 auto;
   padding: 6px 16px 0;
@@ -96,6 +99,18 @@ nav.voltar {
 }
 nav.voltar a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
 nav.voltar a:hover { color: var(--leaf); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* botão de tema: pílula pequena, no canto da linha do link */
+nav.voltar .alternar-tema {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 2px solid var(--field);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+nav.voltar .alternar-tema:hover { color: var(--leaf); border-color: var(--leaf); background: var(--leaf-soft); }
 main { max-width: 960px; margin: 0 auto; padding: 4px 16px 56px; }
 h1, h2, h3, .fator .num, .resultados li.destaque .val, .placar { font-family: var(--round); }
 h1 {
@@ -350,7 +365,7 @@ section.desafio > h2 { color: var(--leaf); }
 </style>
 </head>
 <body>
-<nav class="voltar"><a href="../index.html">← Todas as atividades</a></nav>
+<nav class="voltar"><a href="../atividades.html">← Todas as atividades</a><button type="button" class="alternar-tema" aria-pressed="false">Modo escuro</button></nav>
 <main>
   <header>
     <h1>Fator de correção e índice de cocção</h1>
@@ -1148,6 +1163,26 @@ function corrigirDesafio(d, respostaG) {
   var abaGuardada = recuperar('ftd-aba');
   reiniciar(false);
   if (abaGuardada === '1') ativarAba(1, false);
+})();
+</script>
+<script>
+(function () {
+  var raizTema = document.documentElement;
+  var botaoTema = document.querySelector('.voltar .alternar-tema');
+  if (!botaoTema) return;
+  function rotularTema() {
+    var escuro = raizTema.getAttribute('data-tema') === 'escuro';
+    botaoTema.textContent = escuro ? 'Modo claro' : 'Modo escuro';
+    botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+  }
+  botaoTema.addEventListener('click', function () {
+    var escuro = raizTema.getAttribute('data-tema') !== 'escuro';
+    if (escuro) raizTema.setAttribute('data-tema', 'escuro');
+    else raizTema.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
 })();
 </script>
 </body>
