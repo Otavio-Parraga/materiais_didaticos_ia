@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador: Pentatônicas e Intervalos</title>
+<style>
+  :root {
+    --bg: #f5f3ee; --surface: #ffffff; --ink: #1c2230; --muted: #545c6e; --line: #ddd8cc;
+    --primary: #2647b8; --primary-soft: #e3e9fb; --primary-ink: #1a3286;
+    --scale: #12715a; --scale-soft: #d4efe5; --scale-ink: #0b4a3b;
+    --tonic: #bf3e0b; --tonic-soft: #ffe3d1; --tonic-ink: #7d2806;
+    --ok: #146c43; --ok-soft: #dcf3e6; --bad: #b42318; --bad-soft: #fde4e1;
+    --focus: #0b57d0;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .pagina { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 5vw, 2.3rem); margin: .1em 0 .25em; }
+  h2 { font-size: 1.35rem; margin: 1.1rem 0 .3rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .6rem; }
+  button, select { font: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* Cabeçalho */
+  .topo { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px; }
+  .topo::after { /* pauta decorativa */
+    content: ""; position: absolute; right: -8px; top: 22px; width: 210px; height: 41px; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, #e6e1d4 0 1px, transparent 1px 10px);
+  }
+  .topo > * { position: relative; z-index: 1; }
+  .sobre { margin: 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .lead { margin: 0; color: var(--muted); max-width: 60ch; }
+  .aviso-som { display: inline-block; margin: 12px 0 0; padding: 6px 12px; border-radius: 999px; background: #fff4cc; border: 1px solid #e8c95a; color: #5c4600; font-size: .9rem; font-weight: 600; }
+  .aviso-som.erro { background: var(--bad-soft); border-color: #f0a39a; color: var(--bad); }
+  @media (max-width: 560px) { .topo::after { display: none; } }
+
+  /* Abas */
+  .abas { display: flex; gap: 6px; margin: 16px 0 0; flex-wrap: wrap; }
+  .abas [role="tab"] {
+    flex: 1 1 0; min-width: 0; min-height: 48px; padding: 10px 12px; cursor: pointer; font-weight: 700;
+    border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: #ebe7dd; color: var(--muted);
+  }
+  .abas [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--primary-ink); box-shadow: inset 0 4px 0 var(--primary); }
+  .painel { background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 16px 16px; padding: 18px 20px 22px; }
+
+  /* Controles */
+  .controles { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; }
+  .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .campo label, .rotulo { font-weight: 700; font-size: .9rem; }
+  select {
+    -webkit-appearance: none; appearance: none; min-height: 48px; padding: 8px 40px 8px 12px; max-width: 100%; cursor: pointer;
+    border-radius: 10px; border: 2px solid #b9b3a5; color: var(--ink); background-color: #fff;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+  }
+  .seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 2px solid var(--primary); border-radius: 12px; overflow: hidden; }
+  .seg button { min-height: 44px; padding: 8px 14px; border: 0; background: #fff; color: var(--primary-ink); font-weight: 600; cursor: pointer; }
+  .seg button + button { border-left: 2px solid var(--primary); }
+  .seg button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+  .seg button:focus-visible { outline-offset: -5px; outline-color: #f5a300; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: .45em; min-height: 44px; padding: .6em 1.1em; cursor: pointer;
+    border-radius: 10px; border: 2px solid var(--primary); background: var(--primary); color: #fff; font-weight: 700;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.sec { background: #fff; color: var(--primary-ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+
+  .notas-linha { margin: 0 0 12px; font-size: 1.05rem; }
+  .notas-linha .en { color: var(--muted); white-space: nowrap; }
+
+  /* Teclado */
+  .teclado-scroll {
+    position: relative; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    background: #262b36; border-radius: 12px; padding: 12px 10px 10px; overscroll-behavior-x: contain;
+  }
+  .teclado { --wb: 44px; --wp: 28px; --hb: 172px; --hp: 106px; position: relative; margin: 0 auto; height: var(--hb); width: calc(var(--wb) * var(--n)); }
+  .teclado.pequeno { --wb: 31px; --wp: 20px; --hb: 124px; --hp: 76px; }
+  @media (min-width: 760px) {
+    .teclado { --wb: 56px; --wp: 34px; --hb: 190px; --hp: 118px; }
+    .teclado.pequeno { --wb: 40px; --wp: 25px; --hb: 140px; --hp: 86px; }
+  }
+  .tecla {
+    position: absolute; top: 0; padding: 0 0 6px; margin: 0; cursor: pointer; font-size: 12px;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px;
+    transition: transform .08s;
+  }
+  .tecla.branca { z-index: 1; width: var(--wb); height: var(--hb); background: #fffdf8; color: var(--ink); border: 1px solid #8f8a7e; border-radius: 0 0 7px 7px; }
+  .tecla.preta { z-index: 2; width: var(--wp); height: var(--hp); background: linear-gradient(#34343a, #0f0f12); color: #fff; border: 1px solid #000; border-radius: 0 0 5px 5px; }
+  .tecla:focus-visible { outline: 3px solid #f5a300; outline-offset: -4px; }
+  .tecla.branca.escala { background: var(--scale-soft); }
+  .tecla.preta.escala { background: var(--scale); }
+  .tecla.branca.tonica { background: var(--tonic-soft); }
+  .tecla.preta.tonica { background: var(--tonic); }
+  .tecla.branca.marcada { background: var(--primary-soft); }
+  .tecla.preta.marcada { background: var(--primary); }
+  .tecla.tocando { transform: translateY(2px); }
+  .tecla.branca.tocando { background: #ffd43b; }
+  .tecla.preta.tocando { background: #d97706; }
+  .rot { display: flex; flex-direction: column; align-items: center; line-height: 1.1; pointer-events: none; }
+  .rot b { font-size: 12px; }
+  .preta .rot b { font-size: 11px; letter-spacing: -.02em; }
+  .rot small { font-size: 10px; }
+  .branca.escala .rot { color: var(--scale-ink); }
+  .branca.tonica .rot { color: var(--tonic-ink); }
+  .branca.marcada .rot { color: var(--primary-ink); }
+  .pequeno .rot b { font-size: 10px; }
+  .pequeno .rot small { display: none; }
+  .selo {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 3px;
+    border-radius: 9px; font-size: 10px; font-weight: 800; pointer-events: none; background: var(--tonic); color: #fff;
+  }
+  .preta .selo { background: #fff; color: var(--tonic-ink); }
+  .marcada .selo { background: var(--primary); color: #fff; }
+  .preta.marcada .selo { background: #fff; color: var(--primary-ink); }
+  .oitava { font-size: 10px; color: #6b6559; pointer-events: none; }
+
+  .legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
+  .legenda li { display: flex; align-items: center; gap: 6px; }
+  .amostra { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+  .amostra.tonica { background: var(--tonic-soft); border: 2px solid var(--tonic); color: var(--tonic-ink); }
+  .amostra.escala { background: var(--scale-soft); border: 2px solid var(--scale); }
+
+  /* Cartões e tabelas */
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 6px; }
+  @media (max-width: 720px) { .grade { grid-template-columns: 1fr; } }
+  .cartao { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fcfbf8; min-width: 0; }
+  .tabela-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td.num { font-variant-numeric: tabular-nums; }
+  tr.linha-tonica td:first-child { color: var(--tonic-ink); font-weight: 700; }
+  .padrao { font-size: 1.15rem; font-weight: 800; margin: 0 0 10px; letter-spacing: .02em; }
+  .passos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 8px; }
+  .p-nota { padding: 3px 10px; border-radius: 999px; background: var(--scale-soft); color: var(--scale-ink); font-weight: 700; }
+  .p-nota.t { background: var(--tonic-soft); color: var(--tonic-ink); }
+  .p-passo { font-size: .85rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .nota-rodape { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+  .relativa { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: var(--primary-soft); border-color: #c4d0f3; }
+  .relativa p { margin: 0; }
+  .dica { margin: 14px 0 0; padding: 10px 14px; border-left: 4px solid var(--scale); background: #f1f8f5; border-radius: 0 10px 10px 0; }
+
+  /* Treino */
+  .placar { margin: 0 0 0 auto; font-weight: 800; font-size: 1.05rem; padding: 8px 14px; border-radius: 10px; background: #f0ede5; }
+  .instrucao { margin: 14px 0 0; }
+  .respostas { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+  .resp {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 8px 12px; cursor: pointer; text-align: left;
+    border: 2px solid #b9b3a5; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .resp:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .resp:disabled { cursor: default; }
+  .resp:disabled:not(.certa):not(.errada) { opacity: .55; }
+  .resp .ab { font-size: 1.2rem; font-weight: 800; }
+  .resp .nm { font-size: .85rem; color: var(--muted); }
+  .resp.certa { border-color: var(--ok); background: var(--ok-soft); }
+  .resp.errada { border-color: var(--bad); background: var(--bad-soft); }
+  .resp.certa .ab::before { content: "✓ "; color: var(--ok); }
+  .resp.errada .ab::before { content: "✗ "; color: var(--bad); }
+  .feedback:empty { padding: 0; margin: 0; border: 0; }
+  .feedback { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; border-left: 5px solid var(--muted); background: #f3f1ec; }
+  .feedback p { margin: 0 0 4px; }
+  .feedback p:last-child { margin-bottom: 0; }
+  .feedback.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .feedback.erro { border-left-color: var(--bad); background: var(--bad-soft); }
+  .feedback .tit { font-weight: 800; font-size: 1.1rem; }
+  .feedback.ok .tit { color: var(--ok); }
+  .feedback.erro .tit { color: var(--bad); }
+  .resumo { margin-top: 16px; }
+  .resumo h2 { margin-top: 0; }
+  .grande { font-size: 1.3rem; font-weight: 800; margin: 0 0 4px; }
+  abbr[title] { text-decoration: none; }
+  td.ok { color: var(--ok); font-weight: 700; }
+  td.erro { color: var(--bad); font-weight: 700; }
+
+  footer { margin: 18px 4px 8px; font-size: .85rem; color: var(--muted); text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (max-width: 480px) {
+    .pagina { padding: 10px; }
+    .painel { padding: 14px 12px 18px; }
+    .topo { padding: 14px; }
+    .placar { margin-left: 0; }
+    .resumo th, .resumo td { padding: 7px 5px; }
+    .controles .campo { width: 100%; }
+    .seg { display: flex; flex-wrap: nowrap; width: 100%; align-self: stretch; }
+    .seg button { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: .92rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tecla { transition: none; } .tecla.tocando { transform: none; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <p class="sobre">Teoria musical · nível iniciante</p>
+    <h1>Pentatônicas e intervalos</h1>
+    <p class="lead">Explore as escalas pentatônicas maiores e menores no teclado e treine o ouvido para reconhecer intervalos.</p>
+    <p id="avisoSom" class="aviso-som" role="status"><span aria-hidden="true">♪</span> Clique em qualquer botão para ativar o som.</p>
+  </header>
+
+  <div class="abas" role="tablist" aria-label="Seções do simulador">
+    <button type="button" role="tab" id="aba-escalas" aria-controls="painel-escalas" aria-selected="true">Explorador de escalas</button>
+    <button type="button" role="tab" id="aba-intervalos" aria-controls="painel-intervalos" aria-selected="false" tabindex="-1">Treino de intervalos</button>
+  </div>
+
+  <main>
+    <!-- ===================== ABA 1: EXPLORADOR ===================== -->
+    <section id="painel-escalas" class="painel" role="tabpanel" aria-labelledby="aba-escalas">
+      <div class="controles">
+        <div class="campo">
+          <label for="selTonica">Tônica</label>
+          <select id="selTonica"></select>
+        </div>
+        <div class="campo">
+          <span class="rotulo" id="rotTipo">Tipo</span>
+          <div class="seg" role="group" aria-labelledby="rotTipo" id="grupoTipo">
+            <button type="button" data-tipo="maior" aria-pressed="true">Pentatônica maior</button>
+            <button type="button" data-tipo="menor" aria-pressed="false">Pentatônica menor</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="tituloEscala" aria-live="polite">Dó maior pentatônica</h2>
+      <p id="notasEscala" class="notas-linha"></p>
+
+      <div class="teclado-scroll" id="scrollEscala"></div>
+      <ul class="legenda">
+        <li><span class="amostra tonica" aria-hidden="true">T</span> tônica</li>
+        <li><span class="amostra escala" aria-hidden="true"></span> nota da escala</li>
+        <li>Clique em qualquer tecla para ouvi-la.</li>
+      </ul>
+
+      <div class="acoes">
+        <button type="button" class="btn" id="btnSubir"><span aria-hidden="true">▲</span> Tocar subindo</button>
+        <button type="button" class="btn" id="btnDescer"><span aria-hidden="true">▼</span> Tocar descendo</button>
+      </div>
+
+      <div class="grade">
+        <div class="cartao">
+          <h3>Intervalos a partir da tônica</h3>
+          <div class="tabela-scroll">
+            <table>
+              <thead><tr><th scope="col">Nota</th><th scope="col">Intervalo</th><th scope="col">Semitons</th></tr></thead>
+              <tbody id="corpoIntervalos"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="cartao">
+          <h3>Padrão de passos</h3>
+          <p class="padrao" id="padraoTexto"></p>
+          <div class="passos" id="passos" aria-hidden="true"></div>
+          <p class="sr-only" id="passosLeitura"></p>
+          <p class="nota-rodape">T = tom (2 semitons) · 1½T = tom e meio (3 semitons)</p>
+        </div>
+      </div>
+
+      <div class="cartao relativa">
+        <p id="relativaTexto"></p>
+        <button type="button" class="btn sec" id="btnRelativa">Ir para a relativa</button>
+      </div>
+
+      <p class="dica" id="dicaEscala"></p>
+    </section>
+
+    <!-- ===================== ABA 2: TREINO ===================== -->
+    <section id="painel-intervalos" class="painel" role="tabpanel" aria-labelledby="aba-intervalos" hidden>
+      <div class="controles">
+        <div class="campo">
+          <span class="rotulo" id="rotNivel">Nível</span>
+          <div class="seg" role="group" aria-labelledby="rotNivel" id="grupoNivel">
+            <button type="button" data-nivel="facil" aria-pressed="true">Fácil</button>
+            <button type="button" data-nivel="completo" aria-pressed="false">Completo</button>
+          </div>
+          <p class="nota-rodape" id="descNivel"></p>
+        </div>
+        <p class="placar" id="placar" role="status">Rodada 0 de 10 · Acertos: 0</p>
+      </div>
+
+      <div id="areaJogo">
+        <p class="instrucao">Você vai ouvir duas notas, uma depois da outra (a segunda é mais aguda). Qual é o intervalo entre elas?</p>
+        <div class="acoes">
+          <button type="button" class="btn" id="btnComecar"><span aria-hidden="true">►</span> Começar treino</button>
+          <button type="button" class="btn sec" id="btnOuvir" hidden><span aria-hidden="true">↻</span> Ouvir de novo</button>
+        </div>
+        <div class="respostas" id="respostas" role="group" aria-label="Escolha o intervalo"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="teclado-scroll" id="scrollTreino"></div>
+        <div class="acoes">
+          <button type="button" class="btn" id="btnProxima" hidden>Próxima rodada <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <div class="cartao resumo" id="resumo" hidden>
+        <h2 id="resumoTitulo" tabindex="-1">Resultado final</h2>
+        <p class="grande" id="resumoPlacar"></p>
+        <p id="resumoMensagem"></p>
+        <div class="tabela-scroll">
+          <table>
+            <thead><tr><th scope="col"><abbr title="Rodada">#</abbr></th><th scope="col">Tocado</th><th scope="col">Sua resposta</th><th scope="col">Certo?</th></tr></thead>
+            <tbody id="corpoResumo"></tbody>
+          </table>
+        </div>
+        <div class="acoes"><button type="button" class="btn" id="btnJogarNovamente"><span aria-hidden="true">↻</span> Jogar de novo</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Arquivo único que funciona offline · os sons são gerados pelo próprio navegador (Web Audio API) · nenhum dado é coletado.</footer>
+</div>
+
+<script id="logica-musical">
+/* LOGICA-MUSICAL:INICIO — funções puras, sem DOM (testáveis fora do navegador) */
+var Musica = (function () {
+  'use strict';
+  var LETRAS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var PT = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+  var PC_NAT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var SIMB = { '-2': '♭♭', '-1': '♭', '0': '', '1': '♯', '2': '♯♯' };
+
+  // semitons -> nome, abreviação e distância em letras (graus) usada para grafar a nota de chegada
+  var INTERVALOS = [
+    { st: 0, nome: 'uníssono', abrev: '1J', graus: 0 },
+    { st: 1, nome: 'segunda menor', abrev: '2m', graus: 1 },
+    { st: 2, nome: 'segunda maior', abrev: '2M', graus: 1 },
+    { st: 3, nome: 'terça menor', abrev: '3m', graus: 2 },
+    { st: 4, nome: 'terça maior', abrev: '3M', graus: 2 },
+    { st: 5, nome: 'quarta justa', abrev: '4J', graus: 3 },
+    { st: 6, nome: 'trítono', abrev: '4aum/5dim', graus: 3 },
+    { st: 7, nome: 'quinta justa', abrev: '5J', graus: 4 },
+    { st: 8, nome: 'sexta menor', abrev: '6m', graus: 5 },
+    { st: 9, nome: 'sexta maior', abrev: '6M', graus: 5 },
+    { st: 10, nome: 'sétima menor', abrev: '7m', graus: 6 },
+    { st: 11, nome: 'sétima maior', abrev: '7M', graus: 6 },
+    { st: 12, nome: 'oitava justa', abrev: '8J', graus: 7 }
+  ];
+
+  var TIPOS = {
+    maior: { nome: 'maior', semitons: [0, 2, 4, 7, 9], graus: [0, 1, 2, 4, 5] },
+    menor: { nome: 'menor', semitons: [0, 3, 5, 7, 10], graus: [0, 2, 3, 4, 6] }
+  };
+
+  // Grafia: bemóis para estas tônicas, sustenidos para as demais.
+  // Sol♭ maior entra na lista para ficar coerente com sua relativa, Mi♭ menor.
+  var TONICAS_BEMOL = { maior: [1, 3, 5, 6, 8, 10], menor: [0, 2, 3, 5, 7, 10] };
+  var SUST = [['C', 0], ['C', 1], ['D', 0], ['D', 1], ['E', 0], ['F', 0], ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['A', 1], ['B', 0]];
+  var BEM = [['C', 0], ['D', -1], ['D', 0], ['E', -1], ['E', 0], ['F', 0], ['G', -1], ['G', 0], ['A', -1], ['A', 0], ['B', -1], ['B', 0]];
+  var PASSO_TXT = { 1: '½T', 2: 'T', 3: '1½T' };
+  var PASSO_EXTENSO = { 1: 'semitom', 2: 'tom', 3: 'tom e meio' };
+
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  function nota(letra, acid) {
+    return { letra: letra, acid: acid, pc: mod(PC_NAT[letra] + acid, 12), en: letra + SIMB[acid], pt: PT[letra] + SIMB[acid] };
+  }
+  function notaPorPc(pc, bemol) {
+    var x = (bemol ? BEM : SUST)[mod(pc, 12)];
+    return nota(x[0], x[1]);
+  }
+  // Sobe 'st' semitons e 'graus' letras a partir da nota n (grafia correta do intervalo)
+  function transpor(n, st, graus) {
+    var letra = LETRAS[(LETRAS.indexOf(n.letra) + graus) % 7];
+    return nota(letra, mod(n.pc + st - PC_NAT[letra] + 6, 12) - 6);
+  }
+  function usaBemol(tonica, tipo) { return TONICAS_BEMOL[tipo].indexOf(mod(tonica, 12)) >= 0; }
+  function notaTonica(tonica, tipo) { return notaPorPc(tonica, usaBemol(tonica, tipo)); }
+  function nomeEscala(tonica, tipo) { return notaTonica(tonica, tipo).pt + ' ' + TIPOS[tipo].nome + ' pentatônica'; }
+  function relativa(tonica, tipo) {
+    return tipo === 'maior' ? { tonica: mod(tonica + 9, 12), tipo: 'menor' } : { tonica: mod(tonica + 3, 12), tipo: 'maior' };
+  }
+
+  function escala(tonica, tipo) {
+    tonica = mod(tonica, 12);
+    var def = TIPOS[tipo], t = notaTonica(tonica, tipo);
+    var notas = def.semitons.map(function (st, i) {
+      return { nota: transpor(t, st, def.graus[i]), st: st, intervalo: INTERVALOS[st] };
+    });
+    var passos = def.semitons.map(function (st, i) {
+      return (i + 1 < def.semitons.length ? def.semitons[i + 1] : 12) - st;
+    });
+    var rel = relativa(tonica, tipo);
+    return {
+      tonica: tonica, tipo: tipo, nome: nomeEscala(tonica, tipo), notas: notas,
+      pcs: notas.map(function (n) { return n.nota.pc; }),
+      passos: passos,
+      passosTxt: passos.map(function (p) { return PASSO_TXT[p]; }),
+      passosExtenso: passos.map(function (p) { return PASSO_EXTENSO[p]; }),
+      relativa: { tonica: rel.tonica, tipo: rel.tipo, nome: nomeEscala(rel.tonica, rel.tipo) }
+    };
+  }
+
+  function oitava(n, midi) { return Math.floor((midi - n.acid) / 12) - 1; }
+  function rara(n) {
+    return (n.acid === 1 && (n.letra === 'E' || n.letra === 'B')) || (n.acid === -1 && (n.letra === 'C' || n.letra === 'F'));
+  }
+  // Grafa as duas notas de um intervalo melódico ascendente escolhendo a opção com menos acidentes
+  function soletrarIntervalo(midiBase, st) {
+    var pc = mod(midiBase, 12), melhor = null;
+    var grausOpc = st === 6 ? [3, 4] : [INTERVALOS[st].graus];
+    [notaPorPc(pc, false), notaPorPc(pc, true)].forEach(function (b) {
+      grausOpc.forEach(function (g) {
+        var a = transpor(b, st, g);
+        var custo = Math.abs(b.acid) + Math.abs(a.acid) + (Math.abs(a.acid) > 1 ? 10 : 0) + (rara(a) ? 1.5 : 0);
+        if (!melhor || custo < melhor.custo) melhor = { base: b, alvo: a, custo: custo };
+      });
+    });
+    return {
+      base: { nota: melhor.base, oitava: oitava(melhor.base, midiBase), midi: midiBase },
+      alvo: { nota: melhor.alvo, oitava: oitava(melhor.alvo, midiBase + st), midi: midiBase + st }
+    };
+  }
+
+  function nomeGenerico(pc) {
+    var s = notaPorPc(pc, false), b = notaPorPc(pc, true);
+    return s.acid === 0 ? s.pt : s.pt + '/' + b.pt;
+  }
+  function rotuloTonica(pc) {
+    var s = notaPorPc(pc, false), b = notaPorPc(pc, true);
+    return s.acid === 0 ? s.pt + ' (' + s.en + ')' : s.pt + '/' + b.pt + ' (' + s.en + '/' + b.en + ')';
+  }
+  function freq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+  return {
+    INTERVALOS: INTERVALOS, TIPOS: TIPOS, escala: escala, relativa: relativa, nomeEscala: nomeEscala,
+    soletrarIntervalo: soletrarIntervalo, notaPorPc: notaPorPc, nomeGenerico: nomeGenerico,
+    rotuloTonica: rotuloTonica, freq: freq, oitava: oitava
+  };
+})();
+/* LOGICA-MUSICAL:FIM */
+</script>
+
+<script id="interface">
+/* INTERFACE:INICIO */
+(function () {
+  'use strict';
+  var M = window.Musica;
+  var RODADAS = 10;
+  var INICIO = 60, FIM = 84; // Dó4 a Dó6 (2 oitavas)
+  var BRANCAS = [0, 2, 4, 5, 7, 9, 11];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined && txt !== null) e.textContent = txt;
+    return e;
+  }
+  function plural(n) { return n + (n === 1 ? ' semitom' : ' semitons'); }
+  function nomeIntervalo(st) { var iv = M.INTERVALOS[st]; return iv.nome + ' (' + iv.abrev + ')'; }
+
+  /* ---------------- Áudio (Web Audio API) ---------------- */
+  var som = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, saida = null, vozes = [];
+
+    function aviso() {
+      var a = $('avisoSom');
+      if (!AC) {
+        a.textContent = 'Seu navegador não oferece áudio (Web Audio API). O simulador funciona, mas sem som.';
+        a.className = 'aviso-som erro';
+        a.hidden = false;
+        return;
+      }
+      a.hidden = !!(ctx && ctx.state === 'running');
+    }
+    function obter() {
+      if (!AC) { aviso(); return null; }
+      if (!ctx) {
+        try {
+          ctx = new AC();
+          var comp = ctx.createDynamicsCompressor();
+          saida = ctx.createGain();
+          saida.gain.value = 0.7;
+          saida.connect(comp);
+          comp.connect(ctx.destination);
+          ctx.onstatechange = aviso;
+        } catch (e) { AC = null; ctx = null; aviso(); return null; }
+      }
+      if (ctx.state !== 'running' && ctx.resume) {
+        try { var p = ctx.resume(); if (p && p.then) p.then(aviso, aviso); } catch (e) { /* ignora */ }
+      }
+      aviso();
+      return ctx;
+    }
+    // Síntese simples: triângulo + 2 harmônicos senoidais, envelope com ataque curto (sem estalos)
+    function tocar(midi, atraso, dur) {
+      var c = obter();
+      if (!c) return;
+      dur = dur || 0.9;
+      var t0 = c.currentTime + 0.03 + (atraso || 0);
+      var f = M.freq(midi);
+      var env = c.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.exponentialRampToValueAtTime(0.3, t0 + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.11, t0 + 0.25);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var filtro = c.createBiquadFilter();
+      filtro.type = 'lowpass';
+      filtro.frequency.value = Math.min(9000, f * 8);
+      env.connect(filtro);
+      filtro.connect(saida);
+      var oscs = [[1, 'triangle', 1], [2, 'sine', 0.18], [3, 'sine', 0.06]].map(function (p) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = p[1];
+        o.frequency.value = f * p[0];
+        g.gain.value = p[2];
+        o.connect(g);
+        g.connect(env);
+        o.start(t0);
+        o.stop(t0 + dur + 0.05);
+        return o;
+      });
+      var voz = { env: env, oscs: oscs };
+      vozes.push(voz);
+      oscs[0].onended = function () {
+        try { env.disconnect(); filtro.disconnect(); } catch (e) { /* ignora */ }
+        var i = vozes.indexOf(voz);
+        if (i >= 0) vozes.splice(i, 1);
+      };
+    }
+    // Interrompe o que estiver soando (com fade rápido para não estalar)
+    function parar() {
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      vozes.forEach(function (v) {
+        try {
+          var g = v.env.gain;
+          if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+          else { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); }
+          g.linearRampToValueAtTime(0, t + 0.04);
+          v.oscs.forEach(function (o) { o.stop(t + 0.06); });
+        } catch (e) { /* ignora */ }
+      });
+      vozes = [];
+    }
+    return { obter: obter, tocar: tocar, parar: parar, aviso: aviso };
+  })();
+
+  // Ativa o áudio no primeiro gesto do usuário (exigência dos navegadores)
+  ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, function desbloquear() {
+      var c = som.obter();
+      if (!c || c.state === 'running') document.removeEventListener(ev, desbloquear, true);
+    }, true);
+  });
+  som.aviso();
+
+  /* ---------------- Teclado de piano (botões HTML) ---------------- */
+  function criarTeclado(caixa, opcoes) {
+    var raiz = el('div', 'teclado' + (opcoes.pequeno ? ' pequeno' : ''));
+    var teclas = {}, nb = 0, m;
+    for (m = INICIO; m <= FIM; m++) {
+      var pc = m % 12, branca = BRANCAS.indexOf(pc) >= 0, oit = Math.floor(m / 12) - 1;
+      var b = el('button', 'tecla ' + (branca ? 'branca' : 'preta'));
+      b.type = 'button';
+      b.setAttribute('data-midi', String(m));
+      b.style.left = branca ? 'calc(var(--wb) * ' + nb + ')' : 'calc(var(--wb) * ' + nb + ' - var(--wp) / 2)';
+      if (branca) nb++;
+      var rotulo = el('span', 'rot'), selo = el('span', 'selo');
+      rotulo.hidden = true;
+      selo.hidden = true;
+      b.appendChild(selo);
+      b.appendChild(rotulo);
+      if (pc === 0) b.appendChild(el('span', 'oitava', 'C' + oit));
+      var t = { el: b, rot: rotulo, selo: selo, padrao: M.nomeGenerico(pc) + ' ' + oit };
+      b.setAttribute('aria-label', t.padrao);
+      teclas[m] = t;
+      raiz.appendChild(b);
+    }
+    raiz.style.setProperty('--n', String(nb));
+    raiz.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.tecla') : null;
+      if (!b) return;
+      var midi = parseInt(b.getAttribute('data-midi'), 10);
+      som.tocar(midi, 0, 1.0);
+      piscar(midi, 350);
+    });
+    caixa.appendChild(raiz);
+
+    function piscar(midi, ms) {
+      var t = teclas[midi];
+      if (!t) return;
+      t.el.classList.add('tocando');
+      setTimeout(function () { t.el.classList.remove('tocando'); }, ms);
+    }
+    return {
+      limpar: function () {
+        Object.keys(teclas).forEach(function (k) {
+          var t = teclas[k];
+          t.el.classList.remove('escala', 'tonica', 'marcada');
+          t.rot.hidden = true;
+          t.selo.hidden = true;
+          t.el.setAttribute('aria-label', t.padrao);
+        });
+      },
+      // n = nota grafada {pt, en}; descricao vai para o leitor de tela
+      marcar: function (midi, classe, n, oit, seloTxt, descricao) {
+        var t = teclas[midi];
+        if (!t) return;
+        t.el.classList.add(classe);
+        t.rot.textContent = '';
+        t.rot.appendChild(el('b', null, n.pt));
+        t.rot.appendChild(el('small', null, n.en));
+        t.rot.hidden = false;
+        t.selo.textContent = seloTxt || '';
+        t.selo.hidden = !seloTxt;
+        t.el.setAttribute('aria-label', n.pt + ' ' + oit + ' (' + n.en + oit + '), ' + descricao);
+      },
+      piscar: piscar,
+      apagar: function () {
+        Object.keys(teclas).forEach(function (k) { teclas[k].el.classList.remove('tocando'); });
+      },
+      // rola o container (e só ele) para deixar a tecla visível
+      rolarPara: function (midi) {
+        var t = teclas[midi];
+        if (!t || caixa.scrollWidth <= caixa.clientWidth) return;
+        caixa.scrollLeft = Math.max(0, raiz.offsetLeft + t.el.offsetLeft - 16);
+      }
+    };
+  }
+
+  var tecladoEsc = criarTeclado($('scrollEscala'), { pequeno: false });
+  var tecladoTreino = criarTeclado($('scrollTreino'), { pequeno: true });
+
+  var timers = [];
+  function agendar(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function pararTudo() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    som.parar();
+    tecladoEsc.apagar();
+    tecladoTreino.apagar();
+  }
+  function tocarSequencia(teclado, midis, passo, dur, piscarTeclas) {
+    pararTudo();
+    midis.forEach(function (m, i) {
+      som.tocar(m, i * passo, dur);
+      if (piscarTeclas) agendar(function () { teclado.piscar(m, passo * 900); }, i * passo * 1000 + 30);
+    });
+  }
+
+  /* ---------------- Abas ---------------- */
+  var abas = [$('aba-escalas'), $('aba-intervalos')];
+  function ativarAba(i, foco) {
+    pararTudo();
+    abas.forEach(function (b, j) {
+      var sel = i === j;
+      b.setAttribute('aria-selected', sel ? 'true' : 'false');
+      b.tabIndex = sel ? 0 : -1;
+      $(b.getAttribute('aria-controls')).hidden = !sel;
+    });
+    if (foco) abas[i].focus();
+  }
+  abas.forEach(function (b, i) {
+    b.addEventListener('click', function () { ativarAba(i, false); });
+    b.addEventListener('keydown', function (ev) {
+      var k = ev.key, alvo = null;
+      if (k === 'ArrowRight') alvo = (i + 1) % abas.length;
+      else if (k === 'ArrowLeft') alvo = (i - 1 + abas.length) % abas.length;
+      else if (k === 'Home') alvo = 0;
+      else if (k === 'End') alvo = abas.length - 1;
+      if (alvo !== null) { ev.preventDefault(); ativarAba(alvo, true); }
+    });
+  });
+
+  /* ---------------- Aba 1: Explorador de escalas ---------------- */
+  var estado = { tonica: 0, tipo: 'maior' };
+  var selTonica = $('selTonica');
+  for (var pc = 0; pc < 12; pc++) {
+    var op = el('option', null, M.rotuloTonica(pc));
+    op.value = String(pc);
+    selTonica.appendChild(op);
+  }
+  selTonica.addEventListener('change', function () {
+    estado.tonica = parseInt(selTonica.value, 10) || 0;
+    renderEscala();
+  });
+  var botoesTipo = Array.prototype.slice.call($('grupoTipo').querySelectorAll('button'));
+  botoesTipo.forEach(function (b) {
+    b.addEventListener('click', function () { estado.tipo = b.getAttribute('data-tipo'); renderEscala(); });
+  });
+
+  function renderEscala() {
+    pararTudo();
+    var e = M.escala(estado.tonica, estado.tipo);
+    selTonica.value = String(e.tonica);
+    botoesTipo.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-tipo') === e.tipo ? 'true' : 'false');
+    });
+    $('tituloEscala').textContent = e.nome;
+
+    var linha = $('notasEscala');
+    linha.textContent = 'Notas: ' + e.notas.map(function (n) { return n.nota.pt; }).join(' – ') + ' ';
+    linha.appendChild(el('span', 'en', '(' + e.notas.map(function (n) { return n.nota.en; }).join(' ') + ')'));
+
+    tecladoEsc.limpar();
+    for (var m = INICIO; m <= FIM; m++) {
+      var i = e.pcs.indexOf(m % 12);
+      if (i < 0) continue;
+      var n = e.notas[i].nota;
+      tecladoEsc.marcar(m, i === 0 ? 'tonica' : 'escala', n, M.oitava(n, m), i === 0 ? 'T' : '',
+        i === 0 ? 'tônica' : 'nota da escala, ' + e.notas[i].intervalo.nome);
+    }
+
+    var corpo = $('corpoIntervalos');
+    corpo.textContent = '';
+    e.notas.forEach(function (x, i) {
+      var tr = el('tr', i === 0 ? 'linha-tonica' : '');
+      tr.appendChild(el('td', null, x.nota.pt + ' (' + x.nota.en + ')' + (i === 0 ? ' — tônica' : '')));
+      var td = el('td');
+      td.appendChild(el('strong', null, x.intervalo.abrev));
+      td.appendChild(document.createTextNode(' ' + x.intervalo.nome));
+      tr.appendChild(td);
+      tr.appendChild(el('td', 'num', String(x.st)));
+      corpo.appendChild(tr);
+    });
+
+    $('padraoTexto').textContent = e.passosTxt.join(' – ');
+    var passos = $('passos'), leitura = [];
+    passos.textContent = '';
+    e.notas.forEach(function (x, i) {
+      passos.appendChild(el('span', 'p-nota' + (i === 0 ? ' t' : ''), x.nota.pt));
+      passos.appendChild(el('span', 'p-passo', '→ ' + e.passosTxt[i] + ' →'));
+      leitura.push(x.nota.pt, e.passosExtenso[i]);
+    });
+    passos.appendChild(el('span', 'p-nota t', e.notas[0].nota.pt));
+    leitura.push(e.notas[0].nota.pt);
+    $('passosLeitura').textContent = 'Sequência: ' + leitura.join(', ') + '.';
+
+    var r = e.relativa, rel = $('relativaTexto'), tonicaPt = e.notas[0].nota.pt;
+    rel.textContent = 'Relativa: ';
+    rel.appendChild(el('strong', null, r.nome));
+    rel.appendChild(document.createTextNode(' — mesmas notas. ' + (e.tipo === 'maior'
+      ? 'A tônica da relativa menor fica no 6º grau, 9 semitons acima de ' + tonicaPt + '.'
+      : 'A tônica da relativa maior fica 3 semitons acima de ' + tonicaPt + '.')));
+    $('btnRelativa').textContent = 'Ir para ' + r.nome + ' →';
+
+    $('dicaEscala').textContent = e.tipo === 'maior'
+      ? 'Observe: a pentatônica maior é a escala maior sem o 4º e o 7º graus. Por isso ela não tem nenhum semitom — só tons e tons e meio.'
+      : 'Observe: a pentatônica menor é a escala menor natural sem o 2º e o 6º graus. Ela também não tem semitons — só tons e tons e meio.';
+
+    tecladoEsc.rolarPara(INICIO + e.tonica);
+  }
+
+  function midisEscala(descendo) {
+    var e = M.escala(estado.tonica, estado.tipo), base = INICIO + e.tonica;
+    var ms = e.notas.map(function (x) { return base + x.st; });
+    ms.push(base + 12);
+    return descendo ? ms.reverse() : ms;
+  }
+  $('btnSubir').addEventListener('click', function () { tocarSequencia(tecladoEsc, midisEscala(false), 0.42, 0.8, true); });
+  $('btnDescer').addEventListener('click', function () { tocarSequencia(tecladoEsc, midisEscala(true), 0.42, 0.8, true); });
+  $('btnRelativa').addEventListener('click', function () {
+    var r = M.relativa(estado.tonica, estado.tipo);
+    estado.tonica = r.tonica;
+    estado.tipo = r.tipo;
+    renderEscala();
+  });
+
+  /* ---------------- Aba 2: Treino de intervalos ---------------- */
+  var NIVEIS = {
+    facil: { lista: [4, 5, 7, 12], desc: 'Fácil: só 3M, 4J, 5J e 8J.' },
+    completo: { lista: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], desc: 'Completo: os 12 intervalos, de 2m a 8J.' }
+  };
+  var treino = { nivel: 'facil', rodada: 0, acertos: 0, atual: null, respondido: false, historico: [] };
+  var botoesNivel = Array.prototype.slice.call($('grupoNivel').querySelectorAll('button'));
+
+  function atualizarPlacar() {
+    $('placar').textContent = 'Rodada ' + treino.rodada + ' de ' + RODADAS + ' · Acertos: ' + treino.acertos;
+  }
+  function botoesResposta() { return Array.prototype.slice.call($('respostas').querySelectorAll('.resp')); }
+
+  function montarRespostas() {
+    var caixa = $('respostas');
+    caixa.textContent = '';
+    NIVEIS[treino.nivel].lista.forEach(function (st) {
+      var iv = M.INTERVALOS[st], b = el('button', 'resp');
+      b.type = 'button';
+      b.setAttribute('data-st', String(st));
+      b.appendChild(el('span', 'ab', st === 6 ? 'Trítono' : iv.abrev));
+      b.appendChild(el('span', 'nm', st === 6 ? iv.abrev : iv.nome));
+      b.setAttribute('aria-label', nomeIntervalo(st));
+      b.disabled = true;
+      caixa.appendChild(b);
+    });
+  }
+
+  function reiniciarTreino(mensagem) {
+    pararTudo();
+    treino.rodada = 0;
+    treino.acertos = 0;
+    treino.atual = null;
+    treino.respondido = false;
+    treino.historico = [];
+    botoesNivel.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nivel') === treino.nivel ? 'true' : 'false');
+    });
+    $('descNivel').textContent = NIVEIS[treino.nivel].desc;
+    montarRespostas();
+    var fb = $('feedback');
+    fb.className = 'feedback';
+    fb.textContent = '';
+    if (mensagem) fb.appendChild(el('p', null, mensagem));
+    tecladoTreino.limpar();
+    $('btnComecar').hidden = false;
+    $('btnOuvir').hidden = true;
+    $('btnProxima').hidden = true;
+    $('areaJogo').hidden = false;
+    $('resumo').hidden = true;
+    atualizarPlacar();
+  }
+
+  function sortear(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
+
+  function novaRodada() {
+    pararTudo();
+    var lista = NIVEIS[treino.nivel].lista, st = sortear(lista);
+    if (treino.atual && st === treino.atual.st) st = sortear(lista); // evita (mas não proíbe) repetir o anterior
+    var base = INICIO + Math.floor(Math.random() * 12); // Dó4 a Si4: região confortável
+    treino.rodada++;
+    treino.atual = { st: st, base: base, sol: M.soletrarIntervalo(base, st) };
+    treino.respondido = false;
+    botoesResposta().forEach(function (b) { b.disabled = false; b.classList.remove('certa', 'errada'); });
+    var fb = $('feedback');
+    fb.className = 'feedback';
+    fb.textContent = '';
+    tecladoTreino.limpar();
+    $('btnComecar').hidden = true;
+    $('btnOuvir').hidden = false;
+    $('btnProxima').hidden = true;
+    atualizarPlacar();
+    $('btnOuvir').focus();
+    tocarIntervalo();
+  }
+
+  function tocarIntervalo() {
+    var q = treino.atual;
+    if (!q) return;
+    tocarSequencia(tecladoTreino, [q.base, q.base + q.st], 0.85, 0.95, treino.respondido);
+  }
+
+  function responder(st) {
+    var q = treino.atual;
+    if (!q || treino.respondido) return;
+    treino.respondido = true;
+    var certo = st === q.st;
+    if (certo) treino.acertos++;
+    treino.historico.push({ rodada: treino.rodada, st: q.st, resp: st, certo: certo });
+
+    botoesResposta().forEach(function (b) {
+      var v = parseInt(b.getAttribute('data-st'), 10);
+      b.disabled = true;
+      if (v === q.st) b.classList.add('certa');
+      if (!certo && v === st) b.classList.add('errada');
+    });
+
+    var s = q.sol, fb = $('feedback');
+    var nomeNota = function (x) { return x.nota.pt + ' ' + x.oitava + ' (' + x.nota.en + x.oitava + ')'; };
+    fb.className = 'feedback ' + (certo ? 'ok' : 'erro');
+    fb.textContent = '';
+    fb.appendChild(el('p', 'tit', certo ? '✓ Correto!' : '✗ Não foi dessa vez.'));
+    fb.appendChild(el('p', null, certo
+      ? 'É uma ' + nomeIntervalo(q.st) + ': ' + plural(q.st) + '.'
+      : 'Você marcou ' + nomeIntervalo(st) + '. A resposta certa é ' + nomeIntervalo(q.st) + ': ' + plural(q.st) + '.'));
+    fb.appendChild(el('p', null, 'Notas tocadas: ' + nomeNota(s.base) + ' → ' + nomeNota(s.alvo) + '. Veja no teclado abaixo e use “Ouvir de novo” para comparar.'));
+
+    tecladoTreino.limpar();
+    tecladoTreino.marcar(s.base.midi, 'marcada', s.base.nota, s.base.oitava, '1ª', '1ª nota do intervalo');
+    tecladoTreino.marcar(s.alvo.midi, 'marcada', s.alvo.nota, s.alvo.oitava, '2ª', '2ª nota do intervalo');
+    tecladoTreino.rolarPara(s.base.midi);
+
+    atualizarPlacar();
+    var prox = $('btnProxima');
+    prox.firstChild.textContent = treino.rodada >= RODADAS ? 'Ver resultado ' : 'Próxima rodada ';
+    prox.hidden = false;
+    prox.focus();
+  }
+
+  function mostrarResumo() {
+    pararTudo();
+    var a = treino.acertos, pct = Math.round(a / RODADAS * 100);
+    $('areaJogo').hidden = true;
+    $('resumo').hidden = false;
+    $('resumoPlacar').textContent = 'Você acertou ' + a + ' de ' + RODADAS + ' (' + pct + '%).';
+    $('resumoMensagem').textContent =
+      a === RODADAS ? 'Perfeito! Experimente o nível Completo (ou repita para confirmar).' :
+      a >= 8 ? 'Excelente ouvido! Revise os intervalos que escaparam e jogue de novo.' :
+      a >= 5 ? 'Bom trabalho! Use “Ouvir de novo” e o teclado para comparar os intervalos que confundiu.' :
+      'Continue praticando: comece pelo nível Fácil e cante as duas notas antes de responder.';
+    var corpo = $('corpoResumo');
+    corpo.textContent = '';
+    treino.historico.forEach(function (h) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'num', String(h.rodada)));
+      tr.appendChild(el('td', null, nomeIntervalo(h.st)));
+      tr.appendChild(el('td', null, nomeIntervalo(h.resp)));
+      var res = el('td', h.certo ? 'ok' : 'erro');
+      res.appendChild(el('span', null, h.certo ? '✓' : '✗')).setAttribute('aria-hidden', 'true');
+      res.appendChild(el('span', 'sr-only', h.certo ? 'acerto' : 'erro'));
+      tr.appendChild(res);
+      corpo.appendChild(tr);
+    });
+    $('resumoTitulo').focus();
+  }
+
+  $('respostas').addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.resp') : null;
+    if (b && !b.disabled) responder(parseInt(b.getAttribute('data-st'), 10));
+  });
+  $('btnComecar').addEventListener('click', novaRodada);
+  $('btnOuvir').addEventListener('click', tocarIntervalo);
+  $('btnProxima').addEventListener('click', function () {
+    if (treino.rodada >= RODADAS) mostrarResumo(); else novaRodada();
+  });
+  $('btnJogarNovamente').addEventListener('click', function () { reiniciarTreino(); novaRodada(); });
+  botoesNivel.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var novo = b.getAttribute('data-nivel');
+      if (novo === treino.nivel) return;
+      var emAndamento = treino.rodada > 0;
+      treino.nivel = novo;
+      reiniciarTreino(emAndamento ? 'Nível alterado: o treino recomeçou do zero.' : null);
+    });
+  });
+
+  /* ---------------- Início ---------------- */
+  renderEscala();
+  reiniciarTreino();
+})();
+/* INTERFACE:FIM */
+</script>
+</body>
+</html>

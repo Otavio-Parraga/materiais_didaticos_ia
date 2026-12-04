@@ -1,0 +1,154 @@
+// =====================================================================
+// Escalas pentatônicas maiores e menores e intervalos musicais
+// Banco de questões para Moodle 4.x - formato GIFT - codificação UTF-8
+// 16 questões em duas subcategorias - Intervalos (7) e Pentatônicas (9)
+// Importar em Banco de questões > Importar > GIFT
+// e marcar a opção "Obter categoria do arquivo".
+// Lembrete - os caracteres ~ = # { } : usados como texto levam barra
+// invertida antes. Exemplo - Fá sustenido se escreve F\#
+// =====================================================================
+
+$CATEGORY: $course$/top/Pentatônicas e intervalos/Intervalos
+
+// Tipo - múltipla escolha (uma resposta correta)
+::INT-01 Intervalo de Dó a Sol::Qual é o nome do intervalo entre Dó (C) e o Sol (G) logo acima dele? {
+=Quinta justa (5J)#Correto! De Dó até Sol há 7 semitons, ou seja, uma quinta justa.
+~Quarta justa (4J)#Não. A quarta justa tem 5 semitons, como de Dó até Fá.
+~Terça maior (3M)#Não. A terça maior tem 4 semitons, como de Dó até Mi.
+~Sexta maior (6M)#Não. A sexta maior tem 9 semitons, como de Dó até Lá.
+####Conte os semitons a partir de Dó\: C → C\# → D → D\# → E → F → F\# → G. São 7 passos de semitom, ou seja, uma quinta justa (5J).
+}
+
+// Tipo - numérica (com feedback para erros comuns)
+::INT-02 Semitons da terça maior::Quantos semitons há em uma terça maior (3M)? Responda apenas com um número. {#
+=4#Correto! A terça maior tem 4 semitons (2 tons), como de Dó até Mi.
+=%0%2#Atenção\: 2 é a medida em tons. Como 1 tom \= 2 semitons, a terça maior tem 4 semitons.
+=%0%3#Não. 3 semitons formam uma terça menor (3m), como de Lá até Dó.
+####Terça menor (3m) \= 3 semitons; terça maior (3M) \= 4 semitons. A diferença entre elas é de apenas 1 semitom.
+}
+
+// Tipo - verdadeiro ou falso (resposta correta - Falso)
+::INT-03 Segunda menor e tom::Uma segunda menor (2m) equivale a um tom inteiro. {F#Incorreto. A segunda menor tem apenas 1 semitom (meio tom), como de Mi até Fá. Um tom inteiro (2 semitons) é uma segunda maior (2M).
+#Correto! A segunda menor tem só 1 semitom (meio tom). Quem tem um tom inteiro (2 semitons) é a segunda maior (2M).
+####Lembre\: 1 tom \= 2 semitons; meio tom \= 1 semitom.
+}
+
+// Tipo - associação (5 pares)
+::INT-04 Intervalos e semitons::Associe cada intervalo ao seu número de semitons. {
+=Terça menor (3m) -> 3 semitons
+=Terça maior (3M) -> 4 semitons
+=Quarta justa (4J) -> 5 semitons
+=Quinta justa (5J) -> 7 semitons
+=Sétima menor (7m) -> 10 semitons
+####Dica\: a terça menor, a quarta justa, a quinta justa e a sétima menor são exatamente os intervalos da pentatônica menor a partir da tônica (3, 5, 7 e 10 semitons). A terça maior aparece na pentatônica maior.
+}
+
+// Tipo - múltipla resposta (pesos parciais e negativos)
+::INT-05 Pares de notas a meio tom::Entre as notas naturais (as teclas brancas do piano), quais pares estão a apenas 1 semitom de distância, formando uma segunda menor (2m)? Marque todas as corretas. {
+~%50%Mi e Fá (E e F)#Correto. Não há tecla preta entre Mi e Fá.
+~%50%Si e Dó (B e C)#Correto. Não há tecla preta entre Si e Dó.
+~%-50%Dó e Ré (C e D)#Não. Entre eles fica o Dó sustenido (C\#), então são 2 semitons, uma segunda maior (2M).
+~%-50%Fá e Sol (F e G)#Não. Entre eles fica o Fá sustenido (F\#), então são 2 semitons, uma segunda maior (2M).
+~%-50%Sol e Lá (G e A)#Não. Entre eles fica o Sol sustenido (G\#), então são 2 semitons, uma segunda maior (2M).
+####Os dois semitons naturais são Mi–Fá e Si–Dó. Repare que a pentatônica de Dó maior (C D E G A) evita os dois, pois não tem Fá nem Si.
+}
+
+// Tipo - resposta curta (aceita variações de grafia)
+::INT-06 Quinta justa acima de Ré::Qual nota está uma quinta justa (5J) acima de Ré (D)? Escreva apenas o nome da nota. {
+=Lá#Correto! Subindo 7 semitons a partir de Ré, chegamos a Lá (A).
+=La#Correto! (Com acento, escreve-se Lá.) Subindo 7 semitons a partir de Ré, chegamos a Lá (A).
+=A#Correto! A é o nome de Lá na notação por letras.
+=%0%Sol#Ainda não. Sol está uma quarta justa (5 semitons) acima de Ré. A quinta justa tem 7 semitons.
+=%0%G#Ainda não. G (Sol) está uma quarta justa (5 semitons) acima de Ré. A quinta justa tem 7 semitons.
+####Contando cinco notas a partir de Ré (Ré, Mi, Fá, Sol, Lá), chegamos a Lá. De D até A são 7 semitons, uma quinta justa.
+}
+
+// Tipo - palavra faltante (lacuna no meio da frase)
+::INT-07 Trítono::O intervalo de 6 semitons, que divide a oitava exatamente ao meio, é chamado de {
+=trítono#Correto! Trítono quer dizer "três tons" (3 tons \= 6 semitons).
+~quinta justa#Não. A quinta justa tem 7 semitons.
+~sexta menor#Não. A sexta menor tem 8 semitons.
+~quarta justa#Não. A quarta justa tem 5 semitons.
+####Exemplo de trítono\: de Fá até Si (F → B) há 6 semitons.
+} e pode ser escrito como 4aum ou 5dim.
+
+$CATEGORY: $course$/top/Pentatônicas e intervalos/Pentatônicas
+
+// Tipo - múltipla escolha (uma resposta correta)
+::PEN-01 Pentatônica de Sol maior::Quais são as notas da escala pentatônica de Sol maior? {
+=Sol, Lá, Si, Ré, Mi (G A B D E)#Correto! São os graus 1, 2, 3, 5 e 6 de Sol maior.
+~Sol, Lá, Si, Dó, Ré (G A B C D)#Não. Dó (C) é o 4º grau de Sol maior, que fica fora da pentatônica maior.
+~Sol, Lá, Si, Ré, Fá sustenido (G A B D F\#)#Não. Fá sustenido (F\#) é o 7º grau de Sol maior, que fica fora da pentatônica maior.
+~Sol, Si bemol, Dó, Ré, Fá (G Bb C D F)#Não. Essa é a pentatônica de Sol menor, e não de Sol maior.
+####Pentatônica maior \= escala maior sem o 4º e o 7º graus. Sol maior tem G A B C D E F\#; retirando C (4º) e F\# (7º), ficam G A B D E.
+}
+
+// Tipo - múltipla escolha (uma resposta correta)
+::PEN-02 Passos da pentatônica menor::Qual sequência de passos forma a escala pentatônica menor? (T \= tom; 1½T \= um tom e meio; ½T \= semitom) {
+=1½T – T – T – 1½T – T#Correto! Em Lá menor\: A→C (1½T), C→D (T), D→E (T), E→G (1½T), G→A (T).
+~T – T – 1½T – T – 1½T#Não. Essa é a sequência da pentatônica maior (por exemplo, C D E G A C).
+~T – ½T – T – T – ½T – T – T#Não. Essa é a escala menor natural, com 7 notas e dois semitons.
+~1½T – T – ½T – ½T – 1½T – T#Não. Essa é a escala blues (pentatônica menor + 5ª diminuta), por exemplo A C D Eb E G.
+####A pentatônica menor usa os graus 1, b3, 4, 5 e b7, ou seja, 0, 3, 5, 7 e 10 semitons a partir da tônica.
+}
+
+// Tipo - múltipla resposta (pesos parciais e negativos)
+::PEN-03 Notas da pentatônica de Mi menor::A escala menor natural de Mi tem as notas E F\# G A B C D. Quais destas notas também pertencem à pentatônica de Mi menor? Marque todas as corretas. {
+~%33.33333%Sol (G)#Correto. Sol é a terça menor (3m) de Mi.
+~%33.33333%Lá (A)#Correto. Lá é a quarta justa (4J) de Mi.
+~%33.33333%Ré (D)#Correto. Ré é a sétima menor (7m) de Mi.
+~%-50%Fá sustenido (F\#)#Não. F\# é o 2º grau de Mi menor, que a pentatônica menor omite.
+~%-50%Dó (C)#Não. Dó é o 6º grau (b6) de Mi menor, que a pentatônica menor omite.
+####Pentatônica de Mi menor \= E G A B D (graus 1, b3, 4, 5 e b7). Saem o 2º grau (F\#) e o b6 (C).
+}
+
+// Tipo - múltipla resposta (pesos parciais e negativos)
+::PEN-04 Características da pentatônica::Quais afirmações sobre as escalas pentatônicas estão corretas? Marque todas as corretas. {
+~%33.33333%Têm 5 notas diferentes por oitava.#Correto. "Penta" quer dizer cinco.
+~%33.33333%Não têm semitom entre notas vizinhas, o que facilita improvisar sem "notas que chocam".#Correto. Por isso são chamadas de escalas anemitônicas (sem semitons).
+~%33.33333%São muito comuns no blues, no rock, no pop e em músicas tradicionais de muitas culturas.#Correto. É uma das escalas mais usadas no mundo.
+~%-50%A pentatônica maior mantém o 4º e o 7º graus da escala maior.#Não. Ela omite justamente o 4º e o 7º graus.
+~%-50%A pentatônica de Lá menor inclui a nota Si (B).#Não. Lá menor pentatônica \= A C D E G; o Si (2º grau) fica de fora.
+####Pentatônica maior\: graus 1, 2, 3, 5 e 6. Pentatônica menor\: graus 1, b3, 4, 5 e b7.
+}
+
+// Tipo - verdadeiro ou falso (resposta correta - Verdadeiro)
+::PEN-05 Teclas pretas do piano::As cinco teclas pretas de cada oitava do piano (F\# G\# A\# C\# D\#) formam uma escala pentatônica. {T#Incorreto, a afirmação é verdadeira. As teclas pretas formam a pentatônica de Fá sustenido maior (F\# G\# A\# C\# D\#), ou de sua relativa, Ré sustenido menor.
+#Correto! Elas formam a pentatônica de Fá sustenido maior, ou de sua relativa, Ré sustenido menor.
+####Experimente improvisar só nas teclas pretas\: como não há semitons entre notas vizinhas, é difícil encontrar "notas que chocam".
+}
+
+// Tipo - associação (4 pares)
+::PEN-06 Relativas maiores e menores::Associe cada pentatônica maior à sua relativa menor (que usa exatamente as mesmas notas). {
+=Dó maior (C D E G A) -> Lá menor
+=Ré maior (D E F\# A B) -> Si menor
+=Fá maior (F G A C D) -> Ré menor
+=Lá maior (A B C\# E F\#) -> Fá sustenido menor
+####A relativa menor começa no 6º grau da escala maior (a última nota da pentatônica maior), uma terça menor (3 semitons) abaixo da tônica maior.
+}
+
+// Tipo - resposta curta (aceita variações de grafia)
+::PEN-07 Relativa menor de Sol maior::A pentatônica de Sol maior (G A B D E) usa as mesmas notas de qual pentatônica menor? Escreva apenas o nome da tônica. {
+=Mi#Correto! Mi menor pentatônica \= E G A B D, as mesmas notas de Sol maior.
+=Mi menor#Correto! Mi menor pentatônica \= E G A B D, as mesmas notas de Sol maior.
+=E#Correto! E (Mi) menor pentatônica \= E G A B D, as mesmas notas de Sol maior.
+=Em#Correto! Em (Mi menor) pentatônica \= E G A B D, as mesmas notas de Sol maior.
+=%0%Sol#Não. Sol menor (G Bb C D F) tem a mesma tônica, mas notas diferentes. A relativa começa no 6º grau.
+=%0%Si#Não. Si menor é a relativa de Ré maior. A relativa menor fica uma terça menor abaixo da tônica maior.
+####Para achar a relativa menor, desça 3 semitons (uma terça menor) a partir da tônica maior\: Sol → Fá sustenido → Fá → Mi.
+}
+
+// Tipo - numérica (com feedback para erro comum)
+::PEN-08 Salto de um tom e meio::Na pentatônica de Dó maior (C D E G A), quantos semitons há entre Mi (E) e Sol (G)? Responda apenas com um número. {#
+=3#Correto! Mi → Fá → Fá sustenido → Sol são 3 semitons (1½ tom). O salto aparece porque o Fá foi omitido.
+=%0%2#Não. 2 semitons seriam um tom inteiro. Conte\: E → F (1), F → F\# (2), F\# → G (3).
+####Na pentatônica maior, os saltos de 1½ tom ficam onde estavam o 4º e o 7º graus omitidos\: entre Mi e Sol (sem o Fá) e entre Lá e Dó (sem o Si).
+}
+
+// Tipo - palavra faltante (lacuna no meio da frase)
+::PEN-09 Graus omitidos na pentatônica maior::Para formar a pentatônica maior, retiramos da escala maior o {
+=4º#Correto! Em Dó maior, saem o Fá (4º grau) e o Si (7º grau).
+~2º#Não. O 2º grau (Ré, em Dó maior) faz parte da pentatônica maior.
+~3º#Não. O 3º grau (Mi, em Dó maior) faz parte da pentatônica maior e é ele que dá o som "maior".
+~5º#Não. O 5º grau (Sol, em Dó maior) faz parte da pentatônica maior.
+} grau e o 7º grau, justamente as notas que formavam semitons com suas vizinhas (Mi–Fá e Si–Dó).

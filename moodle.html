@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursos para o Moodle</title>
+<meta name="description" content="Nove exemplos de recursos para o Moodle sobre escalas pentatônicas e intervalos: o arquivo para baixar, o passo a passo para subir e um prompt para pedir à IA.">
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.abertura { padding: 64px 0 8px; }
+h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; }
+.lead { font-size: 1.2rem; line-height: 1.5; max-width: 34em; margin: 0 0 12px; }
+.abertura .mais { color: var(--suave); max-width: 62ch; margin: 0 0 28px; }
+
+/* Índice dos nove exemplos */
+.indice { list-style: none; margin: 0; padding: 12px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.indice a { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); column-gap: 8px; min-height: 44px; padding: 8px 0; color: var(--tinta); text-decoration: none; line-height: 1.3; }
+.indice .n { font: 600 .9rem/1.45 var(--mono); color: var(--suave); }
+.indice .t { font-weight: 600; }
+.indice .d { grid-column: 2; color: var(--suave); font-size: .86rem; }
+.indice a:hover .t { color: var(--acento); text-decoration: underline; }
+
+/* Seções */
+main section { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--linha); scroll-margin-top: 72px; }
+main section:first-child { margin-top: 48px; padding-top: 0; border-top: 0; }
+.ex { margin: 0 0 4px; font: 600 .82rem/1.3 var(--mono); color: var(--suave); letter-spacing: .02em; }
+main h2 { font: 600 1.75rem/1.2 var(--serifa); margin: 0 0 6px; }
+main h3 { font: 600 1.12rem/1.3 var(--sans); margin: 34px 0 12px; }
+main h4 { font: 600 1rem/1.3 var(--sans); margin: 22px 0 8px; }
+.onde { color: var(--suave); font-size: .95rem; margin: 0 0 16px; max-width: 66ch; }
+.desc { max-width: 66ch; margin: 0 0 22px; }
+main p { max-width: 68ch; }
+b { font-weight: 600; }
+
+/* Arquivos para baixar */
+.arquivos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.arquivos > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.baixar {
+  display: inline-grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center;
+  min-height: 52px; max-width: 100%; padding: 8px 18px 8px 14px; border-radius: 8px;
+  background: var(--acento); color: var(--papel); text-decoration: none;
+}
+.baixar:hover { filter: brightness(1.1); }
+.baixar svg { grid-row: span 2; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.baixar .arq { font: 600 .88rem/1.3 var(--mono); overflow-wrap: anywhere; }
+.baixar .tam { font-size: .84rem; line-height: 1.3; opacity: .9; }
+.abrir-arq {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 8px;
+  border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); text-decoration: none; font-size: .95rem;
+}
+.abrir-arq:hover { border-color: var(--suave); }
+.arquivos .papel { flex: 1 1 14em; min-width: 0; color: var(--suave); font-size: .92rem; line-height: 1.4; }
+
+/* Galeria de imagens */
+.galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+.galeria figure { margin: 0; }
+.galeria img { display: block; width: 100%; height: auto; border: 1px solid var(--linha); border-radius: 8px; background: #FFFFFF; }
+.galeria figcaption { margin-top: 10px; }
+.galeria .t { margin: 0 0 10px; font-size: .95rem; line-height: 1.4; }
+.galeria .acoes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.galeria .baixar { width: 100%; }
+.galeria .abrir-arq { justify-content: center; }
+.alt { margin-top: 8px; font-size: .92rem; }
+.alt summary { cursor: pointer; color: var(--acento); min-height: 40px; padding: 9px 0; }
+.alt p { margin: 4px 0 10px; }
+
+/* Passos */
+.passos { margin: 0; padding-left: 1.6em; max-width: 68ch; }
+.passos li { margin-bottom: 9px; padding-left: 4px; }
+.passos li::marker { color: var(--suave); font-variant-numeric: tabular-nums; }
+.passos + p { margin-top: 16px; }
+
+/* Prompt */
+.prompt { margin: 12px 0 0; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+.prompt-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--linha); background: var(--superficie); }
+.prompt-topo .rot { color: var(--suave); font-size: .88rem; }
+.prompt pre { margin: 0; padding: 14px 16px; background: var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; font: .86rem/1.6 var(--mono); }
+.copiar {
+  font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--papel); color: var(--tinta);
+}
+.copiar:hover { border-color: var(--suave); }
+.alt .copiar { margin-bottom: 6px; }
+.prompt + p { margin-top: 18px; }
+
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 860px) {
+  .indice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .abertura { padding-top: 36px; }
+  main section { margin-top: 52px; padding-top: 26px; }
+}
+@media (max-width: 560px) {
+  .indice { grid-template-columns: minmax(0, 1fr); }
+  .galeria { grid-template-columns: minmax(0, 1fr); }
+  .baixar { width: 100%; }
+  .passos { padding-left: 1.3em; }
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<aside class="lateral" id="lateral"></aside>
+<script src="assets/menu.js"></script>
+<div class="principal" id="conteudo">
+<div class="pagina">
+
+<header class="abertura">
+  <h1>Recursos para o Moodle</h1>
+  <p class="lead">Nove exemplos de arquivos que a IA gera e que entram no Moodle, do banco de questões ao pacote SCORM. Todos tratam do mesmo tema, escalas pentatônicas e intervalos, para facilitar a comparação entre os formatos.</p>
+  <p class="mais">Cada exemplo traz o arquivo para baixar, o passo a passo para subir no Moodle e um prompt para pedir à IA o mesmo tipo de arquivo sobre o seu conteúdo.</p>
+  <nav aria-label="Os nove exemplos">
+    <ol class="indice">
+      <li><a href="#gift"><span class="n">1</span><span class="t">Questões em GIFT</span><span class="d">Questionário</span></a></li>
+      <li><a href="#pagina"><span class="n">2</span><span class="t">Página formatada</span><span class="d">Página</span></a></li>
+      <li><a href="#simulador"><span class="n">3</span><span class="t">Simulador com som</span><span class="d">Arquivo ou URL</span></a></li>
+      <li><a href="#scorm"><span class="n">4</span><span class="t">Quiz com nota</span><span class="d">Pacote SCORM</span></a></li>
+      <li><a href="#licao"><span class="n">5</span><span class="t">Lição com decisões</span><span class="d">Lição</span></a></li>
+      <li><a href="#h5p"><span class="n">6</span><span class="t">Arrastar e lacunas</span><span class="d">H5P ou Questionário</span></a></li>
+      <li><a href="#livro"><span class="n">7</span><span class="t">Apostila em capítulos</span><span class="d">Livro</span></a></li>
+      <li><a href="#imagens"><span class="n">8</span><span class="t">Imagens e diagramas</span><span class="d">Página ou Livro</span></a></li>
+      <li><a href="#notebooklm"><span class="n">9</span><span class="t">Fonte para o NotebookLM</span><span class="d">NotebookLM, depois Moodle</span></a></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+
+<section id="antes" aria-labelledby="h-antes">
+  <h2 id="h-antes" data-curto="Antes de começar">Antes de começar</h2>
+  <p>Alguns exemplos dependem da configuração do Moodle da instituição. Vale fazer três perguntas ao suporte do Moodle da PUCRS:</p>
+  <ol class="passos">
+    <li>Um arquivo .html enviado como recurso Arquivo executa JavaScript? O <a href="#simulador">simulador</a> depende disso.</li>
+    <li>Iframes são permitidos em Página?</li>
+    <li>H5P e Pacote SCORM estão habilitados para professores? O <a href="#scorm">quiz SCORM</a> e as <a href="#h5p">atividades H5P</a> dependem disso.</li>
+  </ol>
+  <p>Do mais garantido ao que depende de configuração, a ordem sugerida de teste é: GIFT e XML do Moodle, Página e imagens, Livro, Lição, SCORM, simulador e H5P.</p>
+  <p>Os nomes dos menus são os do Moodle 4.x em português e podem variar um pouco entre versões e temas. No Moodle 5.0 ou mais recente, o banco de questões passou a ser uma atividade do curso, e a opção Importar fica dentro dele.</p>
+  <p>Para ver o que o aluno vê, use <b>Mudar papel para… › Estudante</b> ou uma conta de aluno de teste. As tentativas do professor não vão para o livro de notas.</p>
+</section>
+
+<section id="gift" aria-labelledby="h-gift">
+  <p class="ex">Exemplo 1</p>
+  <h2 id="h-gift" data-curto="Questões em GIFT">Questões em GIFT</h2>
+  <p class="onde">No Moodle: Banco de questões › Importar › GIFT, depois Questionário</p>
+  <p class="desc">Um banco de 16 questões em GIFT, um formato de texto simples que o Moodle importa direto para o banco de questões. Traz sete tipos de questão, com feedback em cada alternativa, em duas subcategorias: Intervalos e Pentatônicas.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/01_questoes_GIFT/questoes_pentatonicas_intervalos.txt" download aria-label="Baixar questoes_pentatonicas_intervalos.txt, 11 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>pentatonicas_<wbr>intervalos.txt</span><span class="tam">Baixar · 11 KB</span></a>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>No curso, abra <b>Mais › Banco de questões</b>.</li>
+    <li>No menu suspenso do topo da página (o que mostra “Questões”), escolha <b>Importar</b>.</li>
+    <li>Em <b>Formato de arquivo</b>, marque <b>GIFT</b>.</li>
+    <li>Em <b>Geral</b>, marque <b>Obter categoria do arquivo</b> (e <b>Obter contexto do arquivo</b>, se aparecer). É isso que cria a categoria Pentatônicas e intervalos, com as subcategorias.</li>
+    <li>Arraste o .txt para <b>Importar questões de um arquivo</b>, clique em <b>Importar</b> e depois em <b>Continuar</b>.</li>
+    <li>Para aplicar, ative o <b>Modo de edição</b> e clique em <b>Adicionar uma atividade ou recurso › Questionário</b>. Em <b>Comportamento da questão</b>, escolha <b>Interativo com múltiplas tentativas</b> para treino ou <b>Feedback adiado</b> para avaliação. Em <b>Opções de revisão</b>, deixe marcados <b>Feedback específico</b> e <b>Feedback geral</b>.</li>
+    <li>Clique em <b>Salvar e mostrar</b> e em <b>Adicionar questão</b>. Em <b>Adicionar</b>, escolha <b>+ do banco de questões</b> para marcar as questões, ou <b>+ uma questão aleatória</b> para sortear de uma subcategoria.</li>
+  </ol>
+  <p>Importar o mesmo arquivo duas vezes duplica as questões. Se a importação der erro, o mais comum é um caractere especial sem barra invertida (F# em vez de F\#) ou um arquivo que não foi salvo em UTF-8.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>Cole a resposta num editor de texto puro (Bloco de Notas, VS Code ou TextEdit em texto simples) e salve como .txt.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-gift" aria-label="Copiar o prompt de questões em GIFT">Copiar</button></div>
+    <pre id="pr-gift">Crie 10 questões sobre intervalos e escalas pentatônicas para alunos iniciantes de teoria musical, em formato GIFT do Moodle.
+Tipos: 4 de múltipla escolha, 2 de verdadeiro ou falso, 2 numéricas, 1 de associação e 1 de resposta curta.
+Use linhas $CATEGORY para criar a categoria "Pentatônicas e intervalos", com as subcategorias "Intervalos" e "Pentatônicas".
+Dê um título a cada questão (::título::) e um feedback curto em cada alternativa, dizendo por que ela está certa ou errada.
+
+Conteúdo correto que você deve usar:
+- 1 tom = 2 semitons. Entre as notas naturais, só há semitom de Mi para Fá e de Si para Dó.
+- Intervalos a partir de Dó, em semitons: 2M = 2 (Ré), 3m = 3 (Mi bemol), 3M = 4 (Mi), 4J = 5 (Fá), 5J = 7 (Sol), 6M = 9 (Lá), 7m = 10 (Si bemol), 8J = 12.
+- Pentatônica maior: graus 1, 2, 3, 5 e 6. Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá.
+- Pentatônica menor: graus 1, b3, 4, 5 e b7. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol.
+- A relativa menor começa no 6º grau da maior: Dó maior e Lá menor têm as mesmas notas.
+
+Regras do GIFT:
+- Os caracteres ~ = # { } : têm função especial. Quando aparecerem como texto, ponha uma barra invertida antes: F\# para Fá sustenido, Notas\: C D E, 1 tom \= 2 semitons.
+- Deixe uma linha em branco entre as questões e nenhuma dentro delas.
+- Pesos parciais só com valores que o Moodle aceita: 100, 50, 33.33333, 25, 20.
+
+Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como arquivo .txt em UTF-8.</pre>
+  </div>
+</section>
+
+<section id="pagina" aria-labelledby="h-pagina">
+  <p class="ex">Exemplo 2</p>
+  <h2 id="h-pagina" data-curto="Página formatada">Página formatada em HTML</h2>
+  <p class="onde">No Moodle: recurso Página, colado no modo código-fonte do editor</p>
+  <p class="desc">Uma página de conteúdo com tabela de intervalos, caixas de definição, atenção, dica e resumo e um teclado desenhado em HTML. Usa só HTML com estilos inline, sem scripts nem imagens, e por isso funciona na maioria das instalações do Moodle.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas.html" download aria-label="Baixar pagina_pentatonicas.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas.html</span><span class="tam">Baixar · 22 KB</span></a>
+      <a class="abrir-arq" href="moodle/02_pagina_HTML/visualizar_no_navegador.html">Abrir<span class="vh"> a prévia da página no navegador</span></a>
+      <span class="papel">O código que vai para o Moodle. O botão Abrir mostra a prévia.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Ative o <b>Modo de edição</b> e, na seção desejada, clique em <b>Adicionar uma atividade ou recurso › Página</b>. Preencha o <b>Nome</b>.</li>
+    <li>Em <b>Conteúdo da página</b>, abra o modo de código-fonte. No TinyMCE (padrão a partir do Moodle 4.3): <b>Ferramentas › Código-fonte</b> ou o botão <b>&lt;/&gt;</b>; se ele não aparecer, clique em <b>⋯ (Mais)</b>. No Atto: <b>Mostrar mais botões</b> e depois o botão <b>HTML</b>.</li>
+    <li>Abra pagina_pentatonicas.html num editor de texto puro (VS Code, Bloco de Notas), selecione tudo e copie.</li>
+    <li>Na janela de código-fonte, apague o que já estiver lá (às vezes há um &lt;p&gt;&lt;/p&gt; vazio) e cole.</li>
+    <li>Confirme com <b>Salvar</b> na janela de código-fonte (TinyMCE) ou clicando de novo em <b>HTML</b> (Atto). Depois, <b>Salvar e mostrar</b>.</li>
+  </ol>
+  <p>Copie do arquivo, e não da prévia no navegador: a prévia leva o texto formatado, e não o código. No Mac, o TextEdit abre o .html já formatado; use o VS Code ou ative em <b>Ajustes › Abrir e Salvar</b> a opção “Exibir arquivos HTML como código HTML”. Se os estilos sumirem depois de salvar, o Moodle pode estar filtrando os atributos style, e vale perguntar ao suporte.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>Salve a resposta como .html e siga os passos acima.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-pagina" aria-label="Copiar o prompt da página formatada">Copiar</button></div>
+    <pre id="pr-pagina">Crie o conteúdo de uma Página do Moodle sobre intervalos e escalas pentatônicas maiores e menores, para alunos iniciantes de teoria musical.
+
+Formato: um fragmento HTML para colar no modo código-fonte do editor do Moodle.
+- Sem &lt;html&gt;, &lt;head&gt; ou &lt;body&gt;, sem &lt;style&gt;, sem &lt;script&gt;, sem imagens e sem fontes ou CSS externos.
+- Só estilos inline (style="..."), com texto escuro sobre fundo claro.
+- A página precisa caber em 360 px de largura, sem rolagem lateral.
+
+Estrutura:
+- título e uma frase de abertura;
+- caixas DEFINIÇÃO, ATENÇÃO, DICA e RESUMO, com o nome escrito no topo de cada uma, para que a cor não seja a única pista;
+- tabela dos intervalos de 0 a 12 semitons a partir de Dó;
+- um teclado de 12 colunas, feito com tabela, para Dó maior pentatônica e outro para Lá menor pentatônica, marcando as notas da escala com cor e com o número do grau, e com as notas escritas por extenso logo abaixo.
+
+Conteúdo correto que você deve usar:
+- 1 tom = 2 semitons. Intervalos a partir de Dó, em semitons: 1J = 0, 2m = 1, 2M = 2, 3m = 3, 3M = 4, 4J = 5, trítono = 6, 5J = 7, 6m = 8, 6M = 9, 7m = 10, 7M = 11, 8J = 12.
+- Pentatônica maior: graus 1, 2, 3, 5 e 6; passos T, T, 1½T, T, 1½T. Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá.
+- Pentatônica menor: graus 1, b3, 4, 5 e b7; passos 1½T, T, T, 1½T, T. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol.
+- Dó maior e Lá menor pentatônica têm as mesmas notas: são escalas relativas.
+
+Entregue só o código, num único bloco, para eu salvar como .html.</pre>
+  </div>
+</section>
+
+<section id="simulador" aria-labelledby="h-simulador">
+  <p class="ex">Exemplo 3</p>
+  <h2 id="h-simulador" data-curto="Simulador com som">Simulador em HTML, com som</h2>
+  <p class="onde">No Moodle: recurso Arquivo, ou recurso URL com um link publicado</p>
+  <p class="desc">Um único arquivo HTML, com CSS e JavaScript embutidos, que funciona sem internet. Tem duas abas: um explorador de escalas com teclado que toca as notas e um treino de intervalos de 10 rodadas.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/03_simulador_HTML/simulador_pentatonicas.html" download aria-label="Baixar simulador_pentatonicas.html, 45 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">simulador_<wbr>pentatonicas.html</span><span class="tam">Baixar · 45 KB</span></a>
+      <a class="abrir-arq" href="moodle/03_simulador_HTML/simulador_pentatonicas.html">Abrir<span class="vh"> o simulador no navegador</span></a>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>No curso, clique em <b>Ativar edição</b> e, na seção desejada, em <b>Adicionar uma atividade ou recurso › Arquivo</b>.</li>
+    <li>Dê um <b>Nome</b> e arraste simulador_pentatonicas.html para <b>Selecionar arquivos</b>.</li>
+    <li>Em <b>Aparência › Exibir</b>, escolha <b>Abrir</b> (mais espaço e melhor no celular), <b>Em pop-up</b> ou <b>Embutir</b>. Evite <b>Forçar download</b> e não deixe em <b>Automático</b>.</li>
+    <li>Clique em <b>Salvar e mostrar</b> e teste como aluno, também no celular.</li>
+    <li>Se o navegador baixar o arquivo, aparecer o código ou os botões não responderem, o Moodle está bloqueando o JavaScript. Publique o arquivo num endereço https (Netlify Drop, GitHub Pages ou o link de compartilhamento da IA) e use <b>Adicionar uma atividade ou recurso › URL</b>, colando o endereço em <b>URL externa</b>.</li>
+  </ol>
+  <p>Não cole o código numa Página nem num Rótulo: o Moodle remove as tags script e o simulador para de funcionar. O placar fica só com o aluno; para dar nota, use o <a href="#gift">questionário</a> ou o <a href="#scorm">quiz SCORM</a>. No iPhone e no iPad, a chave de modo silencioso deixa o som do navegador mudo.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>É o mesmo modelo de prompt das <a href="atividades.html">atividades interativas</a>.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-simulador" aria-label="Copiar o prompt do simulador">Copiar</button></div>
+    <pre id="pr-simulador">Crie um arquivo HTML único, com CSS e JavaScript embutidos, sem bibliotecas externas, em português e que funcione no celular.
+Objetivo: o aluno deve reconhecer as escalas pentatônicas maior e menor no teclado e treinar o ouvido para intervalos.
+Público: alunos iniciantes de teoria musical.
+Interação, em duas abas:
+1. Explorador de escalas: o aluno escolhe a tônica (12 notas) e o tipo (pentatônica maior ou menor). Mostre um teclado de 2 oitavas (Dó4 a Dó6) com as notas da escala destacadas e a tônica marcada com "T", os nomes das notas (Dó Ré Mi... e C D E...), o intervalo de cada nota em relação à tônica, o padrão de passos e a escala relativa, com um botão para ir até ela. Botões "Tocar subindo" e "Tocar descendo"; cada tecla toca a nota quando clicada.
+2. Treino de intervalos: 10 rodadas. Cada rodada toca duas notas, uma depois da outra, subindo, e o aluno escolhe o intervalo. Nível Fácil (3M, 4J, 5J, 8J) e nível Completo (de 2m a 8J).
+Feedback: na hora, com a resposta certa, o número de semitons e as duas notas destacadas no teclado. No fim, um resumo e o botão "Jogar de novo".
+Som: gere as notas com a Web Audio API (frequência = 440 × 2^((MIDI − 69)/12)) e mostre "Clique em qualquer botão para ativar o som" até o primeiro clique.
+Conteúdo correto que você deve usar:
+- Pentatônica maior: graus 1, 2, 3, 5, 6; intervalos 1J, 2M, 3M, 5J, 6M; passos T, T, 1½T, T, 1½T.
+- Pentatônica menor: graus 1, b3, 4, 5, b7; intervalos 1J, 3m, 4J, 5J, 7m; passos 1½T, T, T, 1½T, T.
+- Semitons: 2m = 1, 2M = 2, 3m = 3, 3M = 4, 4J = 5, trítono = 6, 5J = 7, 6m = 8, 6M = 9, 7m = 10, 7M = 11, 8J = 12.
+- A relativa menor começa no 6º grau da maior, e a relativa maior começa no b3 da menor. Exemplo: Dó maior e Lá menor.
+- Grafe as notas pelo intervalo: Ré → Si bemol é uma sexta menor, e não Ré → Lá sustenido.
+Não colete dados nem grave nada no navegador. O teclado pode rolar para os lados dentro da própria caixa, mas a página não pode ter rolagem lateral em 360 px.</pre>
+  </div>
+</section>
+
+<section id="scorm" aria-labelledby="h-scorm">
+  <p class="ex">Exemplo 4</p>
+  <h2 id="h-scorm" data-curto="Quiz SCORM com nota">Quiz com nota em pacote SCORM</h2>
+  <p class="onde">No Moodle: atividade Pacote SCORM</p>
+  <p class="desc">Um quiz de 8 questões, 4 de teoria e 4 de escuta, que roda dentro do Moodle e envia a nota de 0 a 100 para o livro de notas. A nota mínima para aprovação é 70.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/04_pacote_SCORM/quiz_pentatonicas_SCORM12.zip" download aria-label="Baixar quiz_pentatonicas_SCORM12.zip, 13 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">quiz_<wbr>pentatonicas_<wbr>SCORM12.zip</span><span class="tam">Baixar · 13 KB</span></a>
+      <span class="papel">Envie o .zip como está, sem descompactar.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Ative o <b>Modo de edição</b> e, na seção desejada, clique em <b>Adicionar uma atividade ou recurso › Pacote SCORM</b>.</li>
+    <li>Dê um <b>Nome</b> e, em <b>Pacote</b>, arraste quiz_pentatonicas_SCORM12.zip.</li>
+    <li>Em <b>Aparência</b>: <b>Exibir pacote</b> (Display package) = Janela atual; <b>Desabilitar modo de pré-visualização</b> (Disable preview mode) = Sim.</li>
+    <li>Em <b>Nota</b>: <b>Método de avaliação</b> (Grading method) = Nota mais alta, e não Objetos de aprendizagem; <b>Nota máxima</b> = 100.</li>
+    <li>Em <b>Gerenciamento de tentativas</b>: <b>Avaliação das tentativas</b> (Attempts grading) = Tentativa com nota mais alta.</li>
+    <li>Clique em <b>Salvar e mostrar</b>. Entre como aluno de teste, no modo <b>Normal</b>, faça o quiz até a tela de resultado e confira a nota em <b>Relatórios › Relatório básico</b> ou em <b>Notas › Relatório do avaliador</b>.</li>
+  </ol>
+  <p>Se o Moodle disser que o manifesto está ausente, o imsmanifest.xml ficou dentro de uma pasta no .zip. Ele precisa estar na raiz: na hora de compactar, selecione os arquivos, e não a pasta.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>Use uma IA que cria arquivos para receber o .zip pronto. Se ela só responder em texto, salve os quatro arquivos e compacte-os juntos, sem pasta.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-scorm" aria-label="Copiar o prompt do pacote SCORM">Copiar</button></div>
+    <pre id="pr-scorm">Crie um pacote SCORM 1.2 com um quiz de 8 questões sobre intervalos e escalas pentatônicas, para alunos iniciantes de teoria musical, em português e que funcione no celular.
+
+Formato:
+- Um arquivo .zip com o imsmanifest.xml na raiz, sem nenhuma pasta antes dele, mais os arquivos index.html, scorm.js e app.js.
+- Um único SCO, com adlcp:masteryscore = 70 e cada arquivo listado no manifesto com &lt;file href="..."/&gt;.
+- Sem bibliotecas externas, CDN ou fontes da internet.
+
+Comunicação com o Moodle:
+- Procure o objeto API nas janelas pai e em window.opener e chame LMSInitialize("").
+- A cada resposta, grave cmi.interactions.n (id, type = choice, student_response, result) e chame LMSCommit("").
+- No fim, grave a nota de 0 a 100 em cmi.core.score.raw, com cmi.core.score.min = 0 e cmi.core.score.max = 100; cmi.core.lesson_status = passed se a nota for 70 ou mais, ou failed se for menor; e cmi.core.session_time. Depois chame LMSCommit("") e LMSFinish("").
+- Se não achar a API, mostre um aviso de que a nota não será registrada.
+
+Questões: 4 de teoria e 4 de escuta, em que o botão "Ouvir" toca duas notas com a Web Audio API. Cada questão tem 4 alternativas, uma correta, e uma explicação de uma linha depois da resposta. Tela final com a nota e a frase "Nota enviada ao Moodle".
+
+Conteúdo correto que você deve usar:
+- Semitons a partir de Dó: 2M = 2, 3m = 3, 3M = 4, 4J = 5, 5J = 7, 6M = 9, 7m = 10, 8J = 12.
+- Pentatônica maior: graus 1, 2, 3, 5, 6 (Dó, Ré, Mi, Sol, Lá). Pentatônica menor: graus 1, b3, 4, 5, b7 (Lá, Dó, Ré, Mi, Sol).
+- Para o som, use números MIDI: 60 = Dó central e cada +1 é um semitom; frequência = 440 × 2^((MIDI − 69)/12).
+
+Se não conseguir gerar o .zip, entregue os quatro arquivos em blocos separados.</pre>
+  </div>
+</section>
+
+<section id="licao" aria-labelledby="h-licao">
+  <p class="ex">Exemplo 5</p>
+  <h2 id="h-licao" data-curto="Lição com decisões">Lição ramificada, com decisões</h2>
+  <p class="onde">No Moodle: atividade Lição, montada seguindo o roteiro</p>
+  <p class="desc">Um estudo de caso em que o aluno é o solista de uma balada pop em Dó maior e toma duas decisões: qual pentatônica usar e em que nota terminar a frase. Cada escolha leva a uma página que mostra a consequência e explica o intervalo. Como a Lição só importa questões, e não páginas, o exemplo é um roteiro de montagem mais as 3 questões finais em GIFT.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/05_licao_ramificada/ROTEIRO_LICAO.md" download aria-label="Baixar ROTEIRO_LICAO.md, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">ROTEIRO_<wbr>LICAO.md</span><span class="tam">Baixar · 22 KB</span></a>
+      <span class="papel">As 12 páginas com título, HTML e botões, o fluxograma e as configurações. Abre em qualquer editor de texto.</span>
+    </li>
+    <li>
+      <a class="baixar" href="moodle/05_licao_ramificada/questoes_licao.txt" download aria-label="Baixar questoes_licao.txt, 2,5 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>licao.txt</span><span class="tam">Baixar · 2,5 KB</span></a>
+      <span class="papel">As 3 questões finais em GIFT, para importar dentro da Lição.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Abra o ROTEIRO_LICAO.md e leia as seções 3 e 4 antes de criar qualquer página.</li>
+    <li>Clique em <b>Adicionar uma atividade ou recurso › Lição</b> e use as configurações da seção 4 do roteiro. A essencial é <b>Pontuação personalizada</b> = Sim.</li>
+    <li>Crie as páginas de conteúdo P1 a P9, na ordem: a primeira em <b>Adicionar uma página de conteúdo</b>; as seguintes em <b>Editar</b>, pelo menu <b>Adicionar uma nova página…</b> da última página da lista. Cole o HTML no modo código-fonte e deixe todos os botões com <b>Ir para</b> = Próxima página.</li>
+    <li>Em <b>Editar</b>, na página Resumo do caso (P9), abra <b>Adicionar uma nova página… › Importar questões</b>, escolha <b>GIFT</b> e envie questoes_licao.txt.</li>
+    <li>Volte às páginas P1 a P8 e troque o <b>Ir para</b> de cada botão pelo destino indicado no roteiro. Ajuste os saltos das questões como na seção 6.</li>
+    <li>Teste como estudante, seguindo as duas passadas da seção 7 do roteiro.</li>
+  </ol>
+  <p>A montagem leva de 20 a 30 minutos. O segredo é criar todas as páginas antes de definir os saltos, porque o Moodle só deixa saltar para páginas que já existem.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>A IA entrega o roteiro em texto, e você monta a Lição copiando e colando.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-licao" aria-label="Copiar o prompt da lição ramificada">Copiar</button></div>
+    <pre id="pr-licao">Monte o roteiro de uma Lição ramificada do Moodle sobre escalas pentatônicas e intervalos, para alunos iniciantes de teoria musical.
+Caso: o aluno é o solista de uma balada pop em Dó maior (acordes C – Am – F – G). Primeiro ele escolhe a escala do solo, depois a nota em que termina a frase sobre o acorde final de C.
+Quero 2 decisões, cerca de 10 páginas e nenhum caminho sem saída: uma escolha ruim mostra a consequência, explica o intervalo e volta para a decisão.
+Para cada página: título, conteúdo em HTML curto com estilos inline e uma tabela de botões com o texto do botão e o "Ir para" (o destino pelo título da página).
+Inclua também:
+- um fluxograma em texto;
+- as configurações da Lição que precisam mudar, com o nome em inglês entre parênteses;
+- a ordem de montagem: criar todas as páginas primeiro e só depois definir os saltos, porque o Moodle só deixa saltar para páginas que já existem;
+- 3 questões finais de múltipla escolha em formato GIFT, com feedback em cada alternativa, para importar dentro da Lição.
+Conteúdo correto que você deve usar:
+- Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá. Dó menor pentatônica: Dó, Mi bemol, Fá, Sol, Si bemol. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol, relativa de Dó maior.
+- Dó–Mi bemol é terça menor (3 semitons) e Dó–Mi é terça maior (4 semitons). Sobre o acorde de C, o Mi bemol da escala briga com o Mi do acorde.
+- Sobre o acorde final de C, terminar em Dó resolve a frase; em Lá (sexta maior, 9 semitons) soa bonito, mas aberto; em Si (sétima maior, 11 semitons) fica no ar.</pre>
+  </div>
+</section>
+
+<section id="h5p" aria-labelledby="h-h5p">
+  <p class="ex">Exemplo 6</p>
+  <h2 id="h-h5p" data-curto="H5P: arrastar e lacunas">Arrastar palavras, lacunas e cartões (H5P)</h2>
+  <p class="onde">No Moodle: atividade H5P, ou Banco de questões › Importar › XML do Moodle</p>
+  <p class="desc">O mesmo conteúdo em três atividades H5P prontas, com os botões em português e as bibliotecas do H5P dentro do pacote. O arquivo XML leva o conteúdo para questões nativas do Moodle, para quando o H5P não estiver liberado.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/arrastar_palavras_pentatonicas.h5p" download aria-label="Baixar arrastar_palavras_pentatonicas.h5p, 929 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">arrastar_<wbr>palavras_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 929 KB</span></a>
+      <span class="papel">Arrastar palavras (Drag the Words), com 10 palavras.</span>
+    </li>
+    <li>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/preencher_lacunas_pentatonicas.h5p" download aria-label="Baixar preencher_lacunas_pentatonicas.h5p, 795 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">preencher_<wbr>lacunas_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 795 KB</span></a>
+      <span class="papel">Preencher as lacunas (Fill in the Blanks), com 3 blocos e 14 lacunas.</span>
+    </li>
+    <li>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/cartoes_pentatonicas.h5p" download aria-label="Baixar cartoes_pentatonicas.h5p, 737 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">cartoes_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 737 KB</span></a>
+      <span class="papel">Cartões de diálogo (Dialog Cards), com 10 cartões. Não geram nota.</span>
+    </li>
+    <li>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/questoes_nativas_moodle.xml" download aria-label="Baixar questoes_nativas_moodle.xml, 12 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>nativas_<wbr>moodle.xml</span><span class="tam">Baixar · 12 KB</span></a>
+      <span class="papel">4 questões nativas, sem H5P: arrastar e soltar no texto, palavras faltantes e Cloze.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <h4>Com os arquivos .h5p</h4>
+  <ol class="passos">
+    <li>Ative o <b>Modo de edição</b> e clique em <b>Adicionar uma atividade ou recurso › H5P</b>.</li>
+    <li>Dê um <b>Nome</b> e, em <b>Pacote de arquivo</b>, arraste o .h5p.</li>
+    <li>Em <b>Avaliação</b>, deixe <b>Ativar rastreamento de tentativas</b> em Sim.</li>
+    <li>Clique em <b>Salvar e mostrar</b>.</li>
+  </ol>
+  <p>Se o envio der erro de biblioteca ausente ou de permissão para instalar bibliotecas, o tipo de conteúdo ainda não está instalado no site. O suporte pode enviar o mesmo .h5p uma vez com uma conta de administrador, o que instala o tipo para todos; enquanto isso, use o XML. Para guardar o conteúdo e editar depois, envie o .h5p em <b>Mais › Banco de conteúdo › Enviar</b>.</p>
+  <h4>Sem H5P, com o arquivo XML</h4>
+  <ol class="passos">
+    <li>No curso, abra <b>Mais › Banco de questões</b> e escolha <b>Importar</b> no menu suspenso da página.</li>
+    <li>Em <b>Formato do arquivo</b>, marque <b>XML do Moodle</b>. Em <b>Geral</b>, deixe marcados <b>Obter categoria do arquivo</b> e <b>Obter contexto do arquivo</b>.</li>
+    <li>Arraste questoes_nativas_moodle.xml, clique em <b>Importar</b> e depois em <b>Continuar</b>.</li>
+    <li>Crie um Questionário com <b>Interativo com várias tentativas</b>, vá em <b>Questões › Adicionar › do banco de questões</b>, escolha a categoria <b>Arrastar e lacunas</b> e adicione as 4 questões.</li>
+  </ol>
+
+  <h3>Como pedir à IA</h3>
+  <p>Peça o conteúdo para colar no editor H5P e, se a IA conseguir criar arquivos, o pacote .h5p pronto.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-h5p" aria-label="Copiar o prompt da atividade H5P">Copiar</button></div>
+    <pre id="pr-h5p">Crie uma atividade de arrastar palavras (Drag the Words, do H5P) sobre intervalos e escalas pentatônicas, para alunos iniciantes de teoria musical, em português.
+Quantidade: um texto de 5 linhas com 10 palavras para arrastar.
+Formato do H5P: cada palavra arrastável fica entre asteriscos, assim: A pentatônica maior omite o *4º* e o *7º* graus.
+Entregue separados o título, a descrição da tarefa (uma frase dizendo o que fazer) e o texto, para eu colar campo por campo no editor H5P do Moodle. No fim, o gabarito.
+Conteúdo correto que você deve usar:
+- 1 tom = 2 semitons. Terça menor = 3 semitons, terça maior = 4, quarta justa = 5, quinta justa = 7.
+- Pentatônica maior: graus 1, 2, 3, 5 e 6, sem o 4º e o 7º. Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá.
+- Pentatônica menor: graus 1, b3, 4, 5 e b7. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol.
+- Dó maior e Lá menor pentatônica têm as mesmas notas: são escalas relativas.
+Se você consegue criar arquivos, gere também o pacote .h5p pronto (tipo H5P.DragText), com os botões em português, para eu enviar na atividade H5P do Moodle.</pre>
+  </div>
+  <p>Para lacunas ou cartões, troque o tipo por Fill in the Blanks ou Dialog Cards. Sem H5P, peça o mesmo conteúdo como questão Arrastar e soltar no texto, em XML do Moodle, para importar no banco de questões.</p>
+</section>
+
+<section id="livro" aria-labelledby="h-livro">
+  <p class="ex">Exemplo 7</p>
+  <h2 id="h-livro" data-curto="Apostila no Livro">Apostila em capítulos no Livro</h2>
+  <p class="onde">No Moodle: recurso Livro › Importar capítulo</p>
+  <p class="desc">Uma apostila curta em seis capítulos e subcapítulos, com tabelas e mini-teclados coloridos. Vem num .zip com um arquivo HTML por capítulo, que o Livro importa de uma vez.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/07_livro_capitulos/livro_pentatonicas.zip" download aria-label="Baixar livro_pentatonicas.zip, 9,9 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">livro_<wbr>pentatonicas.zip</span><span class="tam">Baixar · 9,9 KB</span></a>
+      <span class="papel">Envie o .zip como está, sem descompactar.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Ative o <b>Modo de edição</b> e clique em <b>Adicionar uma atividade ou recurso › Livro</b>. Dê um nome.</li>
+    <li>Em <b>Aparência</b>, deixe <b>Formatação de capítulos</b> = Números e <b>Títulos personalizados</b> desmarcado. Clique em <b>Salvar e mostrar</b>.</li>
+    <li>O livro vazio abre no formulário <b>Adicionar novo capítulo</b>. Não preencha nada.</li>
+    <li>Abra o menu de ações do livro (<b>Mais</b> ou <b>⋮</b> no Moodle 4.x e 5.x; a engrenagem, em <b>Administração do livro</b>, no 3.x) e clique em <b>Importar capítulo</b>.</li>
+    <li>Em <b>Arquivo zip</b>, envie livro_pentatonicas.zip. Em <b>Tipo</b>, escolha <b>Cada arquivo HTML representa um capítulo</b>. Clique em <b>Importar</b> e depois em <b>Continuar</b>.</li>
+    <li>Confira o sumário: 1, 1.1, 2, 3, 3.1 e 4.</li>
+  </ol>
+  <p>Importe num livro vazio: os capítulos importados entram sempre no fim, e importar de novo duplica tudo.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>O importador lê os arquivos em ordem alfabética, tira o título do &lt;title&gt; e o conteúdo do &lt;body&gt;. Por isso o prompt fixa os nomes.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-livro" aria-label="Copiar o prompt da apostila em capítulos">Copiar</button></div>
+    <pre id="pr-livro">Crie uma apostila curta sobre intervalos e escalas pentatônicas, para alunos iniciantes de teoria musical, para importar no recurso Livro do Moodle.
+Capítulos: 1 O que é um intervalo; 1.1 Tabela dos 12 intervalos; 2 Pentatônica maior; 3 Pentatônica menor; 3.1 Escalas relativas; 4 Prática: exercícios e gabarito.
+
+Formato:
+- Um arquivo HTML por capítulo. O título do capítulo vai na tag &lt;title&gt; e o conteúdo dentro de &lt;body&gt;.
+- Nomes em ordem alfabética, na ordem dos capítulos: 01_intervalos.html, 01b_tabela_de_intervalos_sub.html, 02_pentatonica_maior.html, 03_pentatonica_menor.html, 03b_relativas_sub.html, 04_pratica.html. Os que terminam em _sub.html viram subcapítulos.
+- Não numere os títulos: o Livro numera sozinho.
+- Só estilos inline (style="..."), sem &lt;style&gt;, &lt;script&gt;, imagens ou recursos externos. Nos capítulos 2, 3 e 3.1, desenhe um mini-teclado com tabela, com a tônica em azul e as outras notas da escala em amarelo.
+
+Conteúdo correto que você deve usar:
+- 1 tom = 2 semitons. Intervalos a partir de Dó, em semitons: 1J = 0, 2m = 1, 2M = 2, 3m = 3, 3M = 4, 4J = 5, trítono = 6, 5J = 7, 6m = 8, 6M = 9, 7m = 10, 7M = 11, 8J = 12.
+- Pentatônica maior: graus 1, 2, 3, 5 e 6; passos T, T, 1½T, T, 1½T. Dó maior pentatônica: Dó, Ré, Mi, Sol, Lá.
+- Pentatônica menor: graus 1, b3, 4, 5 e b7; passos 1½T, T, T, 1½T, T. Lá menor pentatônica: Lá, Dó, Ré, Mi, Sol.
+- A relativa menor começa no 6º grau da maior, uma terça menor abaixo: Dó maior e Lá menor, Sol maior e Mi menor.
+
+Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não conseguir gerar o .zip, entregue cada arquivo num bloco de código separado.</pre>
+  </div>
+</section>
+
+<section id="imagens" aria-labelledby="h-imagens">
+  <p class="ex">Exemplo 8</p>
+  <h2 id="h-imagens" data-curto="Imagens e diagramas">Imagens e diagramas</h2>
+  <p class="onde">No Moodle: imagem dentro de uma Página ou de um capítulo do Livro</p>
+  <p class="desc">Quatro figuras em PNG, com 1600 px de largura e fundo branco. A IA escreveu um script em Python que desenha cada figura, e por isso teclas, casas e textos saem exatos e dá para refazer tudo em outro tom.</p>
+
+  <ul class="galeria">
+    <li>
+      <figure>
+        <img src="moodle/08_imagens/01_teclado_do_maior_pentatonica.png" width="1600" height="856" loading="lazy" decoding="async" alt="Teclado de piano com a escala de Dó maior pentatônica destacada.">
+        <figcaption>
+          <p class="t">Teclado com Dó maior pentatônica, intervalos e passos</p>
+          <div class="acoes">
+            <a class="baixar" href="moodle/08_imagens/01_teclado_do_maior_pentatonica.png" download aria-label="Baixar 01_teclado_do_maior_pentatonica.png, 124 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">01_<wbr>teclado_<wbr>do_<wbr>maior_<wbr>pentatonica.png</span><span class="tam">Baixar · 124 KB</span></a>
+            <a class="abrir-arq" href="moodle/08_imagens/01_teclado_do_maior_pentatonica.png">Abrir<span class="vh"> a imagem do teclado em tamanho real</span></a>
+          </div>
+          <details class="alt">
+            <summary>Texto alternativo para colar</summary>
+            <p id="alt-1">Teclado de piano com duas oitavas mostrando a escala de Dó maior pentatônica: estão destacadas as teclas Dó, Ré, Mi, Sol e Lá (Dó é a tônica), com os intervalos 1J, 2M, 3M, 5J e 6M a partir de Dó. Os passos entre as notas seguem o padrão tom, tom, tom e meio, tom, tom e meio, e as notas Fá e Si ficam de fora.</p>
+            <button type="button" class="copiar" data-alvo="alt-1" aria-label="Copiar o texto alternativo do teclado">Copiar</button>
+          </details>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure>
+        <img src="moodle/08_imagens/02_braco_la_menor_pentatonica.png" width="1600" height="1016" loading="lazy" decoding="async" alt="Braço do violão com o desenho 1 de Lá menor pentatônica na 5ª casa.">
+        <figcaption>
+          <p class="t">Braço do violão: Lá menor pentatônica, desenho 1 na 5ª casa</p>
+          <div class="acoes">
+            <a class="baixar" href="moodle/08_imagens/02_braco_la_menor_pentatonica.png" download aria-label="Baixar 02_braco_la_menor_pentatonica.png, 188 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">02_<wbr>braco_<wbr>la_<wbr>menor_<wbr>pentatonica.png</span><span class="tam">Baixar · 188 KB</span></a>
+            <a class="abrir-arq" href="moodle/08_imagens/02_braco_la_menor_pentatonica.png">Abrir<span class="vh"> a imagem do braço do violão em tamanho real</span></a>
+          </div>
+          <details class="alt">
+            <summary>Texto alternativo para colar</summary>
+            <p id="alt-2">Diagrama do braço do violão, casas 4 a 9 e 1ª corda em cima, com o desenho 1 de Lá menor pentatônica na 5ª casa. Da 6ª para a 1ª corda: Lá e Dó (casas 5 e 8), Ré e Mi (5 e 7), Sol e Lá (5 e 7), Dó e Ré (5 e 7), Mi e Sol (5 e 8), Lá e Dó (5 e 8). As tônicas Lá aparecem em destaque.</p>
+            <button type="button" class="copiar" data-alvo="alt-2" aria-label="Copiar o texto alternativo do braço do violão">Copiar</button>
+          </details>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure>
+        <img src="moodle/08_imagens/03_tabela_intervalos.png" width="1600" height="1086" loading="lazy" decoding="async" alt="Tabela dos 13 intervalos de 0 a 12 semitons a partir de Dó.">
+        <figcaption>
+          <p class="t">Os 13 intervalos, de 0 a 12 semitons</p>
+          <div class="acoes">
+            <a class="baixar" href="moodle/08_imagens/03_tabela_intervalos.png" download aria-label="Baixar 03_tabela_intervalos.png, 342 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">03_<wbr>tabela_<wbr>intervalos.png</span><span class="tam">Baixar · 342 KB</span></a>
+            <a class="abrir-arq" href="moodle/08_imagens/03_tabela_intervalos.png">Abrir<span class="vh"> a imagem da tabela de intervalos em tamanho real</span></a>
+          </div>
+          <details class="alt">
+            <summary>Texto alternativo para colar</summary>
+            <p id="alt-3">Tabela dos intervalos de 0 a 12 semitons contados a partir de Dó: uníssono (1J), segunda menor (2m), segunda maior (2M), terça menor (3m), terça maior (3M), quarta justa (4J), trítono (4aum/5dim), quinta justa (5J), sexta menor (6m), sexta maior (6M), sétima menor (7m), sétima maior (7M) e oitava justa (8J). Os intervalos estão agrupados em justos, maiores, menores e trítono, e a tabela marca os que aparecem na pentatônica maior (1J, 2M, 3M, 5J, 6M) e na menor (1J, 3m, 4J, 5J, 7m).</p>
+            <button type="button" class="copiar" data-alvo="alt-3" aria-label="Copiar o texto alternativo da tabela de intervalos">Copiar</button>
+          </details>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure>
+        <img src="moodle/08_imagens/04_maior_x_menor_relativas.png" width="1600" height="930" loading="lazy" decoding="async" alt="Comparação entre Dó maior pentatônica e Lá menor pentatônica, escalas relativas.">
+        <figcaption>
+          <p class="t">Dó maior × Lá menor pentatônica (escalas relativas)</p>
+          <div class="acoes">
+            <a class="baixar" href="moodle/08_imagens/04_maior_x_menor_relativas.png" download aria-label="Baixar 04_maior_x_menor_relativas.png, 203 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">04_<wbr>maior_<wbr>x_<wbr>menor_<wbr>relativas.png</span><span class="tam">Baixar · 203 KB</span></a>
+            <a class="abrir-arq" href="moodle/08_imagens/04_maior_x_menor_relativas.png">Abrir<span class="vh"> a imagem das escalas relativas em tamanho real</span></a>
+          </div>
+          <details class="alt">
+            <summary>Texto alternativo para colar</summary>
+            <p id="alt-4">Comparação lado a lado entre Dó maior pentatônica (Dó, Ré, Mi, Sol, Lá; graus 1, 2, 3, 5, 6; passos tom, tom, tom e meio, tom, tom e meio) e Lá menor pentatônica (Lá, Dó, Ré, Mi, Sol; graus 1, 3 bemol, 4, 5, 7 bemol; passos tom e meio, tom, tom, tom e meio, tom). As duas têm as mesmas notas com tônicas diferentes, por isso são escalas relativas: a menor relativa começa no 6º grau da maior, uma terça menor abaixo.</p>
+            <button type="button" class="copiar" data-alvo="alt-4" aria-label="Copiar o texto alternativo das escalas relativas">Copiar</button>
+          </details>
+        </figcaption>
+      </figure>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Abra a Página (campo <b>Conteúdo da página</b>) ou o capítulo do Livro (campo <b>Conteúdo</b>) em modo de edição.</li>
+    <li>Clique no botão <b>Imagem</b> da barra do editor.</li>
+    <li>Envie o PNG. No TinyMCE, dá para arrastar o arquivo para a janela; nos dois editores funciona <b>Procurar repositórios › Enviar um arquivo › Escolher arquivo › Enviar este arquivo</b>.</li>
+    <li>Preencha a descrição da imagem com o texto alternativo de cada figura, acima. Não marque <b>Esta imagem é decorativa</b>: estas imagens têm conteúdo.</li>
+    <li>Use 800 px de largura com a proporção mantida (até 1000 px na tabela de intervalos), insira a imagem e salve a Página ou o capítulo.</li>
+  </ol>
+  <p>Confira no celular, ou estreitando a janela, se a imagem encolhe para caber na tela. Se não encolher, use uma largura menor, como 700 px.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>Use uma IA que executa código (por exemplo, ChatGPT com análise de dados, Claude ou Gemini) e peça o PNG no final. Para outras figuras, troque o parágrafo “Conteúdo” e dê sempre os fatos exatos: notas, casas e intervalos.</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-imagens" aria-label="Copiar o prompt das imagens">Copiar</button></div>
+    <pre id="pr-imagens">Crie, usando código Python (biblioteca Pillow ou matplotlib), uma imagem PNG de 1600 px de largura, fundo branco, estilo plano e limpo, para alunos iniciantes de teoria musical.
+
+Conteúdo: um teclado de piano com duas oitavas (de Dó a Si, duas vezes), com as teclas pretas nos grupos corretos de 2 e de 3. Destaque as notas da escala de Dó maior pentatônica: Dó, Ré, Mi, Sol e Lá. A tônica (Dó) deve ter cor E forma diferentes das demais (por exemplo, quadrado laranja; as outras notas em círculo azul). Escreva o nome da nota em cada tecla destacada (Dó, Ré, Mi... e a letra C, D, E...). Embaixo de cada nota destacada, mostre o intervalo a partir de Dó: 1J, 2M, 3M, 5J, 6M. Acima do teclado, desenhe colchetes entre as notas destacadas com os passos: T, T, 1½T, T, 1½T.
+
+Título: "Dó maior pentatônica". Todo o texto em português do Brasil, com acentos. Inclua uma legenda pequena explicando as cores e formas. A cor nunca pode ser a única pista: use também forma ou texto.
+
+Depois de gerar, confira a imagem e me diga se as teclas pretas e as notas destacadas estão nas posições corretas. Por fim, escreva um texto alternativo (1 a 2 frases) para eu colar no Moodle.</pre>
+  </div>
+</section>
+
+<section id="notebooklm" aria-labelledby="h-notebooklm">
+  <p class="ex">Exemplo 9</p>
+  <h2 id="h-notebooklm" data-curto="Fonte para o NotebookLM">Fonte para o NotebookLM</h2>
+  <p class="onde">Fora do Moodle: o NotebookLM gera áudio, vídeo e imagens, que depois sobem no Moodle</p>
+  <p class="desc">Aqui o arquivo não vai direto para o Moodle. É um texto de apoio que serve de fonte para o NotebookLM, que gera a partir dele resumo em áudio, vídeo, mapa mental, infográfico e slides. Depois você baixa o que foi gerado e sobe no Moodle.</p>
+
+  <ul class="arquivos">
+    <li>
+      <a class="baixar" href="moodle/09_NotebookLM/fonte_pentatonicas_e_intervalos.md" download aria-label="Baixar fonte_pentatonicas_e_intervalos.md, 6,1 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">fonte_<wbr>pentatonicas_<wbr>e_<wbr>intervalos.md</span><span class="tam">Baixar · 6,1 KB</span></a>
+      <span class="papel">Texto em Markdown, com tabelas. Abre em qualquer editor de texto.</span>
+    </li>
+  </ul>
+
+  <h3>Como subir no Moodle</h3>
+  <ol class="passos">
+    <li>Acesse notebooklm.google.com com a conta Google e clique em <b>Criar novo</b>.</li>
+    <li>Em <b>Adicionar fontes</b>, envie fonte_pentatonicas_e_intervalos.md. Se o .md não for aceito, copie o texto e use a opção <b>Texto copiado</b>.</li>
+    <li>Antes de gerar, configure o idioma de saída para <b>Português (Brasil)</b> nas configurações do NotebookLM.</li>
+    <li>No painel <b>Estúdio</b> (Studio), à direita, clique no lápis ou em <b>Personalizar</b> do item que quer gerar, cole as instruções e gere.</li>
+    <li>Baixe o resultado (menu <b>⋮ › Baixar</b>). Áudio, vídeo e slides em PDF sobem como recurso <b>Arquivo</b>; áudio e vídeo também entram numa <b>Página</b> pelo botão de mídia do editor. Mapa mental e infográfico entram como imagem numa Página ou num capítulo do Livro.</li>
+    <li>Se o vídeo ou o áudio passar do limite de upload do Moodle, publique no YouTube como não listado ou no Google Drive com link e use o recurso <b>URL</b>.</li>
+  </ol>
+  <p>O quiz e os cartões do NotebookLM servem para praticar dentro do próprio NotebookLM e não exportam para o Moodle. Confira o áudio, os slides e o infográfico antes de publicar: o NotebookLM fica preso às fontes, mas ainda pode simplificar demais ou trocar uma nota.</p>
+
+  <h3>Como pedir à IA</h3>
+  <p>Como fonte, suba o seu próprio material de aula, com os fatos, as tabelas e os exemplos que você usa, como o arquivo acima. No Estúdio, diga em cada item o público, o foco e a duração. Para o resumo em áudio:</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Instruções para o Estúdio</span><button type="button" class="copiar" data-alvo="pr-estudio" aria-label="Copiar as instruções para o resumo em áudio">Copiar</button></div>
+    <pre id="pr-estudio">Público: estudantes iniciantes de teoria musical. Explique a diferença entre pentatônica maior e menor e a ideia de escalas relativas usando Dó maior e Lá menor como exemplo. Sem jargão desnecessário. Duração curta.</pre>
+  </div>
+  <p>Para levar questões ao Moodle, peça no chat do caderno e importe o texto como no <a href="#gift">exemplo 1</a>:</p>
+  <div class="prompt">
+    <div class="prompt-topo"><span class="rot">Pedido no chat</span><button type="button" class="copiar" data-alvo="pr-chat" aria-label="Copiar o pedido de questões em GIFT no chat">Copiar</button></div>
+    <pre id="pr-chat">Com base nas fontes, gere 10 questões de múltipla escolha em formato GIFT do Moodle, em português, com feedback em cada alternativa. Escape com barra invertida os caracteres ~ = # { } : quando aparecerem no texto (por exemplo, escreva F\# para Fá sustenido).</pre>
+  </div>
+</section>
+
+</main>
+
+<p class="vh" id="anuncio" aria-live="polite"></p>
+
+</div>
+</div>
+</div>
+
+<script>
+(function () {
+  var anuncio = document.getElementById('anuncio');
+  function avisar(texto) {
+    anuncio.textContent = '';
+    setTimeout(function () { anuncio.textContent = texto; }, 50);
+  }
+  function selecionar(el) {
+    try {
+      var faixa = document.createRange();
+      faixa.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(faixa);
+    } catch (e) { /* sem seleção, o texto continua visível */ }
+  }
+  document.querySelectorAll('.copiar').forEach(function (b) {
+    var rotulo = b.textContent;
+    b.addEventListener('click', function () {
+      var alvo = document.getElementById(b.getAttribute('data-alvo'));
+      var texto = alvo.textContent;
+      function feito() {
+        b.textContent = 'Copiado';
+        avisar('Texto copiado.');
+        setTimeout(function () { b.textContent = rotulo; }, 2000);
+      }
+      function falhou() {
+        selecionar(alvo);
+        avisar('Não deu para copiar. O texto ficou selecionado; use Ctrl+C ou Cmd+C.');
+      }
+      function alternativa() {
+        var area = document.createElement('textarea');
+        area.value = texto;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '0';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) feito(); else falhou();
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(feito, alternativa);
+      else alternativa();
+    });
+  });
+})();
+</script>
+</body>
+</html>

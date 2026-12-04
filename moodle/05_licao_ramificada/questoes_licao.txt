@@ -1,0 +1,26 @@
+// Lição ramificada - questões finais (páginas P10, P11 e P12)
+// Tema - escalas pentatônicas maiores e menores e intervalos musicais
+// Como importar - em Editar, abra o menu "Adicionar uma nova página..." da
+// página "Resumo do caso" e escolha "Importar questões", formato GIFT.
+// Depois ajuste os saltos conforme a seção 6 do ROTEIRO_LICAO.md.
+
+::Questão 1 - Pentatônica de Dó maior::Quais são as notas da escala pentatônica de Dó maior?{
+=Dó, Ré, Mi, Sol, Lá#Correto! São os graus 1, 2, 3, 5 e 6 de Dó maior. A escala omite o 4º grau (Fá) e o 7º grau (Si).
+~Dó, Ré, Mi, Fá, Sol#Fá é o 4º grau, que a pentatônica maior omite. E ficou faltando o Lá (6º grau).
+~Dó, Mi♭, Fá, Sol, Si♭#Essa é a pentatônica de Dó MENOR (graus 1, ♭3, 4, 5, ♭7), a que brigou com o acorde de C no caso.
+~Dó, Ré, Mi, Sol, Si#Si é o 7º grau, que a pentatônica maior omite. A quinta nota deveria ser Lá (6º grau).
+}
+
+::Questão 2 - Terça menor e terça maior::No caso, a pentatônica de Dó menor soou estranha sobre o acorde de C. Quantos semitons há de Dó até Mi♭ e de Dó até Mi, respectivamente?{
+=3 e 4 semitons (terça menor e terça maior)#Correto! Dó–Mi♭ é uma terça menor (3m, 3 semitons) e Dó–Mi é uma terça maior (3M, 4 semitons). Como Mi♭ e Mi ficam a 1 semitom de distância, as duas notas se chocam.
+~4 e 3 semitons#Está invertido. A terça menor (Dó–Mi♭) tem 3 semitons e a terça maior (Dó–Mi) tem 4.
+~2 e 4 semitons#2 semitons formam uma segunda maior (2M), como Dó–Ré. De Dó até Mi♭ são 3 semitons.
+~3 e 5 semitons#5 semitons formam uma quarta justa (4J), como Dó–Fá. De Dó até Mi são 4 semitons.
+}
+
+::Questão 3 - Escalas relativas::A pentatônica de Sol maior tem as notas Sol, Lá, Si, Ré, Mi. Qual pentatônica menor tem exatamente as mesmas notas?{
+=Mi menor pentatônica#Correto! A relativa menor fica no 6º grau da maior, uma terça menor abaixo da tônica. Em Sol maior, o 6º grau é Mi, e a pentatônica de Mi menor tem Mi, Sol, Lá, Si, Ré.
+~Lá menor pentatônica#Lá menor (Lá, Dó, Ré, Mi, Sol) é a relativa de Dó maior, como no caso. Ela tem Dó, que não está na pentatônica de Sol maior.
+~Sol menor pentatônica#Sol menor (Sol, Si♭, Dó, Ré, Fá) tem a mesma tônica, mas não as mesmas notas. Si♭, Dó e Fá não estão na pentatônica de Sol maior. A relativa fica no 6º grau.
+~Ré menor pentatônica#Ré menor (Ré, Fá, Sol, Lá, Dó) tem Fá e Dó, que não estão na pentatônica de Sol maior.
+}

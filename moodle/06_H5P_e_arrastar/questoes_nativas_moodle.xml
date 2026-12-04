@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+<!-- ================================================================
+     Pentatônicas e intervalos - questões nativas do Moodle (sem H5P)
+     Importar em: Banco de questões > Importar > Formato "XML do Moodle"
+     Tipos: 2x Arrastar e soltar no texto (ddwtos),
+            1x Selecionar palavras faltantes (gapselect),
+            1x Respostas embutidas / Cloze (multianswer)
+     ================================================================ -->
+
+  <!-- Categoria de destino (criada automaticamente na importação) -->
+  <question type="category">
+    <category>
+      <text>$course$/top/Pentatônicas e intervalos/Arrastar e lacunas</text>
+    </category>
+    <info format="html">
+      <text><![CDATA[<p>Questões de arrastar, selecionar e lacunas sobre escalas pentatônicas e intervalos (nível iniciante).</p>]]></text>
+    </info>
+  </question>
+
+  <!-- ==============================================================
+       1) ARRASTAR E SOLTAR NO TEXTO (ddwtos)
+          [[n]] = n-ésima <dragbox> da lista abaixo (contagem a partir de 1)
+       ============================================================== -->
+  <question type="ddwtos">
+    <name>
+      <text>Pentatônica maior de Dó - arrastar notas</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Arraste as notas para completar as frases.</p>
+<p>Em ordem ascendente, a pentatônica maior de Dó é: Dó – Ré – [[1]] – [[2]] – [[3]].</p>
+<p>Ela omite o 4º grau da escala de Dó maior, que é a nota [[4]], e o 7º grau, que é a nota [[5]].</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>A pentatônica maior usa os graus 1, 2, 3, 5 e 6 da escala maior (1J, 2M, 3M, 5J, 6M). Em Dó: <strong>Dó, Ré, Mi, Sol, Lá</strong> (C D E G A). Ficam de fora o 4º grau (<strong>Fá</strong>) e o 7º grau (<strong>Si</strong>).</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1.0000000</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <shuffleanswers>1</shuffleanswers>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está correta.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está parcialmente correta.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está incorreta. Escreva a escala de Dó maior (Dó, Ré, Mi, Fá, Sol, Lá, Si) e risque o 4º e o 7º graus.</p>]]></text>
+    </incorrectfeedback>
+    <shownumcorrect/>
+    <dragbox>
+      <text>Mi</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>Sol</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>Lá</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>Fá</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>Si</text>
+      <group>1</group>
+    </dragbox>
+    <hint format="html">
+      <text><![CDATA[<p>A pentatônica maior usa os graus 1, 2, 3, 5 e 6. Conte os graus a partir de Dó.</p>]]></text>
+      <shownumcorrect/>
+    </hint>
+  </question>
+
+  <question type="ddwtos">
+    <name>
+      <text>Intervalos nas pentatônicas - arrastar nome e semitons</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Os intervalos abaixo aparecem na pentatônica maior de Dó (Dó, Ré, Mi, Sol, Lá) e na pentatônica menor de Lá (Lá, Dó, Ré, Mi, Sol). Arraste o <strong>nome do intervalo</strong> e o <strong>número de semitons</strong>, contando da primeira nota para cima.</p>
+<ul>
+<li>Dó → Mi: [[1]], com [[5]] semitons.</li>
+<li>Lá → Dó: [[2]], com [[6]] semitons.</li>
+<li>Dó → Sol: [[3]], com [[7]] semitons.</li>
+<li>Dó → Lá: [[4]], com [[8]] semitons.</li>
+</ul>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Dó → Mi = terça maior (4 semitons); Lá → Dó = terça menor (3 semitons); Dó → Sol = quinta justa (7 semitons); Dó → Lá = sexta maior (9 semitons). A quarta justa (5 semitons) não aparece nestes pares.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1.0000000</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <shuffleanswers>1</shuffleanswers>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está correta.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está parcialmente correta.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está incorreta. Conte os semitons no teclado, incluindo as teclas pretas.</p>]]></text>
+    </incorrectfeedback>
+    <shownumcorrect/>
+    <!-- Grupo 1: nomes de intervalos (1 a 4 corretos, 9 é distrator) -->
+    <dragbox>
+      <text>terça maior</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>terça menor</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>quinta justa</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>sexta maior</text>
+      <group>1</group>
+    </dragbox>
+    <!-- Grupo 2: número de semitons (5 a 8 corretos, 10 é distrator) -->
+    <dragbox>
+      <text>4</text>
+      <group>2</group>
+    </dragbox>
+    <dragbox>
+      <text>3</text>
+      <group>2</group>
+    </dragbox>
+    <dragbox>
+      <text>7</text>
+      <group>2</group>
+    </dragbox>
+    <dragbox>
+      <text>9</text>
+      <group>2</group>
+    </dragbox>
+    <dragbox>
+      <text>quarta justa</text>
+      <group>1</group>
+    </dragbox>
+    <dragbox>
+      <text>5</text>
+      <group>2</group>
+    </dragbox>
+    <hint format="html">
+      <text><![CDATA[<p>Um tom = 2 semitons. Terça maior = 2 tons; terça menor = 1 tom e meio.</p>]]></text>
+      <shownumcorrect/>
+    </hint>
+  </question>
+
+  <!-- ==============================================================
+       2) SELECIONAR PALAVRAS FALTANTES (gapselect)
+          Cada lacuna mostra, em lista suspensa, todas as opções do
+          mesmo grupo da resposta correta.
+       ============================================================== -->
+  <question type="gapselect">
+    <name>
+      <text>Pentatônica menor e relativas - selecionar palavras</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Escolha a opção correta em cada lacuna.</p>
+<p>A pentatônica menor usa os graus 1, b3, 4, 5 e b7. Em intervalos a partir da tônica, isso corresponde a: uníssono, [[1]], quarta justa, quinta justa e [[2]].</p>
+<p>Em ordem ascendente, a pentatônica menor de Mi tem as notas Mi, Sol, [[3]], Si e Ré.</p>
+<p>A relativa menor de uma escala maior fica no seu [[4]] grau (uma terça menor abaixo da tônica). Por isso, a relativa menor de Fá maior é [[5]] menor, e as pentatônicas das duas escalas têm as mesmas notas.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Pentatônica menor: 1J, 3m, 4J, 5J, 7m (0, 3, 5, 7 e 10 semitons). Mi menor pentatônica: Mi, Sol, Lá, Si, Ré (E G A B D). A relativa menor está no 6º grau da maior: Fá maior ↔ Ré menor (F G A C D / D F G A C).</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1.0000000</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <shuffleanswers>1</shuffleanswers>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está correta.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está parcialmente correta.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Sua resposta está incorreta. Lembre: na pentatônica menor, a terça e a sétima são menores.</p>]]></text>
+    </incorrectfeedback>
+    <shownumcorrect/>
+    <!-- Corretas: 1 a 5. Distratores: 6 a 11. -->
+    <selectoption>
+      <text>terça menor</text>
+      <group>1</group>
+    </selectoption>
+    <selectoption>
+      <text>sétima menor</text>
+      <group>1</group>
+    </selectoption>
+    <selectoption>
+      <text>Lá</text>
+      <group>2</group>
+    </selectoption>
+    <selectoption>
+      <text>6º</text>
+      <group>3</group>
+    </selectoption>
+    <selectoption>
+      <text>Ré</text>
+      <group>2</group>
+    </selectoption>
+    <selectoption>
+      <text>terça maior</text>
+      <group>1</group>
+    </selectoption>
+    <selectoption>
+      <text>sétima maior</text>
+      <group>1</group>
+    </selectoption>
+    <selectoption>
+      <text>Dó</text>
+      <group>2</group>
+    </selectoption>
+    <selectoption>
+      <text>Fá</text>
+      <group>2</group>
+    </selectoption>
+    <selectoption>
+      <text>4º</text>
+      <group>3</group>
+    </selectoption>
+    <selectoption>
+      <text>5º</text>
+      <group>3</group>
+    </selectoption>
+    <hint format="html">
+      <text><![CDATA[<p>b3 e b7 indicam terça e sétima abaixadas (menores). Para a relativa, conte seis graus a partir de Fá: Fá, Sol, Lá, Si bemol, Dó, ...</p>]]></text>
+      <shownumcorrect/>
+    </hint>
+  </question>
+
+  <!-- ==============================================================
+       3) RESPOSTAS EMBUTIDAS / CLOZE (multianswer)
+          {peso:TIPO:=correta#feedback~errada#feedback}
+          Em Cloze, # separa o feedback; por isso os sustenidos/bemóis
+          estão escritos por extenso. A nota total é a soma dos pesos (5).
+       ============================================================== -->
+  <question type="cloze">
+    <name>
+      <text>Pentatônicas e intervalos - respostas embutidas (Cloze)</text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Complete cada item.</p>
+<p>1. Em ordem ascendente, a pentatônica maior de Sol é formada por Sol, Lá, Si, {1:MULTICHOICE:Dó#Dó é o 4º grau de Sol maior, que a pentatônica maior omite.~=Ré#Correto. Ré é o 5º grau de Sol maior.~Fá sustenido#Fá sustenido é o 7º grau de Sol maior, que a pentatônica maior omite.} e Mi.</p>
+<p>2. Uma terça maior tem {1:NUMERICAL:=4:0#Correto. Dois tons equivalem a 4 semitons.} semitons.</p>
+<p>3. Dó maior e {1:SHORTANSWER:=Lá#Correto.~=La#Correto.~=A#Correto.~*#Procure a nota que fica uma terça menor abaixo de Dó (o 6º grau de Dó maior).} menor usam exatamente as mesmas notas; por isso suas pentatônicas também são iguais.</p>
+<p>4. O intervalo de 7 semitons é a {1:MULTICHOICE:quarta justa#A quarta justa tem 5 semitons.~=quinta justa#Correto.~sexta maior#A sexta maior tem 9 semitons.}.</p>
+<p>5. A escala blues de Lá é a pentatônica menor de Lá (Lá, Dó, Ré, Mi, Sol) com uma nota a mais, a quinta diminuta. Essa nota é {1:MULTICHOICE:=Mi bemol#Correto. Mi bemol fica 6 semitons acima de Lá (quinta diminuta).~Fá#Fá fica 8 semitons acima de Lá (sexta menor).~Si#Si fica 2 semitons acima de Lá (segunda maior).}.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>1) Sol maior pentatônica: Sol, Lá, Si, Ré, Mi (G A B D E). 2) Terça maior = 4 semitons. 3) Lá menor é a relativa de Dó maior (mesmas notas). 4) 7 semitons = quinta justa. 5) Lá blues: Lá, Dó, Ré, Mi bemol, Mi, Sol (A C D Eb E G).</p>]]></text>
+    </generalfeedback>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <hint format="html">
+      <text><![CDATA[<p>Use a tabela de intervalos: 3M = 4 semitons, 5J = 7 semitons, 5 diminuta (trítono) = 6 semitons.</p>]]></text>
+    </hint>
+  </question>
+
+</quiz>
