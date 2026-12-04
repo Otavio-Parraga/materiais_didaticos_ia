@@ -329,7 +329,7 @@ p { margin: 0 0 12px; }
 <main class="pagina">
 
 <header class="cabecalho">
-  <h1>Linha do tempo do Brasil monárquico (1822–1889)</h1>
+  <h1>Linha do tempo do Brasil monárquico (1822-1889)</h1>
   <p class="disciplina">História do Brasil Monárquico · História (bacharelado)</p>
   <div class="ornamento" aria-hidden="true"><span></span></div>
   <p class="intro">Clique ou toque nos marcadores para abrir o cartão de cada marco, com o contexto e, quando houver, o trecho da fonte primária. Os marcadores têm duas cores, uma para Política e Estado e outra para Escravidão e abolição, e o filtro liga e desliga cada cor. No modo Ordene os eventos, você coloca 6 cartões em ordem cronológica.</p>
@@ -429,7 +429,7 @@ var EVENTOS = [
     titulo: 'Independência do Brasil',
     tituloOrdem: 'Independência do Brasil',
     rotulo: 'Independência',
-    contexto: 'O príncipe regente D. Pedro proclama a separação de Portugal, às margens do riacho Ipiranga, em São Paulo. O Brasil nasce como monarquia, com o próprio D. Pedro aclamado imperador. A ruptura política manteve a escravidão como base do trabalho no novo país.',
+    contexto: 'O príncipe regente D. Pedro proclama a separação de Portugal, às margens do riacho Ipiranga, em São Paulo. O país se torna uma monarquia, e o próprio D. Pedro é aclamado imperador. Com a independência, a escravidão continuou a ser a base do trabalho.',
     fontes: [],
     pista: 'É o marco inicial do Império: o evento mais antigo desta linha do tempo.'
   },
@@ -934,7 +934,7 @@ function trocar(ordem, i, j) {
     lay.faixas.forEach(function (f) {
       var fx = FAIXAS.filter(function (x) { return x.id === f.id; })[0];
       var st = 'left:' + n1(f.rotulo.left) + 'px;top:' + n1(f.rotulo.top) + 'px;' + (f.rotulo.largura ? 'width:' + f.rotulo.largura + 'px;' : '');
-      rot.push('<div class="tl-faixa-rotulo" style="' + st + '"><span class="nome">' + esc(fx.nome) + '</span><span class="anos">' + fx.anoInicio + '–' + fx.anoFim + '</span></div>');
+      rot.push('<div class="tl-faixa-rotulo" style="' + st + '"><span class="nome">' + esc(fx.nome) + '</span><span class="anos">' + fx.anoInicio + '-' + fx.anoFim + '</span></div>');
     });
     $('tl-rotulos').innerHTML = rot.join('');
 

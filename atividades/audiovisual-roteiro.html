@@ -518,7 +518,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
     <p class="instrucao">Cada ato e cada marco é um botão: toque para abrir o cartão de explicação.</p>
     <noscript><p>Esta atividade precisa de JavaScript ativado no navegador.</p></noscript>
     <div class="linha" id="linha"></div>
-    <p class="nota" id="nota-aprox">Os minutos são referências aproximadas, não regras rígidas: vêm do roteiro de 120 páginas (1 página de roteiro ≈ 1 minuto de tela) e, para outras durações, mantêm a proporção ¼ – ½ – ¼.</p>
+    <p class="nota" id="nota-aprox">Os minutos são referências aproximadas, não regras rígidas: vêm do roteiro de 120 páginas (1 página de roteiro ≈ 1 minuto de tela) e, para outras durações, mantêm a proporção de ¼, ½ e ¼.</p>
 
     <article class="cartao" id="cartao" tabindex="-1" aria-live="polite"></article>
 
@@ -564,7 +564,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
   </section>
 
   <footer class="rodape">
-    <p>Estrutura baseada no paradigma de Syd Field. Valores de referência para um roteiro de 120 páginas (1 página ≈ 1 minuto de tela), mantidos na proporção ¼ – ½ – ¼ para as outras durações. São referências aproximadas, não regras rígidas.</p>
+    <p>A estrutura segue o paradigma de Syd Field. Os valores de referência são de um roteiro de 120 páginas (1 página ≈ 1 minuto de tela) e mantêm a proporção de ¼, ½ e ¼ nas outras durações. São referências aproximadas, não regras rígidas.</p>
     <p>A história da rádio da Ana é original, escrita para este exercício.</p>
   </footer>
 </main>
@@ -589,17 +589,17 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
   var ATOS = [
     {
       tipo: 'ato', n: 1, id: 'ato1', nome: 'Ato I', subtitulo: 'Apresentação',
-      paginas: 'págs. 1–30',
+      paginas: 'págs. 1 a 30',
       texto: 'Apresenta o protagonista, o mundo em que ele vive e a situação dramática. Dentro do Ato I ficam o incidente incitante e, perto do fim, o ponto de virada 1, que lança a história no Ato II.'
     },
     {
       tipo: 'ato', n: 2, id: 'ato2', nome: 'Ato II', subtitulo: 'Confrontação',
-      paginas: 'págs. 30–90',
+      paginas: 'págs. 30 a 90',
       texto: 'O protagonista enfrenta obstáculos para alcançar o que quer, e o conflito cresce. Por volta do meio fica o ponto central; perto do fim, o ponto de virada 2 lança a história no Ato III.'
     },
     {
       tipo: 'ato', n: 3, id: 'ato3', nome: 'Ato III', subtitulo: 'Resolução',
-      paginas: 'págs. 90–120',
+      paginas: 'págs. 90 a 120',
       texto: 'Traz o clímax, o momento de maior tensão, em que o conflito se decide, e o desfecho, que mostra como as coisas ficam depois dele.'
     }
   ];
@@ -608,12 +608,12 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
   var MARCOS = [
     {
       tipo: 'marco', id: 'incidente', nome: 'Incidente incitante', ato: 1, pagIni: 10, pagFim: 15, linha: 1,
-      paginas: 'em geral nas primeiras 10–15 páginas',
-      texto: 'Fica dentro do Ato I, em geral nas primeiras 10–15 páginas. Algo tira o protagonista da rotina e põe a história em movimento.'
+      paginas: 'em geral nas primeiras 10 a 15 páginas',
+      texto: 'Fica dentro do Ato I, em geral nas primeiras 10 a 15 páginas. Algo tira o protagonista da rotina e põe a história em movimento.'
     },
     {
       tipo: 'marco', id: 'pv1', nome: 'Ponto de virada 1', ato: 1, pagIni: 20, pagFim: 30, linha: 2,
-      paginas: 'por volta das págs. 20–30',
+      paginas: 'por volta das págs. 20 a 30',
       texto: 'Fica perto do fim do Ato I. Um acontecimento muda a direção da história e a lança no Ato II.'
     },
     {
@@ -623,7 +623,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
     },
     {
       tipo: 'marco', id: 'pv2', nome: 'Ponto de virada 2', ato: 2, pagIni: 85, pagFim: 90, linha: 2,
-      paginas: 'por volta das págs. 85–90',
+      paginas: 'por volta das págs. 85 a 90',
       texto: 'Fica perto do fim do Ato II. Um novo acontecimento muda outra vez a direção da história e a lança no Ato III, com o clímax e o desfecho.'
     }
   ];
@@ -679,8 +679,9 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
     return s.replace('.', ',');
   }
 
-  function formatarIntervalo(a, b) {
-    return Math.abs(a - b) < EPS ? formatarNumero(a) : formatarNumero(a) + '–' + formatarNumero(b);
+  // sep: ' a ' no texto corrido (padrão); '-' nos rótulos curtos.
+  function formatarIntervalo(a, b, sep) {
+    return Math.abs(a - b) < EPS ? formatarNumero(a) : formatarNumero(a) + (sep || ' a ') + formatarNumero(b);
   }
 
   function limitesDosAtos(D) {
@@ -726,10 +727,10 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
     var item = obterItem(id);
     if (item.tipo === 'ato') {
       var l = limitesDosAtos(D)[item.n - 1];
-      return 'min ' + formatarIntervalo(l.inicio, l.fim);
+      return 'min ' + formatarIntervalo(l.inicio, l.fim, '-');
     }
     var mm = minutosDoMarco(item, D);
-    return '≈ min ' + formatarIntervalo(mm.ini, mm.fim);
+    return '≈ min ' + formatarIntervalo(mm.ini, mm.fim, '-');
   }
 
   // Texto longo (cartão e tabela).
@@ -1041,7 +1042,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
 
   function cabecalhoAto(k, D) {
     var l = limitesDosAtos(D)[k - 1];
-    return NOMES_ATOS[k - 1] + ' · ' + ATOS[k - 1].subtitulo + ' <span>min ' + formatarIntervalo(l.inicio, l.fim) + '</span>';
+    return NOMES_ATOS[k - 1] + ' · ' + ATOS[k - 1].subtitulo + ' <span>min ' + formatarIntervalo(l.inicio, l.fim, '-') + '</span>';
   }
 
   function renderBaralho() {
@@ -1087,7 +1088,7 @@ tr.linha-ato th, tr.linha-ato td { background: var(--soft); }
     var botoes = $('d-trechos').querySelectorAll('[data-trecho]');
     for (var b = 0; b < botoes.length; b++) {
       var bt = botoes[b], i = Number(bt.getAttribute('data-trecho')), t = trechoDoIndice(i, D);
-      var rotulo = 'min ' + formatarIntervalo(t.ini, t.fim);
+      var rotulo = 'min ' + formatarIntervalo(t.ini, t.fim, '-');
       bt.querySelector('.t-min').textContent = rotulo;
       bt.title = 'Minutos ' + formatarIntervalo(t.ini, t.fim) + ' · ' + NOMES_ATOS[t.ato - 1];
       var fichas = '', descr = [];

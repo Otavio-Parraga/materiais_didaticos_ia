@@ -438,7 +438,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--accent); outline-of
           </div>
           <input type="range" id="focal" min="0" max="600" step="1" value="300" aria-valuetext="50 mm">
           <div class="marcas" id="marcas-focal" role="group" aria-label="Marcas de distância focal"></div>
-          <p class="classe" id="classe-focal"><strong>Normal</strong> · ~40–60 mm</p>
+          <p class="classe" id="classe-focal"><strong>Normal</strong> · ~40 a 60 mm</p>
         </div>
 
         <div class="controle">
@@ -496,7 +496,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--accent); outline-of
     <p class="conclusao" id="desafio-conclusao" hidden></p>
     <button type="button" id="btn-resposta" aria-expanded="false" aria-controls="desafio-resposta">Mostrar resposta</button>
     <div class="resposta" id="desafio-resposta" hidden>
-      <p>Cerca de 2 m com 50 mm e cerca de 8 m com 200 mm. Nos dois casos a altura enquadrada é a mesma, 0,96 m (2 × 24 ÷ 50 = 8 × 24 ÷ 200 = 0,96), e o plano é médio. A escala do plano é igual; o ângulo de visão é que muda: 39,6° com 50 mm e 10,3° com 200 mm.</p>
+      <p>Cerca de 2 m com 50 mm e cerca de 8 m com 200 mm. Nos dois casos a altura enquadrada é a mesma, 0,96 m (2 × 24 ÷ 50 = 8 × 24 ÷ 200 = 0,96), e o plano é médio. A escala do plano é igual, mas o ângulo de visão muda: 39,6° com 50 mm e 10,3° com 200 mm.</p>
       <div class="acoes">
         <button type="button" id="btn-ir-50">Ver 50 mm a 2 m</button>
         <button type="button" id="btn-ir-200">Ver 200 mm a 8 m</button>
@@ -541,11 +541,11 @@ const ORDEM_PLANOS = ['geral', 'inteiro', 'americano', 'medio', 'primeiro', 'pri
 const CLASSES_OBJETIVA = {
   grande:  { nome: 'Grande-angular', faixa: 'abaixo de ~35 mm' },
   trans1:  { nome: 'Entre grande-angular e normal', faixa: 'faixa de ~35 a ~40 mm' },
-  normal:  { nome: 'Normal', faixa: '~40–60 mm' },
+  normal:  { nome: 'Normal', faixa: '~40 a 60 mm' },
   trans2:  { nome: 'Entre normal e teleobjetiva', faixa: 'faixa de ~60 a ~70 mm' },
   tele:    { nome: 'Teleobjetiva', faixa: 'acima de ~70 mm' }
 };
-const CONVENCAO_OBJETIVAS = 'Convenção usual em full frame: abaixo de ~35 mm, grande-angular; ~40–60 mm, normal; acima de ~70 mm, teleobjetiva.';
+const CONVENCAO_OBJETIVAS = 'Convenção usual em full frame: abaixo de ~35 mm, grande-angular; ~40 a 60 mm, normal; acima de ~70 mm, teleobjetiva.';
 
 const DESAFIO_FOCAIS = [50, 200];
 const RESPOSTA_DESAFIO = [{ f: 50, d: 2 }, { f: 200, d: 8 }];
@@ -727,7 +727,7 @@ function textoConclusao(e) {
     ') e com 200 mm a ' + fmtDistanciaFrase(e[200].d) + ' (altura de ' + fmtMetros(e[200].h) + '). ' +
     'Como a altura enquadrada é distância × 24 ÷ f, quadruplicar a distância focal (de 50 para 200 mm) pede quatro vezes a distância para manter o quadro: ' +
     'cerca de 2 m com 50 mm e cerca de 8 m com 200 mm dão a mesma altura, ' + fmtMetros(alturaArredondada(2, 50)) + '. ' +
-    'A escala do plano é a mesma; o que muda é o ângulo de visão, ' + fmtGraus(anguloHorizontal(50)) + ' contra ' + fmtGraus(anguloHorizontal(200)) +
+    'A escala do plano é a mesma, mas o ângulo de visão muda: ' + fmtGraus(anguloHorizontal(50)) + ' contra ' + fmtGraus(anguloHorizontal(200)) +
     ' na horizontal. Compare o cone na vista de cima nos dois casos.';
 }
 

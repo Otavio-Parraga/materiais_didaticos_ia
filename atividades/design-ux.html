@@ -614,7 +614,7 @@ function sugerirAjuste(hslTexto, rgbTexto, rgbFundo, alvo) {
 
 function mensagemSugestao(res, hexAntes, lAntes) {
   if (!res.necessario) {
-    return 'O texto já passa em AA texto normal (' + formatarRazao(res.razao) + '). Nada a ajustar.';
+    return 'O texto já passa em AA texto normal (' + formatarRazao(res.razao) + ') e não precisa de ajuste.';
   }
   if (res.impossivel) {
     return 'Não foi possível chegar a 4,5:1 mudando só a claridade do texto.';
@@ -892,7 +892,7 @@ function explicacao(rgbTexto, rgbFundo) {
       h += '<li class="num">' + a.nome + ': ' + formatarExato(d.razao) + (a.aprova ? ' ≥ ' : ' &lt; ') + lim + ' → ' +
         '<span class="' + (a.aprova ? 'ok' : 'bad') + '">' + (a.aprova ? 'aprova' : 'reprova') + '</span></li>';
     });
-    h += '</ul><p class="nota">Valores mostrados com 4 casas; o cálculo usa a precisão completa.</p>';
+    h += '</ul><p class="nota">A explicação mostra os valores com 4 casas; o cálculo usa a precisão completa.</p>';
     el.explicacao.innerHTML = h;
   }
 

@@ -466,7 +466,7 @@ var CONTAS = [
     contrastes: {
       ativo: 'Empréstimos bancários a pagar é Passivo, porque é a dívida com o banco. O dinheiro recebido entrou no Caixa, e esse sim é Ativo.',
       pl: 'Empréstimos bancários a pagar é Passivo: é capital de terceiros, que precisa ser devolvido. O PL é o capital próprio, dos sócios.',
-      receita: 'Empréstimos bancários a pagar é Passivo: o dinheiro terá de ser devolvido ao banco, então não é receita. É uma obrigação.'
+      receita: 'Empréstimos bancários a pagar é Passivo, porque é uma obrigação: o dinheiro terá de ser devolvido ao banco e, por isso, não é receita.'
     } },
   { id: 'adiantamento-clientes', nome: 'Adiantamento de clientes', grupo: 'passivo', valor: 2000,
     motivo: 'Adiantamento de clientes é Passivo, porque a empresa ainda deve entregar a mercadoria.',
@@ -1195,7 +1195,7 @@ function textoPlacar(acertos, total) {
     elResultado.hidden = false;
     montarDesafio();
     elDesafio.hidden = false;
-    elMensagem.appendChild(criar('span', 'extra', ' Pronto: as ' + CONTAS.length + ' contas estão no lugar. O balanço foi montado logo abaixo.'));
+    elMensagem.appendChild(criar('span', 'extra', ' Pronto: as ' + CONTAS.length + ' contas estão no lugar. O balanço está logo abaixo.'));
 
     var t = $('titulo-resultado');
     setTimeout(function () {

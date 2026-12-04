@@ -375,9 +375,9 @@ footer p { margin: 0; }
         <fieldset>
           <legend>Indicador</legend>
           <div class="opcoes">
-            <label class="opcao"><input type="radio" name="indicador" value="fenolftaleina" checked><span class="txt">Fenolftaleína <small>pH 8,2–10,0 · incolor → rosa</small></span><span class="amostra fenol" aria-hidden="true"></span></label>
-            <label class="opcao"><input type="radio" name="indicador" value="bromotimol"><span class="txt">Azul de bromotimol <small>pH 6,0–7,6 · amarelo → verde → azul</small></span><span class="amostra btb" aria-hidden="true"></span></label>
-            <label class="opcao"><input type="radio" name="indicador" value="metila"><span class="txt">Alaranjado de metila <small>pH 3,1–4,4 · vermelho → amarelo-alaranjado</small></span><span class="amostra mo" aria-hidden="true"></span></label>
+            <label class="opcao"><input type="radio" name="indicador" value="fenolftaleina" checked><span class="txt">Fenolftaleína <small>pH 8,2 a 10,0 · incolor → rosa</small></span><span class="amostra fenol" aria-hidden="true"></span></label>
+            <label class="opcao"><input type="radio" name="indicador" value="bromotimol"><span class="txt">Azul de bromotimol <small>pH 6,0 a 7,6 · amarelo → verde → azul</small></span><span class="amostra btb" aria-hidden="true"></span></label>
+            <label class="opcao"><input type="radio" name="indicador" value="metila"><span class="txt">Alaranjado de metila <small>pH 3,1 a 4,4 · vermelho → amarelo-alaranjado</small></span><span class="amostra mo" aria-hidden="true"></span></label>
           </div>
         </fieldset>
       </div>
@@ -513,7 +513,7 @@ footer p { margin: 0; }
 
   <section class="desafio" aria-labelledby="desafio-titulo">
     <h2 id="desafio-titulo">Desafio final</h2>
-    <p>Três perguntas. Escolha uma alternativa em cada; a correção aparece logo abaixo. Se quiser, confira na simulação antes de responder.</p>
+    <p>Escolha uma alternativa em cada uma das três perguntas; a correção aparece logo abaixo. Se quiser, confira na simulação antes de responder.</p>
     <div id="questoes"></div>
     <div class="placar-linha">
       <p id="placar" aria-live="polite">Respondidas: 0 de 3</p>
@@ -764,11 +764,11 @@ function unidadePH(d) {
 }
 
 var RESUMO = [
-  "Ácido forte × fraco (0,100 mol/L): o HCl está todo ionizado e começa em pH 1,00; o ácido acético (Ka = 1,8 × 10⁻⁵) ioniza pouco e começa em pH ≈ 2,88.",
+  "Com 0,100 mol/L, o HCl (ácido forte) está todo ionizado e começa em pH 1,00; o ácido acético (fraco, Ka = 1,8 × 10⁻⁵) ioniza pouco e começa em pH ≈ 2,88.",
   "Antes da equivalência, no HCl o pH vem do H⁺ que sobra; no ácido acético o NaOH forma acetato e o frasco passa a ter HA e A⁻ juntos.",
-  "Tampão: com HA e A⁻ juntos, pH = pKa + log([A⁻]/[HA]) muda pouco; na meia-equivalência [HA] = [A⁻] e pH = pKa ≈ 4,74.",
-  "Equivalência (Veq = Ca·Va/Cb): com HCl sobra NaCl e o pH é 7,00; com ácido acético sobra acetato, uma base fraca, e o pH é básico, ≈ 8,72.",
-  "Indicador: a faixa de viragem precisa cair dentro do salto, perto do pH de equivalência; para ácido acético, a fenolftaleína serve e o alaranjado de metila, não."
+  "Com HA e A⁻ juntos, a solução é um tampão: pH = pKa + log([A⁻]/[HA]) muda pouco. Na meia-equivalência, [HA] = [A⁻] e pH = pKa ≈ 4,74.",
+  "Na equivalência (Veq = Ca·Va/Cb), com HCl sobra NaCl e o pH é 7,00; com ácido acético sobra acetato, uma base fraca, e o pH é básico, ≈ 8,72.",
+  "A faixa de viragem do indicador precisa cair dentro do salto, perto do pH de equivalência. Para ácido acético, a fenolftaleína serve e o alaranjado de metila, não."
 ];
 
 var QUESTOES = [
@@ -788,7 +788,7 @@ var QUESTOES = [
     enunciado: "Qual indicador é adequado para titular ácido acético com NaOH?",
     opcoes: ["Fenolftaleína", "Alaranjado de metila", "Qualquer um serve"],
     correta: 0,
-    explicacao: "Fenolftaleína, porque sua faixa de viragem (pH 8,2–10,0) contém o pH de equivalência ≈ 8,7 e fica dentro do salto: com 0,100 mol/L o erro é menor que 0,1 mL. O alaranjado de metila (3,1–4,4) muda de cor ainda na região tampão, por volta de 7,8 mL, cerca de 17 mL antes da equivalência. Por isso não é verdade que qualquer um serve: com ácido fraco o salto é menor e fica em pH básico."
+    explicacao: "Fenolftaleína, porque sua faixa de viragem (pH 8,2 a 10,0) contém o pH de equivalência ≈ 8,7 e fica dentro do salto: com 0,100 mol/L o erro é menor que 0,1 mL. O alaranjado de metila (3,1 a 4,4) muda de cor ainda na região tampão, por volta de 7,8 mL, cerca de 17 mL antes da equivalência. Por isso não é verdade que qualquer um serve: com ácido fraco o salto é menor e fica em pH básico."
   }
 ];
 /* ==================== FIM DA LÓGICA PURA ==================== */
@@ -912,7 +912,7 @@ var QUESTOES = [
     s.push('<rect fill="url(#grad-viragem)" x="' + m.l + '" y="' + yMax.toFixed(1) + '" width="' + pw + '" height="' + (yMin - yMax).toFixed(1) + '"/>');
     s.push('<line class="faixa-borda" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yMax.toFixed(1) + '" y2="' + yMax.toFixed(1) + '"/>');
     s.push('<line class="faixa-borda" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yMin.toFixed(1) + '" y2="' + yMin.toFixed(1) + '"/>');
-    s.push('<text class="txt-forte" x="' + (m.l + pw - 6) + '" y="' + ((yMax + yMin) / 2 + 4).toFixed(1) + '" text-anchor="end">viragem ' + formatar(ind.min, 1) + '–' + formatar(ind.max, 1) + '</text>');
+    s.push('<text class="txt-forte" x="' + (m.l + pw - 6) + '" y="' + ((yMax + yMin) / 2 + 4).toFixed(1) + '" text-anchor="end">viragem ' + formatar(ind.min, 1) + ' a ' + formatar(ind.max, 1) + '</text>');
 
     /* eixos */
     s.push('<line class="eixo" x1="' + m.l + '" x2="' + m.l + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>');
@@ -953,12 +953,12 @@ var QUESTOES = [
     var pf = cache.pf;
     var caixa = $("resultado");
     var rot = $("resultado-rotulo"), principal = $("resultado-principal"), det = $("resultado-det");
-    var faixa = formatar(ind.min, 1) + "–" + formatar(ind.max, 1);
+    var faixa = formatar(ind.min, 1) + " a " + formatar(ind.max, 1);
     if (!pf || estado.Vb < pf.V - 1e-7) {
       caixa.setAttribute("data-estado", "aguardando");
       rot.textContent = "Ponto final ainda não atingido";
       principal.textContent = "A solução fica " + ind.corFinal + " (cor final da " + ind.nome + ") quando o pH passar de " + formatar(ind.max, 1) + ".";
-      det.textContent = "Continue adicionando NaOH. Ao atingir a cor final, o volume do ponto final será comparado com Veq.";
+      det.textContent = "Continue adicionando NaOH. Quando a solução atingir a cor final, aparece aqui a comparação entre o volume do ponto final e Veq.";
       return;
     }
     var av = avaliarErro(pf.erro);

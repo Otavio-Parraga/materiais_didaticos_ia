@@ -334,8 +334,8 @@
       <li><strong>B1</strong> = fechamento das valvas atrioventriculares (mitral e tricúspide). Marca o início da contração isovolumétrica; é mais audível no foco mitral (5º espaço intercostal esquerdo, linha hemiclavicular) e coincide com o pulso carotídeo.</li>
       <li><strong>B2</strong> = fechamento das valvas semilunares (aórtica e pulmonar). Marca o início do relaxamento isovolumétrico; é mais audível na base (2º espaço intercostal direito e esquerdo, junto ao esterno).</li>
       <li><strong>Sístole</strong> = entre B1 e B2 (pequeno silêncio). <strong>Diástole</strong> = entre B2 e B1 (grande silêncio). A 75 bpm o ciclo dura 60/75 = 0,8 s: ≈ 0,3 s de sístole e ≈ 0,5 s de diástole.</li>
-      <li><strong>Volumes do VE:</strong> ≈ 120 mL no fim da diástole e ≈ 50 mL no fim da sístole. Volume sistólico = 120 − 50 = 70 mL; fração de ejeção = 70/120 ≈ 58% (cerca de 60%). A contração atrial contribui com cerca de 20% do enchimento.</li>
-      <li><strong>Pressões:</strong> na aorta, entre ≈ 80 e ≈ 120 mmHg, sem cair muito abaixo de ≈ 80 mmHg; no VE, pico de ≈ 120 mmHg na sístole e ≈ 0 a 10 mmHg na diástole; no átrio esquerdo, ≈ 5 a 10 mmHg.</li>
+      <li>O volume do VE é de ≈ 120 mL no fim da diástole e de ≈ 50 mL no fim da sístole. Volume sistólico = 120 − 50 = 70 mL; fração de ejeção = 70/120 ≈ 58% (cerca de 60%). A contração atrial contribui com cerca de 20% do enchimento.</li>
+      <li>A pressão na aorta fica entre ≈ 80 e ≈ 120 mmHg, sem cair muito abaixo de ≈ 80 mmHg. No VE, chega ao pico de ≈ 120 mmHg na sístole e fica em ≈ 0 a 10 mmHg na diástole; no átrio esquerdo, em ≈ 5 a 10 mmHg.</li>
       <li>Cada valva abre ou fecha conforme a diferença de pressão entre as câmaras. As bulhas normais correspondem ao fechamento das valvas, não à abertura. Nas duas fases isovolumétricas todas as valvas estão fechadas e o volume não muda.</li>
     </ul>
     <div class="rolagem">
@@ -414,7 +414,7 @@
       inicio: 0.70, fim: 0.80, periodo: 'diástole',
       mitral: true, aortica: false, bulha: null,
       bulhaTexto: 'nenhuma (grande silêncio)',
-      texto: 'No fim da diástole, o átrio esquerdo contrai e empurra mais sangue pela mitral, ainda aberta, contribuindo com cerca de 20% do enchimento. O volume do VE chega a ≈ 120 mL (volume diastólico final), e a aórtica continua fechada. Logo em seguida o VE contrai, a mitral fecha e o próximo ciclo começa com B1.'
+      texto: 'No fim da diástole, o átrio esquerdo contrai e empurra mais sangue pela mitral, ainda aberta: cerca de 20% do enchimento vem dessa contração. O volume do VE chega a ≈ 120 mL (volume diastólico final), e a aórtica continua fechada. Logo em seguida o VE contrai, a mitral fecha e o próximo ciclo começa com B1.'
     }
   ];
 
@@ -1008,7 +1008,7 @@
     var v0 = Math.round(volumeVE(f.inicio)), v1 = Math.round(f.fim >= CICLO_S ? volumeVE(f.fim - 1e-9) : volumeVE(f.fim));
     var celulas = [
       f.n + '. ' + f.nome,
-      fmt(f.inicio, 2) + '–' + fmt(f.fim, 2),
+      fmt(f.inicio, 2) + ' a ' + fmt(f.fim, 2),
       f.mitral ? 'aberta' : 'fechada',
       f.aortica ? 'aberta' : 'fechada',
       v0 === v1 ? v0 + ' (constante)' : v0 + ' → ' + v1,

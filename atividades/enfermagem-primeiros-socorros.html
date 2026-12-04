@@ -485,7 +485,7 @@ footer.rodape p { margin: 0; max-width: 80ch; }
 <header class="cabecalho largura">
   <h1>Suporte básico de vida no adulto</h1>
   <p class="disciplina">Primeiros Socorros · Enfermagem</p>
-  <p class="lead">No corredor da universidade, um homem de cerca de 55 anos cai subitamente. Você é a primeira pessoa a chegar. Em 7 etapas, escolha o que fazer: a opção certa avança; as erradas mostram a consequência e você tenta de novo. A partir da etapa 4, cada escolha errada soma segundos sem compressões.</p>
+  <p class="lead">No corredor da universidade, um homem de cerca de 55 anos cai subitamente. Você é a primeira pessoa a chegar. Em 7 etapas, escolha o que fazer. A opção certa avança; nas erradas você vê a consequência e tenta de novo. A partir da etapa 4, cada escolha errada soma segundos sem compressões.</p>
 </header>
 
 <main class="largura">
@@ -715,7 +715,7 @@ const ETAPAS = [
       {
         texto: "Ajoelhar-se ao lado dele e iniciar as compressões imediatamente, sem olhar a cena.",
         correta: false, segundos: 0, vai: "e1",
-        explicacao: "Antes de qualquer contato, a cena precisa ser segura: piso molhado, fios, fumaça ou trânsito podem transformar você em uma segunda vítima. Além disso, você ainda não sabe se ele responde ou respira."
+        explicacao: "Antes de qualquer contato, a cena precisa ser segura: piso molhado, fios, fumaça ou trânsito podem transformar você em uma segunda vítima. E você ainda nem sabe se ele responde ou respira."
       },
       {
         texto: "Olhar em volta e verificar se o local é seguro para você e para ele antes de se aproximar.",
@@ -803,12 +803,12 @@ const ETAPAS = [
       {
         texto: "Mãos no centro do tórax, compressões mais suaves para não quebrar costelas: 60 por minuto, com 3 cm de profundidade.",
         correta: false, segundos: 30, vai: "e5",
-        explicacao: "Compressões lentas e rasas não geram fluxo de sangue adequado para o cérebro e o coração; até a técnica ser corrigida, é tempo perdido. O correto é 100–120 compressões/min com 5–6 cm de profundidade."
+        explicacao: "Compressões lentas e rasas não geram fluxo de sangue adequado para o cérebro e o coração. Até a técnica ser corrigida, é tempo perdido. O correto é de 100 a 120 compressões/min, com 5 a 6 cm de profundidade."
       },
       {
-        texto: "Mãos no centro do tórax (metade inferior do esterno): 100–120 compressões/min, 5–6 cm de profundidade, retorno total do tórax e o mínimo de interrupções.",
+        texto: "Mãos no centro do tórax (metade inferior do esterno): 100 a 120 compressões/min, 5 a 6 cm de profundidade, retorno total do tórax e o mínimo de interrupções.",
         correta: true, segundos: 0, vai: "e6",
-        explicacao: "Braços estendidos, ombros acima das mãos. Deixe o tórax voltar totalmente entre as compressões e evite pausas. Se você é treinado e tem dispositivo de barreira, faça 30 compressões : 2 ventilações (30:2); se não, faça compressões contínuas."
+        explicacao: "Mantenha os braços estendidos e os ombros acima das mãos. Deixe o tórax voltar totalmente entre as compressões e evite pausas. Se você é treinado e tem dispositivo de barreira, faça 30 compressões : 2 ventilações (30:2); se não, faça compressões contínuas."
       },
       {
         texto: "Antes da primeira compressão, abrir a via aérea e fazer 5 ventilações boca a boca, mesmo sem dispositivo de barreira.",
@@ -857,7 +857,7 @@ const ETAPAS = [
       {
         texto: "Reiniciar as compressões imediatamente, sem checar pulso, e seguir os comandos do DEA até o SAMU assumir ou ele mostrar sinais claros de vida.",
         correta: true, segundos: 0, vai: "fim",
-        explicacao: "Mesmo quando o choque funciona, o coração costuma levar um tempo para voltar a bombear sangue de forma eficaz; por isso as compressões recomeçam na hora. Só pare se a equipe do SAMU assumir ou se ele acordar, se mexer ou voltar a respirar normalmente."
+        explicacao: "Mesmo quando o choque funciona, o coração costuma levar um tempo para voltar a bombear sangue de forma eficaz. Por isso as compressões recomeçam na hora. Só pare se a equipe do SAMU assumir ou se ele acordar, se mexer ou voltar a respirar normalmente."
       }
     ]
   }
@@ -867,8 +867,8 @@ const ETAPAS = [
 const EXPLICAR_LINHAS = [
   "Cena segura? Então toque nos ombros e chame em voz alta.",
   "Sem resposta: grite por ajuda, peça que liguem 192 (SAMU) e tragam um DEA.",
-  "Observe a respiração por no máximo 10 s: se não há respiração normal ou só há gasping, é parada; comece a RCP.",
-  "Compressões no centro do tórax: 100–120/min, 5–6 cm, retorno total, mínimo de interrupções; 30:2 se treinado e com barreira, senão contínuas.",
+  "Observe a respiração por no máximo 10 s. Se não há respiração normal ou só há gasping, é parada: comece a RCP.",
+  "Compressões no centro do tórax: 100 a 120/min, 5 a 6 cm, retorno total, mínimo de interrupções; 30:2 se treinado e com barreira, senão contínuas.",
   "DEA: ligue e siga os comandos de voz, ninguém toca na análise e no choque; após o choque, volte às compressões na hora."
 ];
 
@@ -878,7 +878,7 @@ const SEQUENCIA_CORRETA = [
   "Checar a responsividade: tocar nos ombros e chamar em voz alta, sem sacudir a cabeça nem o pescoço.",
   "Sem resposta: gritar por ajuda, pedir que alguém ligue 192 (SAMU) e traga um DEA.",
   "Observar a respiração por no máximo 10 segundos; gasping (respiração agônica) não é respiração normal: tratar como parada.",
-  "Compressões no centro do tórax (metade inferior do esterno): 100–120 compressões/min, 5–6 cm de profundidade, retorno total do tórax, mínimo de interrupções; 30:2 para quem é treinado e tem dispositivo de barreira, compressões contínuas para quem não é.",
+  "Compressões no centro do tórax (metade inferior do esterno): 100 a 120 compressões/min, 5 a 6 cm de profundidade, retorno total do tórax, mínimo de interrupções; 30:2 para quem é treinado e tem dispositivo de barreira, compressões contínuas para quem não é.",
   "DEA: ligar e seguir os comandos de voz; colar as pás no tórax despido enquanto outra pessoa continua as compressões; ninguém toca na vítima durante a análise e o choque.",
   "Após o choque: reiniciar as compressões imediatamente, sem checar pulso, e seguir o DEA até o SAMU assumir ou a vítima mostrar sinais claros de vida (acordar, mover-se, respirar normalmente)."
 ];

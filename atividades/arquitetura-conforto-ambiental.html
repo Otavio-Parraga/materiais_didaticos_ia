@@ -746,7 +746,7 @@ function corrigirResposta(q, texto) {
     return { estado: 'vazio', mensagem: 'Escreva uma resposta antes de corrigir.' };
   }
   var v = parseNumero(texto);
-  if (isNaN(v)) return { estado: 'invalido', mensagem: 'Não entendi o número. Escreva só o valor, por exemplo 0,25.' };
+  if (isNaN(v)) return { estado: 'invalido', mensagem: 'A resposta não é um número. Escreva só o valor, por exemplo 0,25.' };
   if (Math.abs(v - q.resposta) <= q.tolerancia + 1e-9) return { estado: 'certo', valor: v, mensagem: q.resolucao };
   var msg = q.dica;
   if (q.unidade === 'm' && v > 5) msg = 'Responda em metros (por exemplo, 0,25).';

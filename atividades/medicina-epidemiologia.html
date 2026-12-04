@@ -267,7 +267,7 @@
 <header>
   <h1>Testes diagnósticos e prevalência</h1>
   <p class="disciplina">Fundamentos em Pesquisa Médica e Epidemiologia · Medicina</p>
-  <p class="intro">Um mesmo teste aplicado a 1000 pessoas. Mude a prevalência da doença, a sensibilidade e a especificidade do teste e acompanhe quem é verdadeiro positivo, falso positivo, falso negativo ou verdadeiro negativo.</p>
+  <p class="intro">A simulação aplica um mesmo teste a 1000 pessoas. Mude a prevalência da doença, a sensibilidade e a especificidade do teste e acompanhe quem é verdadeiro positivo, falso positivo, falso negativo ou verdadeiro negativo.</p>
 </header>
 
 <main>
@@ -355,7 +355,7 @@
         <li><button type="button" class="botao" data-cat="vn" aria-pressed="false"><svg class="mini c-vn" viewBox="0 0 10 13" aria-hidden="true"><use href="#pessoa"></use></svg><span class="nome">Verdadeiro negativo (VN)</span><span class="qtd" id="n-vn">891</span></button></li>
       </ul>
       <p class="dica">Toque numa categoria da legenda para destacá-la na grade.</p>
-      <p class="nota" id="nota-arred" hidden>Na grade, as frações de pessoa foram arredondadas; a tabela 2×2 mostra os valores com 1 casa decimal.</p>
+      <p class="nota" id="nota-arred" hidden>A grade arredonda as frações de pessoa; a tabela 2×2 mostra os valores com 1 casa decimal.</p>
       <div class="frases" aria-live="polite">
         <p id="frase-vpp"></p>
         <p id="frase-vpn"></p>
@@ -707,7 +707,7 @@ function textosExplicacao() {
     "Com prevalência de 50%, há " + c(b.doentes) + " doentes e " + c(b.sadios) + " sadios: " + c(b.vp) + " VP e " + c(b.fp) +
       " FP. VPP = " + c(b.vp) + "/" + c(b.positivos) + " = " + pc(b.vpp) + ", e o VPN também é " + pc(b.vpn) + ".",
     "Sensibilidade, especificidade, RV+ (" + formatarCompacto(a.rvPos, 2) + ") e RV− (" + formatarRV(a.rvNeg) + ") são iguais nos dois casos, porque dependem só do teste. " +
-      "O que muda é quantos sadios existem para produzir falsos positivos: quando a doença é rara, até um teste bom gera mais falsos positivos do que verdadeiros positivos.",
+      "A diferença está no número de sadios que podem dar falso positivo: quando a doença é rara, até um teste bom gera mais falsos positivos do que verdadeiros positivos.",
     "A mesma conta pela RV+: chance pré-teste × RV+ = chance pós-teste. Com 1%, a chance pré-teste é " + c(a.doentes) + ":" + c(a.sadios) +
       " (1:99); multiplicada por " + formatarCompacto(a.rvPos, 2) + " dá 9:99, ou seja, 9 em 108 ≈ " + pc(probPosTeste(1, a.rvPos)) +
       ". Com 50%, a chance pré-teste é 1:1; multiplicada por " + formatarCompacto(b.rvPos, 2) + " dá 9:1, ou seja, 9 em 10 = " + pc(probPosTeste(50, b.rvPos)) + "."

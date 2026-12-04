@@ -719,7 +719,7 @@ function sequenciaExplicacao(calc, ocultar) {
     { chave: "disp", rotulo: "Disponibilização", data: maiuscula(fmtLonga(calc.disp)), regra: "A decisão aparece no DJe. Esse dia ainda não é a publicação." },
     { chave: "pub", rotulo: "Publicação", data: data(calc.pub), regra: "Primeiro dia útil seguinte ao da disponibilização (art. 224, § 2º)." },
     { chave: "dia1", rotulo: "1º dia", data: data(calc.dia1), regra: "Exclui-se o dia do começo; a contagem começa no primeiro dia útil seguinte ao da publicação (art. 224, caput e § 3º)." },
-    { chave: "venc", rotulo: "Vencimento", data: data(calc.venc), regra: ordinal(N) + " dia útil (" + calc.recurso.artigo + "; art. 219), pulando fins de semana, feriados (art. 216) e o período de 20/12 a 20/1 (art. 220). Inclui-se o dia do vencimento (art. 224, caput)." }
+    { chave: "venc", rotulo: "Vencimento", data: data(calc.venc), regra: ordinal(N) + " dia útil (" + calc.recurso.artigo + "; art. 219). Pulam-se fins de semana, feriados (art. 216) e o período de 20/12 a 20/1 (art. 220). Inclui-se o dia do vencimento (art. 224, caput)." }
   ];
 }
 

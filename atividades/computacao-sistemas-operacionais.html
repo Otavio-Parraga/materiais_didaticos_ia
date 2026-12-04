@@ -469,7 +469,7 @@ var ALGORITMOS = {
   rr: { nome: "Round Robin", regra: "Round Robin: fila circular. Cada processo roda no máximo um quantum e, se não terminou, volta para o fim da fila. Processos que chegam no mesmo instante em que um quantum termina entram na fila antes do processo que saiu da CPU." }
 };
 
-var REGRA_GERAL = "Fila vazia: a CPU fica ociosa até a próxima chegada. O tempo de troca de contexto é ignorado. Turnaround = término − chegada; espera = turnaround − burst. O número do processo é a ordem dele na tabela.";
+var REGRA_GERAL = "Com a fila vazia, a CPU fica ociosa até a próxima chegada. A simulação ignora o tempo de troca de contexto.Turnaround = término − chegada; espera = turnaround − burst. O número do processo é a ordem dele na tabela.";
 
 function nomeAlgoritmo(alg, quantum) {
   if (alg === "rr") return "Round Robin (quantum " + quantum + ")";
@@ -606,7 +606,7 @@ function simular(procs, alg, quantum) {
   };
 }
 
-/* fatias consecutivas do mesmo processo viram um bloco só (ex.: P1 10–30) */
+/* fatias consecutivas do mesmo processo viram um bloco só (ex.: P1 10-30) */
 function mesclarSegmentos(segs) {
   var out = [];
   segs.forEach(function (s) {
@@ -622,7 +622,7 @@ function mesclarSegmentos(segs) {
 
 function textoSequencia(segs, procs) {
   return mesclarSegmentos(segs).map(function (s) {
-    return (s.tipo === "cpu" ? procs[s.p].nome : "ociosa") + " " + s.inicio + "–" + s.fim;
+    return (s.tipo === "cpu" ? procs[s.p].nome : "ociosa") + " " + s.inicio + "-" + s.fim;
   }).join(" · ");
 }
 
@@ -792,7 +792,7 @@ function compararAlgoritmos(procs, quantum) {
 var RESUMO = [
   "FCFS atende pela ordem de chegada: se um processo longo chega primeiro, os curtos ficam presos atrás dele. É o efeito comboio (Exemplo A: espera média 17).",
   "SJF não preemptivo escolhe o menor burst entre os que já chegaram e minimiza a espera média quando os processos estão todos prontos (Exemplo A: espera média 3).",
-  "O preço do SJF: exige conhecer o burst antes da execução (na prática, o sistema só consegue estimá-lo) e pode causar inanição de um processo longo se sempre chegarem processos curtos.",
+  "Em troca, o SJF exige conhecer o burst antes da execução (na prática, o sistema só consegue estimá-lo) e pode causar inanição de um processo longo se sempre chegarem processos curtos.",
   "Round Robin dá a cada processo no máximo um quantum por vez e devolve ao fim da fila quem não terminou; com n processos na fila, ninguém espera mais que (n − 1) × quantum pela próxima vez na CPU.",
   "Com quantum grande (maior ou igual a todos os bursts), ninguém é interrompido e o Round Robin vira FCFS; com quantum muito pequeno, as trocas de contexto (ignoradas aqui) passam a pesar."
 ];
@@ -823,7 +823,7 @@ var QUIZ = [
     opcoes: [
       { texto: "Por causa do tempo gasto nas trocas de contexto", correta: false, retorno: "Aqui a troca de contexto é ignorada; a espera vem só da ordem de atendimento." },
       { texto: "Porque P1 é interrompido várias vezes", correta: false, retorno: "O FCFS não é preemptivo: P1 roda de 0 a 24 sem interrupção. Interrupção por quantum é coisa do Round Robin." },
-      { texto: "Porque a CPU fica ociosa entre um processo e outro", correta: false, retorno: "Todos chegam em t = 0 e a CPU nunca fica ociosa: as fatias são 0–24, 24–27 e 27–30." },
+      { texto: "Porque a CPU fica ociosa entre um processo e outro", correta: false, retorno: "Todos chegam em t = 0 e a CPU nunca fica ociosa: as fatias vão de 0 a 24, de 24 a 27 e de 27 a 30." },
       { texto: "Efeito comboio: os processos curtos esperam o longo terminar", correta: true, retorno: "" }
     ],
     explicacao: "P1 está à frente na fila (empate em t = 0, menor número) e ocupa a CPU por 24 unidades; P2 espera 24 e P3 espera 27. Média: (0 + 24 + 27) / 3 = 17. É o efeito comboio."
@@ -1086,14 +1086,14 @@ var QUIZ = [
         var nome = procs[s.p].nome;
         corpo += '<g class="c' + (s.p + 1) + '">' +
           '<rect class="g-barra' + (atual ? " g-atual" : "") + '" x="' + x0 + '" y="' + barY + '" width="' + w + '" height="' + barH + '" rx="4">' +
-          "<title>" + esc(nome + ": " + s.inicio + "–" + s.fim) + "</title></rect>";
+          "<title>" + esc(nome + ": de " + s.inicio + " a " + s.fim) + "</title></rect>";
         if (w >= 8 * nome.length + 10) {
           corpo += '<text class="g-rotulo" x="' + (x0 + w / 2) + '" y="' + (barY + barH / 2 + 5) + '" text-anchor="middle">' + esc(nome) + "</text>";
         }
         corpo += "</g>";
       } else {
         corpo += '<rect class="g-ocioso" x="' + x0 + '" y="' + barY + '" width="' + w + '" height="' + barH + '" rx="4" fill="url(#hachura)">' +
-          "<title>CPU ociosa: " + s.inicio + "–" + s.fim + "</title></rect>";
+          "<title>CPU ociosa: de " + s.inicio + " a " + s.fim + "</title></rect>";
         if (w >= 56) corpo += '<text class="g-rotulo-ocioso" x="' + (x0 + w / 2) + '" y="' + (barY + barH / 2 + 4) + '" text-anchor="middle">ociosa</text>';
       }
     });

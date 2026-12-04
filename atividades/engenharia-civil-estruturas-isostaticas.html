@@ -376,7 +376,7 @@
           </g>
         </svg>
       </div>
-      <p class="legenda">Convenção: momento fletor positivo traciona a fibra inferior e é desenhado abaixo do eixo, do lado tracionado; cortante positivo, acima do eixo. A: apoio fixo; B: apoio móvel. Unidades: m, kN, kN/m e kN·m. Setas e diagramas em escala relativa à carga atual; os valores estão escritos ao lado.</p>
+      <p class="legenda">Convenção: momento fletor positivo traciona a fibra inferior e é desenhado abaixo do eixo, do lado tracionado; cortante positivo, acima do eixo. A: apoio fixo; B: apoio móvel. Unidades: m, kN, kN/m e kN·m. As setas e os diagramas estão em escala relativa à carga atual, com os valores escritos ao lado.</p>
     </section>
 
     <section class="painel p-contas" aria-labelledby="t-contas">
@@ -394,7 +394,7 @@
 
   <section class="painel desafio" aria-labelledby="t-desafio">
     <h2 id="t-desafio">Desafio final</h2>
-    <p>Calcule e responda com um número; vírgula ou ponto valem. A correção aceita diferença de até 1%.</p>
+    <p>Calcule e responda com um número (vale vírgula ou ponto). A correção aceita diferença de até 1%.</p>
     <form id="form-desafio" novalidate>
       <ol class="questoes" id="questoes"></ol>
       <div class="acoes">
@@ -1115,7 +1115,7 @@ function corrigir(texto, resposta, tolerancia) {
         inp.removeAttribute("aria-invalid");
       } else if (res.estado === "invalido") {
         fb.classList.add("errado");
-        fb.innerHTML = "<strong>Ainda não.</strong> Não reconheci um número; escreva, por exemplo, 12,5.";
+        fb.innerHTML = "<strong>Ainda não.</strong> A resposta não tem número. Escreva, por exemplo, 12,5.";
         inp.setAttribute("aria-invalid", "true");
       } else {
         fb.classList.add("errado");
