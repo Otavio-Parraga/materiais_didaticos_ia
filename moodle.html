@@ -116,7 +116,7 @@ b { font-weight: 600; }
   <nav aria-label="Os nove exemplos">
     <ol class="indice">
       <li><a href="#gift"><span class="n">1</span><span class="t">Questões em GIFT</span><span class="d">Questionário</span></a></li>
-      <li><a href="#pagina"><span class="n">2</span><span class="t">Página formatada</span><span class="d">Página</span></a></li>
+      <li><a href="#pagina"><span class="n">2</span><span class="t">Página formatada</span><span class="d">Página ou Arquivo</span></a></li>
       <li><a href="#simulador"><span class="n">3</span><span class="t">Simulador com som</span><span class="d">Arquivo ou URL</span></a></li>
       <li><a href="#scorm"><span class="n">4</span><span class="t">Quiz com nota</span><span class="d">Pacote SCORM</span></a></li>
       <li><a href="#licao"><span class="n">5</span><span class="t">Lição com decisões</span><span class="d">Lição</span></a></li>
@@ -129,19 +129,6 @@ b { font-weight: 600; }
 </header>
 
 <main>
-
-<section id="antes" aria-labelledby="h-antes">
-  <h2 id="h-antes" data-curto="Antes de começar">Antes de começar</h2>
-  <p>Alguns exemplos dependem da configuração do Moodle da instituição. Vale fazer três perguntas ao suporte do Moodle da PUCRS:</p>
-  <ol class="passos">
-    <li>Um arquivo .html enviado como recurso Arquivo executa JavaScript? O <a href="#simulador">simulador</a> depende disso.</li>
-    <li>Iframes são permitidos em Página?</li>
-    <li>H5P e Pacote SCORM estão habilitados para professores? O <a href="#scorm">quiz SCORM</a> e as <a href="#h5p">atividades H5P</a> dependem disso.</li>
-  </ol>
-  <p>Do mais garantido ao que depende de configuração, a ordem sugerida de teste é: GIFT e XML do Moodle, Página e imagens, Livro, Lição, SCORM, simulador e H5P.</p>
-  <p>Os nomes dos menus são os do Moodle 4.x em português e podem variar um pouco entre versões e temas. No Moodle 5.0 ou mais recente, o banco de questões passou a ser uma atividade do curso, e a opção Importar fica dentro dele.</p>
-  <p>Para ver o que o aluno vê, use <b>Mudar papel para… › Estudante</b> ou uma conta de aluno de teste. As tentativas do professor não vão para o livro de notas.</p>
-</section>
 
 <section id="gift" aria-labelledby="h-gift">
   <p class="ex">Exemplo 1</p>
@@ -195,18 +182,22 @@ Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como
 <section id="pagina" aria-labelledby="h-pagina">
   <p class="ex">Exemplo 2</p>
   <h2 id="h-pagina" data-curto="Página formatada">Página formatada em HTML</h2>
-  <p class="onde">No Moodle: recurso Página, colado no modo código-fonte do editor</p>
+  <p class="onde">No Moodle: recurso Página, colado no modo código-fonte do editor, ou recurso Arquivo</p>
   <p class="desc">Uma página de conteúdo com tabela de intervalos, caixas de definição, atenção, dica e resumo e um teclado desenhado em HTML. Usa só HTML com estilos inline, sem scripts nem imagens, e por isso funciona na maioria das instalações do Moodle.</p>
 
   <ul class="arquivos">
     <li>
       <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas.html" download aria-label="Baixar pagina_pentatonicas.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas.html</span><span class="tam">Baixar · 22 KB</span></a>
-      <a class="abrir-arq" href="moodle/02_pagina_HTML/visualizar_no_navegador.html">Abrir<span class="vh"> a prévia da página no navegador</span></a>
-      <span class="papel">O código que vai para o Moodle. O botão Abrir mostra a prévia.</span>
+      <a class="abrir-arq" href="moodle/02_pagina_HTML/pagina_pentatonicas_completa.html">Abrir<span class="vh"> a prévia da página no navegador</span></a>
+      <span class="papel">O código para colar numa Página. O botão Abrir mostra a prévia.</span>
+    </li>
+    <li>
+      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas_completa.html" download aria-label="Baixar pagina_pentatonicas_completa.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas_<wbr>completa.html</span><span class="tam">Baixar · 22 KB</span></a>
+      <span class="papel">O mesmo conteúdo como documento completo, para subir como Arquivo.</span>
     </li>
   </ul>
 
-  <h3>Como subir no Moodle</h3>
+  <h3>Como subir no Moodle como Página</h3>
   <ol class="passos">
     <li>Ative o <b>Modo de edição</b> e, na seção desejada, clique em <b>Adicionar uma atividade ou recurso › Página</b>. Preencha o <b>Nome</b>.</li>
     <li>Em <b>Conteúdo da página</b>, abra o modo de código-fonte. No TinyMCE (padrão a partir do Moodle 4.3): <b>Ferramentas › Código-fonte</b> ou o botão <b>&lt;/&gt;</b>; se ele não aparecer, clique em <b>⋯ (Mais)</b>. No Atto: <b>Mostrar mais botões</b> e depois o botão <b>HTML</b>.</li>
@@ -216,8 +207,15 @@ Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como
   </ol>
   <p>Copie do arquivo, e não da prévia no navegador: a prévia leva o texto formatado, e não o código. No Mac, o TextEdit abre o .html já formatado; use o VS Code ou ative em <b>Ajustes › Abrir e Salvar</b> a opção “Exibir arquivos HTML como código HTML”. Se os estilos sumirem depois de salvar, o Moodle pode estar filtrando os atributos style, e vale perguntar ao suporte.</p>
 
+  <h3>Como subir no Moodle como Arquivo</h3>
+  <ol class="passos">
+    <li>No curso, clique em <b>Ativar edição</b> e, na seção desejada, em <b>Adicionar uma atividade ou recurso › Arquivo</b>.</li>
+    <li>Dê um <b>Nome</b> e arraste pagina_pentatonicas_completa.html para a caixa de arquivos.</li>
+    <li>Clique em <b>Salvar e mostrar</b>.</li>
+  </ol>
+
   <h3>Como pedir à IA</h3>
-  <p>Salve a resposta como .html e siga os passos acima.</p>
+  <p>Salve a resposta como .html e siga os passos acima. Para a versão em Arquivo, troque a linha "Formato" por: um arquivo HTML completo, com &lt;meta charset="utf-8"&gt;, para subir como recurso Arquivo.</p>
   <div class="prompt">
     <div class="prompt-topo"><span class="rot">Prompt de exemplo</span><button type="button" class="copiar" data-alvo="pr-pagina" aria-label="Copiar o prompt da página formatada">Copiar</button></div>
     <pre id="pr-pagina">Crie o conteúdo de uma Página do Moodle sobre intervalos e escalas pentatônicas maiores e menores, para alunos iniciantes de teoria musical.
