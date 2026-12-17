@@ -6,139 +6,115 @@
 <title>Recursos para o Moodle</title>
 <meta name="description" content="Nove exemplos de recursos para o Moodle sobre escalas pentatônicas e intervalos: o arquivo para baixar, o passo a passo para subir e um prompt para pedir à IA.">
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-.abertura { padding: 64px 0 8px; }
-h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; }
-.lead { font-size: 1.2rem; line-height: 1.5; max-width: 34em; margin: 0 0 12px; }
-.abertura .mais { color: var(--suave); max-width: 62ch; margin: 0 0 28px; }
-
-/* Índice dos nove exemplos */
-.indice { list-style: none; margin: 0; padding: 12px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
-.indice a { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); column-gap: 8px; min-height: 44px; padding: 8px 0; color: var(--tinta); text-decoration: none; line-height: 1.3; }
-.indice .n { font: 600 .9rem/1.45 var(--mono); color: var(--suave); }
-.indice .t { font-weight: 600; }
-.indice .d { grid-column: 2; color: var(--suave); font-size: .86rem; }
-.indice a:hover .t { color: var(--acento); text-decoration: underline; }
-
-/* Seções */
-main section { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--linha); scroll-margin-top: 72px; }
-main section:first-child { margin-top: 48px; padding-top: 0; border-top: 0; }
-.ex { margin: 0 0 4px; font: 600 .82rem/1.3 var(--mono); color: var(--suave); letter-spacing: .02em; }
-main h2 { font: 600 1.75rem/1.2 var(--serifa); margin: 0 0 6px; }
-main h3 { font: 600 1.12rem/1.3 var(--sans); margin: 34px 0 12px; }
-main h4 { font: 600 1rem/1.3 var(--sans); margin: 22px 0 8px; }
-.onde { color: var(--suave); font-size: .95rem; margin: 0 0 16px; max-width: 66ch; }
-.desc { max-width: 66ch; margin: 0 0 22px; }
-main p { max-width: 68ch; }
-b { font-weight: 600; }
+main section { margin-top: 52px; padding-top: 30px; border-top: 2px solid var(--borda); scroll-margin-top: 24px; }
+main section:first-of-type { margin-top: 48px; }
+.corpo > main { max-width: 900px; }
+/* O número do exemplo num círculo, como nas listas dos slides; o resto da seção fica alinhado depois dele */
+main section > :not(h2) { margin-left: 62px; }
+main h2 { display: flex; align-items: center; gap: 18px; margin: 0 0 12px; font-size: 1.8rem; line-height: 1.15; }
+h2 .num { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tinta); color: var(--fundo); font: 700 1.15rem/1 var(--mono); letter-spacing: 0; }
+main h3 { margin-top: 28px; margin-bottom: 12px; font-size: 1.22rem; line-height: 1.25; }
+main h4 { margin-top: 24px; margin-bottom: 10px; font-size: 1.02rem; }
+main p { max-width: 74ch; }
+.onde { margin-top: 0; margin-bottom: 12px; color: var(--suave); font-size: .95rem; }
+.desc { margin-top: 0; margin-bottom: 18px; }
 
 /* Arquivos para baixar */
-.arquivos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.arquivos > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.arquivos { list-style: none; margin-top: 0; margin-bottom: 0; padding: 0; display: grid; gap: 10px; }
+.arquivos > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .baixar {
-  display: inline-grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center;
-  min-height: 52px; max-width: 100%; padding: 8px 18px 8px 14px; border-radius: 8px;
-  background: var(--acento); color: var(--papel); text-decoration: none;
+  display: inline-grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center;
+  min-height: 62px; max-width: 100%; padding: 9px 20px 9px 10px; border: 2px solid var(--borda); border-radius: 12px;
+  background: var(--cartao); color: var(--tinta); text-decoration: none;
 }
-.baixar:hover { filter: brightness(1.1); }
-.baixar svg { grid-row: span 2; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.baixar .arq { font: 600 .88rem/1.3 var(--mono); overflow-wrap: anywhere; }
-.baixar .tam { font-size: .84rem; line-height: 1.3; opacity: .9; }
+.baixar:visited { color: var(--tinta); }
+.baixar:hover { border-color: var(--tinta); }
+.baixar svg { grid-row: span 2; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--botao); fill: none; stroke: var(--botao-texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.baixar .arq { font: 600 .88rem/1.35 var(--mono); overflow-wrap: anywhere; }
+.baixar .tam { font-size: .86rem; line-height: 1.3; color: var(--suave); }
 .abrir-arq {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 8px;
-  border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); text-decoration: none; font-size: .95rem;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 2px solid var(--borda); border-radius: 10px;
+  background: var(--cartao); color: var(--tinta); font-weight: 500; text-decoration: none;
 }
-.abrir-arq:hover { border-color: var(--suave); }
-.arquivos .papel { flex: 1 1 14em; min-width: 0; color: var(--suave); font-size: .92rem; line-height: 1.4; }
+.abrir-arq:visited { color: var(--tinta); }
+.abrir-arq:hover { border-color: var(--tinta); }
+.arquivos .papel { flex: 1 1 14em; min-width: 0; color: var(--suave); font-size: .92rem; line-height: 1.45; }
 
 /* Galeria de imagens */
-.galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
-.galeria figure { margin: 0; }
-.galeria img { display: block; width: 100%; height: auto; border: 1px solid var(--linha); border-radius: 8px; background: #FFFFFF; }
-.galeria figcaption { margin-top: 10px; }
-.galeria .t { margin: 0 0 10px; font-size: .95rem; line-height: 1.4; }
+.galeria { list-style: none; margin-top: 0; margin-bottom: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.galeria figure { height: 100%; margin: 0; padding: 12px 12px 6px; background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px; }
+.galeria img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--borda); background: #ffffff; }
+.galeria .t { margin: 12px 2px 10px; font-size: .95rem; line-height: 1.4; font-weight: 500; }
 .galeria .acoes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.galeria .baixar { width: 100%; }
+.galeria .baixar { width: 100%; padding-right: 12px; }
 .galeria .abrir-arq { justify-content: center; }
-.alt { margin-top: 8px; font-size: .92rem; }
-.alt summary { cursor: pointer; color: var(--acento); min-height: 40px; padding: 9px 0; }
-.alt p { margin: 4px 0 10px; }
+.alt { margin-top: 6px; font-size: .92rem; }
+.alt summary { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 500; }
+.alt summary::-webkit-details-marker { display: none; }
+.alt summary::before { content: ""; width: 8px; height: 8px; margin: 0 2px 0 4px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
+.alt[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+.alt p { margin: 2px 0 10px; }
+.alt .copiar { margin-bottom: 8px; border-color: var(--borda); color: var(--tinta); background: var(--cartao); }
+.alt .copiar:hover { border-color: var(--tinta); }
 
-/* Passos */
-.passos { margin: 0; padding-left: 1.6em; max-width: 68ch; }
-.passos li { margin-bottom: 9px; padding-left: 4px; }
-.passos li::marker { color: var(--suave); font-variant-numeric: tabular-nums; }
-.passos + p { margin-top: 16px; }
-
-/* Prompt */
-.prompt { margin: 12px 0 0; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
-.prompt-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--linha); background: var(--superficie); }
-.prompt-topo .rot { color: var(--suave); font-size: .88rem; }
-.prompt pre { margin: 0; padding: 14px 16px; background: var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; font: .86rem/1.6 var(--mono); }
-.copiar {
-  font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 16px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--linha); background: var(--papel); color: var(--tinta);
+/* Passos: os números nos círculos escuros dos slides */
+.passos { list-style: none; counter-reset: passo; margin-top: 0; margin-bottom: 0; padding: 0; max-width: 74ch; }
+.passos li { counter-increment: passo; position: relative; min-height: 30px; margin-bottom: 8px; padding: 2px 0 0 44px; }
+.passos li::before {
+  content: counter(passo); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--tinta); color: var(--fundo); font: 600 .84rem/1 var(--mono);
 }
-.copiar:hover { border-color: var(--suave); }
-.alt .copiar { margin-bottom: 6px; }
+.passos + p { margin-top: 18px; }
 .prompt + p { margin-top: 18px; }
 
-.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-@media (max-width: 860px) {
-  .indice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 959px) {
+  main section { scroll-margin-top: 78px; }
 }
-@media (max-width: 760px) {
-  .abertura { padding-top: 36px; }
-  main section { margin-top: 52px; padding-top: 26px; }
-}
-@media (max-width: 560px) {
-  .indice { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 640px) {
+  main section { margin-top: 56px; padding-top: 30px; }
+  main section > :not(h2) { margin-left: 0; }
+  main h2 { gap: 14px; font-size: 1.42rem; }
+  h2 .num { width: 38px; height: 38px; font-size: 1.05rem; }
   .galeria { grid-template-columns: minmax(0, 1fr); }
   .baixar { width: 100%; }
-  .passos { padding-left: 1.3em; }
+  .abrir-arq { flex: 1 1 auto; justify-content: center; }
 }
 </style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="shell">
-<aside class="lateral" id="lateral"></aside>
-<script src="assets/menu.js"></script>
-<div class="principal" id="conteudo">
-<div class="pagina">
 
-<header class="abertura">
-  <h1>Recursos para o Moodle</h1>
+<header class="faixa">
+  <div class="largura">
+    <div class="barra-site" id="barra"></div>
+    <div class="divisor">
+      <span class="ladrilho-grande" aria-hidden="true"><svg viewBox="0 0 88 88" focusable="false"><rect x="6" y="6" width="62" height="76" rx="5" fill="#fbfbfa" stroke="#1c2127" stroke-width="3"/><path d="M7.5 11Q7.5 7.5 11 7.5H63Q66.5 7.5 66.5 11V20H7.5Z" fill="#dedfee"/><path d="M6 20H68" stroke="#1c2127" stroke-width="3"/><rect x="14" y="27" width="10" height="10" rx="2" fill="#f2c14e" stroke="#1c2127" stroke-width="2.5"/><rect x="14" y="42" width="10" height="10" rx="2" fill="#dcefe3" stroke="#1c2127" stroke-width="2.5"/><rect x="14" y="57" width="10" height="10" rx="2" fill="#dedfee" stroke="#1c2127" stroke-width="2.5"/><path d="M30 32H58M30 47H54M30 62H43" stroke="#b4ada4" stroke-width="4" stroke-linecap="round"/><path d="M54 69V78Q66 84 78 78V69" fill="#f2c14e" stroke="#1c2127" stroke-width="3" stroke-linejoin="round"/><path d="M66 56L85 65L66 74L47 65Z" fill="#f2c14e" stroke="#1c2127" stroke-width="3" stroke-linejoin="round"/><path d="M82 66V78" stroke="#1c2127" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      <h1>Recursos para o Moodle</h1>
+    </div>
+    <nav class="nav-linha" id="linha" aria-label="Páginas do site"></nav>
+  </div>
+</header>
+<script src="assets/menu.js"></script>
+
+<div class="corpo">
+<nav class="secoes" id="secoes" aria-label="Os nove exemplos"></nav>
+<main id="conteudo">
   <p class="lead">Nove exemplos de arquivos que a IA gera e que entram no Moodle, como um banco de questões ou um pacote SCORM. Todos tratam do mesmo tema, escalas pentatônicas e intervalos, o que facilita comparar os formatos.</p>
   <p class="mais">Cada exemplo traz o arquivo para baixar, o passo a passo para subir no Moodle e um prompt para pedir à IA o mesmo tipo de arquivo sobre o seu conteúdo.</p>
-  <nav aria-label="Os nove exemplos">
-    <ol class="indice">
-      <li><a href="#gift"><span class="n">1</span><span class="t">Questões em GIFT</span><span class="d">Questionário</span></a></li>
-      <li><a href="#pagina"><span class="n">2</span><span class="t">Página formatada</span><span class="d">Página ou Arquivo</span></a></li>
-      <li><a href="#simulador"><span class="n">3</span><span class="t">Simulador com som</span><span class="d">Arquivo ou URL</span></a></li>
-      <li><a href="#scorm"><span class="n">4</span><span class="t">Quiz com nota</span><span class="d">Pacote SCORM</span></a></li>
-      <li><a href="#licao"><span class="n">5</span><span class="t">Lição com decisões</span><span class="d">Lição</span></a></li>
-      <li><a href="#h5p"><span class="n">6</span><span class="t">Arrastar e lacunas</span><span class="d">H5P ou Questionário</span></a></li>
-      <li><a href="#livro"><span class="n">7</span><span class="t">Apostila em capítulos</span><span class="d">Livro</span></a></li>
-      <li><a href="#imagens"><span class="n">8</span><span class="t">Imagens e diagramas</span><span class="d">Página ou Livro</span></a></li>
-      <li><a href="#notebooklm"><span class="n">9</span><span class="t">Fonte para o NotebookLM</span><span class="d">NotebookLM, depois Moodle</span></a></li>
-    </ol>
-  </nav>
-</header>
-
-<main>
 
 <section id="gift" aria-labelledby="h-gift">
-  <p class="ex">Exemplo 1</p>
-  <h2 id="h-gift" data-curto="Questões em GIFT">Questões em GIFT</h2>
+  <h2 id="h-gift" data-curto="Questões em GIFT" data-n="1" data-destino="Questionário"><span class="num" aria-hidden="true">1</span><span class="vh">Exemplo 1: </span>Questões em GIFT</h2>
   <p class="onde">No Moodle: Banco de questões › Importar › GIFT, depois Questionário</p>
   <p class="desc">O arquivo traz 16 questões em GIFT, um formato de texto simples que o Moodle importa direto para o banco de questões. As questões são de sete tipos, têm feedback em cada alternativa e ficam em duas subcategorias: Intervalos e Pentatônicas.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/01_questoes_GIFT/questoes_pentatonicas_intervalos.txt" download aria-label="Baixar questoes_pentatonicas_intervalos.txt, 11 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>pentatonicas_<wbr>intervalos.txt</span><span class="tam">Baixar · 11 KB</span></a>
+      <a class="baixar" href="moodle/01_questoes_GIFT/questoes_pentatonicas_intervalos.txt" download aria-label="Baixar questoes_pentatonicas_intervalos.txt, 11 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>pentatonicas_<wbr>intervalos.txt</span><span class="tam">Baixar, 11 KB</span></a>
     </li>
   </ul>
 
@@ -180,19 +156,18 @@ Entregue só o texto GIFT, sem comentários antes ou depois, para eu salvar como
 </section>
 
 <section id="pagina" aria-labelledby="h-pagina">
-  <p class="ex">Exemplo 2</p>
-  <h2 id="h-pagina" data-curto="Página formatada">Página formatada em HTML</h2>
+  <h2 id="h-pagina" data-curto="Página formatada" data-n="2" data-destino="Página ou Arquivo"><span class="num" aria-hidden="true">2</span><span class="vh">Exemplo 2: </span>Página formatada em HTML</h2>
   <p class="onde">No Moodle: recurso Página, colado no modo código-fonte do editor, ou recurso Arquivo</p>
   <p class="desc">Na página há uma tabela de intervalos, caixas de definição, atenção, dica e resumo e um teclado desenhado em HTML. Como o código usa só HTML com estilos inline, sem scripts nem imagens, ele funciona na maioria das instalações do Moodle.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas.html" download aria-label="Baixar pagina_pentatonicas.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas.html</span><span class="tam">Baixar · 22 KB</span></a>
+      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas.html" download aria-label="Baixar pagina_pentatonicas.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas.html</span><span class="tam">Baixar, 22 KB</span></a>
       <a class="abrir-arq" href="moodle/02_pagina_HTML/pagina_pentatonicas_completa.html">Abrir<span class="vh"> a prévia da página no navegador</span></a>
       <span class="papel">O código para colar numa Página. O botão Abrir mostra a prévia.</span>
     </li>
     <li>
-      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas_completa.html" download aria-label="Baixar pagina_pentatonicas_completa.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas_<wbr>completa.html</span><span class="tam">Baixar · 22 KB</span></a>
+      <a class="baixar" href="moodle/02_pagina_HTML/pagina_pentatonicas_completa.html" download aria-label="Baixar pagina_pentatonicas_completa.html, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">pagina_<wbr>pentatonicas_<wbr>completa.html</span><span class="tam">Baixar, 22 KB</span></a>
       <span class="papel">O mesmo conteúdo como documento completo, para subir como Arquivo.</span>
     </li>
   </ul>
@@ -242,14 +217,13 @@ Entregue só o código, num único bloco, para eu salvar como .html.</pre>
 </section>
 
 <section id="simulador" aria-labelledby="h-simulador">
-  <p class="ex">Exemplo 3</p>
-  <h2 id="h-simulador" data-curto="Simulador com som">Simulador em HTML, com som</h2>
+  <h2 id="h-simulador" data-curto="Simulador com som" data-n="3" data-destino="Arquivo ou URL"><span class="num" aria-hidden="true">3</span><span class="vh">Exemplo 3: </span>Simulador em HTML, com som</h2>
   <p class="onde">No Moodle: recurso Arquivo, ou recurso URL com um link publicado</p>
   <p class="desc">O simulador é um único arquivo HTML, com CSS e JavaScript embutidos, e funciona sem internet. Ele tem duas abas: um explorador de escalas, com um teclado que toca as notas, e um treino de intervalos de 10 rodadas.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/03_simulador_HTML/simulador_pentatonicas.html" download aria-label="Baixar simulador_pentatonicas.html, 45 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">simulador_<wbr>pentatonicas.html</span><span class="tam">Baixar · 45 KB</span></a>
+      <a class="baixar" href="moodle/03_simulador_HTML/simulador_pentatonicas.html" download aria-label="Baixar simulador_pentatonicas.html, 45 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">simulador_<wbr>pentatonicas.html</span><span class="tam">Baixar, 45 KB</span></a>
       <a class="abrir-arq" href="moodle/03_simulador_HTML/simulador_pentatonicas.html">Abrir<span class="vh"> o simulador no navegador</span></a>
     </li>
   </ul>
@@ -287,14 +261,13 @@ Não colete dados nem grave nada no navegador. O teclado pode rolar para os lado
 </section>
 
 <section id="scorm" aria-labelledby="h-scorm">
-  <p class="ex">Exemplo 4</p>
-  <h2 id="h-scorm" data-curto="Quiz SCORM com nota">Quiz com nota em pacote SCORM</h2>
+  <h2 id="h-scorm" data-curto="Quiz SCORM com nota" data-n="4" data-destino="Pacote SCORM"><span class="num" aria-hidden="true">4</span><span class="vh">Exemplo 4: </span>Quiz com nota em pacote SCORM</h2>
   <p class="onde">No Moodle: atividade Pacote SCORM</p>
   <p class="desc">O quiz tem 8 questões, 4 de teoria e 4 de escuta. Ele roda dentro do Moodle e envia a nota, de 0 a 100, para o livro de notas. A nota mínima para aprovação é 70.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/04_pacote_SCORM/quiz_pentatonicas_SCORM12.zip" download aria-label="Baixar quiz_pentatonicas_SCORM12.zip, 13 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">quiz_<wbr>pentatonicas_<wbr>SCORM12.zip</span><span class="tam">Baixar · 13 KB</span></a>
+      <a class="baixar" href="moodle/04_pacote_SCORM/quiz_pentatonicas_SCORM12.zip" download aria-label="Baixar quiz_pentatonicas_SCORM12.zip, 13 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">quiz_<wbr>pentatonicas_<wbr>SCORM12.zip</span><span class="tam">Baixar, 13 KB</span></a>
       <span class="papel">Envie o .zip como está, sem descompactar.</span>
     </li>
   </ul>
@@ -339,18 +312,17 @@ Se não conseguir gerar o .zip, entregue os quatro arquivos em blocos separados.
 </section>
 
 <section id="licao" aria-labelledby="h-licao">
-  <p class="ex">Exemplo 5</p>
-  <h2 id="h-licao" data-curto="Lição com decisões">Lição ramificada, com decisões</h2>
+  <h2 id="h-licao" data-curto="Lição com decisões" data-n="5" data-destino="Lição"><span class="num" aria-hidden="true">5</span><span class="vh">Exemplo 5: </span>Lição ramificada, com decisões</h2>
   <p class="onde">No Moodle: atividade Lição, montada seguindo o roteiro</p>
   <p class="desc">No estudo de caso, o aluno é o solista de uma balada pop em Dó maior e toma duas decisões: qual pentatônica usar e em que nota terminar a frase. Cada escolha leva a uma página que mostra a consequência e explica o intervalo. Como a Lição só importa questões, e não páginas, o exemplo traz um roteiro de montagem e as 3 questões finais em GIFT.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/05_licao_ramificada/ROTEIRO_LICAO.md" download aria-label="Baixar ROTEIRO_LICAO.md, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">ROTEIRO_<wbr>LICAO.md</span><span class="tam">Baixar · 22 KB</span></a>
+      <a class="baixar" href="moodle/05_licao_ramificada/ROTEIRO_LICAO.md" download aria-label="Baixar ROTEIRO_LICAO.md, 22 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">ROTEIRO_<wbr>LICAO.md</span><span class="tam">Baixar, 22 KB</span></a>
       <span class="papel">O roteiro traz as 12 páginas, cada uma com título, HTML e botões, além do fluxograma e das configurações. Qualquer editor de texto abre o arquivo.</span>
     </li>
     <li>
-      <a class="baixar" href="moodle/05_licao_ramificada/questoes_licao.txt" download aria-label="Baixar questoes_licao.txt, 2,5 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>licao.txt</span><span class="tam">Baixar · 2,5 KB</span></a>
+      <a class="baixar" href="moodle/05_licao_ramificada/questoes_licao.txt" download aria-label="Baixar questoes_licao.txt, 2,5 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>licao.txt</span><span class="tam">Baixar, 2,5 KB</span></a>
       <span class="papel">As 3 questões finais em GIFT, para importar dentro da Lição.</span>
     </li>
   </ul>
@@ -387,26 +359,25 @@ Conteúdo correto que você deve usar:
 </section>
 
 <section id="h5p" aria-labelledby="h-h5p">
-  <p class="ex">Exemplo 6</p>
-  <h2 id="h-h5p" data-curto="H5P: arrastar e lacunas">Arrastar palavras, lacunas e cartões (H5P)</h2>
+  <h2 id="h-h5p" data-curto="H5P: arrastar e lacunas" data-n="6" data-destino="H5P ou Questionário"><span class="num" aria-hidden="true">6</span><span class="vh">Exemplo 6: </span>Arrastar palavras, lacunas e cartões (H5P)</h2>
   <p class="onde">No Moodle: atividade H5P, ou Banco de questões › Importar › XML do Moodle</p>
   <p class="desc">Aqui o mesmo conteúdo vira três atividades H5P prontas, com os botões em português e as bibliotecas do H5P dentro de cada pacote. Se o H5P não estiver liberado, o arquivo XML leva o conteúdo para questões nativas do Moodle.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/06_H5P_e_arrastar/arrastar_palavras_pentatonicas.h5p" download aria-label="Baixar arrastar_palavras_pentatonicas.h5p, 929 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">arrastar_<wbr>palavras_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 929 KB</span></a>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/arrastar_palavras_pentatonicas.h5p" download aria-label="Baixar arrastar_palavras_pentatonicas.h5p, 929 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">arrastar_<wbr>palavras_<wbr>pentatonicas.h5p</span><span class="tam">Baixar, 929 KB</span></a>
       <span class="papel">Arrastar palavras (Drag the Words), com 10 palavras.</span>
     </li>
     <li>
-      <a class="baixar" href="moodle/06_H5P_e_arrastar/preencher_lacunas_pentatonicas.h5p" download aria-label="Baixar preencher_lacunas_pentatonicas.h5p, 795 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">preencher_<wbr>lacunas_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 795 KB</span></a>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/preencher_lacunas_pentatonicas.h5p" download aria-label="Baixar preencher_lacunas_pentatonicas.h5p, 795 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">preencher_<wbr>lacunas_<wbr>pentatonicas.h5p</span><span class="tam">Baixar, 795 KB</span></a>
       <span class="papel">Preencher as lacunas (Fill in the Blanks), com 3 blocos e 14 lacunas.</span>
     </li>
     <li>
-      <a class="baixar" href="moodle/06_H5P_e_arrastar/cartoes_pentatonicas.h5p" download aria-label="Baixar cartoes_pentatonicas.h5p, 737 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">cartoes_<wbr>pentatonicas.h5p</span><span class="tam">Baixar · 737 KB</span></a>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/cartoes_pentatonicas.h5p" download aria-label="Baixar cartoes_pentatonicas.h5p, 737 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">cartoes_<wbr>pentatonicas.h5p</span><span class="tam">Baixar, 737 KB</span></a>
       <span class="papel">Cartões de diálogo (Dialog Cards), com 10 cartões. Não geram nota.</span>
     </li>
     <li>
-      <a class="baixar" href="moodle/06_H5P_e_arrastar/questoes_nativas_moodle.xml" download aria-label="Baixar questoes_nativas_moodle.xml, 12 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>nativas_<wbr>moodle.xml</span><span class="tam">Baixar · 12 KB</span></a>
+      <a class="baixar" href="moodle/06_H5P_e_arrastar/questoes_nativas_moodle.xml" download aria-label="Baixar questoes_nativas_moodle.xml, 12 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">questoes_<wbr>nativas_<wbr>moodle.xml</span><span class="tam">Baixar, 12 KB</span></a>
       <span class="papel">4 questões nativas, sem H5P: arrastar e soltar no texto, palavras faltantes e Cloze.</span>
     </li>
   </ul>
@@ -447,14 +418,13 @@ Se você consegue criar arquivos, gere também o pacote .h5p pronto (tipo H5P.Dr
 </section>
 
 <section id="livro" aria-labelledby="h-livro">
-  <p class="ex">Exemplo 7</p>
-  <h2 id="h-livro" data-curto="Apostila no Livro">Apostila em capítulos no Livro</h2>
+  <h2 id="h-livro" data-curto="Apostila no Livro" data-n="7" data-destino="Livro"><span class="num" aria-hidden="true">7</span><span class="vh">Exemplo 7: </span>Apostila em capítulos no Livro</h2>
   <p class="onde">No Moodle: recurso Livro › Importar capítulo</p>
   <p class="desc">É uma apostila curta, dividida em seis capítulos e subcapítulos, com tabelas e mini-teclados coloridos. Ela vem num .zip com um arquivo HTML por capítulo, e o Livro importa todos de uma vez.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/07_livro_capitulos/livro_pentatonicas.zip" download aria-label="Baixar livro_pentatonicas.zip, 9,9 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">livro_<wbr>pentatonicas.zip</span><span class="tam">Baixar · 9,9 KB</span></a>
+      <a class="baixar" href="moodle/07_livro_capitulos/livro_pentatonicas.zip" download aria-label="Baixar livro_pentatonicas.zip, 9,9 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">livro_<wbr>pentatonicas.zip</span><span class="tam">Baixar, 9,9 KB</span></a>
       <span class="papel">Envie o .zip como está, sem descompactar.</span>
     </li>
   </ul>
@@ -494,8 +464,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
 </section>
 
 <section id="imagens" aria-labelledby="h-imagens">
-  <p class="ex">Exemplo 8</p>
-  <h2 id="h-imagens" data-curto="Imagens e diagramas">Imagens e diagramas</h2>
+  <h2 id="h-imagens" data-curto="Imagens e diagramas" data-n="8" data-destino="Página ou Livro"><span class="num" aria-hidden="true">8</span><span class="vh">Exemplo 8: </span>Imagens e diagramas</h2>
   <p class="onde">No Moodle: imagem dentro de uma Página ou de um capítulo do Livro</p>
   <p class="desc">São quatro figuras em PNG, com 1600 px de largura e fundo branco. Cada figura foi desenhada por um script em Python que a IA escreveu, por isso as teclas, as casas e os textos saem exatos e dá para refazer tudo em outro tom.</p>
 
@@ -506,7 +475,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
         <figcaption>
           <p class="t">Teclado com Dó maior pentatônica, intervalos e passos</p>
           <div class="acoes">
-            <a class="baixar" href="moodle/08_imagens/01_teclado_do_maior_pentatonica.png" download aria-label="Baixar 01_teclado_do_maior_pentatonica.png, 124 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">01_<wbr>teclado_<wbr>do_<wbr>maior_<wbr>pentatonica.png</span><span class="tam">Baixar · 124 KB</span></a>
+            <a class="baixar" href="moodle/08_imagens/01_teclado_do_maior_pentatonica.png" download aria-label="Baixar 01_teclado_do_maior_pentatonica.png, 124 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">01_<wbr>teclado_<wbr>do_<wbr>maior_<wbr>pentatonica.png</span><span class="tam">Baixar, 124 KB</span></a>
             <a class="abrir-arq" href="moodle/08_imagens/01_teclado_do_maior_pentatonica.png">Abrir<span class="vh"> a imagem do teclado em tamanho real</span></a>
           </div>
           <details class="alt">
@@ -523,7 +492,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
         <figcaption>
           <p class="t">Braço do violão: Lá menor pentatônica, desenho 1 na 5ª casa</p>
           <div class="acoes">
-            <a class="baixar" href="moodle/08_imagens/02_braco_la_menor_pentatonica.png" download aria-label="Baixar 02_braco_la_menor_pentatonica.png, 188 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">02_<wbr>braco_<wbr>la_<wbr>menor_<wbr>pentatonica.png</span><span class="tam">Baixar · 188 KB</span></a>
+            <a class="baixar" href="moodle/08_imagens/02_braco_la_menor_pentatonica.png" download aria-label="Baixar 02_braco_la_menor_pentatonica.png, 188 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">02_<wbr>braco_<wbr>la_<wbr>menor_<wbr>pentatonica.png</span><span class="tam">Baixar, 188 KB</span></a>
             <a class="abrir-arq" href="moodle/08_imagens/02_braco_la_menor_pentatonica.png">Abrir<span class="vh"> a imagem do braço do violão em tamanho real</span></a>
           </div>
           <details class="alt">
@@ -540,7 +509,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
         <figcaption>
           <p class="t">Os 13 intervalos, de 0 a 12 semitons</p>
           <div class="acoes">
-            <a class="baixar" href="moodle/08_imagens/03_tabela_intervalos.png" download aria-label="Baixar 03_tabela_intervalos.png, 342 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">03_<wbr>tabela_<wbr>intervalos.png</span><span class="tam">Baixar · 342 KB</span></a>
+            <a class="baixar" href="moodle/08_imagens/03_tabela_intervalos.png" download aria-label="Baixar 03_tabela_intervalos.png, 342 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">03_<wbr>tabela_<wbr>intervalos.png</span><span class="tam">Baixar, 342 KB</span></a>
             <a class="abrir-arq" href="moodle/08_imagens/03_tabela_intervalos.png">Abrir<span class="vh"> a imagem da tabela de intervalos em tamanho real</span></a>
           </div>
           <details class="alt">
@@ -557,7 +526,7 @@ Entregue um .zip com os seis arquivos soltos na raiz, sem pasta. Se não consegu
         <figcaption>
           <p class="t">Dó maior × Lá menor pentatônica (escalas relativas)</p>
           <div class="acoes">
-            <a class="baixar" href="moodle/08_imagens/04_maior_x_menor_relativas.png" download aria-label="Baixar 04_maior_x_menor_relativas.png, 203 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">04_<wbr>maior_<wbr>x_<wbr>menor_<wbr>relativas.png</span><span class="tam">Baixar · 203 KB</span></a>
+            <a class="baixar" href="moodle/08_imagens/04_maior_x_menor_relativas.png" download aria-label="Baixar 04_maior_x_menor_relativas.png, 203 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">04_<wbr>maior_<wbr>x_<wbr>menor_<wbr>relativas.png</span><span class="tam">Baixar, 203 KB</span></a>
             <a class="abrir-arq" href="moodle/08_imagens/04_maior_x_menor_relativas.png">Abrir<span class="vh"> a imagem das escalas relativas em tamanho real</span></a>
           </div>
           <details class="alt">
@@ -595,14 +564,13 @@ Depois de gerar, confira a imagem e me diga se as teclas pretas e as notas desta
 </section>
 
 <section id="notebooklm" aria-labelledby="h-notebooklm">
-  <p class="ex">Exemplo 9</p>
-  <h2 id="h-notebooklm" data-curto="Fonte para o NotebookLM">Fonte para o NotebookLM</h2>
+  <h2 id="h-notebooklm" data-curto="Fonte para o NotebookLM" data-n="9" data-destino="NotebookLM, depois Moodle"><span class="num" aria-hidden="true">9</span><span class="vh">Exemplo 9: </span>Fonte para o NotebookLM</h2>
   <p class="onde">Fora do Moodle: o NotebookLM gera áudio, vídeo e imagens, que depois sobem no Moodle</p>
   <p class="desc">Este arquivo não vai direto para o Moodle. Ele é um texto de apoio que o NotebookLM usa como fonte para gerar resumo em áudio, vídeo, mapa mental, infográfico e slides. Depois você baixa o que foi gerado e sobe no Moodle.</p>
 
   <ul class="arquivos">
     <li>
-      <a class="baixar" href="moodle/09_NotebookLM/fonte_pentatonicas_e_intervalos.md" download aria-label="Baixar fonte_pentatonicas_e_intervalos.md, 6,1 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">fonte_<wbr>pentatonicas_<wbr>e_<wbr>intervalos.md</span><span class="tam">Baixar · 6,1 KB</span></a>
+      <a class="baixar" href="moodle/09_NotebookLM/fonte_pentatonicas_e_intervalos.md" download aria-label="Baixar fonte_pentatonicas_e_intervalos.md, 6,1 KB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="arq">fonte_<wbr>pentatonicas_<wbr>e_<wbr>intervalos.md</span><span class="tam">Baixar, 6,1 KB</span></a>
       <span class="papel">Texto em Markdown, com tabelas, que abre em qualquer editor de texto.</span>
     </li>
   </ul>
@@ -632,12 +600,10 @@ Depois de gerar, confira a imagem e me diga se as teclas pretas e as notas desta
 </section>
 
 </main>
+</div>
 
 <p class="vh" id="anuncio" aria-live="polite"></p>
 
-</div>
-</div>
-</div>
 
 <script>
 (function () {

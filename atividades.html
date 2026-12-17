@@ -6,64 +6,122 @@
 <title>Atividades interativas por área</title>
 <meta name="description" content="28 atividades interativas em HTML, cada uma gerada por IA a partir de um prompt para uma disciplina de graduação.">
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-header { padding: 64px 0 28px; }
-h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; max-width: 16ch; }
-.intro { font-size: 1.08rem; color: var(--suave); max-width: 60ch; margin: 0 0 32px; }
+/* Ícones de traço de cada tipo de atividade, redesenhados a partir do slide "Arquivos HTML" da palestra */
+[data-tipo="simulaoco"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M14 6V54H112' fill='none' stroke='%23b4ada4' stroke-width='3.5'/%3E%3Cpath d='M14 54Q56 -14 98 54' fill='none' stroke='%231c2127' stroke-width='4' stroke-dasharray='9 6'/%3E%3Ccircle cx='48' cy='21' r='7' fill='%23f2c14e' stroke='%231c2127' stroke-width='3'/%3E%3Cpath d='M14 70H108' stroke='%23d6d3cf' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M14 70H70' stroke='%231c2127' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='70' cy='70' r='8' fill='%23fbfbfa' stroke='%231c2127' stroke-width='3'/%3E%3C/svg%3E"); }
+[data-tipo="quizcomfee"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect x='10' y='3' width='72' height='9' rx='4.5' fill='%233e444c'/%3E%3Crect x='10' y='19' width='100' height='16' rx='5' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Ccircle cx='21' cy='27' r='3.5' fill='none' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Cpath d='M31 27H78' stroke='%23d6d3cf' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='10' y='40' width='100' height='16' rx='5' fill='%23dcefe3' stroke='%232e7d4f' stroke-width='2.5'/%3E%3Ccircle cx='21' cy='48' r='4' fill='%232e7d4f'/%3E%3Cpath d='M31 48H74' stroke='%232e7d4f' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M90 48L95 53L103 43' fill='none' stroke='%232e7d4f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='10' y='61' width='100' height='16' rx='5' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Ccircle cx='21' cy='69' r='3.5' fill='none' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Cpath d='M31 69H70' stroke='%23d6d3cf' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-tipo="arrastares"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect x='6' y='38' width='50' height='38' rx='7' fill='none' stroke='%23b4ada4' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Crect x='64' y='38' width='50' height='38' rx='7' fill='none' stroke='%23b4ada4' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Crect x='14' y='54' width='34' height='14' rx='4' fill='%23dedfee' stroke='%231c2127' stroke-width='2.5'/%3E%3Cpath d='M72 48H100' stroke='%23b4ada4' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M76 20Q94 24 92 56' fill='none' stroke='%231c2127' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Crect x='30' y='4' width='42' height='17' rx='5' fill='%23fcdcda' stroke='%231c2127' stroke-width='3'/%3E%3Cpath d='M66 12L66 32L71 27L75.5 35.5L79.5 33.5L75 25.5L82 25.5Z' fill='%231c2127' stroke='%23fbfbfa' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+[data-tipo="linhadotem"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect x='42' y='4' width='64' height='30' rx='6' fill='%23fcdcda' stroke='%231c2127' stroke-width='3'/%3E%3Cpath d='M52 15H92' stroke='%231c2127' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M52 25H80' stroke='%23b4ada4' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M74 34V46' stroke='%231c2127' stroke-width='3'/%3E%3Cpath d='M6 52H114' stroke='%231c2127' stroke-width='3.5'/%3E%3Ccircle cx='18' cy='52' r='5.5' fill='%23fbfbfa' stroke='%231c2127' stroke-width='3'/%3E%3Ccircle cx='46' cy='52' r='5.5' fill='%23fbfbfa' stroke='%231c2127' stroke-width='3'/%3E%3Ccircle cx='74' cy='52' r='8.5' fill='%231c2127'/%3E%3Ccircle cx='102' cy='52' r='5.5' fill='%23fbfbfa' stroke='%231c2127' stroke-width='3'/%3E%3Cpath d='M12 69H24M40 69H52M68 69H80M96 69H108' stroke='%23b4ada4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-tipo="passoapass"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M16 20H104' stroke='%23b4ada4' stroke-width='3'/%3E%3Ccircle cx='16' cy='20' r='10' fill='%231c2127'/%3E%3Ccircle cx='45' cy='20' r='10' fill='%231c2127'/%3E%3Cpath d='M11.5 20L14.5 23.5L20.5 16.5M40.5 20L43.5 23.5L49.5 16.5' fill='none' stroke='%23fbfbfa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='75' cy='20' r='10' fill='%23fcdcda' stroke='%231c2127' stroke-width='3'/%3E%3Ccircle cx='104' cy='20' r='10' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='3'/%3E%3Cpath d='M10 48H66M10 62H52' stroke='%23d6d3cf' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='78' y='43' width='34' height='25' rx='6' fill='%231c2127'/%3E%3Cpath d='M88 55.5H102M97 50.5L102 55.5L97 60.5' fill='none' stroke='%23fbfbfa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+[data-tipo="casoramific"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M60 18L30 34M60 18L90 34M30 46L16 62M30 46L44 62M90 46L76 62M90 46L104 62' fill='none' stroke='%23b4ada4' stroke-width='3'/%3E%3Cpath d='M60 18L90 34M90 46L76 62' fill='none' stroke='%231c2127' stroke-width='3.5'/%3E%3Crect x='44' y='4' width='32' height='16' rx='4' fill='%231c2127'/%3E%3Crect x='14' y='32' width='32' height='15' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Crect x='74' y='32' width='32' height='15' rx='4' fill='%23fcdcda' stroke='%231c2127' stroke-width='3'/%3E%3Crect x='4' y='61' width='24' height='14' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Crect x='32' y='61' width='24' height='14' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Crect x='64' y='61' width='24' height='14' rx='4' fill='%23fcdcda' stroke='%231c2127' stroke-width='3'/%3E%3Crect x='92' y='61' width='24' height='14' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3C/svg%3E"); }
+[data-tipo="calculadora"] { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M8 15H20M8 37H20' stroke='%23b4ada4' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='27' y='6' width='55' height='18' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Crect x='27' y='28' width='55' height='18' rx='4' fill='%23fbfbfa' stroke='%23b4ada4' stroke-width='2.5'/%3E%3Cpath d='M34 15H62M34 37H56' stroke='%233e444c' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='88' y='6' width='26' height='40' rx='6' fill='%231c2127'/%3E%3Cpath d='M95 22H107M95 30H107' stroke='%23fbfbfa' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='8' y='54' width='106' height='22' rx='6' fill='%23dedfee' stroke='%231c2127' stroke-width='2.5'/%3E%3Cpath d='M18 65H76' stroke='%231c2127' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
-.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 16px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
-.filtros .rotulo { color: var(--suave); font-size: .92rem; margin-right: 4px; }
-.f { font: inherit; font-size: .92rem; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer; }
-.f[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
-.contagem { margin: 14px 0 0; color: var(--suave); font-size: .92rem; }
 
-.escola { margin-top: 52px; scroll-margin-top: 16px; }
-.escola h2 { font: 600 1.55rem/1.2 var(--serifa); margin: 0 0 4px; }
-.lista { list-style: none; margin: 0; padding: 0; }
-.item { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--linha); }
-.item:last-child { border-bottom: 0; }
-.cab { grid-column: 1; }
-.item h3 { font: 600 1.22rem/1.3 var(--serifa); margin: 0 0 4px; }
-.item h3 a { color: var(--tinta); text-decoration: none; }
-.item h3 a:hover { color: var(--acento); text-decoration: underline; }
+
+.lead { margin-bottom: 0; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 30px; }
+.filtros .rotulo { flex-basis: 100%; margin-bottom: 2px; color: var(--suave); font-size: .92rem; }
+.f {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px;
+  border: 2px solid var(--borda); border-radius: 11px; background: var(--cartao); color: var(--tinta);
+  font: 500 .93rem/1.2 var(--texto); cursor: pointer;
+}
+.f:hover { border-color: var(--tinta); }
+.f[aria-pressed="true"] { background: var(--botao); border-color: var(--botao); color: var(--botao-texto); font-weight: 600; }
+.contagem { margin: 16px 0 0; color: var(--suave); font-size: .92rem; }
+
+.escola { margin-top: 60px; scroll-margin-top: 24px; }
+.escola h2 { margin: 0 0 18px; font-size: 1.62rem; line-height: 1.2; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.item {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; column-gap: 20px; align-items: start;
+  padding: 20px 22px 12px; background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px;
+}
+.item::before { content: ""; grid-column: 1; grid-row: 1 / span 2; width: 104px; height: 70px; border-radius: 10px; background: var(--fundo) var(--icone) center / 86px auto no-repeat; }
+:root[data-tema="escuro"] .item::before { background-color: var(--ladrilho); }
+.cab { grid-column: 2; grid-row: 1; }
+.item h3 { margin: 0 0 4px; font-size: 1.24rem; line-height: 1.25; }
+.item h3 a { text-decoration: none; }
+.item h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .curso { margin: 0; color: var(--suave); font-size: .95rem; }
-.tipo { display: inline-block; margin-left: 8px; padding: 1px 10px; border: 1px solid var(--linha); border-radius: 12px; font-size: .84rem; color: var(--tinta); white-space: nowrap; }
-.abrir { grid-column: 2; grid-row: 1; align-self: start; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border-radius: 8px; background: var(--acento); color: var(--papel); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.abrir:hover { filter: brightness(1.1); }
-.resumo { grid-column: 1 / -1; margin: 10px 0 0; max-width: 68ch; }
-details { grid-column: 1 / -1; margin-top: 10px; }
-summary { cursor: pointer; color: var(--acento); font-size: .95rem; min-height: 32px; padding: 4px 0; }
-.det { padding: 8px 0 4px; }
-pre { margin: 6px 0 10px; padding: 14px 16px; background: var(--codigo); border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; font: .86rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; max-height: 340px; overflow: auto; }
-.copiar { font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer; }
-.det h4 { font: 600 1rem/1.3 var(--sans); margin: 20px 0 6px; }
-.conf { margin: 0; padding-left: 1.3em; font-size: .95rem; max-width: 70ch; }
-.conf li { margin-bottom: 6px; }
-footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: .92rem; }
-footer p { max-width: 70ch; }
+.tipo { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 7px; background: var(--chip); color: var(--tinta); font-size: .82rem; white-space: nowrap; }
+.abrir {
+  grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px;
+  border-radius: 10px; background: var(--botao); color: var(--botao-texto); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.abrir:visited { color: var(--botao-texto); }
+.abrir:hover { background: var(--botao-hover); }
+.resumo { grid-column: 2 / -1; grid-row: 2; margin: 10px 0 0; max-width: 64ch; }
+.item details { grid-column: 2 / -1; grid-row: 3; margin-top: 6px; }
+.item summary {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none;
+  font-weight: 500; color: var(--tinta); border-radius: 8px;
+}
+.item summary::-webkit-details-marker { display: none; }
+.item summary::before {
+  content: ""; width: 9px; height: 9px; margin: 0 2px 0 4px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+.item details[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+.item summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.det { position: relative; padding: 6px 0 12px; }
+.det pre {
+  margin: 0; max-height: 360px; overflow: auto; padding: 60px 18px 18px; border: 2px solid var(--prompt-borda); border-radius: 14px;
+  background: var(--prompt); color: var(--prompt-texto); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .82rem/1.65 var(--mono);
+}
+.det .copiar { position: absolute; top: 16px; right: 12px; }
+.det h4 { margin: 22px 0 8px; font-size: 1.02rem; }
+.conf { margin: 0; padding-left: 1.4em; max-width: 66ch; font-size: .95rem; }
+.conf li { margin-bottom: 7px; padding-left: 4px; }
+.conf li::marker { font: 600 .85rem var(--mono); color: var(--suave); }
+.corpo footer { margin-top: 72px; padding-top: 20px; border-top: 2px solid var(--borda); color: var(--suave); font-size: .92rem; }
+.corpo footer p { max-width: 70ch; margin: 0; }
 
-@media (max-width: 600px) {
-  header { padding-top: 40px; }
-  .item { grid-template-columns: 1fr; }
-  .abrir { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
+@media (max-width: 959px) {
+  .escola { scroll-margin-top: 78px; }
+}
+@media (max-width: 640px) {
+  .filtros { gap: 6px; margin-top: 22px; }
+  .f { padding: 5px 13px; font-size: .9rem; }
+  .escola { margin-top: 48px; }
+  .escola h2 { font-size: 1.36rem; }
+  .item { grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; padding: 16px 16px 8px; }
+  .item::before { grid-row: 1; width: 76px; height: 52px; background-size: 64px auto; }
+  .item h3 { font-size: 1.12rem; }
+  .tipo { display: block; width: fit-content; margin: 6px 0 0; }
+  .resumo { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
+  .abrir { grid-column: 1 / -1; grid-row: 3; margin-top: 14px; }
+  .item details { grid-column: 1 / -1; grid-row: 4; }
+  .det pre { font-size: .78rem; padding: 58px 14px 16px; }
 }
 </style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="shell">
-<aside class="lateral" id="lateral"></aside>
+
+<header class="faixa">
+  <div class="largura">
+    <div class="barra-site" id="barra"></div>
+    <div class="divisor">
+      <span class="ladrilho-grande" aria-hidden="true"><svg viewBox="0 0 88 88" focusable="false"><rect x="6" y="12" width="76" height="64" rx="6" fill="#fbfbfa" stroke="#1c2127" stroke-width="3"/><path d="M7.5 18Q7.5 13.5 12 13.5H76Q80.5 13.5 80.5 18V25H7.5Z" fill="#e2e0dd"/><path d="M6 25H82" stroke="#1c2127" stroke-width="3"/><circle cx="15" cy="19.5" r="2.5" fill="#1c2127"/><circle cx="23" cy="19.5" r="2.5" fill="#1c2127"/><path d="M31 34L23 42L31 50M57 34L65 42L57 50M48 32L40 52" fill="none" stroke="#5a5fa8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 64H70" stroke="#b4ada4" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="64" r="5.5" fill="#f2c14e" stroke="#1c2127" stroke-width="2.5"/></svg></span>
+      <h1>Atividades interativas por área</h1>
+    </div>
+    <nav class="nav-linha" id="linha" aria-label="Páginas do site"></nav>
+  </div>
+</header>
 <script src="assets/menu.js"></script>
-<div class="principal" id="conteudo">
-<div class="pagina">
-<header>
-  <h1>Atividades interativas por área</h1>
-  <p class="intro">Cada página foi gerada por IA a partir de um prompt escrito para uma disciplina real de graduação da PUCRS. Nos itens abaixo dá para abrir a atividade ou ver o prompt usado, junto com uma lista do que conferir no resultado.</p>
+
+<div class="corpo">
+<nav class="secoes" id="secoes" aria-label="Escolas"></nav>
+<main id="conteudo">
+  <p class="lead">Cada página foi gerada por IA a partir de um prompt escrito para uma disciplina real de graduação da PUCRS. Nos itens abaixo dá para abrir a atividade ou ver o prompt usado, junto com uma lista do que conferir no resultado.</p>
   <div class="filtros" role="group" aria-label="Filtrar por tipo de atividade"><span class="rotulo">Tipo de atividade</span><button type="button" class="f" aria-pressed="true" data-tipo="">Todas</button><button type="button" class="f" aria-pressed="false" data-tipo="simulaoco">Simulação</button><button type="button" class="f" aria-pressed="false" data-tipo="calculadora">Calculadora</button><button type="button" class="f" aria-pressed="false" data-tipo="casoramific">Caso ramificado</button><button type="button" class="f" aria-pressed="false" data-tipo="linhadotem">Linha do tempo</button><button type="button" class="f" aria-pressed="false" data-tipo="passoapass">Passo a passo</button><button type="button" class="f" aria-pressed="false" data-tipo="quizcomfee">Quiz</button><button type="button" class="f" aria-pressed="false" data-tipo="arrastares">Arrastar e soltar</button></div>
   <p class="contagem" aria-live="polite">28 atividades</p>
-</header>
-<main>
+
 <section class="escola" id="saudeevida" aria-labelledby="h-saudeevida">
 <h2 id="h-saudeevida" data-curto="Saúde e Vida">Escola de Ciências da Saúde e da Vida</h2>
 <ul class="lista">
@@ -957,12 +1015,11 @@ Um desafio final com 3 perguntas de múltipla escolha com explicação: (1) qual
 </li>
 </ul>
 </section>
-</main>
+
 <footer>
   <p>Cada atividade é um único arquivo HTML, sem bibliotecas externas. Abre no navegador do computador ou do celular e pode entrar no Moodle como Recurso Arquivo ou Recurso URL. Os nomes das disciplinas seguem a grade curricular oficial da PUCRS, consultada em novembro de 2026.</p>
 </footer>
-</div>
-</div>
+</main>
 </div>
 <script>
 (function () {

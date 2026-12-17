@@ -6,172 +6,182 @@
 <title>O que é uma skill</title>
 <meta name="description" content="Explicação interativa, para quem não é da área, do que é uma skill de IA: a estante de manuais, o arquivo SKILL.md e como montar a sua.">
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.setAttribute('data-tema','escuro')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-:root { --madeira: #8B6B4A; --sua: #F3E7B5; --sua-tinta: #3B3000; }
-:root[data-tema="escuro"] { --madeira: #6E563E; }
+:root { --sua: #f2c14e; --sua-tinta: #1c2127; --feito: #dedfee; }
+:root[data-tema="escuro"] { --feito: #30335a; }
 
-.abertura { padding: 64px 0 8px; }
-h1 { font: 600 clamp(2.1rem, 5.4vw, 3.4rem)/1.08 var(--serifa); letter-spacing: -0.015em; margin: 0 0 18px; }
-.lead { font-size: 1.2rem; line-height: 1.5; max-width: 34em; margin: 0 0 26px; }
-.definicao { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--acento); max-width: 40em; }
-.definicao p { margin: 0 0 4px; font: italic 1.05rem/1.5 var(--serifa); }
+.definicao { margin: 26px 0 0; padding: 4px 0 4px 20px; border-left: 4px solid var(--borda); max-width: 40em; }
+.definicao p { margin: 0 0 6px; font: italic 400 1.06rem/1.55 var(--texto); }
 .definicao footer { color: var(--suave); font-size: .9rem; }
 
-main section { margin-top: 76px; scroll-margin-top: 72px; }
-main h2 { font: 600 1.75rem/1.2 var(--serifa); margin: 0 0 10px; }
-main h3 { font: 600 1.15rem/1.3 var(--sans); margin: 32px 0 10px; }
+main section { margin-top: 84px; scroll-margin-top: 24px; }
+main section:first-of-type { margin-top: 68px; }
+main h2 { margin: 0 0 10px; font-size: 1.8rem; line-height: 1.15; }
+main h3 { margin: 32px 0 10px; font-size: 1.18rem; line-height: 1.25; }
 .sub { color: var(--suave); max-width: 62ch; margin: 0 0 24px; }
-.btn {
-  font: inherit; font-size: .95rem; min-height: 42px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta);
-}
-.btn:hover { border-color: var(--suave); }
-.btn.primario { background: var(--acento); border-color: var(--acento); color: var(--papel); font-weight: 600; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.painel { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 18px 20px; }
+.sub.depois { margin-top: 16px; }
+.btn.primario { background: var(--botao); border-color: var(--botao); color: var(--botao-texto); font-weight: 600; }
+.btn.primario:hover { background: var(--botao-hover); border-color: var(--botao-hover); }
+.painel { background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px; padding: 18px 20px; }
 
-/* Estante */
-.demo { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.demo .rotulo { font-weight: 600; margin: 0 0 10px; }
+/* Estante: os pedidos são balões de conversa; o escolhido fica escuro, como a caixa de prompt dos slides */
+.demo { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.demo .rotulo { margin: 0 0 10px; font-weight: 600; }
 .pedidos { display: grid; gap: 8px; align-content: start; }
 .pedido {
-  text-align: left; font: inherit; font-size: .95rem; line-height: 1.4; padding: 10px 14px; min-height: 44px;
-  border-radius: 14px 14px 14px 4px; border: 1px solid var(--linha); background: var(--superficie); color: var(--tinta); cursor: pointer;
+  min-height: 44px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 14px 14px 14px 4px;
+  background: var(--cartao); color: var(--tinta); font: inherit; font-size: .95rem; line-height: 1.4; text-align: left; cursor: pointer;
 }
-.pedido[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.pedido:hover { border-color: var(--tinta); }
+.pedido[aria-pressed="true"] { background: var(--botao); border-color: var(--botao); color: var(--botao-texto); }
 .estante-area { display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; }
-.estante { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 30px 12px 0; min-height: 290px; }
+.estante { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 290px; padding: 30px 12px 0; }
 .livro {
-  position: relative; width: 46px; border-radius: 4px 4px 0 0; color: #fff; display: flex; justify-content: center;
-  padding: 12px 0; transition: transform .25s ease, opacity .25s ease; box-shadow: inset -5px 0 0 rgba(0,0,0,.16);
+  position: relative; display: flex; justify-content: center; width: 46px; padding: 12px 0; border-radius: 4px 4px 0 0; color: #fff;
+  box-shadow: inset -5px 0 0 rgba(0, 0, 0, .16); transition: transform .25s ease, opacity .25s ease;
 }
-.livro .titulo {
-  writing-mode: vertical-rl; transform: rotate(180deg); font: 600 .82rem/1 var(--mono); letter-spacing: .02em; white-space: nowrap;
-}
+.livro .titulo { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 .82rem/1 var(--mono); letter-spacing: .02em; white-space: nowrap; }
 .livro.sua { background: var(--sua); color: var(--sua-tinta); outline: 2px dashed var(--sua-tinta); outline-offset: -5px; }
-.estante.lendo .livro { box-shadow: inset -5px 0 0 rgba(0,0,0,.16), 0 -3px 0 0 var(--acento); }
-.estante.escolheu .livro { opacity: .38; }
+.estante.lendo .livro { box-shadow: inset -5px 0 0 rgba(0, 0, 0, .16), 0 -4px 0 0 var(--tinta); }
+.estante.escolheu .livro { opacity: .35; }
 .estante.escolheu .livro.escolhido { opacity: 1; transform: translateY(-22px); }
-.prateleira { height: 12px; background: var(--madeira); border-radius: 2px; }
-.legenda-estante { color: var(--suave); font-size: .88rem; margin: 8px 0 0; }
+.prateleira { height: 8px; border-radius: 4px; background: var(--tinta); }
+.legenda-estante { margin: 10px 0 0; color: var(--suave); font-size: .88rem; }
 
-.passos { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; counter-reset: passo; }
-.passos li { counter-increment: passo; color: var(--suave); font-size: .92rem; }
-.passos li::before { content: counter(passo) ". "; font-variant-numeric: tabular-nums; }
-.passos li.feito { color: var(--tinta); }
-.passos li.atual { color: var(--acento); font-weight: 600; }
-.passos li.pulado { text-decoration: line-through; }
+/* Etapas da demonstração: os chips de etapa dos slides (atual em vermelho, já feitas em roxo) */
+.passos { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; counter-reset: passo; }
+.passos li {
+  counter-increment: passo; padding: 4px 11px; border: 2px solid var(--chip-borda); border-radius: 8px;
+  background: var(--chip); color: var(--suave); font-size: .88rem; line-height: 1.4;
+}
+.passos li::before { content: counter(passo) "  "; font: 600 .82rem var(--mono); white-space: pre; }
+.passos li.feito { background: var(--feito); border-color: var(--visitado); color: var(--tinta); }
+.passos li.atual { background: var(--atual-claro); border-color: var(--atual); color: var(--atual-tinta); font-weight: 600; }
+.passos li.pulado { text-decoration: line-through; opacity: .7; }
 .narracao { grid-column: 1 / -1; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
 #narracao p { margin: 0 0 10px; }
-#narracao .titulo-passo { font: 600 1.15rem/1.3 var(--serifa); }
+#narracao .titulo-passo { font: 600 1.15rem/1.3 var(--titulo); }
 .lombadas { list-style: none; margin: 8px 0 0; padding: 0; font-size: .9rem; }
-.lombadas li { padding: 6px 0; border-top: 1px solid var(--linha); }
+.lombadas li { padding: 7px 0; border-top: 1px solid var(--borda); }
 .lombadas code { font-weight: 600; }
-.trecho { margin: 6px 0 0; padding: 10px 14px; background: var(--codigo); border-radius: 8px; font-size: .93rem; }
+.trecho { margin: 6px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--chip); font-size: .93rem; }
 .controles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .lido h3 { margin-top: 0; font-size: 1rem; }
 .lido ul { list-style: none; margin: 0; padding: 0; }
 .lido li { margin-bottom: 12px; font-size: .92rem; }
-.lido .barra { height: 8px; border-radius: 4px; background: var(--acento); margin-top: 5px; opacity: .85; }
+.lido .barra { height: 8px; margin-top: 6px; border-radius: 4px; background: var(--visitado); }
 .lido .vazio { color: var(--suave); }
-.lido .nota { color: var(--suave); font-size: .82rem; margin: 4px 0 0; }
+.lido .nota { margin: 4px 0 0; color: var(--suave); font-size: .82rem; }
 
 /* Anatomia */
-.anatomia { display: grid; gap: 20px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); align-items: start; }
-.arvore { list-style: none; margin: 0; padding: 8px; background: var(--codigo); border-radius: 12px; font-family: var(--mono); font-size: .9rem; }
+.anatomia { display: grid; gap: 20px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); align-items: start; }
+.arvore { list-style: none; margin: 0; padding: 8px; background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px; font-family: var(--mono); font-size: .88rem; }
 .arvore button {
-  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 6px;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px;
   background: transparent; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
 }
-.arvore button:hover { background: var(--superficie); }
-.arvore button[aria-pressed="true"] { background: var(--superficie); box-shadow: inset 3px 0 0 var(--acento); }
+.arvore button:hover { background: var(--chip); }
+.arvore button[aria-pressed="true"] { background: var(--chip); box-shadow: inset 4px 0 0 var(--tinta); font-weight: 600; }
 .arvore .n1 button { padding-left: 28px; }
 .arvore .n2 button { padding-left: 48px; }
 .arvore svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--suave); stroke-width: 1.6; }
 .arquivo h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 1rem; }
 .arquivo p { margin: 0 0 10px; }
 pre.codigo {
-  margin: 8px 0 12px; padding: 14px 16px; background: var(--codigo); border-radius: 8px; overflow-x: auto;
-  font: .84rem/1.6 var(--mono); white-space: pre-wrap; word-break: break-word;
+  margin: 8px 0 12px; padding: 14px 16px; border: 2px solid var(--prompt-borda); border-radius: 12px; background: var(--prompt); color: var(--prompt-texto);
+  overflow-x: auto; font: .82rem/1.6 var(--mono); white-space: pre-wrap; word-break: break-word;
 }
-pre.codigo .chave { color: var(--acento); font-weight: 600; }
+pre.codigo .chave { color: #f2c14e; font-weight: 600; }
 .partes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
-.partes .btn { min-height: 38px; padding: 6px 12px; font-family: var(--mono); font-size: .86rem; }
-.partes .btn[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }
+.partes .btn { min-height: 44px; padding: 6px 12px; font-family: var(--mono); font-size: .85rem; }
+.partes .btn[aria-pressed="true"] { background: var(--botao); border-color: var(--botao); color: var(--botao-texto); }
 .explica-parte { min-height: 3em; }
 .titulos { margin: 6px 0 0; padding-left: 1.2em; font-size: .92rem; }
 .titulos li { margin-bottom: 4px; }
-.titulos .en { font-family: var(--mono); font-size: .86rem; }
+.titulos .en { font-family: var(--mono); font-size: .85rem; }
 .traducao { color: var(--suave); font-size: .92rem; }
 
 /* Montador */
-.montador { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.montador { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 .campo { margin-bottom: 18px; }
-.campo label { display: block; font-weight: 600; margin-bottom: 4px; }
-.campo .dica { color: var(--suave); font-size: .88rem; margin: 0 0 6px; }
+.campo label { display: block; margin-bottom: 4px; font-weight: 600; }
+.campo .dica { margin: 0 0 6px; color: var(--suave); font-size: .88rem; }
 .campo input, .campo textarea {
-  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 8px;
-  background: var(--superficie); color: var(--tinta);
+  width: 100%; padding: 10px 12px; border: 2px solid var(--borda); border-radius: 10px; background: var(--cartao); color: var(--tinta);
+  font: inherit; font-size: .95rem;
 }
+.campo input:hover, .campo textarea:hover { border-color: var(--suave); }
 .campo textarea { resize: vertical; line-height: 1.5; }
-.campo textarea.mono { font-family: var(--mono); font-size: .86rem; }
-.status { font-size: .88rem; margin: 6px 0 0; color: var(--suave); }
+.campo textarea.mono { font-family: var(--mono); font-size: .84rem; }
+.status { margin: 6px 0 0; color: var(--suave); font-size: .88rem; }
 .status.problema { color: var(--tinta); font-weight: 600; }
 .status.problema::before { content: "Atenção: "; }
-.previa-wrap { position: sticky; top: 16px; }
-.previa-wrap .rotulo { font-weight: 600; margin: 0 0 6px; }
-#previa { max-height: 520px; overflow: auto; margin: 0 0 12px; }
+.previa-wrap { position: sticky; top: 88px; }
+.previa-wrap .rotulo { margin: 0 0 6px; font: 600 .95rem var(--mono); }
+#previa { max-height: 520px; margin: 0 0 12px; overflow: auto; }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-#aviso-acao { font-size: .9rem; color: var(--suave); margin: 10px 0 0; min-height: 1.4em; }
+#aviso-acao { min-height: 1.4em; margin: 10px 0 0; color: var(--suave); font-size: .9rem; }
 .instalar { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .instalar ol { margin: 0; padding-left: 1.3em; }
 .instalar li { margin-bottom: 6px; }
 .instalar h4 { margin: 0 0 8px; font-size: 1rem; }
 
 /* Exemplos */
-.exemplos { list-style: none; margin: 0; padding: 0; }
-.exemplo { padding: 22px 0; border-top: 1px solid var(--linha); }
-.exemplo:first-child { border-top: 0; padding-top: 0; }
-.exemplo h3 { margin: 0 0 2px; font: 600 1.2rem/1.3 var(--serifa); }
-.exemplo .quem { color: var(--suave); font-size: .92rem; margin: 0 0 10px; }
+.exemplos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.exemplo { padding: 20px 22px; background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px; }
+.exemplo h3 { margin: 0 0 2px; font-size: 1.2rem; }
+.exemplo .quem { margin: 0 0 10px; color: var(--suave); font-size: .92rem; }
 .exemplo p { margin: 0 0 8px; max-width: 66ch; }
+.exemplo p:last-child { margin-bottom: 0; }
 .exemplo .olhar { font-size: .95rem; }
-.exemplo .url { font-family: var(--mono); font-size: .85rem; word-break: break-all; }
 .cuidados { margin: 0; padding-left: 1.3em; max-width: 66ch; }
 .cuidados li { margin-bottom: 8px; }
 
-.fontes { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: .9rem; }
+.fontes { margin-top: 80px; padding-top: 20px; border-top: 2px solid var(--borda); color: var(--suave); font-size: .9rem; }
+.fontes p { margin: 0; }
 .fontes ul { margin: 6px 0 0; padding-left: 1.2em; }
 
+@media (max-width: 959px) {
+  main section { scroll-margin-top: 78px; }
+}
 @media (max-width: 760px) {
-  .abertura { padding-top: 36px; }
   .demo, .narracao, .anatomia, .montador, .instalar { grid-template-columns: minmax(0, 1fr); }
   .estante { min-height: 230px; gap: 4px; }
   .livro { width: 40px; }
   .previa-wrap { position: static; }
+  main section { margin-top: 64px; }
+  main h2 { font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .livro { transition: none; } }
 </style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="shell">
-<aside class="lateral" id="lateral"></aside>
-<script src="assets/menu.js"></script>
-<div class="principal" id="conteudo">
-<div class="pagina">
 
-<header class="abertura">
-  <h1>O que é uma skill?</h1>
+<header class="faixa">
+  <div class="largura">
+    <div class="barra-site" id="barra"></div>
+    <div class="divisor">
+      <span class="ladrilho-grande" aria-hidden="true"><svg viewBox="0 0 88 88" focusable="false"><rect x="12" y="26" width="13" height="52" rx="2" fill="#dedfee" stroke="#1c2127" stroke-width="3"/><rect x="27" y="16" width="13" height="62" rx="2" fill="#fcdcda" stroke="#1c2127" stroke-width="3"/><rect x="42" y="30" width="13" height="48" rx="2" fill="#dcefe3" stroke="#1c2127" stroke-width="3"/><rect x="60" y="21" width="13" height="57" rx="2" fill="#f2c14e" stroke="#1c2127" stroke-width="3" stroke-dasharray="5 4" transform="rotate(9 66 78)"/><path d="M15.5 36H21.5M30.5 26H36.5M45.5 40H51.5" stroke="#1c2127" stroke-width="2.5" stroke-linecap="round"/><path d="M6 80H82" stroke="#1c2127" stroke-width="4" stroke-linecap="round"/></svg></span>
+      <h1>O que é uma skill?</h1>
+    </div>
+    <nav class="nav-linha" id="linha" aria-label="Páginas do site"></nav>
+  </div>
+</header>
+<script src="assets/menu.js"></script>
+
+<div class="corpo">
+<nav class="secoes" id="secoes" aria-label="Partes desta página"></nav>
+<main id="conteudo">
   <p class="lead">Uma skill é um manual de procedimentos que você entrega à IA. O manual fica guardado numa pasta, e a IA só abre esse manual quando o seu pedido tem a ver com ele.</p>
   <blockquote class="definicao">
     <p>“Skills são pastas de instruções, scripts e recursos que o Claude carrega dinamicamente para melhorar seu desempenho em tarefas especializadas.”</p>
     <footer>Central de Ajuda da Anthropic, em tradução livre</footer>
   </blockquote>
-</header>
-
-<main>
 
 <section id="estante" aria-labelledby="h-estante">
   <h2 id="h-estante" data-curto="A estante de manuais">A estante de manuais</h2>
@@ -271,7 +281,7 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
       </ol>
     </div>
   </div>
-  <p class="sub" style="margin-top:14px">Em contas institucionais, quem administra a organização decide se as skills ficam liberadas. Os nomes dos menus podem mudar; o passo a passo atualizado está na <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude">Central de Ajuda da Anthropic</a>.</p>
+  <p class="sub depois">Em contas institucionais, quem administra a organização decide se as skills ficam liberadas. Os nomes dos menus podem mudar; o passo a passo atualizado está na <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude">Central de Ajuda da Anthropic</a>.</p>
 </section>
 
 <section id="exemplos" aria-labelledby="h-exemplos">
@@ -309,7 +319,6 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
   </ul>
 </section>
 
-</main>
 
 <footer class="fontes">
   <p>Fontes consultadas em dezembro de 2026:</p>
@@ -319,9 +328,7 @@ pre.codigo .chave { color: var(--acento); font-weight: 600; }
     <li><a href="https://github.com/anthropics/skills">anthropics/skills</a> no GitHub</li>
   </ul>
 </footer>
-
-</div>
-</div>
+</main>
 </div>
 
 <script>
